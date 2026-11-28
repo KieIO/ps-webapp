@@ -282,7 +282,13 @@ export const resolveTaskManagementSelectedPath = (
     from?: 'project' | 'non_project';
     backTo?: string;
   } | null;
-  if (state?.backTo === ROUTES.CREATIVE_REVIEW) return ROUTES.CREATIVE_REVIEW;
+  if (
+    typeof state?.backTo === 'string' &&
+    (state.backTo === ROUTES.CREATIVE_REVIEW ||
+      state.backTo.startsWith(`${ROUTES.CREATIVE_REVIEW}?`))
+  ) {
+    return ROUTES.CREATIVE_REVIEW;
+  }
   return state?.from === 'non_project' ? ROUTES.NON_PROJECT_TASKS : ROUTES.PROJECT_TASKS;
 };
 

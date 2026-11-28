@@ -24,11 +24,11 @@ Liên quan: [Danh sách trên timeline](/tracker)
 
 Người có quyền `EDIT_PROJECT` hoặc `EDIT_TRACKER_PROJECT` (PM / Head / Admin):
 
-1. **Chưa có Sales:** hover ô tên project → hiện `+ Sales` → click mở **modal** (giống thêm mốc).
-2. **Đã có:** click dòng `Sales: …` dưới tên → cùng modal để sửa; trong modal có **Xóa Sales**.
+1. **Chưa có Sales:** hover ô tên project → hiện `+ Sales` → click mở modal **Thêm Sales**.
+2. **Đã có:** click dòng `Sales: …` dưới tên → modal **Sửa Sales**; trong modal có **Xóa Sales**.
 3. Hover dòng Sales → click **×** để xóa nhanh (không mở modal).
 
-Trong modal còn tùy chọn **Sắp xếp Tracker theo Sales** (A→Z). Bật/tắt lưu trên trình duyệt; project chưa có Sales nằm cuối danh sách.
+Modal hiện tên project dưới title; ô **Sales name** không kèm dòng gợi ý dài. Trong modal còn tùy chọn **Sắp xếp Tracker theo Sales** (A→Z). Bật/tắt lưu trên trình duyệt; project chưa có Sales nằm cuối danh sách.
 
 Cũng có thể nhập Sales trong form **Create / Edit project** (mục People).
 

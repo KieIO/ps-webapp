@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { ROLES } from '@/config/permissions';
 import {
   ASSIGN_OVERLOAD_CAPACITY_PERCENT,
   availabilityFromCapacity,
   isCapacityAssignable,
   isStaffAssignable,
   normalizeTaskDepartment,
+  resolveEditAssignDepartmentPool,
   staffMatchesDepartment,
 } from './staffAvailability';
 
@@ -58,5 +60,55 @@ describe('staffAvailability', () => {
     expect(
       staffMatchesDepartment({ code: 'C', name: 'C', department: 'creative_hcm' }, 'project'),
     ).toBe(false);
+  });
+
+  it('resolves edit assign pool from Assigned by department', () => {
+    const staffOptions = [
+      {
+        code: 'CM',
+        name: 'Hoan Thong',
+        userId: 'cm-1',
+        department: 'creative_hcm',
+        role: ROLES.CREATIVE_MANAGER,
+      },
+      {
+        code: 'PE',
+        name: 'Huy Hoang',
+        userId: 'pe-1',
+        department: 'project',
+        role: ROLES.EMPLOYEE,
+      },
+    ];
+
+    expect(
+      resolveEditAssignDepartmentPool(
+        {
+          department: 'creative',
+          assignedBy: { userId: 'cm-1', name: 'Hoan Thong', role: ROLES.CREATIVE_MANAGER },
+        },
+        staffOptions,
+      ),
+    ).toBe('creative');
+
+    expect(
+      resolveEditAssignDepartmentPool(
+        {
+          department: 'project',
+          assignedBy: { userId: 'pe-1', name: 'Huy Hoang', role: ROLES.EMPLOYEE },
+        },
+        staffOptions,
+      ),
+    ).toBe('project');
+
+    // Admin assigner → task.department (Admin is not an operational room).
+    expect(
+      resolveEditAssignDepartmentPool(
+        {
+          department: 'project',
+          assignedBy: { userId: 'admin-1', name: 'Dev Admin', role: ROLES.ADMIN },
+        },
+        staffOptions,
+      ),
+    ).toBe('project');
   });
 });

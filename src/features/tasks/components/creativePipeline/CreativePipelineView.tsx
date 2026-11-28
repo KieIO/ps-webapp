@@ -3,8 +3,8 @@ import type { ColumnsType } from 'antd/es/table';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { buildMyTaskDetailPath, ROUTES } from '@/config/constants';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { buildCreativeReviewPath, buildMyTaskDetailPath } from '@/config/constants';
 import { ROLES } from '@/config/permissions';
 import { ProjectUrgencyBadge } from '@/features/projects/components/ProjectUrgencyBadge/ProjectUrgencyBadge';
 import { PageHeader } from '@/shared/ui/PageHeader/PageHeader';
@@ -23,7 +23,8 @@ import {
   canRehandCreativeToCH,
   countActionableQueueItems,
   CREATIVE_CM_QUEUE_FRAME_LABELS,
-  defaultCreativeQueueView,
+  CREATIVE_QUEUE_FRAME_PARAM,
+  CREATIVE_QUEUE_VIEW_PARAM,
   filterCreativeQueue,
   inferParentTaskCodeFromSplit,
   isAwaitingCh,
@@ -31,6 +32,8 @@ import {
   isReturnedToPm,
   isSplitChildTask,
   needsChBrief,
+  parseCreativeCmQueueFrame,
+  parseCreativeQueueView,
   pipelineAssigneeLabel,
   queueActionLabel,
   resolveCreativeQueueStatusDisplay,
@@ -75,23 +78,49 @@ const formatQueueDeadline = (iso: string | null | undefined): string => {
 
 export function CreativePipelineView() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const user = useAppSelector((state) => state.auth.user);
   const role = user?.role;
-  const [view, setView] = useState<CreativeQueueView>(defaultCreativeQueueView(role));
-  const [cmFrame, setCmFrame] = useState<CreativeCmQueueFrame>('intake');
+  const view = parseCreativeQueueView(searchParams.get(CREATIVE_QUEUE_VIEW_PARAM), role);
+  const cmFrame = parseCreativeCmQueueFrame(searchParams.get(CREATIVE_QUEUE_FRAME_PARAM));
   const [selected, setSelected] = useState<MyTask | null>(null);
   const [listFilters, setListFilters] = useState<CreativeQueueListFilters>(() => ({
     ...EMPTY_CREATIVE_QUEUE_FILTERS,
   }));
   const [staffAssignBucket, setStaffAssignBucket] = useState<CmStaffAssignBucket | undefined>();
 
-  useEffect(() => {
-    setView(defaultCreativeQueueView(role));
-  }, [role]);
+  const setView = (next: CreativeQueueView) => {
+    setSearchParams(
+      (prev) => {
+        const nextParams = new URLSearchParams(prev);
+        nextParams.set(CREATIVE_QUEUE_VIEW_PARAM, next);
+        if (next !== 'cm') nextParams.delete(CREATIVE_QUEUE_FRAME_PARAM);
+        return nextParams;
+      },
+      { replace: true },
+    );
+  };
 
-  useEffect(() => {
-    if (view !== 'cm') setCmFrame('intake');
-  }, [view]);
+  const setCmFrame = (next: CreativeCmQueueFrame) => {
+    setSearchParams(
+      (prev) => {
+        const nextParams = new URLSearchParams(prev);
+        if (next === 'execution') nextParams.set(CREATIVE_QUEUE_FRAME_PARAM, 'execution');
+        else nextParams.delete(CREATIVE_QUEUE_FRAME_PARAM);
+        return nextParams;
+      },
+      { replace: true },
+    );
+  };
+
+  const reviewBackTo = useMemo(
+    () =>
+      buildCreativeReviewPath({
+        view,
+        frame: view === 'cm' ? cmFrame : undefined,
+      }),
+    [view, cmFrame],
+  );
 
   useEffect(() => {
     setListFilters((current) =>
@@ -166,7 +195,7 @@ export function CreativePipelineView() {
     }
     if (view === 'ch' && isAwaitingCh(task) && !canProcessChQueue(role)) {
       navigate(buildMyTaskDetailPath(task.id), {
-        state: { backTo: ROUTES.CREATIVE_REVIEW, backLabel: 'Back to Creative queue' },
+        state: { backTo: reviewBackTo, backLabel: 'Back to Creative queue' },
       });
       return;
     }
@@ -209,7 +238,7 @@ export function CreativePipelineView() {
               <Tooltip title={record.taskName}>
                 <Link
                   to={buildMyTaskDetailPath(record.id)}
-                  state={{ backTo: ROUTES.CREATIVE_REVIEW, backLabel: 'Back to Creative queue' }}
+                  state={{ backTo: reviewBackTo, backLabel: 'Back to Creative queue' }}
                   className={styles.identityLink}
                   onClick={(event) => event.stopPropagation()}
                 >
@@ -397,7 +426,7 @@ export function CreativePipelineView() {
         ),
       },
     ],
-    [tasks, view, role, user?.id, showStaffAssignBoard],
+    [tasks, view, role, user?.id, showStaffAssignBoard, reviewBackTo],
   );
 
   const headReadOnly = !selected || !chEnabled || !isAwaitingCh(selected) || view !== 'ch';

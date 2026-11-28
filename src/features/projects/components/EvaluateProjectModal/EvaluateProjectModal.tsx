@@ -1,5 +1,7 @@
 import { Form, Input, InputNumber, Modal, Select } from 'antd';
 import { useEffect } from 'react';
+import { ROLES, type Role } from '@/config/permissions';
+import { useAppSelector } from '@/shared/hooks/useAppSelector';
 import {
   EVALUATION_SCORE_OPTIONS,
   PROJECT_NAME_COLUMN_LABEL,
@@ -17,24 +19,29 @@ interface EvaluateProjectModalProps {
 }
 
 type EvaluateProjectFormValues = {
-  completionPercent: number;
+  completionPercent?: number;
   evaluation: string;
   note: string;
 };
 
+/** Head scores quality only; Admin may also set manual % hoàn thành. */
+const canEditProjectCompletionPercent = (role: Role | undefined): boolean => role === ROLES.ADMIN;
+
 export function EvaluateProjectModal({ open, project, onClose }: EvaluateProjectModalProps) {
   const [form] = Form.useForm<EvaluateProjectFormValues>();
   const { mutate, isPending } = useUpdateProject();
+  const role = useAppSelector((state) => state.auth.user?.role) as Role | undefined;
+  const showCompletion = canEditProjectCompletionPercent(role);
 
   useEffect(() => {
     if (open && project) {
       form.setFieldsValue({
-        completionPercent: project.completionPercent ?? 0,
+        ...(showCompletion ? { completionPercent: project.completionPercent ?? 0 } : {}),
         evaluation: project.evaluation,
         note: project.note,
       });
     }
-  }, [open, project, form]);
+  }, [open, project, form, showCompletion]);
 
   const handleClose = () => {
     form.resetFields();
@@ -48,7 +55,9 @@ export function EvaluateProjectModal({ open, project, onClose }: EvaluateProject
       {
         id: project.id,
         payload: buildUpdateProjectPayload(project, {
-          completionPercent: values.completionPercent,
+          ...(showCompletion && values.completionPercent != null
+            ? { completionPercent: values.completionPercent }
+            : {}),
           evaluation: values.evaluation ?? '',
           note: values.note ?? '',
         }),
@@ -88,13 +97,15 @@ export function EvaluateProjectModal({ open, project, onClose }: EvaluateProject
       ) : null}
 
       <Form form={form} layout="vertical" onFinish={handleFinish} requiredMark={false}>
-        <Form.Item
-          name="completionPercent"
-          label={PROJECT_TABLE_COLUMN_HEADERS.completion}
-          rules={[{ required: true, message: 'Completion is required' }]}
-        >
-          <InputNumber min={0} max={100} precision={0} addonAfter="%" style={{ width: '100%' }} />
-        </Form.Item>
+        {showCompletion ? (
+          <Form.Item
+            name="completionPercent"
+            label={PROJECT_TABLE_COLUMN_HEADERS.completion}
+            rules={[{ required: true, message: 'Completion is required' }]}
+          >
+            <InputNumber min={0} max={100} precision={0} addonAfter="%" style={{ width: '100%' }} />
+          </Form.Item>
+        ) : null}
         <Form.Item name="evaluation" label={PROJECT_TABLE_COLUMN_HEADERS.evaluation}>
           <Select allowClear placeholder="—" options={[...EVALUATION_SCORE_OPTIONS]} />
         </Form.Item>

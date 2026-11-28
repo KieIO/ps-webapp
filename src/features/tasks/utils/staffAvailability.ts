@@ -1,4 +1,5 @@
-import type { StaffAvailability, TaskAssignee } from '../schemas/task.schema';
+import { ROLES } from '@/config/permissions';
+import type { MyTask, StaffAvailability, TaskAssignee } from '../schemas/task.schema';
 
 export const STAFF_AVAILABILITY_LABELS: Record<StaffAvailability, string> = {
   free: 'Free',
@@ -59,3 +60,40 @@ export const staffMatchesDepartment = (
   staff: TaskAssignee,
   department: 'project' | 'creative',
 ): boolean => normalizeTaskDepartment(staff.department ?? undefined) === department;
+
+export type AssignDepartmentPool = 'project' | 'creative';
+
+type AssignPoolTask = Pick<MyTask, 'department' | 'assignedBy'>;
+
+/**
+ * Which staff department pool the assign picker should show when editing.
+ * Prefer Assigned by user's department; Admin assigner falls back to task.department
+ * (Admin is not an operational room).
+ */
+export const resolveEditAssignDepartmentPool = (
+  task: AssignPoolTask | null | undefined,
+  staffOptions: TaskAssignee[] = [],
+): AssignDepartmentPool | undefined => {
+  if (!task) return undefined;
+
+  const assignedByRole = (task.assignedBy?.role ?? '').trim().toLowerCase();
+  if (assignedByRole === ROLES.ADMIN) {
+    return normalizeTaskDepartment(task.department);
+  }
+
+  const assignedById = task.assignedBy?.userId?.trim();
+  if (assignedById) {
+    const assigner = staffOptions.find((entry) => entry.userId === assignedById);
+    const fromAssigner = normalizeTaskDepartment(assigner?.department ?? undefined);
+    if (fromAssigner) return fromAssigner;
+
+    if (assignedByRole === ROLES.CREATIVE_MANAGER || assignedByRole === ROLES.CREATIVE_HEAD) {
+      return 'creative';
+    }
+    if (assignedByRole === ROLES.PM) {
+      return 'project';
+    }
+  }
+
+  return normalizeTaskDepartment(task.department);
+};

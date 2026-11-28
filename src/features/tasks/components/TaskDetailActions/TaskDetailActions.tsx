@@ -39,7 +39,7 @@ import {
 } from '../../utils/creativePipeline';
 import { openDeclineReasonModal } from '../../utils/declineReasonModal';
 import { getTaskListPath } from '../../utils/taskDetail';
-import { canEvaluateTaskLayer } from '../../utils/taskEvaluation';
+import { canEvaluateTaskLayer, resolveEvaluateUnavailableReason } from '../../utils/taskEvaluation';
 import {
   canRequestRevision,
   getRequestRevisionBlockReason,
@@ -65,7 +65,9 @@ export function TaskDetailActions({ task, onOpenRevisionTab }: TaskDetailActions
   const navigate = useNavigate();
   const { can, role } = usePermission();
   const userId = useAppSelector((state) => state.auth.user?.id);
-  const canEvaluate = can('EVALUATE_TASK') && canEvaluateTaskLayer(role, task);
+  const hasEvaluatePermission = can('EVALUATE_TASK');
+  const canEvaluate = hasEvaluatePermission && canEvaluateTaskLayer(role, task);
+  const evaluateUnavailableReason = resolveEvaluateUnavailableReason(role, task);
   const canEdit = canEditTaskMeta(task, role, userId);
   const canOpenEdit =
     canOpenTaskMetaEdit(task, role, userId) || canOpenCreativePipelineEdit(task, role, userId);
@@ -354,6 +356,15 @@ export function TaskDetailActions({ task, onOpenRevisionTab }: TaskDetailActions
           {canEvaluate
             ? renderLockedAction('Evaluate', <StarOutlined />, () => setEvaluateOpen(true))
             : null}
+          {hasEvaluatePermission && !canEvaluate ? (
+            <Tooltip title={evaluateUnavailableReason ?? undefined}>
+              <span className={styles.revisionCtaWrap}>
+                <Button icon={<StarOutlined />} disabled block>
+                  Evaluate
+                </Button>
+              </span>
+            </Tooltip>
+          ) : null}
           {showRevisionCta ? (
             <Tooltip
               title={!revisionAllowed && !revisionsPending ? revisionDisabledReason : undefined}

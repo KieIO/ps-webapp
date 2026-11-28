@@ -14,13 +14,15 @@ Liên quan: [Tạo task](/create-task) · [Trạng thái Task](/tasks/status) ·
 
 ## 1. Assignee
 
-| Tình huống                                                                     | Ai xem                              | Hiển thị                                                                 |
-| ------------------------------------------------------------------------------ | ----------------------------------- | ------------------------------------------------------------------------ |
-| Task **phòng Creative** (mọi stage, kể cả đã giao Staff)                       | **PM**                              | Luôn **`Creative Department`** — plain text, không lộ tên Staff Creative |
-| Task **chia khác phòng** đang `awaiting_ch` / `awaiting_cm` / `returned_to_pm` | Role khác                           | **Tên phòng** (`Creative`)                                               |
-| Task **Project Staff** hoặc Creative đã giao Staff                             | Role khác (CH / CM / Head / Admin…) | **Tên Staff** (link profile)                                             |
+| Tình huống                                                                     | Ai xem                    | Hiển thị                                                                 |
+| ------------------------------------------------------------------------------ | ------------------------- | ------------------------------------------------------------------------ |
+| Task **phòng Creative** (mọi stage, kể cả đã giao Staff)                       | **PM**                    | Luôn **`Creative Department`** — plain text, không lộ tên Staff Creative |
+| Task **phòng Creative** đang `awaiting_ch` / `returned_to_pm`                  | **Creative Head**         | **Tên phòng** (`Creative`)                                               |
+| Task **phòng Creative** đã giao CM (`awaiting_cm` / `split` / …)               | **Creative Head**         | **Tên Creative Manager** — không lộ Staff sau khi CM chia                |
+| Task **chia khác phòng** đang `awaiting_ch` / `awaiting_cm` / `returned_to_pm` | Role khác (không phải CH) | **Tên phòng** (`Creative`)                                               |
+| Task **Project Staff** hoặc Creative đã giao Staff                             | CM / Head / Admin…        | **Tên Staff** (link profile)                                             |
 
-PM theo dõi gói bàn giao theo **phòng**, không theo tên từng Creative Staff trên list / chi tiết.
+PM theo dõi gói bàn giao theo **phòng**. **Creative Head** theo dõi gói giao **CM**, không theo tên từng Staff execution trên list / chi tiết.
 
 ---
 
@@ -58,5 +60,6 @@ Role khác (PM, CH, CM, Head, Admin) vẫn giữ cột **PM Name** (`projectMana
 ## 5. Tóm tắt
 
 1. **PM** + task Creative → Assignee = **`Creative Department`**; Assigned by = **PM project** (kể cả đã giao Staff). Task Project vẫn hiện tên Staff.
-2. Role khác: handoff chờ CH/CM → Assignee **phòng ban** / Assigned by **PM**; đã giao Staff → tên staff / last handoff.
-3. List Employee: cột **Assigned by**, không hiện PM project.
+2. **Creative Head** + task Creative → Assignee = **CM** sau khi CH đã giao CM (không hiện Staff sau chia); chờ nhận → tên phòng.
+3. Role khác: handoff chờ CH/CM → Assignee **phòng ban** / Assigned by **PM**; đã giao Staff → tên staff / last handoff.
+4. List Employee: cột **Assigned by**, không hiện PM project.

@@ -183,3 +183,48 @@ export const canEvaluateTaskLayer = (role: Role | undefined, task: MyTask): bool
   }
   return true;
 };
+
+/**
+ * Short tooltip when Evaluate is shown but disabled (list / detail).
+ * Returns null when the actor may evaluate this task.
+ * Copy stays human readable (no hyphen punctuation).
+ */
+export const resolveEvaluateUnavailableReason = (
+  role: Role | undefined,
+  task: MyTask,
+): string | null => {
+  if (canEvaluateTaskLayer(role, task)) return null;
+
+  if (!role || role === ROLES.EMPLOYEE) {
+    return 'Bạn không được đánh giá task';
+  }
+
+  if (role === ROLES.PM) {
+    if (isSplitChildTask(task)) {
+      return 'Đánh giá trên task cha, không trên task nhỏ';
+    }
+    if (isCreativeDeptTask(task) && !isCreativePastChToCmHandoff(task)) {
+      return 'Chờ Creative Head giao Creative Manager rồi mới đánh giá';
+    }
+  }
+
+  if (role === ROLES.CREATIVE_MANAGER) {
+    if (isSplitParentTask(task)) {
+      return 'Đánh giá Staff trên từng task nhỏ';
+    }
+    if (isCreativeDeptTask(task)) {
+      return 'Chỉ đánh giá trên task nhỏ đã giao Staff';
+    }
+  }
+
+  if (role === ROLES.CREATIVE_HEAD || role === ROLES.HEAD) {
+    if (isSplitChildTask(task)) {
+      return 'Đánh giá trên task cha, không trên task nhỏ';
+    }
+    if (isCreativeDeptTask(task) && !canEvaluateCmHandoffPackage(task)) {
+      return 'Chờ chia task con rồi mới đánh giá gói CM';
+    }
+  }
+
+  return 'Không đánh giá được task này';
+};

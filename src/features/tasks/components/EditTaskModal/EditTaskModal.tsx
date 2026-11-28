@@ -33,7 +33,12 @@ import {
   showsTaskLevelPreview,
   type EditTaskField,
 } from '../../utils/editTaskFields';
-import { isCreativeDeptTask, resolveWholeAssignStaff } from '../../utils/creativePipeline';
+import {
+  filterAssignableExecutorsForDepartmentPool,
+  isCreativeDeptTask,
+  resolveWholeAssignStaff,
+} from '../../utils/creativePipeline';
+import { resolveEditAssignDepartmentPool } from '../../utils/staffAvailability';
 import {
   canEvaluateCmHandoffPackage,
   resolveEvaluationWriteLayerSafe,
@@ -150,12 +155,23 @@ export function EditTaskModal({
       : (task?.level as ClassificationLevel | undefined);
 
   const staffSelectOptions = useMemo(() => {
+    const pool = resolveEditAssignDepartmentPool(task, staffOptions);
+    const filtered = filterAssignableExecutorsForDepartmentPool(
+      staffOptions,
+      pool,
+      effectiveRole,
+      userId,
+    );
     const byKey = new Map<string, (typeof staffOptions)[number]>();
-    for (const staff of [...staffOptions, ...(task?.staff ?? [])]) {
+    for (const staff of filtered) {
+      byKey.set(staffOptionKey(staff), staff);
+    }
+    // Keep current assignee visible even if cross-dept (legacy bad data) so Admin can reassign away.
+    for (const staff of task?.staff ?? []) {
       byKey.set(staffOptionKey(staff), staff);
     }
     return buildCapacityStaffSelectOptions([...byKey.values()], allTasks, capacityByUserId);
-  }, [staffOptions, task?.staff, allTasks, capacityByUserId]);
+  }, [staffOptions, task, allTasks, capacityByUserId, effectiveRole, userId]);
 
   const showLevelPreview = showsTaskLevelPreview(effectiveRole);
   const showEvaluationReadOnly = showsEvaluationReadOnly(effectiveRole, canEvaluate);
@@ -310,35 +326,38 @@ export function EditTaskModal({
           : undefined,
     };
 
-    const saveEvaluation = showEvaluationEditable
-      ? () => {
-          const evalLayer = resolveEvaluationWriteLayerSafe(effectiveRole, task);
-          updateEvaluation(
-            {
-              id: task.id,
-              payload: {
-                completionPercent: hasField(editableFields, 'completion')
-                  ? (values.completionPercent ?? 0)
-                  : (task.completionPercent ?? 0),
-                pmEvaluation: hasField(editableFields, 'evaluation')
-                  ? (values.pmEvaluation ?? '')
-                  : task.pmEvaluation,
-                pmNote: hasField(editableFields, 'pmNote') ? (values.pmNote ?? '') : task.pmNote,
-                ...(evalLayer &&
-                (canEvaluateCmHandoffPackage(task) || evalLayer === 'ch' || evalLayer === 'handoff')
-                  ? { layer: evalLayer }
-                  : {}),
+    const saveEvaluation =
+      showEvaluationEditable && canEvaluate
+        ? () => {
+            const evalLayer = resolveEvaluationWriteLayerSafe(effectiveRole, task);
+            updateEvaluation(
+              {
+                id: task.id,
+                payload: {
+                  completionPercent: hasField(editableFields, 'completion')
+                    ? (values.completionPercent ?? 0)
+                    : (task.completionPercent ?? 0),
+                  pmEvaluation: hasField(editableFields, 'evaluation')
+                    ? (values.pmEvaluation ?? '')
+                    : task.pmEvaluation,
+                  pmNote: hasField(editableFields, 'pmNote') ? (values.pmNote ?? '') : task.pmNote,
+                  ...(evalLayer &&
+                  (canEvaluateCmHandoffPackage(task) ||
+                    evalLayer === 'ch' ||
+                    evalLayer === 'handoff')
+                    ? { layer: evalLayer }
+                    : {}),
+                },
               },
-            },
-            {
-              onSuccess: () => {
-                form.resetFields();
-                onClose();
+              {
+                onSuccess: () => {
+                  form.resetFields();
+                  onClose();
+                },
               },
-            },
-          );
-        }
-      : null;
+            );
+          }
+        : null;
 
     updateTask(
       { id: task.id, payload },

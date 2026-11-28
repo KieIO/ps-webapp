@@ -60,3 +60,15 @@ API **PM-54 / PM-55**, unit allowlist, e2e **PM-54** — xem `ps-webapp/docs/pro
 2. PM sửa: **end date**, **planned slides**, **status**, **milestones**, **note**.
 3. Project **Hoàn thành / Hủy**: **Head không** edit nữa; **PM** (và Admin) vẫn edit được. Khi PM **đổi status** → bắt buộc nhập **lý do thay đổi**.
 4. Head / Admin sửa full trên project đang mở (gồm Evaluation criteria → Level).
+
+---
+
+## 5. Evaluate project (Head / Admin)
+
+Trên `/projects`, nút **Evaluate** mở modal đánh giá chất lượng project (Head / Admin):
+
+| Field              | Head | Admin | Ghi chú                                      |
+| ------------------ | :--: | :---: | -------------------------------------------- |
+| **% Hoàn thành**   |  ✗   |   ✓   | Override thủ công; Head Save không gửi field |
+| **Đánh giá** (1–5) |  ✓   |   ✓   | Điểm chất lượng                              |
+| **Ghi chú**        |  ✓   |   ✓   |                                              |

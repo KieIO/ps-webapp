@@ -15,7 +15,11 @@ import {
   availabilityFromSnapshot,
   type AssignCapacitySnapshot,
 } from './assignCapacity';
-import { ASSIGN_OVERLOAD_CAPACITY_PERCENT, staffMatchesDepartment } from './staffAvailability';
+import {
+  ASSIGN_OVERLOAD_CAPACITY_PERCENT,
+  type AssignDepartmentPool,
+  staffMatchesDepartment,
+} from './staffAvailability';
 import { staffOptionKey } from './staff';
 
 export const PIPELINE_STAGE_LABELS: Record<CreativePipelineStage, string> = {
@@ -86,6 +90,21 @@ export const canProcessCmQueue = (role: Role | undefined): boolean =>
 
 export const defaultCreativeQueueView = (role: Role | undefined): CreativeQueueView =>
   role === ROLES.CREATIVE_MANAGER ? 'cm' : 'ch';
+
+export const CREATIVE_QUEUE_VIEW_PARAM = 'view';
+export const CREATIVE_QUEUE_FRAME_PARAM = 'frame';
+
+export const parseCreativeQueueView = (
+  value: string | null | undefined,
+  role: Role | undefined,
+): CreativeQueueView => {
+  if (value === 'cm' || value === 'ch') return value;
+  return defaultCreativeQueueView(role);
+};
+
+export const parseCreativeCmQueueFrame = (
+  value: string | null | undefined,
+): CreativeCmQueueFrame => (value === 'execution' ? 'execution' : 'intake');
 
 export const isCreativeHandoffPayload = (payload: CreateMyTaskRequest): boolean =>
   payload.workflowKind === 'creative' || payload.assignDirection === 'creative_department';
@@ -633,12 +652,13 @@ export const filterCreativeManagers = (staffOptions: TaskAssignee[]): TaskAssign
     (staff) => staffMatchesDepartment(staff, 'creative') && isCreativeManagerAssignee(staff),
   );
 
+/** Execution Staff for Creative assign — Employee only (not Admin/Head/PM/CM/CH). */
+export const isCreativeStaffAssignee = (staff: TaskAssignee): boolean =>
+  staff.role === ROLES.EMPLOYEE || staff.userId === `dev-${ROLES.EMPLOYEE}`;
+
 export const filterCreativeStaff = (staffOptions: TaskAssignee[]): TaskAssignee[] =>
   staffOptions.filter(
-    (staff) =>
-      staffMatchesDepartment(staff, 'creative') &&
-      !isCreativeManagerAssignee(staff) &&
-      !isCreativeHeadAssignee(staff),
+    (staff) => staffMatchesDepartment(staff, 'creative') && isCreativeStaffAssignee(staff),
   );
 
 /**
@@ -668,6 +688,32 @@ export const filterCreativeAssignableExecutors = (
     return [...extras, ...staff];
   }
   return staff;
+};
+
+/** Project-department executors for PM/Admin assign on Project tasks. */
+export const filterProjectAssignableExecutors = (staffOptions: TaskAssignee[]): TaskAssignee[] =>
+  staffOptions.filter(
+    (staff) =>
+      staffMatchesDepartment(staff, 'project') &&
+      !isCreativeManagerAssignee(staff) &&
+      !isCreativeHeadAssignee(staff),
+  );
+
+/**
+ * Assign picker pool by department (Assigned-by / task pool).
+ * Creative keeps CM self-assign + Admin→CM extras; Project is same-dept staff only.
+ */
+export const filterAssignableExecutorsForDepartmentPool = (
+  staffOptions: TaskAssignee[],
+  pool: AssignDepartmentPool | undefined,
+  actorRole: Role | undefined,
+  actorUserId: string | undefined,
+): TaskAssignee[] => {
+  if (pool === 'project') return filterProjectAssignableExecutors(staffOptions);
+  if (pool === 'creative') {
+    return filterCreativeAssignableExecutors(staffOptions, actorRole, actorUserId);
+  }
+  return staffOptions;
 };
 
 /** Routing / container stages — not execution load (mirrors BE capacity filter). */

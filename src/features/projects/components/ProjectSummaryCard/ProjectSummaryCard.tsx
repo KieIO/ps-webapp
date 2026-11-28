@@ -18,7 +18,6 @@ import { ProjectStatusBadge } from '../ProjectStatusBadge/ProjectStatusBadge';
 import { useProjectTasks } from '../../hooks/useProjectTasks';
 import {
   PROJECT_DETAIL_STAT_LABELS,
-  PROJECT_DETAIL_TOTAL_QUANTITY_HINT,
   PROJECT_DETAIL_TYPE_QUANTITY_HINT,
   STATUS_VARIANT,
 } from '../../constants';
@@ -64,7 +63,6 @@ export function ProjectSummaryCard({
   );
   const formatQty = (value: number) =>
     new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 }).format(value);
-  const totalQuantityLabel = formatQty(stats.totalQuantity);
 
   return (
     <section className={styles.card}>
@@ -204,14 +202,6 @@ export function ProjectSummaryCard({
           <dd className={styles.statValue}>
             <Tooltip title="Tổng số task của project trên trang này">
               <span>{stats.taskCount}</span>
-            </Tooltip>
-          </dd>
-        </div>
-        <div className={styles.stat}>
-          <dt className={styles.statLabel}>{PROJECT_DETAIL_STAT_LABELS.totalQuantity}</dt>
-          <dd className={styles.statValue}>
-            <Tooltip title={PROJECT_DETAIL_TOTAL_QUANTITY_HINT}>
-              <span>{totalQuantityLabel}</span>
             </Tooltip>
           </dd>
         </div>

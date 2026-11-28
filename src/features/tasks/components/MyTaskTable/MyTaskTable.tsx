@@ -42,6 +42,7 @@ import {
   hasHandoffEvaluation,
   isCreativePastChToCmHandoff,
   canEvaluateCmHandoffPackage,
+  resolveEvaluateUnavailableReason,
 } from '../../utils/taskEvaluation';
 import { formatEvaluationBadgeLabel, hasCmEvaluation } from '../../utils/evaluationRemainder';
 import {
@@ -347,9 +348,14 @@ export function MyTaskTable({
           const editTooltip = lockedByActiveRevision
             ? PARENT_ACTIONS_LOCKED_BY_ACTIVE_REVISION
             : 'Edit';
-          const evaluateTooltip = lockedByActiveRevision
+          const canEvaluateRow = canEvaluateTaskLayer(role, record);
+          const evaluateBlockedReason = lockedByActiveRevision
             ? PARENT_ACTIONS_LOCKED_BY_ACTIVE_REVISION
-            : 'Evaluate';
+            : resolveEvaluateUnavailableReason(role, record);
+          const evaluateEnabled = canEvaluateRow && !lockedByActiveRevision;
+          const evaluateTooltip = evaluateEnabled
+            ? 'Evaluate'
+            : (evaluateBlockedReason ?? 'Evaluate');
 
           return (
             <div className={styles.actions}>
@@ -389,15 +395,15 @@ export function MyTaskTable({
                   />
                 </Tooltip>
               ) : null}
-              {canEvaluate && onEvaluate && canEvaluateTaskLayer(role, record) ? (
+              {canEvaluate && onEvaluate ? (
                 <Tooltip title={evaluateTooltip}>
                   <Button
                     type="text"
                     icon={<StarOutlined />}
                     aria-label={`Evaluate ${record.taskName}`}
-                    disabled={lockedByActiveRevision}
+                    disabled={!evaluateEnabled}
                     onClick={() => {
-                      if (!lockedByActiveRevision) onEvaluate(record);
+                      if (evaluateEnabled) onEvaluate(record);
                     }}
                   />
                 </Tooltip>

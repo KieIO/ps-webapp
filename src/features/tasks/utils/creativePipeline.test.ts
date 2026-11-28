@@ -19,7 +19,9 @@ import {
   countsTowardQuantityAggregates,
   filterCreativeManagers,
   filterCreativeQueue,
+  filterAssignableExecutorsForDepartmentPool,
   filterCreativeStaff,
+  filterProjectAssignableExecutors,
   getAssigneeWorkload,
   isCreativeLevelLockedByStaffConfirm,
   needsChBrief,
@@ -33,10 +35,28 @@ import {
   isSplitChildQuantityLocked,
   pickPrimaryEditableSplitChild,
   resolveWholeAssignStaff,
+  parseCreativeCmQueueFrame,
+  parseCreativeQueueView,
   resolveCreativeDetailPipelineAction,
   resolveCreativeQueueStatusDisplay,
   shouldUseCreativePipelineEditDrawer,
 } from './creativePipeline';
+
+describe('creative queue URL tab params', () => {
+  it('parses CM frame from query (default intake)', () => {
+    expect(parseCreativeCmQueueFrame(null)).toBe('intake');
+    expect(parseCreativeCmQueueFrame('intake')).toBe('intake');
+    expect(parseCreativeCmQueueFrame('execution')).toBe('execution');
+    expect(parseCreativeCmQueueFrame('other')).toBe('intake');
+  });
+
+  it('parses queue view with role default', () => {
+    expect(parseCreativeQueueView(null, ROLES.CREATIVE_MANAGER)).toBe('cm');
+    expect(parseCreativeQueueView(null, ROLES.CREATIVE_HEAD)).toBe('ch');
+    expect(parseCreativeQueueView('cm', ROLES.ADMIN)).toBe('cm');
+    expect(parseCreativeQueueView('ch', ROLES.ADMIN)).toBe('ch');
+  });
+});
 
 const assignee = (overrides: Partial<TaskAssignee>): TaskAssignee => ({
   code: 'PO.001',
@@ -397,11 +417,31 @@ describe('creativePipeline helpers', () => {
     const options = [
       assignee({ userId: 'cm', role: ROLES.CREATIVE_MANAGER, department: 'creative_hcm' }),
       assignee({ userId: 'ch', role: ROLES.CREATIVE_HEAD, department: 'creative_hcm' }),
+      assignee({ userId: 'admin', role: ROLES.ADMIN, department: 'creative_hcm' }),
       assignee({ userId: 'staff', role: ROLES.EMPLOYEE, department: 'creative_hcm' }),
       assignee({ userId: 'proj', role: ROLES.EMPLOYEE, department: 'project' }),
     ];
     expect(filterCreativeManagers(options).map((item) => item.userId)).toEqual(['cm']);
     expect(filterCreativeStaff(options).map((item) => item.userId)).toEqual(['staff']);
+    expect(filterProjectAssignableExecutors(options).map((item) => item.userId)).toEqual(['proj']);
+    expect(
+      filterAssignableExecutorsForDepartmentPool(options, 'creative', ROLES.ADMIN, 'admin').map(
+        (item) => item.userId,
+      ),
+    ).toEqual(['cm', 'staff']);
+    expect(
+      filterAssignableExecutorsForDepartmentPool(
+        options,
+        'creative',
+        ROLES.CREATIVE_MANAGER,
+        'cm',
+      ).map((item) => item.userId),
+    ).toEqual(['cm', 'staff']);
+    expect(
+      filterAssignableExecutorsForDepartmentPool(options, 'project', ROLES.ADMIN, 'admin').map(
+        (item) => item.userId,
+      ),
+    ).toEqual(['proj']);
   });
 
   it('shows Chưa giao Staff for unassigned split children', () => {

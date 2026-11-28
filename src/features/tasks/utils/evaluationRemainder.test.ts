@@ -8,6 +8,7 @@ import {
   formatEvaluationBadgeLabel,
   formatEvaluationQuantitySummary,
   formatFinishedQuantitySummary,
+  formatSplitChildQuantityLabel,
   hasCmEvaluation,
   nextSplitChildTaskCode,
 } from './evaluationRemainder';
@@ -184,6 +185,36 @@ describe('formatFinishedQuantitySummary', () => {
         }),
       ),
     ).toBeNull();
+  });
+});
+
+describe('formatSplitChildQuantityLabel', () => {
+  it('shows achieved/assigned before remainder spawn when finished partial', () => {
+    expect(
+      formatSplitChildQuantityLabel(baseChild({ quantity: 7, completionPercent: (5 / 7) * 100 })),
+    ).toBe('5/7');
+  });
+
+  it('keeps achieved/original after remainder spawn', () => {
+    expect(
+      formatSplitChildQuantityLabel(
+        baseChild({
+          quantity: 5,
+          originalAssignedQuantity: 7,
+          evaluationRemainderTaskId: 'rem-1',
+          completionPercent: (5 / 7) * 100,
+        }),
+      ),
+    ).toBe('5/7');
+  });
+
+  it('falls back to plain quantity when full or unevaluated', () => {
+    expect(formatSplitChildQuantityLabel(baseChild({ quantity: 7 }))).toBe('7');
+    expect(
+      formatSplitChildQuantityLabel(
+        baseChild({ quantity: 7, staffConfirmation: 'finished', completionPercent: 100 }),
+      ),
+    ).toBe('7');
   });
 });
 

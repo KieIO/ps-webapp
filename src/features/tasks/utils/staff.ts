@@ -3,12 +3,36 @@ import type { TaskAssignee } from '../schemas/task.schema';
 
 export const staffOptionKey = (staff: TaskAssignee): string => staff.userId ?? staff.code;
 
+/** Unique staff rows by userId / code / name — guards duplicate assignee display. */
+export const dedupeTaskStaff = (staff: TaskAssignee[] | null | undefined): TaskAssignee[] => {
+  if (!staff?.length) return [];
+  const out: TaskAssignee[] = [];
+  const seen = new Set<string>();
+  for (const member of staff) {
+    const userId = member.userId?.trim();
+    const code = member.code?.trim();
+    const name = member.name?.trim();
+    const key = userId
+      ? `u:${userId}`
+      : code
+        ? `c:${code.toLowerCase()}`
+        : name
+          ? `n:${name.toLowerCase()}`
+          : '';
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    out.push(member);
+  }
+  return out;
+};
+
 export const formatTaskStaffNames = (
   staff: TaskAssignee[] | null | undefined,
   emptyLabel = UNASSIGNED_STAFF_LABEL,
 ): string => {
-  if (!staff?.length) return emptyLabel;
-  return staff.map((member) => member.name).join(', ');
+  const unique = dedupeTaskStaff(staff);
+  if (!unique.length) return emptyLabel;
+  return unique.map((member) => member.name).join(', ');
 };
 
 /** Resolves a single staff select value into a 0–1 length assignee array for the API. */

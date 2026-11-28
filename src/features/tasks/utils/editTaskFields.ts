@@ -65,11 +65,15 @@ export const getEditTaskFieldsForRole = (role: Role, canEvaluate: boolean): Set<
     const field = COLUMN_TO_EDIT_FIELD[column];
     if (!field) continue;
 
+    // PM / Admin / Head: evaluation only via Evaluate action — never inline here
+    // (including when canEvaluate is false; otherwise Save would PATCH eval and 422).
     if (
       (field === 'completion' || field === 'evaluation' || field === 'pmNote') &&
-      canEvaluate &&
       EVALUATION_VIA_EVALUATE_ACTION.includes(role)
     ) {
+      continue;
+    }
+    if ((field === 'completion' || field === 'evaluation' || field === 'pmNote') && !canEvaluate) {
       continue;
     }
 

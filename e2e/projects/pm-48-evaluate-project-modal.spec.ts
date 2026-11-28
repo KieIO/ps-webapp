@@ -20,6 +20,8 @@ test.describe('PM-48 Evaluate project modal', () => {
     const modal = page.getByRole('dialog');
     await expect(modal.getByText('Evaluate project')).toBeVisible();
     await expect(modal.getByText(projectName)).toBeVisible();
+    // Head scores quality only — no manual % hoàn thành.
+    await expect(modal.getByText('% Hoàn thành')).toHaveCount(0);
 
     await modal
       .locator('.ant-form-item')

@@ -46,7 +46,7 @@ import {
   canReassignCreativeStaff,
   canSelectAssignee,
   displayCapacityPercent,
-  filterCreativeAssignableExecutors,
+  filterAssignableExecutorsForDepartmentPool,
   filterCreativeManagers,
   getAssigneeWorkload,
   isCreativeLevelLockedByStaffConfirm,
@@ -69,6 +69,7 @@ import {
   canEditCreativeScheduleMeta,
   CREATIVE_DEADLINE_META_EDIT_HINT,
 } from '../../utils/creativeVisibility';
+import { resolveEditAssignDepartmentPool } from '../../utils/staffAvailability';
 import { getTaskDeadline } from '../../utils/taskDetail';
 import {
   isTaskMetaEditLockedByStatus,
@@ -253,10 +254,9 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
   );
   const quantityLockedOnAwaiting =
     (stage === 'awaiting_cm' || stage === 'awaiting_ch') && !canEditAwaitingParentQuantity;
+  // Add siblings only from the parent drawer — child edit stays focused on this part.
   const canAddSplitChild = Boolean(
-    canEdit &&
-      (role === ROLES.ADMIN || role === ROLES.CREATIVE_MANAGER) &&
-      (splitParent || splitChild),
+    canEdit && (role === ROLES.ADMIN || role === ROLES.CREATIVE_MANAGER) && splitParent,
   );
   /** Existing child SL shares write gate with the drawer (Employee never reaches canEdit). */
   const canEditChildQty = canEdit;
@@ -366,7 +366,8 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
   ]);
 
   const staffSelectOptions = useMemo(() => {
-    const base = filterCreativeAssignableExecutors(staffOptions, role, userId);
+    const pool = resolveEditAssignDepartmentPool(task, staffOptions) ?? 'creative';
+    const base = filterAssignableExecutorsForDepartmentPool(staffOptions, pool, role, userId);
     const currentStaff = task
       ? (resolveWholeAssignStaff(task)[0] ?? task.staff[0] ?? undefined)
       : undefined;
@@ -767,6 +768,9 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
     );
   };
 
+  const openChildQtyLocked = Boolean(splitChild && task && isSplitChildQuantityLocked(task));
+  const openChildQtyDirty = Boolean(splitChild && task && dirtyExistingChildIds.has(task.id));
+
   return (
     <Drawer
       title={canEdit ? 'Sửa / Đổi giao task Creative' : 'Xem task Creative'}
@@ -782,7 +786,12 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
             {canEdit ? 'Hủy' : 'Đóng'}
           </Button>
           {canEdit ? (
-            <Button type="primary" loading={isPending} onClick={() => void handleSubmit()}>
+            <Button
+              type="primary"
+              loading={isPending}
+              disabled={!allocationWithinParent}
+              onClick={() => void handleSubmit()}
+            >
               Lưu thay đổi
             </Button>
           ) : null}
@@ -815,9 +824,11 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
             </p>
             <div className={styles.factsRow}>
               <div className={styles.fact}>
-                <span className={styles.factLabel}>SL tổng</span>
+                <span className={styles.factLabel}>
+                  {splitChild ? 'SL phần' : splitParent ? 'SL tổng' : 'SL'}
+                </span>
                 <span className={styles.factValue}>
-                  {splitParent || splitChild
+                  {splitParent
                     ? (parentTotalFromForm ?? headerQuantity ?? '—')
                     : headerQuantity != null
                       ? headerQuantity
@@ -850,12 +861,78 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
             onValuesChange={handleFormValuesChange}
           >
             <div className={styles.formSection}>
-              {splitParent || splitChild ? (
+              {splitChild ? (
                 <div className={styles.allocationBlock}>
                   <div className={styles.allocationHeader}>
-                    <span className={styles.allocationChip}>
-                      {splitParent ? SPLIT_PARENT_BADGE_LABEL : SPLIT_CHILD_BADGE_LABEL}
-                    </span>
+                    <span className={styles.allocationChip}>{SPLIT_CHILD_BADGE_LABEL}</span>
+                    {parentTotalFromForm != null ? (
+                      <span
+                        className={`${styles.allocationSum} ${
+                          allocationWithinParent ? '' : styles.allocationSumWarn
+                        }`}
+                      >
+                        {allocatedFromForm} / {parentTotalFromForm} SL cha
+                        {allocationWithinParent ? '' : ' · vượt'}
+                      </span>
+                    ) : null}
+                  </div>
+                  <p className={styles.allocationHint}>
+                    Chỉ sửa SL / Staff của phần này. Quản lý toàn bộ task nhỏ trên{' '}
+                    {task.parentTaskId ? (
+                      <Link to={buildMyTaskDetailPath(task.parentTaskId, { from: task.id })}>
+                        task cha
+                      </Link>
+                    ) : (
+                      'task cha'
+                    )}
+                    .
+                  </p>
+                  {!allocationWithinParent ? (
+                    <Alert
+                      type="warning"
+                      showIcon
+                      className={styles.banner}
+                      message="Tổng SL các phần lớn hơn SL task cha"
+                    />
+                  ) : null}
+                  <Form.Item
+                    name={['childQuantities', task.id]}
+                    label="SL phần này"
+                    rules={
+                      openChildQtyLocked
+                        ? undefined
+                        : [{ required: true, message: 'Nhập SL' }, nonNegativeWholeQuantityRule]
+                    }
+                    extra={
+                      openChildQtyLocked ? 'Task nhỏ đã finish / huỷ — không đổi SL.' : undefined
+                    }
+                  >
+                    <InputNumber
+                      min={openChildQtyLocked ? undefined : 0}
+                      precision={openChildQtyLocked ? undefined : 0}
+                      step={1}
+                      style={{ width: '100%' }}
+                      disabled={!canEditChildQty || openChildQtyLocked || isPending}
+                      aria-label={`SL ${task.taskCode}`}
+                    />
+                  </Form.Item>
+                  {openChildQtyDirty && canEditChildQty ? (
+                    <Form.Item
+                      name={['childChangeReasons', task.id]}
+                      rules={[{ required: true, message: 'Nhập lý do đổi SL' }]}
+                    >
+                      <Input
+                        placeholder="Lý do đổi SL (bắt buộc)"
+                        disabled={isPending}
+                        aria-label={`Lý do đổi SL ${task.taskCode}`}
+                      />
+                    </Form.Item>
+                  ) : null}
+                </div>
+              ) : splitParent ? (
+                <div className={styles.allocationBlock}>
+                  <div className={styles.allocationHeader}>
+                    <span className={styles.allocationChip}>{SPLIT_PARENT_BADGE_LABEL}</span>
                     <span
                       className={`${styles.allocationSum} ${
                         allocationWithinParent ? '' : styles.allocationSumWarn
@@ -867,9 +944,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                   </div>
                   <p className={styles.allocationHint}>
                     {canEditSplitTotal
-                      ? splitChild
-                        ? 'Đang sửa một task nhỏ trong cùng task cha. Tổng các phần (không gồm QA) không được lớn hơn SL task cha.'
-                        : 'Chỉnh SL tổng hoặc từng phần. Tổng các phần scope (không gồm QA) không được lớn hơn SL task cha. Phần finished/huỷ bị khoá.'
+                      ? 'Chỉnh SL tổng hoặc từng phần. Tổng các phần scope (không gồm QA) không được lớn hơn SL task cha. Phần finished/huỷ bị khoá.'
                       : canEditChildQty
                         ? 'SL tổng do người tạo task hoặc Admin sửa. Mọi role (trừ Nhân viên) được sửa SL từng phần còn mở; tổng scope không gồm QA.'
                         : 'SL tổng do người tạo task hoặc Admin sửa. Chỉ xem số lượng từng phần.'}
@@ -934,7 +1009,6 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                                 </div>
                                 <p className={styles.allocationSub}>
                                   {child.taskCode}
-                                  {child.id === task.id ? ' · đang mở' : ''}
                                   {child.staff[0]?.name ? ` · ${child.staff[0].name}` : ''}
                                 </p>
                               </div>

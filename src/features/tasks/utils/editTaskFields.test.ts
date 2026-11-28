@@ -1,5 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { requiresStaffOnGenericEdit } from './editTaskFields';
+import { ROLES } from '@/config/permissions';
+import { getEditTaskFieldsForRole, requiresStaffOnGenericEdit } from './editTaskFields';
+
+describe('getEditTaskFieldsForRole', () => {
+  it('never puts evaluation fields in Edit modal for PM (even when cannot evaluate yet)', () => {
+    const whenBlocked = getEditTaskFieldsForRole(ROLES.PM, false);
+    const whenAllowed = getEditTaskFieldsForRole(ROLES.PM, true);
+    expect(whenBlocked.has('completion')).toBe(false);
+    expect(whenBlocked.has('evaluation')).toBe(false);
+    expect(whenBlocked.has('pmNote')).toBe(false);
+    expect(whenAllowed.has('completion')).toBe(false);
+    expect(whenAllowed.has('quantity')).toBe(true);
+  });
+});
 
 describe('requiresStaffOnGenericEdit', () => {
   it('requires staff for normal project tasks', () => {

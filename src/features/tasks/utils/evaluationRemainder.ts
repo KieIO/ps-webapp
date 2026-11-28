@@ -139,6 +139,34 @@ export const formatFinishedQuantitySummary = (task: MyTask): string | null => {
   return `Hoàn thành ${completed}/${total} (còn ${remaining})`;
 };
 
+/**
+ * Compact SL for split-child rows (parent «Task nhỏ» table).
+ * Partial finish / evaluate → `5/7` before remainder spawn; after spawn keeps `5/7` via originalAssigned.
+ * Full acceptance or no partial signal → plain quantity.
+ */
+export const formatSplitChildQuantityLabel = (task: MyTask): string => {
+  const current = Math.round(task.quantity ?? 0);
+  const original =
+    task.originalAssignedQuantity != null ? Math.round(task.originalAssignedQuantity) : null;
+
+  if (original != null && original > 0 && current < original) {
+    return `${current}/${original}`;
+  }
+
+  const assigned = original != null && original > 0 ? original : current;
+  if (assigned > 0 && task.staffConfirmation === 'finished' && task.completionPercent != null) {
+    const achieved = Math.min(
+      assigned,
+      Math.max(0, deriveCompletedQuantityFromPercent(task.completionPercent, assigned)),
+    );
+    if (achieved < assigned) {
+      return `${achieved}/${assigned}`;
+    }
+  }
+
+  return String(current);
+};
+
 /** Next `-S{n}` code under a split parent (max existing index + 1). */
 export const nextSplitChildTaskCode = (parentTaskCode: string, siblings: MyTask[]): string => {
   const escaped = parentTaskCode.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

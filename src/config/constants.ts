@@ -115,6 +115,18 @@ export const buildMyTaskDetailPath = (
   const query = params.toString();
   return query ? `/tasks/detail/${id}?${query}` : `/tasks/detail/${id}`;
 };
+
+/** Creative queue — persist CM frame / CH↔CM view so browser back restores the tab. */
+export const buildCreativeReviewPath = (options?: {
+  view?: 'ch' | 'cm';
+  frame?: 'intake' | 'execution';
+}) => {
+  const params = new URLSearchParams();
+  if (options?.view === 'ch' || options?.view === 'cm') params.set('view', options.view);
+  if (options?.frame === 'execution') params.set('frame', 'execution');
+  const query = params.toString();
+  return query ? `${ROUTES.CREATIVE_REVIEW}?${query}` : ROUTES.CREATIVE_REVIEW;
+};
 export const buildTaskEditPath = (id: string) => `/tasks/${id}/edit`;
 export const buildUserDetailPath = (id: string) => `/users/${id}`;
 export const buildEmployeePerformancePath = (userId: string) =>

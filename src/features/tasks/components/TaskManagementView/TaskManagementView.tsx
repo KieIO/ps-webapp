@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Button } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
+import { ROLES } from '@/config/permissions';
 import { PageHeader } from '@/shared/ui/PageHeader/PageHeader';
+import { useAppSelector } from '@/shared/hooks/useAppSelector';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { CreateTaskDrawer } from '../CreateTaskDrawer/CreateTaskDrawer';
 import { CreateTaskModal } from '../CreateTaskModal/CreateTaskModal';
@@ -17,8 +19,10 @@ interface TaskManagementViewProps {
 export function TaskManagementView({ title, subtitle, taskCategory }: TaskManagementViewProps) {
   const [createOpen, setCreateOpen] = useState(false);
   const { can } = usePermission();
-  const canCreate = can('CREATE_TASK');
+  const role = useAppSelector((state) => state.auth.user?.role);
   const isProjectList = taskCategory === 'project';
+  // Temporary: hide create on /tasks/project for Admin (PM still creates).
+  const canCreate = can('CREATE_TASK') && !(isProjectList && role === ROLES.ADMIN);
 
   return (
     <div>

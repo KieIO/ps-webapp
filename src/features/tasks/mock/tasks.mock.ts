@@ -30,7 +30,7 @@ import { buildFallbackTaskHistory, getTaskDeadline } from '../utils/taskDetail';
 import { normalizeTaskDateEnd, normalizeTaskDateStart } from '../utils/taskDates';
 import { isTaskActiveOnWorkDate } from '../utils/taskWorkDate';
 import { computeTaskLevel } from '../utils/taskLevel';
-import { isStaffAssignable } from '../utils/staffAvailability';
+import { isStaffAssignable, normalizeTaskDepartment } from '../utils/staffAvailability';
 import { resolveStaffFromUserId } from '../utils/staff';
 import {
   applyCreativeDeclineRollback,
@@ -98,6 +98,35 @@ import {
   setMockTasksStore,
 } from './tasks.data';
 import { mockDelay } from '@/shared/mock/mockDelay';
+
+/** Mirrors BE requireStaffMatchTaskDepartment — Creative/Project pools must not cross. */
+const assertStaffMatchesTaskDepartment = (
+  taskDepartment: string | undefined,
+  staff: TaskAssignee[],
+): void => {
+  const pool = normalizeTaskDepartment(taskDepartment);
+  if (!pool || staff.length === 0) return;
+
+  const catalog: TaskAssignee[] = [
+    ...MOCK_ASSIGNABLE_STAFF,
+    ...getMockUsersStore().map((user) => ({
+      code: user.id,
+      name: user.name,
+      userId: user.id,
+      department: user.department,
+      role: user.role,
+    })),
+  ];
+
+  for (const member of staff) {
+    const known = catalog.find((entry) => entry.userId && entry.userId === member.userId);
+    const dept = member.department ?? known?.department;
+    if (!dept) continue;
+    if (normalizeTaskDepartment(dept) !== pool) {
+      throw new Error('chỉ giao cho nhân viên cùng phòng với task');
+    }
+  }
+};
 
 const shouldPromoteProjectFromConfirmation = (confirmation: MyTask['staffConfirmation']): boolean =>
   confirmation === 'confirmed' || confirmation === 'finished';
@@ -816,6 +845,8 @@ export const mockUpdateMyTask = async (
     }
   }
 
+  assertStaffMatchesTaskDepartment(current.department, payload.staff);
+
   const level = computeTaskLevel(
     payload.designThinking,
     payload.technical,
@@ -920,6 +951,8 @@ export const mockAssignMyTask = async (
   if (index === -1) {
     throw new Error('Task not found');
   }
+
+  assertStaffMatchesTaskDepartment(tasks[index].department, payload.staff);
 
   const updated: MyTask = {
     ...tasks[index],

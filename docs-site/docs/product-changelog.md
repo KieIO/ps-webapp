@@ -10,7 +10,21 @@ Trang này ghi lại các thay đổi sản phẩm đã đưa vào hệ thống.
 
 ---
 
+## 2026-11-26
+
+**Edit task — hết 422 giả khi PM sửa Quantity:** Modal **Edit task** của PM/Admin/Head không còn gửi PATCH đánh giá kèm lúc Save meta (Quantity…). Trước đó, khi PM chưa được Evaluate (vd. Creative `returned_to_pm` / chờ CH→CM), Save vẫn gọi evaluation → toast **Task updated successfully** + lỗi **422**.
+
+**Project Tasks — Evaluate disabled + tooltip:** Role có quyền Evaluate vẫn thấy icon ★ khi chưa chấm được; icon **disabled** kèm tooltip ngắn giải thích (vd. PM chờ CH giao CM; CH chờ chia task con; CM chấm trên task nhỏ).
+
 ## 2026-11-25
+
+**Tracker — modal Thêm / Sửa Sales:** Title chỉ còn **Thêm Sales** / **Sửa Sales** (bỏ dấu — + tên project trên title); tên project hiện riêng dưới title. Bỏ dòng gợi ý «Tên người Sales phụ trách project (text tự do)». Chi tiết: [Thông tin Sale, PM, CM](/tracker/team#2-thêm--sửa--xóa-sales).
+
+**Project Tasks — Creative Head thấy CM, không thấy Staff execution:** Trên `/tasks/project`, role **Creative Head** vẫn chỉ list task phòng **Creative** (`creative` / `creative_*`). Cột **Staff Name** / Assignee: chờ nhận (`awaiting_ch`) → tên phòng; sau khi CH giao CM (`awaiting_cm` / `split`…) → **tên Creative Manager** — không còn lộ tên Staff sau khi CM chia (tránh nhầm với task phòng khác). Chi tiết: [Assignee & Assigned by](/tasks/assignee-display) · [Task trên project / Tracker](/project-task-views).
+
+**Projects — bỏ Tổng số lượng trên chi tiết project:** Trang project detail không còn block **Tổng số lượng** trên summary và dòng **Tổng số lượng** cuối bảng task (mọi role). Vẫn giữ Tasks, qty theo loại (Slides / DA / …) và % Hoàn thành.
+
+**Projects — Evaluate project (Head):** Modal **Evaluate project** với role **Department Head** không còn ô **% Hoàn thành** — chỉ **Đánh giá** + **Ghi chú**; Save không ghi đè %. **Admin** vẫn thấy và chỉnh được %. Chi tiết: [PM chỉnh sửa project](/projects/pm-edit#5-evaluate-project-head--admin).
 
 **Creative — gỡ read-path giao nguyên (sau wipe prod):** Badge/filter **Giao nguyên**, dual-eval trên parent `assigned_staff`, và `isCreativeWholeAssigned` đã gỡ. **CH** chỉ đánh giá **gói CM** trên task cha đã chia; **CM** chỉ đánh giá Staff trên task nhỏ. Admin Evaluate trên split parent không còn lớp Staff.
 

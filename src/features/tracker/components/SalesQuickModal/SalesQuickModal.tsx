@@ -63,11 +63,7 @@ export function SalesQuickModal({
 
   return (
     <Modal
-      title={
-        hasExisting
-          ? `Sửa Sales — ${target?.projectName ?? ''}`
-          : `Thêm Sales — ${target?.projectName ?? ''}`
-      }
+      title={hasExisting ? 'Sửa Sales' : 'Thêm Sales'}
       open={Boolean(target)}
       onCancel={handleClose}
       onOk={() => form.submit()}
@@ -97,12 +93,9 @@ export function SalesQuickModal({
         </div>
       )}
     >
+      {target?.projectName ? <p className={styles.projectName}>{target.projectName}</p> : null}
       <Form form={form} layout="vertical" onFinish={handleFinish} requiredMark={false}>
-        <Form.Item
-          name="salesName"
-          label="Sales name"
-          extra="Tên người Sales phụ trách project (text tự do)."
-        >
+        <Form.Item name="salesName" label="Sales name">
           <Input
             placeholder="VD: Lan Nguyen"
             maxLength={255}

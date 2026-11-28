@@ -184,6 +184,8 @@ export function CreativeManagerAssignDrawer({
       }, 0),
     [watchedSubtasks],
   );
+  const parentQuantity = task?.quantity ?? 0;
+  const allocationWithinParent = splitLockedTotal <= parentQuantity;
 
   const staffSelectOptions = useMemo(
     () =>
@@ -382,7 +384,7 @@ export function CreativeManagerAssignDrawer({
             <Button
               type="primary"
               loading={isPending}
-              disabled={busy || childLeaveConflicts.size > 0}
+              disabled={busy || childLeaveConflicts.size > 0 || !allocationWithinParent}
               onClick={() => void handleSubmit()}
             >
               Giao tất cả task nhỏ
@@ -482,6 +484,14 @@ export function CreativeManagerAssignDrawer({
                       {`SL task cha: ${task.quantity}. Tổng các phần không được lớn hơn SL này. Có thể chưa gán Staff.`}
                     </span>
                   </div>
+                  {!allocationWithinParent ? (
+                    <Alert
+                      type="warning"
+                      showIcon
+                      className={styles.banner}
+                      message={`Tổng SL các phần (${splitLockedTotal}) không được lớn hơn SL task cha (${parentQuantity})`}
+                    />
+                  ) : null}
                   <Form.List name="subtasks">
                     {(fields, { add, remove }) => (
                       <>

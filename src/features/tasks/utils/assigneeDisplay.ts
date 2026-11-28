@@ -48,6 +48,8 @@ export const isCrossDepartmentAssigneeHandoff = (task: AssigneeTaskFields): bool
 /**
  * Assignee display:
  * - **PM** + task phòng Creative → luôn `Creative Department` (không hiện tên Staff)
+ * - **Creative Head** + Creative: chờ nhận → tên phòng; đã giao CM → tên CM
+ *   (không lộ Staff execution sau khi CM chia)
  * - Cross-dept handoff (role khác, chưa giao Staff) → tên phòng ban ngắn (`Creative`)
  * - Task Project / đã giao Staff (role khác) → null (UI hiện tên staff)
  */
@@ -58,6 +60,16 @@ export const resolveAssigneePlainLabel = (
   // Chỉ task Creative — Project Staff vẫn hiện tên người.
   if (role === ROLES.PM && isCreativeDeptTask(task)) {
     return PM_CREATIVE_ASSIGNEE_LABEL;
+  }
+  // CH theo dõi gói giao CM, không theo tên Staff sau khi CM chia.
+  if (role === ROLES.CREATIVE_HEAD && isCreativeDeptTask(task)) {
+    const stage = resolveEffectivePipelineStage(task as MyTask);
+    if (stage === 'awaiting_ch' || stage === 'returned_to_pm') {
+      return creativeDepartmentLabel(task);
+    }
+    const cmName = task.creativeManager?.name?.trim();
+    if (cmName) return cmName;
+    return creativeDepartmentLabel(task);
   }
   if (!isCrossDepartmentAssigneeHandoff(task)) return null;
   return creativeDepartmentLabel(task);

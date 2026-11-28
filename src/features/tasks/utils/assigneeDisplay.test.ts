@@ -48,7 +48,7 @@ describe('isCrossDepartmentAssigneeHandoff', () => {
 });
 
 describe('resolveAssigneePlainLabel', () => {
-  it('returns Creative for cross-dept handoff (any viewer)', () => {
+  it('CH sees department while awaiting_ch; CM name after CH→CM (not Staff)', () => {
     expect(
       resolveAssigneePlainLabel(ROLES.CREATIVE_HEAD, {
         department: 'creative',
@@ -57,6 +57,27 @@ describe('resolveAssigneePlainLabel', () => {
         staff: [],
       }),
     ).toBe('Creative');
+    expect(
+      resolveAssigneePlainLabel(ROLES.CREATIVE_HEAD, {
+        department: 'creative',
+        assignDirection: 'creative_department',
+        pipelineStage: 'awaiting_cm',
+        staff: [{ code: 'CM', name: 'Dev CM', userId: 'u-cm', role: ROLES.CREATIVE_MANAGER }],
+        creativeManager: { code: 'CM', name: 'Dev CM', userId: 'u-cm' },
+      }),
+    ).toBe('Dev CM');
+    expect(
+      resolveAssigneePlainLabel(ROLES.CREATIVE_HEAD, {
+        department: 'creative',
+        assignDirection: 'creative_department',
+        pipelineStage: 'split',
+        staff: [
+          { code: 'S1', name: 'Nguyen Van An', userId: 'u-s1' },
+          { code: 'S2', name: 'Hoang Yen', userId: 'u-s2' },
+        ],
+        creativeManager: { code: 'CM', name: 'Dev CM', userId: 'u-cm' },
+      }),
+    ).toBe('Dev CM');
   });
 
   it('PM always sees Creative Department for creative-dept tasks, even after Staff assign', () => {

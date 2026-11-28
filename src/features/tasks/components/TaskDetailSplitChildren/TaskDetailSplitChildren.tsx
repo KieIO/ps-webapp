@@ -9,7 +9,7 @@ import type { MyTask } from '../../schemas/task.schema';
 import { isSplitParentTask, SPLIT_CHILD_BADGE_LABEL } from '../../utils/creativePipeline';
 import { canViewCreativeDeadline } from '../../utils/creativeVisibility';
 import { formatTaskDateTime } from '../../utils/taskDates';
-import { formatTaskQuantity } from '../../utils/taskDetail';
+import { formatSplitChildQuantityLabel } from '../../utils/evaluationRemainder';
 import { TaskConfirmationBadge } from '../TaskConfirmationBadge/TaskConfirmationBadge';
 import { TaskStaffNameCell } from '../TaskStaffNameCell/TaskStaffNameCell';
 import styles from './TaskDetailSplitChildren.module.scss';
@@ -81,9 +81,9 @@ export function TaskDetailSplitChildren({ task }: TaskDetailSplitChildrenProps) 
             {
               title: 'SL',
               key: 'quantity',
-              width: 72,
+              width: 88,
               align: 'right',
-              render: (_: unknown, row: MyTask) => formatTaskQuantity(row),
+              render: (_: unknown, row: MyTask) => formatSplitChildQuantityLabel(row),
             },
             {
               title: 'Staff',

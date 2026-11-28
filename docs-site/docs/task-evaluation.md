@@ -28,6 +28,8 @@ Thứ tự handoff: **PM → Creative Head → CM → Staff**.
 
 **Quyền trên chi tiết task / project:** mọi role liên quan **xem** được điểm đã chấm trên tab Evaluation. Nút **Evaluate** theo lớp: CM → Staff; Creative Head / Head → gói CM; PM → Creative Head (sau CH đã giao CM). PM **không** chấm gói CM / Staff.
 
+**List Project Tasks:** role có quyền Evaluate vẫn thấy icon ★ khi chưa đủ điều kiện; icon **disabled** + tooltip ngắn (vd. chờ CH giao CM / chờ chia task con / chấm trên task nhỏ).
+
 Code: `EVALUATION_LAYER_TITLES` trong `taskEvaluation.ts` (tab chi tiết + modal Evaluate + tooltip list).
 
 ### Badge trên list (Project Tasks)

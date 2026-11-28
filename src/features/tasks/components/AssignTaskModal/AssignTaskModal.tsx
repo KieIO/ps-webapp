@@ -7,8 +7,11 @@ import { useAssignMyTask } from '../../hooks/useAssignMyTask';
 import { useMyTaskList } from '../../hooks/useMyTaskList';
 import { formatTaskStaffNames, resolveStaffFromUserId, staffOptionKey } from '../../utils/staff';
 import { buildCapacityStaffSelectOptions } from '../../utils/staffAssignSelect';
+import { filterAssignableExecutorsForDepartmentPool } from '../../utils/creativePipeline';
+import { resolveEditAssignDepartmentPool } from '../../utils/staffAvailability';
 import { getTaskDeadline } from '../../utils/taskDetail';
 import type { MyTask } from '../../schemas/task.schema';
+import { useAppSelector } from '@/shared/hooks/useAppSelector';
 import { AssigneeOptionLabel } from '../creativePipeline/AssigneeOptionLabel';
 import styles from '../EditTaskModal/EditTaskModal.module.scss';
 
@@ -30,6 +33,8 @@ export function AssignTaskModal({ open, task, onClose }: AssignTaskModalProps) {
   const { data: taskList } = useMyTaskList({ taskCategory: 'project' }, { enabled: open });
   const allTasks = useMemo(() => taskList?.items ?? [], [taskList?.items]);
   const isProjectTask = task?.taskCategory === 'project';
+  const role = useAppSelector((state) => state.auth.user?.role);
+  const userId = useAppSelector((state) => state.auth.user?.id);
   const { capacityByUserId, periodNote } = useAssignPickerCapacity(
     task,
     open,
@@ -37,12 +42,17 @@ export function AssignTaskModal({ open, task, onClose }: AssignTaskModalProps) {
   );
 
   const staffSelectOptions = useMemo(() => {
+    const pool = resolveEditAssignDepartmentPool(task, staffOptions);
+    const filtered = filterAssignableExecutorsForDepartmentPool(staffOptions, pool, role, userId);
     const byKey = new Map<string, (typeof staffOptions)[number]>();
-    for (const staff of [...staffOptions, ...(task?.staff ?? [])]) {
+    for (const staff of filtered) {
+      byKey.set(staffOptionKey(staff), staff);
+    }
+    for (const staff of task?.staff ?? []) {
       byKey.set(staffOptionKey(staff), staff);
     }
     return buildCapacityStaffSelectOptions([...byKey.values()], allTasks, capacityByUserId);
-  }, [staffOptions, task?.staff, allTasks, capacityByUserId]);
+  }, [staffOptions, task, allTasks, capacityByUserId, role, userId]);
 
   useEffect(() => {
     if (task && open) {

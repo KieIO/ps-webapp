@@ -6,6 +6,7 @@ import {
   canEvaluateTaskLayer,
   hasChEvaluation,
   isCreativePastChToCmHandoff,
+  resolveEvaluateUnavailableReason,
   resolveEvaluationWriteLayer,
   resolveEvaluationWriteLayerSafe,
 } from './taskEvaluation';
@@ -62,6 +63,40 @@ describe('canEvaluateTaskLayer', () => {
     expect(canEvaluateTaskLayer(ROLES.ADMIN, child)).toBe(true);
     expect(canEvaluateTaskLayer(ROLES.ADMIN, parent)).toBe(true);
     expect(canEvaluateTaskLayer(ROLES.EMPLOYEE, parent)).toBe(false);
+  });
+});
+
+describe('resolveEvaluateUnavailableReason', () => {
+  const awaitingCh = task({ id: 'awaiting-ch', pipelineStage: 'awaiting_ch' });
+  const awaitingCm = task({ id: 'awaiting-cm', pipelineStage: 'awaiting_cm' });
+  const splitParent = task({ id: 'split-parent', pipelineStage: 'split' });
+  const child = task({
+    id: 'child',
+    parentTaskId: 'split-parent',
+    taskKind: 'split',
+    pipelineStage: 'assigned_staff',
+  });
+
+  it('returns null when the role may evaluate', () => {
+    expect(resolveEvaluateUnavailableReason(ROLES.PM, awaitingCm)).toBeNull();
+    expect(resolveEvaluateUnavailableReason(ROLES.CREATIVE_HEAD, splitParent)).toBeNull();
+    expect(resolveEvaluateUnavailableReason(ROLES.CREATIVE_MANAGER, child)).toBeNull();
+    expect(resolveEvaluateUnavailableReason(ROLES.ADMIN, awaitingCh)).toBeNull();
+  });
+
+  it('explains PM waiting for CH to assign CM', () => {
+    expect(resolveEvaluateUnavailableReason(ROLES.PM, awaitingCh)).toBe(
+      'Chờ Creative Head giao Creative Manager rồi mới đánh giá',
+    );
+  });
+
+  it('explains CH waiting for split and CM scoring children', () => {
+    expect(resolveEvaluateUnavailableReason(ROLES.CREATIVE_HEAD, awaitingCm)).toBe(
+      'Chờ chia task con rồi mới đánh giá gói CM',
+    );
+    expect(resolveEvaluateUnavailableReason(ROLES.CREATIVE_MANAGER, splitParent)).toBe(
+      'Đánh giá Staff trên từng task nhỏ',
+    );
   });
 });
 
