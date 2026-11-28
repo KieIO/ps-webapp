@@ -48,7 +48,7 @@ export const isCapacityAssignable = (
 };
 
 export const normalizeTaskDepartment = (
-  value: string | undefined,
+  value: string | null | undefined,
 ): 'project' | 'creative' | undefined => {
   if (!value) return undefined;
   if (value === 'project') return 'project';

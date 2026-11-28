@@ -101,7 +101,7 @@ import { mockDelay } from '@/shared/mock/mockDelay';
 
 /** Mirrors BE requireStaffMatchTaskDepartment — Creative/Project pools must not cross. */
 const assertStaffMatchesTaskDepartment = (
-  taskDepartment: string | undefined,
+  taskDepartment: string | null | undefined,
   staff: TaskAssignee[],
 ): void => {
   const pool = normalizeTaskDepartment(taskDepartment);
