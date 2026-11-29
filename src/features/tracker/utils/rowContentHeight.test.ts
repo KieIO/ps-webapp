@@ -35,6 +35,17 @@ describe('estimateTrackerLeftRowHeight', () => {
       estimateTrackerLeftRowHeight(baseProject()),
     );
   });
+
+  it('does not grow for many CM names (avatar chips, not text lines)', () => {
+    expect(
+      estimateTrackerLeftRowHeight(
+        baseProject({
+          pm: 'Very Long Project Manager Name That Would Wrap',
+          cm: ['Alpha Creative', 'Beta Creative', 'Gamma Creative', 'Delta Creative'],
+        }),
+      ),
+    ).toBe(TRACKER_ROW_HEIGHT);
+  });
 });
 
 describe('mergeProjectRowLayout', () => {
