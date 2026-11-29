@@ -28,7 +28,8 @@
   flex-direction: column;
   min-height: 0;
   gap: 24px;
-  overflow: auto;
+  /* Keep assigned table in viewport — sections scroll internally. */
+  overflow: hidden;
 }
 
 .countBadge {
@@ -48,9 +49,11 @@
 
 /* —— Cần xử lý list card —— */
 .needsCard {
-  flex-shrink: 0;
+  flex: 0 1 auto;
   display: flex;
   flex-direction: column;
+  /* Figma-ish short panel (~3 rows); scroll for the rest. */
+  max-height: min(280px, 36vh);
   background: #fff;
   border: 1px solid rgba(2, 2, 2, 0.07);
   border-radius: 24px;
@@ -61,7 +64,8 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 24px 24px 8px;
+  flex-shrink: 0;
+  padding: 20px 24px 8px;
 }
 
 .needsTitle {
@@ -76,10 +80,13 @@
 .needsList {
   list-style: none;
   margin: 0;
-  padding: 12px 24px 16px;
+  padding: 4px 24px 16px;
   display: flex;
   flex-direction: column;
   gap: 2px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .needsItem {
@@ -223,17 +230,19 @@
 
 /* —— Đã giao section —— */
 .assignedSection {
-  flex: 1;
+  flex: 1 1 0%;
   display: flex;
   flex-direction: column;
-  min-height: 0;
+  min-height: 220px;
   gap: 12px;
+  overflow: hidden;
 }
 
 .assignedHeader {
   display: flex;
   align-items: center;
   gap: 4px;
+  flex-shrink: 0;
 }
 
 .assignedTitle {
@@ -317,7 +326,12 @@ $sticky-hover-bg: #f7f7f7;
   }
 
   :global(.ant-table) {
-    flex: 0 1 auto;
+    flex: 1 1 0%;
+    min-height: 0;
+  }
+
+  :global(.ant-table-container) {
+    flex: 1 1 0%;
     min-height: 0;
   }
 }
