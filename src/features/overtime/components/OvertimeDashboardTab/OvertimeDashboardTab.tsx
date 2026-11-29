@@ -1,17 +1,35 @@
 import { Alert, Button, DatePicker, Empty, Skeleton, Table, Tooltip } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
+import { CalendarOutlined, DownOutlined, DownloadOutlined } from '@ant-design/icons';
 import dayjs, { type Dayjs } from 'dayjs';
 import { CircleHelp } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip as RechartsTooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
 import { DATE_FORMAT } from '@/config/constants';
 import { CardWrapper } from '@/shared/ui/CardWrapper/CardWrapper';
+import { RoleInitialsAvatar } from '@/shared/ui/RoleInitialsAvatar/RoleInitialsAvatar';
 import { OT_STATUS_LABELS } from '../../constants';
-import { useOvertimeDashboard } from '../../hooks/useOvertime';
+import { useOvertimeDashboard, useOvertimeList } from '../../hooks/useOvertime';
 import type {
   OvertimeDashboardAlert,
   OvertimeDashboardPerson,
   OvertimeDashboardProject,
 } from '../../schemas/overtime.schema';
+import {
+  aggregateHoursByReason,
+  aggregateTopPeople,
+  aggregateWeeklyHours,
+  formatHours,
+  formatWeeklyChartSubtitle,
+} from '../../utils/dashboardInsights';
 import styles from './OvertimeDashboardTab.module.scss';
 
 const thresholdAlertsHelp = (
@@ -36,6 +54,7 @@ const thresholdAlertsHelp = (
     </p>
   </div>
 );
+
 function exportByPersonCsv(year: number, month: number, rows: OvertimeDashboardPerson[]) {
   const header = ['Assignee', 'Estimated hours', 'Actual hours', 'Request count'];
   const lines = rows.map((row) =>
@@ -57,11 +76,47 @@ function exportByPersonCsv(year: number, month: number, rows: OvertimeDashboardP
   URL.revokeObjectURL(url);
 }
 
+const hourTick = (value: number) => `${value}h`;
+
+/** Temporarily hidden on Thống kê; flip to true to restore the alerts card. */
+const SHOW_THRESHOLD_ALERTS = false;
+
 export function OvertimeDashboardTab() {
   const [selectedMonth, setSelectedMonth] = useState<Dayjs>(() => dayjs().startOf('month'));
   const year = selectedMonth.year();
   const month = selectedMonth.month() + 1;
   const { data, isLoading, isError, refetch } = useOvertimeDashboard(year, month);
+
+  const monthRange = useMemo(() => {
+    const start = selectedMonth.startOf('month');
+    const end = selectedMonth.endOf('month');
+    return {
+      fromDate: start.format('YYYY-MM-DD'),
+      toDate: end.format('YYYY-MM-DD'),
+    };
+  }, [selectedMonth]);
+
+  const listQuery = useOvertimeList(monthRange, true);
+  const monthRecords = listQuery.data ?? [];
+
+  const weeklyBuckets = useMemo(
+    () => aggregateWeeklyHours(monthRecords, year, month),
+    [monthRecords, year, month],
+  );
+
+  const weeklyTotals = useMemo(() => {
+    return weeklyBuckets.reduce(
+      (acc, bucket) => ({
+        approved: acc.approved + bucket.approvedHours,
+        pending: acc.pending + bucket.pendingHours,
+      }),
+      { approved: 0, pending: 0 },
+    );
+  }, [weeklyBuckets]);
+
+  const reasonBreakdown = useMemo(() => aggregateHoursByReason(monthRecords), [monthRecords]);
+
+  const topPeople = useMemo(() => aggregateTopPeople(monthRecords, 8), [monthRecords]);
 
   const personColumns: ColumnsType<OvertimeDashboardPerson> = useMemo(
     () => [
@@ -152,6 +207,16 @@ export function OvertimeDashboardTab() {
   const totalActual = data?.byPerson.reduce((sum, row) => sum + row.actualHours, 0) ?? 0;
   const totalRequests = data?.byPerson.reduce((sum, row) => sum + row.requestCount, 0) ?? 0;
 
+  const chartSubtitle = formatWeeklyChartSubtitle(
+    year,
+    month,
+    weeklyTotals.approved,
+    weeklyTotals.pending,
+  );
+
+  // Wait for both dashboard aggregates and month list (insights charts).
+  const showPageSkeleton = isLoading || listQuery.isLoading;
+
   return (
     <div className={styles.root}>
       <div className={styles.toolbar}>
@@ -160,17 +225,22 @@ export function OvertimeDashboardTab() {
           allowClear={false}
           value={selectedMonth}
           format="[Tháng] M/YYYY"
+          prefix={<CalendarOutlined className={styles.monthIcon} aria-hidden />}
+          suffixIcon={<DownOutlined className={styles.monthChevron} />}
           onChange={(value) => {
             if (value) setSelectedMonth(value.startOf('month'));
           }}
+          className={styles.monthPicker}
         />
         <Button
+          icon={<DownloadOutlined />}
           disabled={!data?.byPerson.length}
+          className={styles.exportButton}
           onClick={() => {
             if (data) exportByPersonCsv(year, month, data.byPerson);
           }}
         >
-          Xuất CSV (theo người)
+          Xuất Excel (theo người)
         </Button>
       </div>
 
@@ -187,7 +257,7 @@ export function OvertimeDashboardTab() {
         />
       ) : null}
 
-      {isLoading ? (
+      {showPageSkeleton ? (
         <Skeleton active paragraph={{ rows: 8 }} />
       ) : data ? (
         <>
@@ -203,6 +273,127 @@ export function OvertimeDashboardTab() {
             </CardWrapper>
             <CardWrapper title="Ngưỡng cảnh báo">
               <p className={styles.metricValue}>{data.threshold}h/tuần</p>
+            </CardWrapper>
+          </div>
+
+          <CardWrapper
+            title="Giờ OT theo tuần"
+            subtitle={chartSubtitle}
+            className={styles.figmaCard}
+          >
+            {weeklyBuckets.every((b) => b.approvedHours === 0 && b.pendingHours === 0) ? (
+              <p className={styles.emptyHint}>Chưa có OT trong tháng này.</p>
+            ) : (
+              <div className={styles.chart} aria-label="Biểu đồ giờ OT theo tuần">
+                <ResponsiveContainer width="100%" height={220}>
+                  <BarChart
+                    data={weeklyBuckets}
+                    margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
+                    barGap={4}
+                  >
+                    <CartesianGrid stroke="rgba(2, 2, 2, 0.07)" vertical={false} />
+                    <XAxis
+                      dataKey="label"
+                      axisLine={false}
+                      tickLine={false}
+                      tick={{ fill: 'rgba(0,0,0,0.49)', fontSize: 11 }}
+                    />
+                    <YAxis
+                      width={36}
+                      axisLine={false}
+                      tickLine={false}
+                      tickFormatter={hourTick}
+                      tick={{ fill: 'rgba(0,0,0,0.49)', fontSize: 11 }}
+                      allowDecimals={false}
+                    />
+                    <RechartsTooltip
+                      formatter={(value, name) => [
+                        `${formatHours(Number(value))}h`,
+                        name === 'approvedHours' ? 'Đã duyệt' : 'Chờ duyệt',
+                      ]}
+                    />
+                    <Bar
+                      dataKey="approvedHours"
+                      name="approvedHours"
+                      stackId="ot"
+                      fill="#121212"
+                      maxBarSize={24}
+                    />
+                    <Bar
+                      dataKey="pendingHours"
+                      name="pendingHours"
+                      stackId="ot"
+                      fill="#ff5d47"
+                      radius={[4, 4, 0, 0]}
+                      maxBarSize={24}
+                    />
+                  </BarChart>
+                </ResponsiveContainer>
+                <div className={styles.legend}>
+                  <span className={styles.legendItem}>
+                    <span className={`${styles.legendSwatch} ${styles.legendApproved}`} />
+                    Đã duyệt
+                  </span>
+                  <span className={styles.legendItem}>
+                    <span className={`${styles.legendSwatch} ${styles.legendPending}`} />
+                    Chờ duyệt
+                  </span>
+                </div>
+              </div>
+            )}
+          </CardWrapper>
+
+          <div className={styles.insightsGrid}>
+            <CardWrapper
+              title="Theo lý do"
+              subtitle={`${formatHours(reasonBreakdown.totalHours)}h trong tháng ${month}`}
+              className={styles.figmaCard}
+            >
+              {reasonBreakdown.rows.length === 0 ? (
+                <p className={styles.emptyHint}>Chưa có dữ liệu lý do OT.</p>
+              ) : (
+                <div className={styles.reasonList}>
+                  {reasonBreakdown.rows.map((row) => (
+                    <div key={row.key} className={styles.reasonRow}>
+                      <div className={styles.reasonHead}>
+                        <p className={styles.reasonLabel}>{row.label}</p>
+                        <p className={styles.reasonMeta}>
+                          {formatHours(row.hours)}h · {row.percent}%
+                        </p>
+                      </div>
+                      <div className={styles.reasonTrack} aria-hidden>
+                        <div
+                          className={styles.reasonFill}
+                          style={{ width: `${Math.max(row.percent, row.hours > 0 ? 4 : 0)}%` }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardWrapper>
+
+            <CardWrapper title="Nhiều giờ OT nhất" className={styles.figmaCard}>
+              {topPeople.length === 0 ? (
+                <p className={styles.emptyHint}>Chưa có dữ liệu nhân sự.</p>
+              ) : (
+                <ul className={styles.topList}>
+                  {topPeople.map((row) => (
+                    <li key={row.userId} className={styles.topItem}>
+                      <RoleInitialsAvatar
+                        name={row.name === '—' ? '?' : row.name}
+                        role="member"
+                        size={40}
+                      />
+                      <div className={styles.topText}>
+                        <p className={styles.topName}>{row.name}</p>
+                        <p className={styles.topMeta}>{row.requestCount} yêu cầu</p>
+                      </div>
+                      <p className={styles.topHours}>{formatHours(row.hours)}h</p>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </CardWrapper>
           </div>
 
@@ -230,29 +421,31 @@ export function OvertimeDashboardTab() {
             </CardWrapper>
           </div>
 
-          <CardWrapper
-            title="Cảnh báo vượt ngưỡng"
-            actions={
-              <Tooltip title={thresholdAlertsHelp} placement="topLeft" mouseEnterDelay={0.15}>
-                <button
-                  type="button"
-                  className={styles.helpButton}
-                  aria-label="Giải thích cảnh báo vượt ngưỡng"
-                >
-                  <CircleHelp size={16} aria-hidden />
-                </button>
-              </Tooltip>
-            }
-          >
-            <Table
-              rowKey={(row) => `${row.assignee.userId}-${row.weekStart}`}
-              columns={alertColumns}
-              dataSource={data.alerts}
-              pagination={false}
-              size="small"
-              locale={{ emptyText: <Empty description="Không có cảnh báo" /> }}
-            />
-          </CardWrapper>
+          {SHOW_THRESHOLD_ALERTS ? (
+            <CardWrapper
+              title="Cảnh báo vượt ngưỡng"
+              actions={
+                <Tooltip title={thresholdAlertsHelp} placement="topLeft" mouseEnterDelay={0.15}>
+                  <button
+                    type="button"
+                    className={styles.helpButton}
+                    aria-label="Giải thích cảnh báo vượt ngưỡng"
+                  >
+                    <CircleHelp size={16} aria-hidden />
+                  </button>
+                </Tooltip>
+              }
+            >
+              <Table
+                rowKey={(row) => `${row.assignee.userId}-${row.weekStart}`}
+                columns={alertColumns}
+                dataSource={data.alerts}
+                pagination={false}
+                size="small"
+                locale={{ emptyText: <Empty description="Không có cảnh báo" /> }}
+              />
+            </CardWrapper>
+          ) : null}
         </>
       ) : null}
     </div>

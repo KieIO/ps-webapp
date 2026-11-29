@@ -112,13 +112,24 @@ export const overtimeEditDisabledReason = ({
 
 export const OT_FILTER_LABELS = {
   search: 'Tìm kiếm',
-  searchPlaceholder: 'Lý do, dự án, người...',
+  searchPlaceholder: 'Tìm người OT, dự án…',
   status: 'Trạng thái',
-  statusPlaceholder: 'Tất cả trạng thái',
+  statusPlaceholder: 'Trạng thái',
   project: 'Dự án',
-  projectPlaceholder: 'Tất cả dự án',
+  projectPlaceholder: 'Dự án',
   assignee: 'Người OT',
-  assigneePlaceholder: 'Tất cả nhân sự',
-  dateRange: 'Khoảng ngày OT',
+  assigneePlaceholder: 'Người OT',
+  dateRange: 'Khoảng ngày',
   export: 'Xuất Excel',
 } as const;
+
+/** Vietnamese weekday labels for OT date cells (Figma). */
+export const OT_WEEKDAY_LABELS = [
+  'Chủ Nhật',
+  'Thứ Hai',
+  'Thứ Ba',
+  'Thứ Tư',
+  'Thứ Năm',
+  'Thứ Sáu',
+  'Thứ Bảy',
+] as const;

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Alert, Button, Tabs, message } from 'antd';
+import { PlusOutlined } from '@ant-design/icons';
 import { useSearchParams } from 'react-router-dom';
 import { PageHeader } from '@/shared/ui/PageHeader/PageHeader';
 import { usePermission } from '@/shared/hooks/usePermission';
@@ -115,6 +116,8 @@ export default function OvertimePage() {
     }
   };
 
+  const requestCount = listQuery.data?.length ?? 0;
+
   const requestsTab = (
     <div className={styles.requests}>
       <OvertimeFilters
@@ -155,20 +158,38 @@ export default function OvertimePage() {
     <div className={styles.root}>
       <PageHeader
         title="Overtime"
-        subtitle="Quản lý OT request, duyệt và theo dõi kết quả"
+        subtitle="Đăng ký, duyệt và theo dõi giờ làm thêm của đội"
         actions={
           canRequest ? (
-            <Button type="primary" onClick={() => setCreateOpen(true)}>
-              Tạo OT Request
+            <Button
+              type="primary"
+              icon={<PlusOutlined />}
+              className={styles.createButton}
+              onClick={() => setCreateOpen(true)}
+            >
+              Tạo yêu cầu OT
             </Button>
           ) : null
         }
       />
 
       <Tabs
+        className={styles.tabs}
+        destroyOnHidden
         items={[
-          { key: 'requests', label: 'Requests', children: requestsTab },
-          { key: 'dashboard', label: 'Dashboard', children: <OvertimeDashboardTab /> },
+          {
+            key: 'requests',
+            label: (
+              <span className={styles.tabLabel}>
+                Yêu cầu
+                {!listQuery.isLoading ? (
+                  <span className={styles.tabCount}>{requestCount}</span>
+                ) : null}
+              </span>
+            ),
+            children: requestsTab,
+          },
+          { key: 'dashboard', label: 'Thống kê', children: <OvertimeDashboardTab /> },
         ]}
       />
 

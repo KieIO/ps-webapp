@@ -1,5 +1,11 @@
 import { Button, DatePicker, Input, Select } from 'antd';
-import { DownloadOutlined } from '@ant-design/icons';
+import {
+  CalendarOutlined,
+  DownOutlined,
+  DownloadOutlined,
+  FilterOutlined,
+  SearchOutlined,
+} from '@ant-design/icons';
 import dayjs, { type Dayjs } from 'dayjs';
 import { FilterSection } from '@/shared/ui/FilterSection/FilterSection';
 import { DATE_FORMAT } from '@/config/constants';
@@ -23,6 +29,8 @@ interface OvertimeFiltersProps {
   projectOptionsLoading?: boolean;
 }
 
+const selectSuffix = <DownOutlined className={styles.chevron} />;
+
 export function OvertimeFilters({
   filters,
   onChange,
@@ -39,16 +47,23 @@ export function OvertimeFilters({
 
   return (
     <div className={styles.wrapper}>
-      <FilterSection onReset={onReset} className={styles.filterSection}>
+      <FilterSection
+        onReset={onReset}
+        resetLabel="Bộ lọc"
+        resetIcon={<FilterOutlined />}
+        className={styles.filterSection}
+        resetClassName={styles.filterButton}
+      >
         <div className={styles.field}>
           <label className={styles.label} htmlFor="ot-search">
             {OT_FILTER_LABELS.search}
           </label>
-          <Input.Search
+          <Input
             id="ot-search"
-            placeholder={OT_FILTER_LABELS.searchPlaceholder}
             allowClear
             value={filters.search ?? ''}
+            placeholder={OT_FILTER_LABELS.searchPlaceholder}
+            prefix={<SearchOutlined className={styles.searchIcon} aria-hidden />}
             onChange={(event) => onChange({ ...filters, search: event.target.value || undefined })}
             className={styles.search}
           />
@@ -65,7 +80,9 @@ export function OvertimeFilters({
             value={filters.status}
             onChange={(value) => onChange({ ...filters, status: value })}
             options={[...OT_STATUS_OPTIONS]}
+            suffixIcon={selectSuffix}
             className={styles.select}
+            popupMatchSelectWidth={false}
           />
         </div>
 
@@ -77,6 +94,9 @@ export function OvertimeFilters({
             id="ot-date-range"
             format={DATE_FORMAT}
             value={rangeValue}
+            placeholder={['Khoảng ngày', '']}
+            prefix={<CalendarOutlined className={styles.rangeIcon} aria-hidden />}
+            suffixIcon={<DownOutlined className={styles.chevron} />}
             onChange={(dates) => {
               const fromDate = dates?.[0]?.format('YYYY-MM-DD');
               const toDate = dates?.[1]?.format('YYYY-MM-DD');
@@ -88,7 +108,7 @@ export function OvertimeFilters({
                 projectId: undefined,
               });
             }}
-            className={styles.range}
+            className={`${styles.range}${rangeValue ? '' : ` ${styles.rangeEmpty}`}`}
           />
         </div>
 
@@ -102,14 +122,14 @@ export function OvertimeFilters({
               hasDateRange ? 'Dự án có OT trong khoảng ngày' : OT_FILTER_LABELS.projectPlaceholder
             }
             allowClear
-            showSearch
-            optionFilterProp="label"
             value={filters.projectId}
             onChange={(value) => onChange({ ...filters, projectId: value })}
             options={projectOptions}
             loading={projectOptionsLoading}
             notFoundContent={hasDateRange ? 'Không có dự án OT trong khoảng ngày' : undefined}
+            suffixIcon={selectSuffix}
             className={styles.select}
+            popupMatchSelectWidth={false}
           />
         </div>
 
@@ -121,12 +141,12 @@ export function OvertimeFilters({
             id="ot-assignee"
             placeholder={OT_FILTER_LABELS.assigneePlaceholder}
             allowClear
-            showSearch
-            optionFilterProp="label"
             value={filters.assigneeId}
             onChange={(value) => onChange({ ...filters, assigneeId: value })}
             options={assigneeOptions}
+            suffixIcon={selectSuffix}
             className={styles.select}
+            popupMatchSelectWidth={false}
           />
         </div>
       </FilterSection>

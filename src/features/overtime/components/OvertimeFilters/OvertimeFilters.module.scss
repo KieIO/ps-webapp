@@ -1,41 +1,128 @@
+@use '@/styles/variables' as *;
+@use '@/styles/controlChrome' as control;
+
+/* Figma 07 · Overtime control bar */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+}
+
+.label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.searchIcon,
+.chevron {
+  color: $control-icon;
+  font-size: 14px;
+}
+
+.search {
+  width: 300px;
+  @include control.ant-search-input;
+}
+
+.select {
+  min-width: 132px;
+  width: auto;
+  color: $control-label;
+  @include control.ant-select;
+
+  &:global(.ant-select) {
+    border-radius: $radius-pill !important;
+  }
+
+  :global(.ant-select-content),
+  :global(.ant-select-placeholder) {
+    font-weight: 600 !important;
+  }
+}
+
+.range {
+  min-width: 168px;
+  width: auto;
+  @include control.ant-picker;
+
+  &:global(.ant-picker) {
+    border-radius: $radius-pill !important;
+    box-shadow: 0 1px 0.5px rgba(0, 0, 0, 0.04) !important;
+  }
+
+  :global(.ant-picker-input > input) {
+    font-weight: 600;
+  }
+
+  :global(.ant-picker-input > input::placeholder) {
+    color: $control-label;
+    font-weight: 600;
+    opacity: 1;
+  }
+
+  :global(.ant-picker-suffix),
+  :global(.ant-picker-separator),
+  :global(.ant-picker-range-separator) {
+    color: $control-icon;
+  }
+}
+
+/* Empty chip: calendar + “Khoảng ngày” + chevron (hide second field). */
+.rangeEmpty {
+  min-width: 0;
+
+  :global(.ant-picker-range-separator),
+  :global(.ant-picker-input-end),
+  :global(.ant-picker-active-bar) {
+    display: none !important;
+  }
+
+  :global(.ant-picker-input-start) {
+    flex: 0 0 auto;
+    width: auto;
+  }
+
+  :global(.ant-picker-input-start > input) {
+    width: 7.5em;
+  }
+}
+
+.rangeIcon {
+  color: $control-icon;
+  font-size: 14px;
+}
+
+.filterButton {
+  @include control.button;
+  border-radius: $radius-pill !important;
+  font-weight: 600 !important;
+}
+
 .wrapper {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
 }
 
 .filterSection {
   flex: 1;
   margin-bottom: 0;
+  min-width: 0;
 }
 
 .export {
   flex-shrink: 0;
-}
-
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 160px;
-}
-
-.label {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--color-text-muted);
-}
-
-.search {
-  width: 240px;
-}
-
-.select {
-  width: 180px;
-}
-
-.range {
-  width: 260px;
+  @include control.button;
+  border-radius: $radius-pill !important;
+  font-weight: 600 !important;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04) !important;
 }
