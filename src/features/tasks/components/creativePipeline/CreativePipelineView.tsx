@@ -564,11 +564,8 @@ export function CreativePipelineView() {
                 <Table
                   className={styles.table}
                   rowKey="id"
-                  size="middle"
                   pagination={{
-                    // Table size="middle" would otherwise force mini pagination;
-                    // keep default size to match Task/Projects.
-                    size: 'default',
+                    // Omit Table size="middle" — it maps to medium and forces mini pagination.
                     current: assignedCurrentPage,
                     pageSize: assignedPageSize,
                     total: assignedQueue.length,
