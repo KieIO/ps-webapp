@@ -2,13 +2,11 @@ import { useMemo } from 'react';
 import {
   DeleteOutlined,
   EditOutlined,
-  MoreOutlined,
   StarOutlined,
   SyncOutlined,
   UserAddOutlined,
 } from '@ant-design/icons';
-import { Button, Dropdown, Modal, Table, Tag, Tooltip } from 'antd';
-import type { MenuProps } from 'antd';
+import { Modal, Table, Tag, Tooltip } from 'antd';
 import type { MyTaskColumnKey } from '../../constants';
 import type { ColumnsType } from 'antd/es/table';
 import dayjs from 'dayjs';
@@ -19,6 +17,10 @@ import { usePermission } from '@/shared/hooks/usePermission';
 import { CompletionProgressCell } from '@/shared/ui/CompletionProgressCell/CompletionProgressCell';
 import { DateWithRiskIndicator } from '@/shared/ui/DateWithRiskIndicator/DateWithRiskIndicator';
 import { ProjectNameLink } from '@/shared/ui/ProjectNameLink/ProjectNameLink';
+import {
+  RowOverflowMenu,
+  type RowOverflowMenuItem,
+} from '@/shared/ui/RowOverflowMenu/RowOverflowMenu';
 import { StatusPill } from '@/shared/ui/StatusPill/StatusPill';
 import { TableWrapper } from '@/shared/ui/TableWrapper/TableWrapper';
 import { UserNameLink } from '@/shared/ui/UserNameLink/UserNameLink';
@@ -403,7 +405,7 @@ export function MyTaskTable({
             ? PARENT_ACTIONS_LOCKED_BY_ACTIVE_REVISION
             : resolveEvaluateUnavailableReason(role, record);
 
-          const items: MenuProps['items'] = [];
+          const items: RowOverflowMenuItem[] = [];
           if (onUpdateStatus) {
             items.push({
               key: 'status',
@@ -417,9 +419,7 @@ export function MyTaskTable({
                   : isCancelledTask(record)
                     ? TASK_STATUS_LOCKED_MESSAGE
                     : TASK_STATUS_ASSIGNEE_ONLY_MESSAGE,
-              onClick: () => {
-                if (canUpdateStatus) onUpdateStatus(record);
-              },
+              onClick: () => onUpdateStatus(record),
             });
           }
           if (canAssign && onAssign) {
@@ -437,9 +437,7 @@ export function MyTaskTable({
               label: 'Sửa',
               disabled: !canEditRow,
               title: lockedByActiveRevision ? PARENT_ACTIONS_LOCKED_BY_ACTIVE_REVISION : undefined,
-              onClick: () => {
-                if (canEditRow) onEdit(record);
-              },
+              onClick: () => onEdit(record),
             });
           }
           if (canEvaluate && onEvaluate) {
@@ -449,13 +447,13 @@ export function MyTaskTable({
               label: 'Đánh giá',
               disabled: !canEvaluateRow,
               title: canEvaluateRow ? undefined : (evaluateBlockedReason ?? undefined),
-              onClick: () => {
-                if (canEvaluateRow) onEvaluate(record);
-              },
+              onClick: () => onEvaluate(record),
             });
           }
+
+          const destructiveItems: RowOverflowMenuItem[] = [];
           if (onDelete) {
-            items.push({
+            destructiveItems.push({
               key: 'delete',
               icon: <DeleteOutlined />,
               label: 'Xóa',
@@ -474,17 +472,17 @@ export function MyTaskTable({
             });
           }
 
-          if (items.length === 0) return null;
+          if (items.length === 0 && destructiveItems.length === 0) return null;
 
           return (
             <div className={styles.actions}>
-              <Dropdown menu={{ items }} trigger={['click']} placement="bottomRight">
-                <Button
-                  type="text"
-                  icon={<MoreOutlined />}
-                  aria-label={`Thao tác ${record.taskName}`}
-                />
-              </Dropdown>
+              <RowOverflowMenu
+                ariaLabel={`Thao tác ${record.taskName}`}
+                items={items}
+                destructiveItems={destructiveItems}
+                busy={deletingTaskId === record.id}
+                disabled={deletingTaskId != null && deletingTaskId !== record.id}
+              />
             </div>
           );
         },

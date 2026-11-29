@@ -1,8 +1,6 @@
 /*
-  Figma: resting = bare ⋯; hover = soft gray circle.
-  Use #e8e8e8 (not #f0f0f0) so it stays visible on sticky-column row hover.
-  Only :hover — do not tie fill to menu open (leave-delay made the circle
-  appear after the pointer already left the button).
+  Canonical table ⋯ trigger — matches /projects ProjectRowActions.
+  Resting = bare ⋯; hover = soft gray circle (#e8e8e8).
 */
 .trigger {
   width: 28px !important;

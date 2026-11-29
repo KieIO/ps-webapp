@@ -1,6 +1,5 @@
-import { EditOutlined, EllipsisOutlined } from '@ant-design/icons';
-import { Button, Dropdown, Modal, Segmented, Table, Tooltip } from 'antd';
-import type { MenuProps } from 'antd';
+import { EditOutlined, EyeOutlined } from '@ant-design/icons';
+import { Button, Modal, Segmented, Table, Tooltip } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import classNames from 'classnames';
 import dayjs from 'dayjs';
@@ -13,6 +12,7 @@ import { ProjectUrgencyBadge } from '@/features/projects/components/ProjectUrgen
 import { PageHeader } from '@/shared/ui/PageHeader/PageHeader';
 import controlStyles from '@/shared/ui/ControlChrome/ControlChrome.module.scss';
 import { RoleInitialsAvatar } from '@/shared/ui/RoleInitialsAvatar/RoleInitialsAvatar';
+import { RowOverflowMenu } from '@/shared/ui/RowOverflowMenu/RowOverflowMenu';
 import { StatusPill, type StatusPillVariant } from '@/shared/ui/StatusPill/StatusPill';
 import { TableWrapper } from '@/shared/ui/TableWrapper/TableWrapper';
 import { useAppSelector } from '@/shared/hooks/useAppSelector';
@@ -421,48 +421,37 @@ export function CreativePipelineView() {
         title: '',
         key: 'action',
         width: 116,
-        render: (_, record) => {
-          const menuItems: MenuProps['items'] = [
-            {
-              key: 'detail',
-              label: (
-                <Link
-                  to={buildMyTaskDetailPath(record.id)}
-                  state={{ backTo: reviewBackTo, backLabel: 'Back to Creative queue' }}
-                  onClick={(event) => event.stopPropagation()}
-                >
-                  Xem chi tiết
-                </Link>
-              ),
-            },
-          ];
-          return (
-            <div className={styles.assignedActions}>
-              <Button
-                className={styles.editBtn}
-                icon={<EditOutlined />}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  openTask(record);
-                }}
-              >
-                Sửa
-              </Button>
-              <Dropdown menu={{ items: menuItems }} trigger={['click']}>
-                <Button
-                  type="text"
-                  className={styles.moreBtn}
-                  icon={<EllipsisOutlined />}
-                  aria-label="Thêm"
-                  onClick={(event) => event.stopPropagation()}
-                />
-              </Dropdown>
-            </div>
-          );
-        },
+        render: (_, record) => (
+          <div className={styles.assignedActions}>
+            <Button
+              className={styles.editBtn}
+              icon={<EditOutlined />}
+              onClick={(event) => {
+                event.stopPropagation();
+                openTask(record);
+              }}
+            >
+              Sửa
+            </Button>
+            <RowOverflowMenu
+              ariaLabel={`Thao tác ${record.taskName}`}
+              items={[
+                {
+                  key: 'detail',
+                  label: 'Xem chi tiết',
+                  icon: <EyeOutlined />,
+                  onClick: () =>
+                    navigate(buildMyTaskDetailPath(record.id), {
+                      state: { backTo: reviewBackTo, backLabel: 'Back to Creative queue' },
+                    }),
+                },
+              ]}
+            />
+          </div>
+        ),
       },
     ],
-    [tasks, showStaffAssignBoard, reviewBackTo, view, role, user?.id],
+    [tasks, showStaffAssignBoard, reviewBackTo, view, role, user?.id, navigate],
   );
 
   const headReadOnly = !selected || !chEnabled || !isAwaitingCh(selected) || view !== 'ch';

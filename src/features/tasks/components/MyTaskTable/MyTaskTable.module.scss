@@ -174,16 +174,4 @@
   gap: 0;
   white-space: nowrap;
   width: fit-content;
-
-  :global(.ant-btn) {
-    width: 40px;
-    height: 40px;
-    border-radius: 1000px;
-    color: #8c8c8c;
-  }
-
-  :global(.ant-btn:hover) {
-    color: #121212;
-    background: rgba(2, 2, 2, 0.05);
-  }
 }

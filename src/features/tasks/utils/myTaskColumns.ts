@@ -293,8 +293,8 @@ export const getMyTaskTableScrollWidth = (
   actionsWidth: number,
 ): number => columnDefs.reduce((sum, col) => sum + col.width, 0) + actionsWidth;
 
-/** Figma actions cell — 72px with 40px icon button. */
-const ACTIONS_MENU_WIDTH = 72;
+/** Matches Projects row ⋯ column (RowOverflowMenu 28px trigger). */
+const ACTIONS_MENU_WIDTH = 52;
 
 export interface MyTaskActionsWidthOptions {
   hasUpdateStatus?: boolean;
