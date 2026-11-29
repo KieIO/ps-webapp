@@ -1,5 +1,5 @@
 import { Button, DatePicker, message, Popover, Segmented, Tooltip } from 'antd';
-import { DownloadOutlined, InfoCircleOutlined } from '@ant-design/icons';
+import { CalendarOutlined, DownloadOutlined, InfoCircleOutlined } from '@ant-design/icons';
 import controlStyles from '@/shared/ui/ControlChrome/ControlChrome.module.scss';
 import classNames from 'classnames';
 import dayjs, { type Dayjs } from 'dayjs';
@@ -25,6 +25,7 @@ import {
   type MilestoneQuickTarget,
 } from '../MilestoneQuickModal/MilestoneQuickModal';
 import { SalesQuickModal, type SalesQuickTarget } from '../SalesQuickModal/SalesQuickModal';
+import { TrackerPmCmCell } from '../TrackerPmCmCell/TrackerPmCmCell';
 import { TrackerSalesCell } from '../TrackerSalesCell/TrackerSalesCell';
 import { useTrackerSortBySales } from '../../hooks/useTrackerSortBySales';
 import { sortProjectsBySalesName } from '../../utils/sortBySalesName';
@@ -38,9 +39,10 @@ import {
   TRACKER_RANGE_END,
   TRACKER_RANGE_START,
   TRACKER_ROW_HEIGHT,
-  TRACKER_TODAY,
   TRACKER_BLOCK_LEGEND,
   TRACKER_PROJECT_STATUS_LEGEND,
+  TRACKER_TODAY,
+  TRACKER_TODAY_LINE_TOP,
   TRACKER_URGENCY_LEGEND,
   TRACKER_URGENCY_STYLES,
   getTrackerCalHeaderHeight,
@@ -54,6 +56,7 @@ import { mergeProjectRowLayout } from '../../utils/rowContentHeight';
 import {
   buildCalendarDays,
   buildCalendarMonths,
+  buildCalendarWeeks,
   getAdminZoomDayWidth,
   getBlockPosition,
   getCalendarWidth,
@@ -62,12 +65,18 @@ import {
   getMonthScrollLeft,
   resolveBarClickDate,
 } from '../../utils/calendar';
+import { getTrackerCapacityTone } from '../../utils/capacityTone';
 import { exportTrackerToCsv } from '../../utils/exportTracker';
 import { getTrackerTotalParts } from '../../utils/formatTrackerTotal';
 import {
   isProjectTimelineBar,
   withMonthScopedTrackerMetrics,
 } from '../../utils/monthScopedTracker';
+import {
+  formatProjectBarLabel,
+  getBarElapsedFillPercent,
+  getProjectBarFillPercent,
+} from '../../utils/projectBarDisplay';
 import { TrackerUrgencyDot } from '../TrackerUrgencyDot/TrackerUrgencyDot';
 import styles from './ProjectTrackerView.module.scss';
 
@@ -196,6 +205,7 @@ export function ProjectTrackerView({
     [orderedProjects, monthStart, monthEnd],
   );
   const months = useMemo(() => buildCalendarMonths(days), [days]);
+  const weeks = useMemo(() => buildCalendarWeeks(days), [days]);
   const dayWidth = useMemo(
     () => getAdminZoomDayWidth(days.length, panelWidth, TRACKER_ADMIN_DAY_ZOOM_WIDTH[dayZoom]),
     [dayZoom, days.length, panelWidth],
@@ -348,14 +358,6 @@ export function ProjectTrackerView({
 
   const todayIndex = getDayIndex(days, TRACKER_TODAY);
 
-  const handlePrevMonth = () => {
-    setSelectedMonth((current) => current.subtract(1, 'month').startOf('month'));
-  };
-
-  const handleNextMonth = () => {
-    setSelectedMonth((current) => current.add(1, 'month').startOf('month'));
-  };
-
   const handleMonthChange = (nextMonth: Dayjs | null) => {
     if (!nextMonth) return;
     setSelectedMonth(nextMonth.startOf('month'));
@@ -379,40 +381,20 @@ export function ProjectTrackerView({
         </div>
 
         <div className={styles.controlsActions}>
-          <div className={styles.monthNavWrap}>
-            <div
-              className={classNames(styles.monthNav, {
-                [styles.monthNavOutOfRange]: isOutOfDataRange,
+          <div className={styles.monthPickerWrap}>
+            <DatePicker
+              picker="month"
+              allowClear={false}
+              inputReadOnly
+              value={selectedMonth}
+              onChange={handleMonthChange}
+              format={(value) => `Tháng ${value.format('M/YYYY')}`}
+              suffixIcon={<CalendarOutlined className={styles.monthPickerIcon} aria-hidden />}
+              className={classNames(controlStyles.picker, styles.monthPicker, {
+                [styles.monthPickerOutOfRange]: isOutOfDataRange,
               })}
-            >
-              <button
-                type="button"
-                className={styles.navBtn}
-                onClick={handlePrevMonth}
-                aria-label="Previous month"
-              >
-                ←
-              </button>
-              <DatePicker
-                picker="month"
-                allowClear={false}
-                inputReadOnly
-                value={selectedMonth}
-                onChange={handleMonthChange}
-                format={(value) => value.format('MMM YYYY').toUpperCase()}
-                className={styles.monthNavPicker}
-                aria-label="Pick month and year"
-                suffixIcon={null}
-              />
-              <button
-                type="button"
-                className={styles.navBtn}
-                onClick={handleNextMonth}
-                aria-label="Next month"
-              >
-                →
-              </button>
-            </div>
+              aria-label="Pick month and year"
+            />
             {isOutOfDataRange ? (
               <span className={styles.monthNavHint}>
                 Không có dữ liệu tracker cho tháng/năm đã chọn
@@ -483,18 +465,27 @@ export function ProjectTrackerView({
                   <div className={styles.leftHeaderTeam}>PM/CM</div>
                   <div className={styles.leftHeaderSlides}>Total</div>
                 </div>
-                <div
-                  className={classNames(styles.offRowLabel, {
-                    [styles.offRowLast]: !canViewRemainingOutput,
-                  })}
-                >
-                  Nghỉ phép
-                </div>
                 {canViewRemainingOutput ? (
                   <div className={styles.capacityRowLabel} title={remainingAssumptionNote}>
-                    Còn lại / ngày
+                    <span className={styles.capacityRowTitle}>Capacity còn lại · Creative</span>
+                    <span className={styles.capacityLegend} aria-hidden>
+                      <span className={styles.capacityLegendLead}>slide/ngày</span>
+                      <span className={styles.capacityLegendItem}>
+                        <i className={classNames(styles.capacityLegendDot, styles.capDotPlenty)} />
+                        Còn nhiều
+                      </span>
+                      <span className={styles.capacityLegendItem}>
+                        <i className={classNames(styles.capacityLegendDot, styles.capDotNear)} />
+                        Gần kín
+                      </span>
+                      <span className={styles.capacityLegendItem}>
+                        <i className={classNames(styles.capacityLegendDot, styles.capDotOver)} />
+                        Quá tải
+                      </span>
+                    </span>
                   </div>
                 ) : null}
+                <div className={styles.offRowLabel}>Nghỉ phép</div>
               </div>
 
               <div className={styles.leftRows} style={{ height: canvasHeight }}>
@@ -528,12 +519,7 @@ export function ProjectTrackerView({
                         </div>
                       </div>
                       <div className={styles.teamCell}>
-                        <div className={styles.pmName}>{project.pm}</div>
-                        {(project.cm ?? []).map((name) => (
-                          <div key={name} className={styles.cmName}>
-                            {name}
-                          </div>
-                        ))}
+                        <TrackerPmCmCell pm={project.pm} cm={project.cm} />
                       </div>
                       <div
                         className={classNames(styles.slidesCell, {
@@ -569,56 +555,108 @@ export function ProjectTrackerView({
                 className={styles.calendarHeader}
                 style={{ height: calHeaderHeight, minHeight: calHeaderHeight }}
               >
+                {todayIndex >= 0 ? (
+                  <div
+                    className={styles.todayLine}
+                    style={{
+                      left: todayIndex * dayWidth + dayWidth / 2,
+                      top: TRACKER_TODAY_LINE_TOP,
+                      height: calHeaderHeight - TRACKER_TODAY_LINE_TOP,
+                    }}
+                  />
+                ) : null}
+
                 <div className={styles.calendarHeaderTop}>
-                  <div className={styles.monthRow}>
-                    {months.map((month) => (
+                  <div className={styles.weekRow}>
+                    {weeks.map((week) => (
                       <div
-                        key={month.key}
-                        className={styles.monthLabel}
-                        style={{ width: month.dayCount * dayWidth }}
+                        key={week.key}
+                        className={styles.weekLabel}
+                        style={{ width: week.dayCount * dayWidth }}
+                        title={`${week.label} · ${week.rangeLabel}`}
                       >
-                        {month.label} {month.year}
+                        <span className={styles.weekInline}>
+                          {week.label}
+                          <span className={styles.weekDot}>·</span>
+                          {week.rangeLabel}
+                        </span>
                       </div>
                     ))}
                   </div>
 
-                  <div className={styles.dowRow}>
+                  <div className={styles.dayHeadRow}>
                     {days.map((day) => (
                       <div
-                        key={`dow-${day.key}`}
-                        className={classNames(styles.dowCell, {
-                          [styles.dowWeekend]: day.isWeekend,
-                          [styles.dowToday]: day.isToday,
+                        key={`day-head-${day.key}`}
+                        className={classNames(styles.dayHeadCell, {
+                          [styles.dayHeadWeekend]: day.isWeekend,
+                          [styles.dayHeadToday]: day.isToday,
                         })}
                         style={{ width: dayWidth }}
                       >
-                        {TRACKER_DOW_LABELS[day.dayOfWeek]}
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className={styles.dateRow}>
-                    {days.map((day) => (
-                      <div
-                        key={`date-${day.key}`}
-                        className={classNames(styles.dateCell, {
-                          [styles.dateWeekend]: day.isWeekend,
-                          [styles.dateToday]: day.isToday,
-                        })}
-                        style={{ width: dayWidth }}
-                      >
-                        {day.dayOfMonth}
+                        <span
+                          className={classNames(styles.dowText, {
+                            [styles.dowTextToday]: day.isToday,
+                          })}
+                        >
+                          {TRACKER_DOW_LABELS[day.dayOfWeek]}
+                        </span>
+                        {day.isToday ? (
+                          <span className={styles.dateTodayMark}>{day.dayOfMonth}</span>
+                        ) : (
+                          <span className={styles.dateText}>{day.dayOfMonth}</span>
+                        )}
                       </div>
                     ))}
                   </div>
                 </div>
 
-                <div
-                  className={classNames(styles.offRow, {
-                    [styles.offRowLast]: !canViewRemainingOutput,
-                  })}
-                  style={{ width: calendarWidth }}
-                >
+                {canViewRemainingOutput ? (
+                  <div className={styles.capacityRow} style={{ width: calendarWidth }}>
+                    {days.map((day) => {
+                      const remaining = remainingByDate.get(day.date);
+                      const tone = getTrackerCapacityTone(remaining);
+                      return (
+                        <div
+                          key={`capacity-${day.key}`}
+                          className={classNames(styles.capacityDayCell, {
+                            [styles.capacityDayWeekend]: day.isWeekend,
+                          })}
+                          style={{ width: dayWidth }}
+                          title={remainingAssumptionNote}
+                        >
+                          <div
+                            className={classNames(
+                              styles.capacityChip,
+                              styles[`capacityChip_${tone}`],
+                            )}
+                            title={
+                              remaining
+                                ? `${remaining.projectRemainingSlides} slide · ${remaining.creativeRemainingDA} DA`
+                                : undefined
+                            }
+                          >
+                            {remaining ? (
+                              <>
+                                <span className={styles.capacitySlides}>
+                                  {remaining.projectRemainingSlides}
+                                </span>
+                                <span className={styles.capacityDa}>
+                                  {remaining.creativeRemainingDA}
+                                  <span className={styles.capacityUnit}>DA</span>
+                                </span>
+                              </>
+                            ) : (
+                              <span className={styles.capacityEmpty}>–</span>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : null}
+
+                <div className={styles.offRow} style={{ width: calendarWidth }}>
                   {offDayMarkers.map((offDay) => {
                     const people =
                       offDay.people.length > 0
@@ -650,61 +688,23 @@ export function ProjectTrackerView({
                     );
                   })}
                 </div>
-
-                {canViewRemainingOutput ? (
-                  <div className={styles.capacityRow} style={{ width: calendarWidth }}>
-                    {days.map((day) => {
-                      const remaining = remainingByDate.get(day.date);
-                      return (
-                        <div
-                          key={`capacity-${day.key}`}
-                          className={classNames(styles.capacityDayCell, {
-                            [styles.capacityDayWeekend]: day.isWeekend,
-                          })}
-                          style={{ width: dayWidth }}
-                          title={remainingAssumptionNote}
-                        >
-                          {remaining ? (
-                            <>
-                              <span
-                                className={classNames(styles.capacitySlides, {
-                                  [styles.capacityNegative]: remaining.projectRemainingSlides < 0,
-                                })}
-                              >
-                                {remaining.projectRemainingSlides} S
-                              </span>
-                              <span
-                                className={classNames(styles.capacityDa, {
-                                  [styles.capacityNegative]: remaining.creativeRemainingDA < 0,
-                                })}
-                              >
-                                {remaining.creativeRemainingDA} DA
-                              </span>
-                            </>
-                          ) : (
-                            <span className={styles.capacityEmpty}>—</span>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                ) : null}
               </div>
 
               <div className={styles.calendarBody} style={{ height: canvasHeight }}>
                 {isOutOfDataRange ? (
-                  <div className={styles.emptyTimelineNotice}>Khong co du lieu</div>
+                  <div className={styles.emptyTimelineNotice}>Không có dữ liệu</div>
                 ) : (
                   <>
-                    {todayIndex >= 0 && (
+                    {todayIndex >= 0 ? (
                       <div
                         className={styles.todayLine}
                         style={{
                           left: todayIndex * dayWidth + dayWidth / 2,
+                          top: 0,
                           height: canvasHeight,
                         }}
                       />
-                    )}
+                    ) : null}
 
                     {months.slice(1).map((month) => {
                       const left = getMonthScrollLeft(days, month.key, dayWidth);
@@ -725,7 +725,6 @@ export function ProjectTrackerView({
                         blocks={projectLayouts[rowIndex]?.blocks ?? []}
                         days={days}
                         weekendDays={weekendDays}
-                        todayIndex={todayIndex}
                         dayWidth={dayWidth}
                         rowIndex={rowIndex}
                         top={rowOffsets[rowIndex] ?? 0}
@@ -742,7 +741,6 @@ export function ProjectTrackerView({
                           key={`empty-timeline-${index}`}
                           days={days}
                           weekendDays={weekendDays}
-                          todayIndex={todayIndex}
                           dayWidth={dayWidth}
                           rowIndex={rowIndex}
                           top={totalProjectsHeight + index * TRACKER_ROW_HEIGHT}
@@ -792,20 +790,12 @@ function EmptyProjectRow({ rowIndex, top }: EmptyProjectRowProps) {
 interface EmptyTimelineRowProps {
   days: CalendarDay[];
   weekendDays: CalendarDay[];
-  todayIndex: number;
   dayWidth: number;
   rowIndex: number;
   top: number;
 }
 
-function EmptyTimelineRow({
-  days,
-  weekendDays,
-  todayIndex,
-  dayWidth,
-  rowIndex,
-  top,
-}: EmptyTimelineRowProps) {
+function EmptyTimelineRow({ days, weekendDays, dayWidth, rowIndex, top }: EmptyTimelineRowProps) {
   return (
     <div
       className={classNames(
@@ -825,13 +815,6 @@ function EmptyTimelineRow({
           />
         );
       })}
-
-      {todayIndex >= 0 && (
-        <div
-          className={styles.todayShade}
-          style={{ left: todayIndex * dayWidth, width: dayWidth }}
-        />
-      )}
     </div>
   );
 }
@@ -843,7 +826,6 @@ interface TimelineRowProps {
   blocks: LaidOutBlock[];
   days: CalendarDay[];
   weekendDays: CalendarDay[];
-  todayIndex: number;
   dayWidth: number;
   rowIndex: number;
   top: number;
@@ -871,7 +853,6 @@ function TimelineRow({
   blocks,
   days,
   weekendDays,
-  todayIndex,
   dayWidth,
   rowIndex,
   top,
@@ -928,13 +909,6 @@ function TimelineRow({
           />
         );
       })}
-
-      {todayIndex >= 0 && (
-        <div
-          className={styles.todayShade}
-          style={{ left: todayIndex * dayWidth, width: dayWidth }}
-        />
-      )}
 
       {blocks.map((block, index) => (
         <TimelineBlock
@@ -1003,6 +977,17 @@ function TimelineBlock({
   const taskName = isProjectBar
     ? undefined
     : parseTrackerTaskBaseLabel(block.label, block.quantity);
+  const displayLabel = isProjectBar ? formatProjectBarLabel(project) : block.label;
+  // Shared Bar-Progress chrome; tasks use elapsed fill (no planned slides).
+  const fillPercent = isProjectBar
+    ? getProjectBarFillPercent(project, block.start, block.end, TRACKER_TODAY)
+    : getBarElapsedFillPercent(block.start, block.end, TRACKER_TODAY);
+  /** Child tasks in Figma are orange (pending palette) unless completed. */
+  const barToneClass = isProjectBar
+    ? styles[block.type]
+    : block.type === 'completed'
+      ? styles.completed
+      : styles.pending;
   const ariaLabel = milestoneCreateOnBar
     ? `Add milestone on ${project.name}`
     : isProjectBar
@@ -1045,7 +1030,13 @@ function TimelineBlock({
 
   return (
     <Tooltip
-      title={milestoneCreateOnBar ? `${block.label} · Click để thêm mốc` : block.label}
+      title={
+        milestoneCreateOnBar
+          ? `${project.name} · ${displayLabel} · Click để thêm mốc`
+          : isProjectBar
+            ? `${project.name} · ${displayLabel}`
+            : block.label
+      }
       mouseEnterDelay={0}
       mouseLeaveDelay={0.04}
       placement="right"
@@ -1071,10 +1062,15 @@ function TimelineBlock({
         role={milestoneCreateOnBar ? 'button' : 'link'}
         tabIndex={0}
         aria-label={ariaLabel}
-        className={classNames(styles.block, styles.blockClickable, styles[block.type])}
+        className={classNames(
+          styles.block,
+          styles.blockClickable,
+          styles.blockProject,
+          barToneClass,
+        )}
         style={{
           left: position.left,
-          width: Math.max(position.width, 18),
+          width: Math.max(position.width, 48),
           top: getBlockTop(block.lane),
           height: TRACKER_BLOCK_HEIGHT,
         }}
@@ -1091,7 +1087,10 @@ function TimelineBlock({
           }
         }}
       >
-        <span>{block.label}</span>
+        <span className={styles.blockLabel}>{displayLabel}</span>
+        <span className={styles.blockProjectProgress} aria-hidden>
+          <span className={styles.blockProjectProgressFill} style={{ width: `${fillPercent}%` }} />
+        </span>
       </div>
     </Tooltip>
   );

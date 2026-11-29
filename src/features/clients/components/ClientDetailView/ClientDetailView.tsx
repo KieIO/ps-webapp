@@ -57,7 +57,12 @@ function ClientProjectsTab({ clientId }: { clientId: string }) {
         width: 180,
         render: (_, project) =>
           project.pm?.name ? (
-            <UserNameLink name={project.pm.name} userId={project.pm.userId} showAvatar />
+            <UserNameLink
+              name={project.pm.name}
+              userId={project.pm.userId}
+              showAvatar
+              avatarRole="pm"
+            />
           ) : (
             '—'
           ),

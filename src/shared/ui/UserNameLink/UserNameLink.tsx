@@ -2,7 +2,8 @@ import { Avatar, Button } from 'antd';
 import classNames from 'classnames';
 import { useNavigate } from 'react-router-dom';
 import { buildUserDetailPath } from '@/config/constants';
-import { getAvatarTone } from '@/shared/utils/avatarTone';
+import { RoleInitialsAvatar } from '@/shared/ui/RoleInitialsAvatar/RoleInitialsAvatar';
+import { getAvatarTone, type AvatarRoleTone } from '@/shared/utils/avatarTone';
 import { getInitials } from '@/shared/utils/person';
 import styles from './UserNameLink.module.scss';
 
@@ -10,16 +11,26 @@ interface UserNameLinkProps {
   name: string;
   userId?: string | null;
   showAvatar?: boolean;
+  /** Shared Tracker/Projects palette. Omit to keep hash tone elsewhere. */
+  avatarRole?: AvatarRoleTone;
 }
 
-export function UserNameLink({ name, userId, showAvatar = false }: UserNameLinkProps) {
+export function UserNameLink({ name, userId, showAvatar = false, avatarRole }: UserNameLinkProps) {
   const navigate = useNavigate();
 
   const content = showAvatar ? (
     <span className={styles.withAvatar}>
-      <Avatar size={28} className={styles.avatar} style={{ backgroundColor: getAvatarTone(name) }}>
-        {getInitials(name)}
-      </Avatar>
+      {avatarRole ? (
+        <RoleInitialsAvatar name={name} role={avatarRole} size={28} className={styles.avatar} />
+      ) : (
+        <Avatar
+          size={28}
+          className={styles.avatar}
+          style={{ backgroundColor: getAvatarTone(name) }}
+        >
+          {getInitials(name)}
+        </Avatar>
+      )}
       <span className={styles.name}>{name}</span>
     </span>
   ) : (

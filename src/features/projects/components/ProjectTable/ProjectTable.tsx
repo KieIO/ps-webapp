@@ -203,7 +203,7 @@ export function ProjectTable({
       width: 170,
       sorter: (a, b) => compareText(a.pm.name, b.pm.name),
       render: (_, record) => (
-        <UserNameLink name={record.pm.name} userId={record.pm.userId} showAvatar />
+        <UserNameLink name={record.pm.name} userId={record.pm.userId} showAvatar avatarRole="pm" />
       ),
     },
     {

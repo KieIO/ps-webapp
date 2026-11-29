@@ -5,7 +5,7 @@ import {
   TRACKER_RANGE_START,
   TRACKER_TODAY,
 } from '../constants';
-import type { CalendarDay, CalendarMonth } from '../types';
+import type { CalendarDay, CalendarMonth, CalendarWeek } from '../types';
 
 const MONTH_LABELS = [
   'JAN',
@@ -70,6 +70,69 @@ export const buildCalendarMonths = (days: CalendarDay[]): CalendarMonth[] => {
   });
 
   return months;
+};
+
+/** Monday of the ISO week containing `date` (YYYY-MM-DD). */
+const mondayOf = (date: string) => {
+  const d = dayjs(date).startOf('day');
+  const dow = d.day(); // 0=Sun … 6=Sat
+  return d.subtract(dow === 0 ? 6 : dow - 1, 'day');
+};
+
+/** ISO week number (1–53) for a Monday date. */
+const isoWeekNumber = (monday: dayjs.Dayjs): number => {
+  const thursday = monday.add(3, 'day');
+  const weekYear = thursday.year();
+  const jan4 = dayjs(`${weekYear}-01-04`);
+  const jan4Dow = jan4.day();
+  const week1Monday = jan4.subtract(jan4Dow === 0 ? 6 : jan4Dow - 1, 'day');
+  return Math.floor(thursday.diff(week1Monday, 'day') / 7) + 1;
+};
+
+/** Figma week range: `12 – 18/10` (same month) or `28/9 – 4/10` (cross month). */
+export const formatWeekRangeLabel = (startDate: string, endDate: string): string => {
+  const start = dayjs(startDate);
+  const end = dayjs(endDate);
+  if (start.isSame(end, 'day')) {
+    return `${end.date()}/${end.month() + 1}`;
+  }
+  const startPart = start.isSame(end, 'month')
+    ? `${start.date()}`
+    : `${start.date()}/${start.month() + 1}`;
+  return `${startPart} – ${end.date()}/${end.month() + 1}`;
+};
+
+/** Contiguous Monday–Sunday bands for the Figma week header. */
+export const buildCalendarWeeks = (days: CalendarDay[]): CalendarWeek[] => {
+  const weeks: CalendarWeek[] = [];
+  const byKey = new Map<string, CalendarWeek>();
+
+  days.forEach((day) => {
+    const monday = mondayOf(day.date);
+    const key = monday.format('YYYY-MM-DD');
+    const existing = byKey.get(key);
+    if (existing) {
+      existing.dayCount += 1;
+      existing.endDate = day.date;
+      existing.rangeLabel = formatWeekRangeLabel(existing.startDate, day.date);
+      return;
+    }
+
+    const weekNumber = isoWeekNumber(monday);
+    const week: CalendarWeek = {
+      key,
+      label: `Tuần ${weekNumber}`,
+      rangeLabel: formatWeekRangeLabel(day.date, day.date),
+      weekNumber,
+      dayCount: 1,
+      startDate: day.date,
+      endDate: day.date,
+    };
+    byKey.set(key, week);
+    weeks.push(week);
+  });
+
+  return weeks;
 };
 
 export const getFittedDayWidth = (
@@ -182,10 +245,9 @@ export const resolveBarClickDate = (
   return days[originIndex + dayOffset]?.date ?? null;
 };
 
+/** Figma-style date range: `1/5 – 31/12/2026`. */
 export const formatRangeSubtitle = (start: string, end: string): string => {
   const startLabel = dayjs(start);
   const endLabel = dayjs(end);
-  const startQuarter = Math.ceil((startLabel.month() + 1) / 3);
-  const endQuarter = Math.ceil((endLabel.month() + 1) / 3);
-  return `Q${startQuarter} – Q${endQuarter} ${endLabel.year()}`;
+  return `${startLabel.date()}/${startLabel.month() + 1} – ${endLabel.date()}/${endLabel.month() + 1}/${endLabel.year()}`;
 };
