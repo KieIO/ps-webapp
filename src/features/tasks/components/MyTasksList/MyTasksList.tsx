@@ -8,7 +8,6 @@ import { DATE_FORMAT } from '@/config/constants';
 import { useAppSelector } from '@/shared/hooks/useAppSelector';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { ROLES } from '@/config/permissions';
-import { CardWrapper } from '@/shared/ui/CardWrapper/CardWrapper';
 import controlStyles from '@/shared/ui/ControlChrome/ControlChrome.module.scss';
 import { AssignTaskModal } from '../AssignTaskModal/AssignTaskModal';
 import { CreativeEditDrawer } from '../creativePipeline/CreativeEditDrawer';
@@ -53,6 +52,7 @@ import styles from './MyTasksList.module.scss';
 
 interface MyTasksListProps {
   taskCategory: TaskCategory;
+  /** Optional class for the flat board (Figma: no nested white card). */
   cardClassName?: string;
 }
 
@@ -379,7 +379,7 @@ export function MyTasksList({ taskCategory, cardClassName }: MyTasksListProps) {
         />
       ) : null}
 
-      <CardWrapper className={classNames(styles.board, cardClassName)}>
+      <div className={classNames(styles.board, cardClassName)}>
         {showCmScopeToggle && cmScopeCounts ? (
           <div className={styles.cmScopeBlock}>
             <Segmented
@@ -420,7 +420,7 @@ export function MyTasksList({ taskCategory, cardClassName }: MyTasksListProps) {
             evaluationScope={showCmScopeToggle ? cmScope : undefined}
           />
         </div>
-      </CardWrapper>
+      </div>
 
       <AssignTaskModal
         open={assigningTask !== null}

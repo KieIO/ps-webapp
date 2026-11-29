@@ -1,8 +1,8 @@
 @use '@/styles/variables' as *;
 
-/* White board sticky cols — opaque so scrolled cells don't show through. */
-$sticky-bg: #fff;
-$sticky-hover-bg: #f7f7f7;
+/* Canvas sticky cols — opaque so scrolled cells don't show through. */
+$sticky-bg: #f7f7f7;
+$sticky-hover-bg: #f0f0f0;
 
 /* Grow with current page rows (10/20/50); page scrolls.
    Keep horizontal scroll only — never nest a vertical bar here. */
@@ -19,7 +19,7 @@ $sticky-hover-bg: #f7f7f7;
     margin-block-start: 8px !important;
     margin-block-end: 0 !important;
     padding-block: 12px 4px;
-    background: #fff;
+    background: transparent;
   }
 }
 

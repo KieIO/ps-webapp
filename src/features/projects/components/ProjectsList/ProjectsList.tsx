@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { MutableRefObject } from 'react';
 import { message } from 'antd';
 import { useDebounce } from 'use-debounce';
-import { CardWrapper } from '@/shared/ui/CardWrapper/CardWrapper';
+import classNames from 'classnames';
 import { AssignProjectStaffModal } from '../AssignProjectStaffModal/AssignProjectStaffModal';
 import { EditProjectModal } from '../EditProjectModal/EditProjectModal';
 import { EvaluateProjectModal } from '../EvaluateProjectModal/EvaluateProjectModal';
@@ -25,7 +25,7 @@ export interface ProjectsListExportHandle {
 interface ProjectsListProps {
   /** When true, lists archived projects and exposes unarchive. */
   archivedView?: boolean;
-  /** Optional class for the outer CardWrapper (e.g. flat when page already has chrome). */
+  /** Optional class for the outer board (Figma: flat on canvas, no white card). */
   cardClassName?: string;
   /** Lets the page header call Figma "Xuất Excel" without lifting list state. */
   exportHandleRef?: MutableRefObject<ProjectsListExportHandle | null>;
@@ -114,7 +114,7 @@ export function ProjectsList({
   }, [exportHandleRef]);
 
   return (
-    <CardWrapper className={cardClassName} bodyClassName={styles.cardBody}>
+    <div className={classNames(styles.board, cardClassName)}>
       <ProjectFilters
         filters={filters}
         onChange={setFilters}
@@ -169,6 +169,6 @@ export function ProjectsList({
           />
         </>
       ) : null}
-    </CardWrapper>
+    </div>
   );
 }
