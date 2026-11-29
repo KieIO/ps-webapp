@@ -8,17 +8,34 @@ import type { TrackerUrgency } from './types';
 
 export { TRACKER_BLOCK_LEGEND, TRACKER_PROJECT_STATUS_LEGEND };
 
-export const TRACKER_DAY_WIDTH = 28;
-export const TRACKER_ROW_HEIGHT = 48;
-export const TRACKER_BLOCK_HEIGHT = 18;
-export const TRACKER_BLOCK_GAP = 2;
-export const TRACKER_BLOCK_PADDING = 5;
+/** Figma day column ≈ 38px; zoom can widen. */
+export const TRACKER_DAY_WIDTH = 38;
+/** Figma project row height. */
+export const TRACKER_ROW_HEIGHT = 56;
+/** Figma Gantt/Bar-Progress height (project + task bars). */
+export const TRACKER_BLOCK_HEIGHT = 32;
+export const TRACKER_BLOCK_GAP = 4;
+/** Center a 32px bar in a 56px row: (56 - 32) / 2 = 12. */
+export const TRACKER_BLOCK_PADDING = 12;
 export const TRACKER_OFF_ROW_HEIGHT = 36;
-export const TRACKER_CAPACITY_ROW_HEIGHT = 40;
-/** Month + DOW + date + off-day rows (no remaining-output). */
-export const TRACKER_CAL_HEADER_HEIGHT_BASE = 108; // 28 + 22 + 22 + 36
+/** Figma Row/Workload height. */
+export const TRACKER_CAPACITY_ROW_HEIGHT = 56;
+/** Figma Weeks band. */
+export const TRACKER_WEEK_ROW_HEIGHT = 24;
+/** Figma Days band (DOW + date). */
+export const TRACKER_DAY_HEAD_HEIGHT = 39;
+/** Today circle center ≈ mid of date number in day-head. */
+export const TRACKER_TODAY_LINE_INSET = 28;
+/**
+ * Week + day-head + capacity + off (when remaining-output is shown, capacity sits
+ * under the day head like Figma; off stays below capacity).
+ */
+export const TRACKER_CAL_HEADER_HEIGHT_BASE =
+  TRACKER_WEEK_ROW_HEIGHT + TRACKER_DAY_HEAD_HEIGHT + TRACKER_OFF_ROW_HEIGHT;
 export const TRACKER_CAL_HEADER_HEIGHT =
   TRACKER_CAL_HEADER_HEIGHT_BASE + TRACKER_CAPACITY_ROW_HEIGHT;
+/** Today line through the date circle center inside the day-head cell. */
+export const TRACKER_TODAY_LINE_TOP = TRACKER_WEEK_ROW_HEIGHT + TRACKER_TODAY_LINE_INSET;
 
 export const getTrackerCalHeaderHeight = (showRemainingOutput: boolean): number =>
   showRemainingOutput ? TRACKER_CAL_HEADER_HEIGHT : TRACKER_CAL_HEADER_HEIGHT_BASE;
@@ -77,8 +94,8 @@ export const TRACKER_TODAY = (() => {
   return today.format('YYYY-MM-DD');
 })();
 
-/** Sunday-first labels (matches Figma PT_DOW) */
-export const TRACKER_DOW_LABELS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'] as const;
+/** Day-of-week labels indexed by `dayjs().day()` (0=Sun). Figma uses T2–CN. */
+export const TRACKER_DOW_LABELS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'] as const;
 
 export const TRACKER_URGENCY_STYLES: Record<
   TrackerUrgency,

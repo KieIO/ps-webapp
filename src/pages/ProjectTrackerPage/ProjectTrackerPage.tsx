@@ -10,7 +10,8 @@ export default function ProjectTrackerPage() {
   const { data, isLoading, isError } = useTrackerData();
   const rangeLabel = formatRangeSubtitle(TRACKER_RANGE_START, TRACKER_RANGE_END);
   const projectCount = data?.projects.length;
-  const subtitle = projectCount != null ? `${projectCount} projects · ${rangeLabel}` : rangeLabel;
+  const subtitle =
+    projectCount != null ? `${rangeLabel} · ${projectCount} dự án đang chạy` : rangeLabel;
 
   if (isLoading && !data) {
     return (

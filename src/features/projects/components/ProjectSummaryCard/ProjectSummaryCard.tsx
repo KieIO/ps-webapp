@@ -103,7 +103,12 @@ export function ProjectSummaryCard({
             <div className={styles.metaItem}>
               <dt className={styles.metaLabel}>PM in Charge</dt>
               <dd className={styles.metaValue}>
-                <UserNameLink name={project.pm.name} userId={project.pm.userId} showAvatar />
+                <UserNameLink
+                  name={project.pm.name}
+                  userId={project.pm.userId}
+                  showAvatar
+                  avatarRole="pm"
+                />
               </dd>
             </div>
             <div className={styles.metaItem}>

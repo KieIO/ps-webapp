@@ -1,4 +1,9 @@
-export type { TrackerBlock, TrackerOffDay, TrackerProject, TrackerUrgency } from './schemas/tracker.schema';
+export type {
+  TrackerBlock,
+  TrackerOffDay,
+  TrackerProject,
+  TrackerUrgency,
+} from './schemas/tracker.schema';
 
 export interface CalendarDay {
   key: string;
@@ -17,4 +22,16 @@ export interface CalendarMonth {
   label: string;
   year: number;
   dayCount: number;
+}
+
+/** Monday-start week band for the Figma calendar header ("Tuần 40"). */
+export interface CalendarWeek {
+  key: string;
+  label: string;
+  /** Visible span within the calendar, e.g. "28/9–4/10". */
+  rangeLabel: string;
+  weekNumber: number;
+  dayCount: number;
+  startDate: string;
+  endDate: string;
 }

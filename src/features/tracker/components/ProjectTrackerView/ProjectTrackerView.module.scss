@@ -3,22 +3,25 @@
 /* Figma Pokeslide tracker palette */
 $navy: #121212;
 $teal: #0f73ff;
-$yellow: #ff690027;
-$yellow-border: #e37a02;
+$teal-soft: #e8f1ff;
+$teal-text: #0b5ed7;
+$yellow: #fff1e8;
+$yellow-border: #f3d5bc;
 $yellow-text: #532a0a;
-$done: #02020213;
-$done-text: #0000007c;
+$done-soft: #e8f6ec;
+$done-text: #1f7a36;
+$pending-soft: #fff0e0;
+$pending-text: #b45309;
 $today-amber: #ff5d47;
-$today-text: #620002;
-$today-tint: #ff2c011d;
 $today-line: #ff5d47;
-$dow-weekday: #f7f7f7;
-$dow-weekend: #02020213;
+$dow-weekday: #fafafa;
+$dow-weekend: #f3f3f3;
 $date-weekday: #ffffff;
-$date-weekend: #f7f7f7;
-$grid-border: #02020213;
-$row-border: #02020213;
-$row-alt: #f7f7f7;
+$date-weekend: #fafafa;
+$grid-border: #ececec;
+$row-border: #f0f0f0;
+$row-alt: #fafafa;
+$panel-divider: #e5e5e5;
 
 .root {
   display: flex;
@@ -50,32 +53,28 @@ $row-alt: #f7f7f7;
 
 .pageTitle {
   margin: 0;
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 600;
-  letter-spacing: -0.36px;
+  letter-spacing: -0.4px;
   line-height: 1.2;
   color: $navy;
 }
 
 .pageSubtitle {
   margin: 0;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 400;
   line-height: 1.3;
   color: #8c8c8c;
 }
 
 .rootAdminZoom {
-  .block span {
-    font-size: 10.5px;
+  .dowText {
+    font-size: 9px;
   }
 
-  .dowCell {
-    font-size: 8.5px;
-  }
-
-  .dateCell {
-    font-size: 10.5px;
+  .dateText {
+    font-size: 12px;
   }
 }
 
@@ -119,79 +118,31 @@ $row-alt: #f7f7f7;
   }
 }
 
-.monthNavWrap {
+.monthPickerWrap {
   display: inline-flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   gap: 3px;
 }
 
-.monthNav {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: $control-height;
-  padding: 0 10px;
-  border: 1px solid $control-border;
-  border-radius: $control-radius;
-  background: $control-bg;
-}
+/* Width + out-of-range only — chrome comes from ControlChrome.picker. */
+.monthPicker {
+  width: 168px;
 
-.monthNavOutOfRange {
-  border-color: #e37a02;
-  background: #ff690027;
-}
-
-.navBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  padding: 0;
-  border: none;
-  border-radius: 8px;
-  background: transparent;
-  color: $control-label;
-  font-size: 14px;
-  line-height: 1;
-  cursor: pointer;
-  transition: none;
-
-  &:hover {
-    background: rgba(2, 2, 2, 0.04);
-  }
-
-  &:disabled {
-    opacity: 0.35;
-    cursor: not-allowed;
-  }
-}
-
-.monthNavPicker {
-  width: 108px;
-
-  :global(.ant-picker) {
-    border: none;
-    box-shadow: none;
-    padding: 0;
-    background: transparent;
-  }
-
-  :global(.ant-picker-input > input) {
-    text-align: center;
-    font-size: 13px;
-    font-weight: 600;
-    color: $control-label;
-    letter-spacing: 0.02em;
-    cursor: pointer;
-    caret-color: transparent;
-    user-select: none;
-  }
-
-  :global(.ant-picker-suffix),
   :global(.ant-picker-clear) {
     display: none;
+  }
+}
+
+.monthPickerIcon {
+  color: $control-icon;
+  font-size: 14px;
+}
+
+.monthPickerOutOfRange {
+  &:global(.ant-picker) {
+    border-color: #e37a02 !important;
+    background: #ff690027 !important;
   }
 }
 
@@ -200,7 +151,7 @@ $row-alt: #f7f7f7;
   font-size: 10px;
   line-height: 1.2;
   color: #8c8c8c;
-  text-align: center;
+  text-align: left;
 }
 
 .legendPopover {
@@ -287,24 +238,28 @@ $row-alt: #f7f7f7;
 }
 
 .legendBar_active {
-  background: $teal;
+  background: $teal-soft;
+  border: 1px solid rgba(15, 115, 255, 0.35);
 }
 
 .legendBar_pending {
-  background: $status-pending-bg;
-  border: 1px solid $status-pending-text;
+  background: $pending-soft;
+  border: 1px solid rgba(180, 83, 9, 0.35);
 }
 
 .legendBar_completed {
-  background: $color-success;
+  background: $done-soft;
+  border: 1px solid rgba(31, 122, 54, 0.35);
 }
 
 .legendBar_decline {
-  background: $status-overdue-text;
+  background: #fee2e2;
+  border: 1px solid #fca5a5;
 }
 
 .legendBar_cancelled {
-  background: $status-on-leave-text;
+  background: #f3f4f6;
+  border: 1px solid #d1d5db;
 }
 
 .mainBody {
@@ -332,7 +287,7 @@ $row-alt: #f7f7f7;
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
-  border-right: 2px solid $navy;
+  border-right: 1px solid $panel-divider;
 }
 
 .leftHeader {
@@ -343,74 +298,138 @@ $row-alt: #f7f7f7;
   top: 0;
   z-index: 10;
   overflow: hidden;
+  background: #fff;
 }
 
 .leftHeaderTop {
   display: flex;
-  flex: 1;
+  flex-shrink: 0;
   align-items: flex-end;
-  padding-bottom: 8px;
-  background: $navy;
+  /* Must match week (24) + day head (39) on the calendar side. */
+  height: 63px;
+  min-height: 63px;
+  padding: 0 0 12px 12px;
+  gap: 8px;
+  background: #fff;
+  border-bottom: 1px solid rgb(2 2 2 / 7%);
+  box-sizing: border-box;
 }
 
 .leftHeaderName {
   width: 192px;
-  padding-left: 8px;
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.07em;
+  padding-left: 0;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 16px;
   text-transform: uppercase;
-  color: rgb(255 255 255 / 90%);
+  color: rgb(0 0 0 / 49%);
 }
 
 .leftHeaderTeam {
   width: 122px;
-  padding-left: 10px;
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.07em;
+  padding-left: 0;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 16px;
   text-transform: uppercase;
-  color: rgb(255 255 255 / 90%);
+  color: rgb(0 0 0 / 49%);
 }
 
 .leftHeaderSlides {
   flex: 1;
   padding-right: 12px;
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.07em;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 16px;
   text-transform: uppercase;
-  color: rgb(255 255 255 / 90%);
+  color: rgb(0 0 0 / 49%);
   text-align: right;
 }
 
 .offRowLabel {
   display: flex;
   align-items: center;
+  flex-shrink: 0;
   height: 36px;
   min-height: 36px;
-  padding-left: 18px;
+  padding-left: 14px;
   background: $yellow;
   border-top: 1px solid $yellow-border;
   border-bottom: 1px solid $yellow-border;
+  box-sizing: border-box;
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 650;
   color: $navy;
 }
 
 .capacityRowLabel {
   display: flex;
-  align-items: center;
-  height: 40px;
-  min-height: 40px;
-  padding-left: 18px;
-  background: #056dff0c;
-  border-top: 1px solid #0161ff1d;
-  border-bottom: 2px solid $navy;
-  font-size: 10px;
-  font-weight: 700;
-  color: #002559;
+  flex-direction: column;
+  justify-content: center;
+  flex-shrink: 0;
+  gap: 4px;
+  height: 56px;
+  min-height: 56px;
+  padding: 6px 12px 6px 14px;
+  background: #fff;
+  border-bottom: 1px solid $grid-border;
+  box-sizing: border-box;
   cursor: help;
+}
+
+.capacityRowTitle {
+  font-size: 12px;
+  font-weight: 600;
+  color: #121212;
+  line-height: 16px;
+}
+
+.capacityLegend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.capacityLegendLead {
+  font-size: 12px;
+  font-weight: 400;
+  color: rgb(0 0 0 / 49%);
+  margin-right: 0;
+}
+
+.capacityLegendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 400;
+  color: rgb(0 0 0 / 49%);
+  white-space: nowrap;
+}
+
+.capacityLegendDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.capDotPlenty {
+  background: rgb(5 109 255 / 5%);
+  border: 1px solid #0161ff1d;
+}
+
+.capDotNear {
+  background: $teal;
+}
+
+.capDotOver {
+  background: $today-amber;
 }
 
 .leftRows {
@@ -533,29 +552,12 @@ $row-alt: #f7f7f7;
 }
 
 .teamCell {
+  display: flex;
+  align-items: center;
   width: 122px;
-  padding: 6px 6px 6px 10px;
+  padding: 8px 6px 8px 10px;
   min-width: 0;
-  line-height: 1.25;
-  text-align: left;
   overflow: visible;
-}
-
-.pmName {
-  font-size: 11.5px;
-  font-weight: 600;
-  color: #374151;
-  white-space: normal;
-  word-break: break-word;
-}
-
-.cmName {
-  margin-top: 2px;
-  font-size: 10.5px;
-  font-weight: 500;
-  color: #6b7280;
-  white-space: normal;
-  word-break: break-word;
 }
 
 .slidesCell {
@@ -588,6 +590,7 @@ $row-alt: #f7f7f7;
 }
 
 .calendarInner {
+  position: relative;
   min-width: max-content;
 }
 
@@ -604,81 +607,117 @@ $row-alt: #f7f7f7;
 .calendarHeaderTop {
   display: flex;
   flex-direction: column;
-  flex: 1;
-  min-height: 0;
+  flex-shrink: 0;
+  height: 63px; /* week 24 + day head 39 — keep in sync with .leftHeaderTop */
+  min-height: 63px;
   justify-content: flex-end;
+  box-sizing: border-box;
 }
 
-.monthRow {
+.weekRow {
   display: flex;
-  height: 28px;
+  height: 24px;
   flex-shrink: 0;
 }
 
-.monthLabel {
+.weekLabel {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   flex-shrink: 0;
-  height: 28px;
-  background: $navy;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: #fff;
-  border-right: 1px solid rgb(255 255 255 / 18%);
+  height: 24px;
+  /* Left-align with the first day column of the week (Figma). */
+  padding: 0 4px 0 8px;
+  background: #fff;
+  border-right: 1px solid #e8e8e8;
+  overflow: hidden;
 
   &:last-child {
     border-right: none;
   }
 }
 
-.dowRow {
-  display: flex;
-  height: 22px;
-  flex-shrink: 0;
+.weekInline {
+  font-size: 12px;
+  font-weight: 400;
+  color: rgb(0 0 0 / 49%);
+  letter-spacing: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  line-height: 16px;
+  text-align: left;
 }
 
-.dowCell {
+.weekDot {
+  margin: 0 4px;
+  color: #c0c0c0;
+  font-weight: 400;
+}
+
+.dayHeadRow {
   display: flex;
+  height: 39px;
+  flex-shrink: 0;
+  border-bottom: 1px solid $grid-border;
+}
+
+.dayHeadCell {
+  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 0;
   flex-shrink: 0;
-  height: 22px;
-  font-size: 8.5px;
+  height: 39px;
+  padding: 0;
+  background: #fff;
+}
+
+.dayHeadWeekend {
+  background: #fafafa;
+
+  .dowText,
+  .dateText {
+    color: rgb(0 0 0 / 49%);
+  }
+}
+
+.dayHeadToday {
+  position: relative;
+  z-index: 6;
+}
+
+.dowText {
+  font-size: 12px;
+  font-weight: 400;
+  color: rgb(0 0 0 / 49%);
+  line-height: 16px;
+}
+
+.dowTextToday {
+  color: $today-amber;
   font-weight: 500;
-  color: #6b7280;
-  background: $dow-weekday;
-  border-right: 1px solid $grid-border;
 }
 
-.dowWeekend {
-  background: $dow-weekend;
-  color: #9ca3af;
-}
-
-.dowToday {
-  background: $today-amber;
-  color: $today-text;
-}
-
-.dateRow {
-  display: flex;
-  height: 22px;
-  flex-shrink: 0;
+.dateText {
+  font-size: 12px;
+  font-weight: 500;
+  color: #121212;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
 }
 
 .offRow {
   position: relative;
   height: 36px;
+  min-height: 36px;
   flex-shrink: 0;
   background: $yellow;
   border-top: 1px solid $yellow-border;
   border-bottom: 1px solid $yellow-border;
-}
-
-.offRowLast {
-  border-bottom: 2px solid $navy;
+  box-sizing: border-box;
 }
 
 .offDayCell {
@@ -688,9 +727,10 @@ $row-alt: #f7f7f7;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 1px;
   height: 36px;
-  padding: 2px 0;
+  padding: 1px 0;
+  box-sizing: border-box;
 }
 
 .offName {
@@ -730,75 +770,110 @@ $row-alt: #f7f7f7;
 
 .capacityRow {
   display: flex;
-  height: 40px;
+  height: 56px;
+  min-height: 56px;
   flex-shrink: 0;
-  background: #056dff0c;
-  border-top: 1px solid #0161ff1d;
-  border-bottom: 2px solid $navy;
+  background: #fff;
+  border-bottom: 1px solid $grid-border;
+  box-sizing: border-box;
+  overflow: hidden;
 }
 
 .capacityDayCell {
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1px;
   flex-shrink: 0;
-  height: 40px;
-  padding: 2px 1px;
-  border-right: 1px solid #0161ff1d;
+  height: 56px;
+  padding: 4px 2px;
+  box-sizing: border-box;
 }
 
 .capacityDayWeekend {
-  background: #02020213;
+  background: #fcfcfc;
 }
 
-.capacitySlides {
-  font-size: 8.5px;
-  font-weight: 700;
-  line-height: 1.2;
-  color: #002559;
-  white-space: nowrap;
-}
-
-.capacityDa {
-  font-size: 8.5px;
-  font-weight: 600;
-  line-height: 1.2;
-  color: #00479f;
-  white-space: nowrap;
-}
-
-.capacityNegative {
-  color: #620002;
-}
-
-.capacityEmpty {
-  font-size: 9px;
-  color: #0000007c;
-}
-
-.dateCell {
-  display: flex;
+/* Figma Pokeslide/Heatmap/Cell + DA line (same Caption/Medium). */
+.capacityChip {
+  display: inline-flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
-  height: 22px;
-  font-size: 9.5px;
-  color: #374151;
-  background: $date-weekday;
-  border-right: 1px solid $grid-border;
+  gap: 0;
+  width: calc(100% - 4px);
+  max-width: 34px;
+  height: 44px;
+  max-height: 44px;
+  padding: 2px 2px;
+  border-radius: 0;
+  border-right: 1px solid rgb(2 2 2 / 7%);
+  overflow: hidden;
+  box-sizing: border-box;
 }
 
-.dateWeekend {
-  background: $date-weekend;
-  color: #9ca3af;
+/* Pale — high remaining. */
+.capacityChip_plenty {
+  background: rgb(5 109 255 / 5%);
+  color: #002559;
 }
 
-.dateToday {
+/* Subtle — moderate remaining. */
+.capacityChip_mid {
+  background: #0161ff1d;
+  color: #002559;
+}
+
+/* Solid blue — gần kín. */
+.capacityChip_near {
+  background: $teal;
+  color: #fff;
+}
+
+/* Negative — quá tải. */
+.capacityChip_over {
   background: $today-amber;
-  color: $today-text;
-  font-weight: 700;
+  color: #fff;
+}
+
+.capacityChip_empty {
+  background: transparent;
+  color: rgb(0 0 0 / 49%);
+  min-height: 0;
+  padding: 0;
+  border-right-color: rgb(2 2 2 / 7%);
+}
+
+/* Caption/Medium — slides + DA share size/weight/color. */
+.capacitySlides,
+.capacityDa,
+.capacityUnit,
+.capacityEmpty {
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0;
+  color: inherit;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.capacityUnit {
+  margin-left: 2px;
+}
+
+.dateTodayMark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: $today-amber;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  box-shadow: none;
 }
 
 .calendarBody {
@@ -819,11 +894,10 @@ $row-alt: #f7f7f7;
 
 .todayLine {
   position: absolute;
-  top: 0;
   width: 0;
-  border-left: 2px dashed $today-line;
+  border-left: 1.5px solid $today-line;
   pointer-events: none;
-  z-index: 5;
+  z-index: 6;
 }
 
 .monthDivider {
@@ -853,15 +927,7 @@ $row-alt: #f7f7f7;
   position: absolute;
   top: 0;
   height: 100%;
-  background: rgb(0 0 0 / 2.5%);
-  pointer-events: none;
-}
-
-.todayShade {
-  position: absolute;
-  top: 0;
-  height: 100%;
-  background: $today-tint;
+  background: rgb(0 0 0 / 1.5%);
   pointer-events: none;
 }
 
@@ -869,21 +935,61 @@ $row-alt: #f7f7f7;
   position: absolute;
   display: flex;
   align-items: center;
-  padding-left: 8px;
-  padding-right: 8px;
+  padding-left: 10px;
+  padding-right: 10px;
   border-radius: 999px;
   overflow: hidden;
   z-index: 2;
   cursor: default;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 4%);
+}
 
-  span {
-    font-size: 10px;
-    font-weight: 600;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 100%;
+.blockLabel {
+  position: relative;
+  z-index: 1;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* Figma Gantt/Bar-Progress: subtle fill, label, bottom progress line. */
+.blockProject {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px 12px 5px;
+  border-radius: 16px;
+  box-shadow: none;
+  overflow: hidden;
+
+  .blockLabel {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0;
+    line-height: 1.2;
   }
+}
+
+.blockProjectProgress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  /* Figma Progress-Bar reads as a short thick accent under the label. */
+  height: 3px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.blockProjectProgressFill {
+  display: block;
+  height: 100%;
+  border-radius: 2px 2px 0 0;
+  min-width: 0;
 }
 
 .blockClickable {
@@ -901,74 +1007,126 @@ $row-alt: #f7f7f7;
 }
 
 .active {
-  background: $teal;
+  background: $teal-soft;
 
-  span {
-    color: #fff;
+  .blockLabel {
+    color: $teal-text;
+  }
+}
+
+.blockProject.active {
+  background: #0161ff1d;
+
+  .blockProjectProgressFill {
+    background: #0f73ff;
+  }
+
+  .blockLabel {
+    color: #002559;
   }
 }
 
 /* `not_updated` → Chưa xác nhận (distinct from Đang làm). */
 .pending {
-  background: #e37a02;
+  background: $pending-soft;
 
-  span {
-    color: #fff;
+  .blockLabel {
+    color: $pending-text;
+  }
+}
+
+.blockProject.pending {
+  background: #ff8a001c;
+
+  .blockProjectProgressFill {
+    background: #e37a02;
+  }
+
+  .blockLabel {
+    color: #5c2e00;
   }
 }
 
 .completed {
-  background: $color-success;
+  background: $done-soft;
 
-  span {
-    color: #fff;
+  .blockLabel {
+    color: $done-text;
+  }
+}
+
+.blockProject.completed {
+  background: #01a10123;
+
+  .blockProjectProgressFill {
+    background: #3a9c4c;
+  }
+
+  .blockLabel {
+    color: #003512;
   }
 }
 
 .decline {
-  background: $status-overdue-text;
+  background: #fee2e2;
 
-  span {
-    color: #fff;
+  .blockLabel {
+    color: #b91c1c;
+  }
+}
+
+.blockProject.decline {
+  background: #fee2e2;
+
+  .blockProjectProgressFill {
+    background: #b91c1c;
   }
 }
 
 .cancelled {
-  background: $status-on-leave-text;
+  background: #f3f4f6;
 
-  span {
-    color: #fff;
+  .blockLabel {
+    color: #6b7280;
     text-decoration: line-through;
+  }
+}
+
+.blockProject.cancelled {
+  background: #f3f4f6;
+
+  .blockProjectProgressFill {
+    background: #9ca3af;
   }
 }
 
 .milestoneDot {
   position: absolute;
   z-index: 4;
-  width: 10px;
-  height: 10px;
-  margin-left: -5px;
-  margin-top: -5px;
+  width: 9px;
+  height: 9px;
+  margin-left: -4.5px;
+  margin-top: -4.5px;
   padding: 0;
-  border: 2px solid #fff;
-  border-radius: 50%;
-  background: #dc2626;
-  box-shadow: 0 0 0 1px rgb(127 29 29 / 25%);
+  border: 1.5px solid #fff;
+  border-radius: 1.5px;
+  background: $teal;
+  box-shadow: 0 0 0 1px rgba(15, 115, 255, 0.25);
   cursor: default;
-  transform: translateZ(0);
+  transform: rotate(45deg);
 
   &:hover {
-    transform: scale(1.15);
+    transform: rotate(45deg) scale(1.12);
   }
 }
 
 .milestoneDotCompleted {
-  background: #16a34a;
+  background: #3a9c4c;
   box-shadow: 0 0 0 1px rgb(20 83 45 / 25%);
 }
 
 .milestoneDotOutside {
-  background: #d97706;
+  background: #f97316;
   box-shadow: 0 0 0 1px rgb(146 64 14 / 28%);
 }
 
@@ -982,18 +1140,19 @@ $row-alt: #f7f7f7;
 
 .milestoneDotBadge {
   position: absolute;
-  top: -7px;
-  right: -8px;
+  top: -9px;
+  right: -10px;
   min-width: 14px;
   height: 14px;
   padding: 0 3px;
   border-radius: 7px;
-  background: #7f1d1d;
+  background: #0b5ed7;
   color: #fff;
   font-size: 9px;
   font-weight: 700;
   line-height: 14px;
   text-align: center;
+  transform: rotate(-45deg);
 }
 
 .milestoneDotCompleted .milestoneDotBadge {
@@ -1056,31 +1215,34 @@ $row-alt: #f7f7f7;
 }
 
 .legendMilestoneDot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #dc2626;
-  border: 2px solid #fff;
-  box-shadow: 0 0 0 1px #fecaca;
+  width: 9px;
+  height: 9px;
+  border-radius: 1.5px;
+  background: $teal;
+  border: 1.5px solid #fff;
+  box-shadow: 0 0 0 1px #bfdbfe;
   flex-shrink: 0;
+  transform: rotate(45deg);
 }
 
 .legendMilestoneDotCompleted {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #16a34a;
-  border: 2px solid #fff;
+  width: 9px;
+  height: 9px;
+  border-radius: 1.5px;
+  background: #3a9c4c;
+  border: 1.5px solid #fff;
   box-shadow: 0 0 0 1px #bbf7d0;
   flex-shrink: 0;
+  transform: rotate(45deg);
 }
 
 .legendMilestoneDotOutside {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #d97706;
-  border: 2px solid #fff;
+  width: 9px;
+  height: 9px;
+  border-radius: 1.5px;
+  background: #f97316;
+  border: 1.5px solid #fff;
   box-shadow: 0 0 0 1px #fde68a;
   flex-shrink: 0;
+  transform: rotate(45deg);
 }
