@@ -1,14 +1,13 @@
 @use '@/styles/variables' as *;
 @use '@/styles/controlChrome' as control;
 
-/* Figma Task dự án: title + control bar on canvas; board fills remaining height.
-   Table body scrolls; pagination stays at the bottom of the board. */
+/* Figma Task dự án: title + control bar on canvas; board grows with page rows.
+   Vertical scroll lives on AuthenticatedLayout `.content` only. */
 .page {
-  flex: 1;
+  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
-  min-height: 0;
-  height: 100%;
+  width: 100%;
   padding: 4px 8px 8px;
   background: transparent;
 }
@@ -23,8 +22,7 @@
 }
 
 .listCard {
-  flex: 1;
+  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
-  min-height: 0;
 }

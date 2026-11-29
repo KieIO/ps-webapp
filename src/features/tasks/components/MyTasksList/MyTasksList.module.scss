@@ -1,10 +1,9 @@
-/* Figma Task dự án: control bar on canvas, table board fills remaining height. */
+/* Control bar on canvas; board grows with current page rows. */
 .root {
-  flex: 1;
+  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  min-height: 0;
   width: 100%;
 }
 
@@ -13,10 +12,9 @@
 }
 
 .board {
-  flex: 1;
+  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
-  min-height: 0;
 }
 
 .outputSummary {
@@ -47,9 +45,8 @@
 }
 
 .tableRegion {
-  flex: 1;
+  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
-  min-height: 0;
   width: 100%;
 }
