@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Alert, message, Segmented } from 'antd';
+import classNames from 'classnames';
 import { useSearchParams } from 'react-router-dom';
 import { useDebounce } from 'use-debounce';
 import dayjs from 'dayjs';
@@ -8,6 +9,7 @@ import { useAppSelector } from '@/shared/hooks/useAppSelector';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { ROLES } from '@/config/permissions';
 import { CardWrapper } from '@/shared/ui/CardWrapper/CardWrapper';
+import controlStyles from '@/shared/ui/ControlChrome/ControlChrome.module.scss';
 import { AssignTaskModal } from '../AssignTaskModal/AssignTaskModal';
 import { CreativeEditDrawer } from '../creativePipeline/CreativeEditDrawer';
 import { EvaluateTaskModal } from '../EvaluateTaskModal/EvaluateTaskModal';
@@ -352,7 +354,7 @@ export function MyTasksList({ taskCategory, cardClassName }: MyTasksListProps) {
       {showCmScopeToggle && cmScopeCounts ? (
         <div className={styles.cmScopeBlock}>
           <Segmented
-            className={styles.cmScopeToggle}
+            className={classNames(controlStyles.segmented, styles.cmScopeToggle)}
             value={cmScope}
             onChange={(value) => handleCmScopeChange(value as CmProjectTaskScope)}
             options={[
