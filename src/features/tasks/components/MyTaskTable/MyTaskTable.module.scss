@@ -4,26 +4,45 @@
 $sticky-bg: #fff;
 $sticky-hover-bg: #f7f7f7;
 
-/* Figma: page scrolls; table grows with rows (no nested vertical scrollbar). */
+/* Fill remaining board height; pin Ant pagination under the table.
+   Body scroll comes from Ant `scroll.y` — keep shell/wrapper from adding a 2nd bar. */
 .tableShell {
-  flex: 0 0 auto;
+  flex: 1;
   display: flex;
   flex-direction: column;
+  min-height: 0;
   width: 100%;
+  overflow: hidden;
+}
+
+.tableInner {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden !important;
 
   :global(.ant-table-wrapper),
   :global(.ant-spin),
   :global(.ant-spin-nested-loading),
   :global(.ant-spin-container) {
+    flex: 1 1 0% !important;
     display: flex !important;
     flex-direction: column;
+    min-height: 0 !important;
     height: auto !important;
     max-height: none !important;
   }
 
+  :global(.ant-table) {
+    flex: 0 1 auto;
+    min-height: 0;
+  }
+
   :global(.ant-pagination) {
     flex-shrink: 0;
-    margin-block-start: 8px !important;
+    margin-block-start: auto !important;
     margin-block-end: 0 !important;
     padding-block: 12px 4px;
     background: #fff;
@@ -37,13 +56,6 @@ $sticky-hover-bg: #f7f7f7;
 
   :global(.ant-table-container) {
     border: none !important;
-    overflow-x: auto;
-    overflow-y: visible !important;
-  }
-
-  :global(.ant-table-content),
-  :global(.ant-table-body) {
-    overflow-y: visible !important;
   }
 
   :global(.ant-table-thead > tr > th) {

@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   DeleteOutlined,
   EditOutlined,
@@ -78,6 +78,10 @@ import {
   TASK_STATUS_LOCKED_MESSAGE,
 } from '../../utils/taskStatusLock';
 import styles from './MyTaskTable.module.scss';
+
+/** Leave room for thead + pagination inside the filled shell. */
+const TABLE_CHROME_FALLBACK_PX = 96;
+const TABLE_BODY_MIN_PX = 160;
 
 interface MyTaskTableProps {
   tasks: MyTask[];
@@ -330,6 +334,32 @@ export function MyTaskTable({
     hasDelete: Boolean(onDelete),
   });
   const scrollX = getMyTaskTableScrollWidth(columnDefs, actionsWidth);
+  const shellRef = useRef<HTMLDivElement>(null);
+  const [scrollY, setScrollY] = useState<number>();
+
+  useEffect(() => {
+    const shell = shellRef.current;
+    if (!shell) return;
+
+    const measure = () => {
+      const thead = shell.querySelector('.ant-table-thead');
+      const pagination = shell.querySelector('.ant-pagination');
+      const headH = thead?.getBoundingClientRect().height ?? 40;
+      const pagH = pagination?.getBoundingClientRect().height ?? 56;
+      const next = Math.floor(shell.clientHeight - headH - pagH);
+      setScrollY(
+        Math.max(
+          TABLE_BODY_MIN_PX,
+          next > 0 ? next : shell.clientHeight - TABLE_CHROME_FALLBACK_PX,
+        ),
+      );
+    };
+
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(shell);
+    return () => observer.disconnect();
+  }, [loading, tasks.length, total]);
 
   const columns: ColumnsType<MyTask> = useMemo(() => {
     const dataColumns = buildMyTaskDataColumns(columnDefs, {
@@ -509,27 +539,29 @@ export function MyTaskTable({
   ]);
 
   return (
-    <TableWrapper
-      className={styles.tableShell}
-      loading={loading}
-      isEmpty={!loading && tasks.length === 0}
-      emptyTitle="No tasks found"
-      emptyDescription="You have no assigned tasks matching your filters."
-    >
-      <Table
-        className={styles.table}
-        rowKey="id"
-        columns={columns}
-        dataSource={tasks}
-        scroll={{ x: scrollX }}
-        pagination={{
-          defaultPageSize: MY_TASKS_PAGE_SIZE,
-          total,
-          showSizeChanger: { showSearch: false },
-          pageSizeOptions: [...MY_TASKS_PAGE_SIZE_OPTIONS],
-          showTotal: (count, range) => `Showing ${range[0]}-${range[1]} / ${count} tasks`,
-        }}
-      />
-    </TableWrapper>
+    <div ref={shellRef} className={styles.tableShell}>
+      <TableWrapper
+        className={styles.tableInner}
+        loading={loading}
+        isEmpty={!loading && tasks.length === 0}
+        emptyTitle="No tasks found"
+        emptyDescription="You have no assigned tasks matching your filters."
+      >
+        <Table
+          className={styles.table}
+          rowKey="id"
+          columns={columns}
+          dataSource={tasks}
+          scroll={{ x: scrollX, y: scrollY }}
+          pagination={{
+            defaultPageSize: MY_TASKS_PAGE_SIZE,
+            total,
+            showSizeChanger: { showSearch: false },
+            pageSizeOptions: [...MY_TASKS_PAGE_SIZE_OPTIONS],
+            showTotal: (count, range) => `Showing ${range[0]}-${range[1]} / ${count} tasks`,
+          }}
+        />
+      </TableWrapper>
+    </div>
   );
 }
