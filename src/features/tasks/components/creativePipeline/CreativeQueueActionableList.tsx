@@ -41,9 +41,9 @@ const formatLateLabel = (iso: string | null | undefined): string | null => {
 const resolveDockIcon = (task: MyTask) => {
   const name = task.taskName?.trim() ?? '';
   if (isQaTaskName(name) || /\bDA\b/i.test(name) || /^DA\b/i.test(name)) {
-    return { icon: <HighlightOutlined />, tone: styles.dockDa as string };
+    return { icon: <HighlightOutlined />, tone: styles.dockDa };
   }
-  return { icon: <FileImageOutlined />, tone: styles.dockSlides as string };
+  return { icon: <FileImageOutlined />, tone: styles.dockSlides };
 };
 
 const resolveActionIcon = (label: string) => {

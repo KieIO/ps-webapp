@@ -1,4 +1,4 @@
-import { EditOutlined, MoreOutlined } from '@ant-design/icons';
+import { EditOutlined, EllipsisOutlined } from '@ant-design/icons';
 import { Button, Dropdown, Modal, Segmented, Table, Tooltip } from 'antd';
 import type { MenuProps } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
@@ -420,8 +420,7 @@ export function CreativePipelineView() {
       {
         title: '',
         key: 'action',
-        width: 120,
-        fixed: 'right',
+        width: 116,
         render: (_, record) => {
           const menuItems: MenuProps['items'] = [
             {
@@ -441,7 +440,6 @@ export function CreativePipelineView() {
             <div className={styles.assignedActions}>
               <Button
                 className={styles.editBtn}
-                size="small"
                 icon={<EditOutlined />}
                 onClick={(event) => {
                   event.stopPropagation();
@@ -454,7 +452,7 @@ export function CreativePipelineView() {
                 <Button
                   type="text"
                   className={styles.moreBtn}
-                  icon={<MoreOutlined />}
+                  icon={<EllipsisOutlined />}
                   aria-label="Thêm"
                   onClick={(event) => event.stopPropagation()}
                 />
@@ -565,7 +563,6 @@ export function CreativePipelineView() {
                   size="middle"
                   pagination={false}
                   tableLayout="fixed"
-                  scroll={{ x: showStaffAssignBoard ? 1400 : 1100 }}
                   columns={columns}
                   dataSource={assignedQueue}
                   onRow={(record) => ({
