@@ -1,4 +1,5 @@
 import { DatePicker, Input, Select } from 'antd';
+import { DownOutlined, FilterOutlined, SearchOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { DATE_FORMAT } from '@/config/constants';
 import { FilterSection } from '@/shared/ui/FilterSection/FilterSection';
@@ -25,6 +26,8 @@ interface CreativeQueueFiltersProps {
   onReset: () => void;
 }
 
+const selectSuffix = <DownOutlined className={styles.chevron} />;
+
 export function CreativeQueueFilters({
   filters,
   visibility,
@@ -42,39 +45,48 @@ export function CreativeQueueFilters({
 
   return (
     <div className={styles.wrapper}>
-      <FilterSection onReset={onReset} className={styles.filterSection}>
+      <FilterSection
+        onReset={onReset}
+        resetLabel="Bộ lọc"
+        resetIcon={<FilterOutlined />}
+        className={styles.filterSection}
+        resetClassName={styles.filterButton}
+      >
         <div className={styles.field}>
-          <label className={styles.labelVisible} htmlFor="creative-queue-search">
-            Search
+          <label className={styles.label} htmlFor="creative-queue-search">
+            Tìm kiếm
           </label>
-          <Input.Search
+          <Input
             id="creative-queue-search"
-            placeholder="Search project, task, or description..."
             allowClear
             value={filters.search ?? ''}
+            placeholder="Tìm task, dự án..."
+            prefix={<SearchOutlined className={styles.searchIcon} aria-hidden />}
             onChange={(event) => onChange({ ...filters, search: event.target.value || undefined })}
             className={styles.search}
           />
         </div>
 
         <div className={styles.field}>
-          <label className={styles.labelVisible} htmlFor="creative-queue-project">
-            Project
+          <label className={styles.label} htmlFor="creative-queue-project">
+            Dự án
           </label>
           <Select
             id="creative-queue-project"
-            placeholder="All projects"
+            placeholder="Dự án"
             allowClear
             value={filters.projectName}
             onChange={(value) => onChange({ ...filters, projectName: value })}
             options={projectOptions.map((name) => ({ value: name, label: name }))}
+            suffixIcon={selectSuffix}
             className={styles.select}
+            popupMatchSelectWidth={false}
           />
         </div>
 
         {visibility.showAssignShape ? (
           <div className={styles.field}>
-            <label className={styles.labelVisible} htmlFor="creative-queue-assign-shape">
+            <label className={styles.label} htmlFor="creative-queue-assign-shape">
               Hình thức giao
             </label>
             <Select
@@ -92,14 +104,16 @@ export function CreativeQueueFilters({
                 onChange(next);
               }}
               options={assignShapeOptions}
+              suffixIcon={selectSuffix}
               className={styles.select}
+              popupMatchSelectWidth={false}
             />
           </div>
         ) : null}
 
         {visibility.showSplitDate ? (
           <div className={styles.field}>
-            <label className={styles.labelVisible} htmlFor="creative-queue-split-range">
+            <label className={styles.label} htmlFor="creative-queue-split-range">
               Thời gian chia
             </label>
             <DatePicker.RangePicker
@@ -129,7 +143,7 @@ export function CreativeQueueFilters({
 
         {visibility.showEvaluation ? (
           <div className={styles.field}>
-            <label className={styles.labelVisible} htmlFor="creative-queue-evaluation">
+            <label className={styles.label} htmlFor="creative-queue-evaluation">
               Đánh giá
             </label>
             <Select
@@ -139,26 +153,30 @@ export function CreativeQueueFilters({
                 onChange({ ...filters, evaluation: value })
               }
               options={evaluationOptions}
+              suffixIcon={selectSuffix}
               className={styles.select}
+              popupMatchSelectWidth={false}
             />
           </div>
         ) : null}
 
         {visibility.showConfirmation ? (
           <div className={styles.field}>
-            <label className={styles.labelVisible} htmlFor="creative-queue-status-bucket">
+            <label className={styles.label} htmlFor="creative-queue-status-bucket">
               Trạng thái
             </label>
             <Select
               id="creative-queue-status-bucket"
-              placeholder="Tất cả trạng thái"
+              placeholder="Trạng thái"
               allowClear
               value={filters.statusBucket}
               onChange={(value: TaskSummaryBucket | undefined) =>
                 onChange({ ...filters, statusBucket: value })
               }
               options={[...TASK_SUMMARY_BUCKET_OPTIONS]}
+              suffixIcon={selectSuffix}
               className={styles.select}
+              popupMatchSelectWidth={false}
             />
           </div>
         ) : null}

@@ -1,5 +1,6 @@
 import { Alert, Button, Modal, Segmented, Table, Tag, Tooltip } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
+import classNames from 'classnames';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 import { useEffect, useMemo, useState } from 'react';
@@ -9,9 +10,12 @@ import { ROLES } from '@/config/permissions';
 import { ProjectUrgencyBadge } from '@/features/projects/components/ProjectUrgencyBadge/ProjectUrgencyBadge';
 import { PageHeader } from '@/shared/ui/PageHeader/PageHeader';
 import { CardWrapper } from '@/shared/ui/CardWrapper/CardWrapper';
-import { StatusPill } from '@/shared/ui/StatusPill/StatusPill';
+import controlStyles from '@/shared/ui/ControlChrome/ControlChrome.module.scss';
+import { RoleInitialsAvatar } from '@/shared/ui/RoleInitialsAvatar/RoleInitialsAvatar';
+import { StatusPill, type StatusPillVariant } from '@/shared/ui/StatusPill/StatusPill';
 import { TableWrapper } from '@/shared/ui/TableWrapper/TableWrapper';
 import { useAppSelector } from '@/shared/hooks/useAppSelector';
+import type { AvatarRoleTone } from '@/shared/utils/avatarTone';
 import { useMyTaskList } from '../../hooks/useMyTaskList';
 import { useRehandCreativeToCH } from '../../hooks/useRehandCreativeToCH';
 import type { MyTask } from '../../schemas/task.schema';
@@ -71,9 +75,31 @@ dayjs.extend(utc);
 
 const QUEUE_DATETIME = 'DD/MM HH:mm';
 
+/** Ant Tag colors from pipeline stages → StatusPill variants. */
+const QUEUE_STATUS_VARIANT: Record<string, StatusPillVariant> = {
+  orange: 'pending',
+  gold: 'pending',
+  red: 'overdue',
+  blue: 'in-progress',
+  green: 'completed',
+};
+
 const formatQueueDeadline = (iso: string | null | undefined): string => {
   if (!iso) return '—';
   return dayjs.utc(iso).format(QUEUE_DATETIME);
+};
+
+const renderPersonCell = (name: string | null | undefined, role: AvatarRoleTone) => {
+  const trimmed = name?.trim();
+  if (!trimmed) return <span className={styles.personCell}>—</span>;
+  return (
+    <Tooltip title={trimmed}>
+      <span className={styles.personWithAvatar}>
+        <RoleInitialsAvatar name={trimmed} role={role} size={26} />
+        <span className={styles.personName}>{trimmed}</span>
+      </span>
+    </Tooltip>
+  );
 };
 
 export function CreativePipelineView() {
@@ -228,7 +254,8 @@ export function CreativePipelineView() {
       {
         title: 'Task',
         key: 'identity',
-        width: 200,
+        width: 220,
+        fixed: 'left',
         render: (_, record) => {
           // Parent “Đã chia nhỏ” already appears in Stage column — only badge children here.
           const splitChild = isSplitChildTask(record);
@@ -271,16 +298,9 @@ export function CreativePipelineView() {
       {
         title: 'PM',
         key: 'pm',
-        width: 100,
+        width: 120,
         ellipsis: true,
-        render: (_, record) => {
-          const name = record.projectManager?.name?.trim() || '—';
-          return (
-            <Tooltip title={name === '—' ? undefined : name}>
-              <span className={styles.personCell}>{name}</span>
-            </Tooltip>
-          );
-        },
+        render: (_, record) => renderPersonCell(record.projectManager?.name, 'pm'),
       },
       {
         title: 'SL',
@@ -317,57 +337,62 @@ export function CreativePipelineView() {
         },
       },
       {
-        title: 'Urgency',
+        title: 'Ưu tiên',
         key: 'urgency',
         width: 88,
-        render: (_, record) => <ProjectUrgencyBadge urgency={resolveTaskUrgencyDisplay(record)} />,
+        render: (_, record) => (
+          <ProjectUrgencyBadge urgency={resolveTaskUrgencyDisplay(record)} compact />
+        ),
       },
       {
         title: 'CM',
         key: 'cm',
-        width: 110,
+        width: 120,
         ellipsis: true,
-        render: (_, record) => {
-          const name = record.creativeManager?.name?.trim() || '—';
-          return (
-            <Tooltip title={name === '—' ? undefined : name}>
-              <span className={styles.personCell}>{name}</span>
-            </Tooltip>
-          );
-        },
+        render: (_, record) => renderPersonCell(record.creativeManager?.name, 'cm'),
       },
       {
         title: 'Staff',
         key: 'staff',
-        width: 110,
+        width: 130,
         ellipsis: true,
         render: (_, record) => {
           const label = pipelineAssigneeLabel(record, tasks);
+          if (label === '—') return <span className={styles.personCell}>—</span>;
+          const firstName = label.split(',')[0]?.trim() || label;
           return (
-            <Tooltip title={label === '—' ? undefined : label}>
-              <span className={styles.personCell}>{label}</span>
+            <Tooltip title={label}>
+              <span className={styles.personWithAvatar}>
+                <RoleInitialsAvatar name={firstName} role="member" size={26} />
+                <span className={styles.personName}>{label}</span>
+              </span>
             </Tooltip>
           );
         },
       },
       {
         title: 'Brief',
-        width: 72,
+        width: 80,
         render: (_, record) =>
           needsChBrief(record) ? (
-            <span className={`${styles.pill} ${styles.pillNeed}`}>Thiếu</span>
+            <StatusPill label="Thiếu" variant="pending" />
           ) : (
-            <span className={`${styles.pill} ${styles.pillReady}`}>Đủ</span>
+            <StatusPill label="Đủ" variant="completed" />
           ),
       },
       {
         title: 'Trạng thái',
         key: 'pipelineStage',
-        width: 128,
+        width: 140,
         render: (_, record) => {
           const status = resolveCreativeQueueStatusDisplay(record);
           if (!status) return '—';
-          return <Tag color={status.color}>{status.label}</Tag>;
+          return (
+            <StatusPill
+              label={status.label}
+              variant={QUEUE_STATUS_VARIANT[status.color] ?? 'pending'}
+            />
+          );
         },
       },
       ...(showStaffAssignBoard
@@ -440,6 +465,7 @@ export function CreativePipelineView() {
         actions={
           showViewToggle ? (
             <Segmented
+              className={classNames(controlStyles.segmented, styles.viewToggle)}
               value={view}
               onChange={(value) => setView(value as CreativeQueueView)}
               options={[
@@ -453,7 +479,7 @@ export function CreativePipelineView() {
 
       {view === 'cm' ? (
         <Segmented
-          className={styles.cmFrameToggle}
+          className={classNames(controlStyles.segmented, styles.cmFrameToggle)}
           value={cmFrame}
           onChange={(value) => setCmFrame(value as CreativeCmQueueFrame)}
           options={[
@@ -480,9 +506,7 @@ export function CreativePipelineView() {
         />
       ) : null}
 
-      <CardWrapper
-        title={view === 'cm' ? CREATIVE_CM_QUEUE_FRAME_LABELS[cmFrame] : 'Danh sách task'}
-      >
+      <CardWrapper className={styles.listCard}>
         <CreativeQueueFilters
           filters={listFilters}
           visibility={filterVisibility}
@@ -500,38 +524,42 @@ export function CreativePipelineView() {
             onBucketChange={setStaffAssignBucket}
           />
         ) : null}
-        <TableWrapper
-          loading={isLoading}
-          isEmpty={!isLoading && queue.length === 0}
-          emptyTitle="Chưa có task trong hàng chờ"
-          emptyDescription={
-            scopedQueue.length > 0 && queue.length === 0
-              ? 'Không có task khớp bộ lọc hiện tại. Thử Reset filter hoặc bỏ chọn phân loại.'
-              : view === 'ch'
-                ? 'Task Creative từ PM sẽ xuất hiện tại đây khi cần bạn xử lý.'
-                : cmFrame === 'intake'
-                  ? 'Task Creative Head giao cho bạn sẽ xuất hiện tại đây.'
-                  : 'Task chờ giao hoặc đã giao Staff sẽ xuất hiện tại đây.'
-          }
-        >
-          <Table
-            rowKey="id"
-            size="middle"
-            pagination={false}
-            tableLayout="fixed"
-            scroll={{ x: showStaffAssignBoard ? 1280 : 1080 }}
-            columns={columns}
-            dataSource={queue}
-            rowClassName={(record) => {
-              if (isAwaitingCh(record) && needsChBrief(record)) return styles.rowNeedsBrief;
-              if (isAwaitingCh(record)) return styles.rowHasBrief;
-              return '';
-            }}
-            onRow={(record) => ({
-              onClick: () => openTask(record),
-            })}
-          />
-        </TableWrapper>
+        <div className={styles.tableRegion}>
+          <TableWrapper
+            className={styles.tableShell}
+            loading={isLoading}
+            isEmpty={!isLoading && queue.length === 0}
+            emptyTitle="Chưa có task trong hàng chờ"
+            emptyDescription={
+              scopedQueue.length > 0 && queue.length === 0
+                ? 'Không có task khớp bộ lọc hiện tại. Thử Reset filter hoặc bỏ chọn phân loại.'
+                : view === 'ch'
+                  ? 'Task Creative từ PM sẽ xuất hiện tại đây khi cần bạn xử lý.'
+                  : cmFrame === 'intake'
+                    ? 'Task Creative Head giao cho bạn sẽ xuất hiện tại đây.'
+                    : 'Task chờ giao hoặc đã giao Staff sẽ xuất hiện tại đây.'
+            }
+          >
+            <Table
+              className={styles.table}
+              rowKey="id"
+              size="middle"
+              pagination={false}
+              tableLayout="fixed"
+              scroll={{ x: showStaffAssignBoard ? 1400 : 1200 }}
+              columns={columns}
+              dataSource={queue}
+              rowClassName={(record) => {
+                if (isAwaitingCh(record) && needsChBrief(record)) return styles.rowNeedsBrief;
+                if (isAwaitingCh(record)) return styles.rowHasBrief;
+                return '';
+              }}
+              onRow={(record) => ({
+                onClick: () => openTask(record),
+              })}
+            />
+          </TableWrapper>
+        </div>
       </CardWrapper>
 
       <CreativeHeadAssignDrawer

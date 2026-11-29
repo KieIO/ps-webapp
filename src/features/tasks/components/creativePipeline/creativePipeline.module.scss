@@ -1,15 +1,146 @@
+@use '@/styles/variables' as *;
+
+/* Figma Creative Queue — canvas + white board (match Task dự án). */
 .page {
+  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  min-height: 0;
+  height: 100%;
+  gap: 12px;
+  padding: 4px 8px 8px;
+  background: transparent;
 }
 
 .pageAlert {
   margin: 0;
 }
 
+.viewToggle,
 .cmFrameToggle {
   align-self: flex-start;
+}
+
+.listCard {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.tableRegion {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* White board sticky cols */
+$sticky-bg: #fff;
+$sticky-hover-bg: #f7f7f7;
+
+.tableShell {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  width: 100%;
+
+  :global(.ant-table-wrapper),
+  :global(.ant-spin),
+  :global(.ant-spin-nested-loading),
+  :global(.ant-spin-container) {
+    flex: 1 1 0% !important;
+    display: flex !important;
+    flex-direction: column;
+    min-height: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+
+  :global(.ant-table) {
+    flex: 0 1 auto;
+    min-height: 0;
+  }
+}
+
+.table {
+  :global(.ant-table) {
+    background: transparent;
+  }
+
+  :global(.ant-table-container) {
+    border: none !important;
+    overflow: auto;
+  }
+
+  :global(.ant-table-thead > tr > th) {
+    white-space: nowrap;
+    overflow: visible;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #8c8c8c;
+    border-bottom: 1px solid $color-divider !important;
+    background: transparent !important;
+    padding: 10px 12px;
+  }
+
+  :global(.ant-table-tbody > tr > td) {
+    vertical-align: middle;
+    border-bottom: 1px solid $color-divider !important;
+    background: transparent;
+    padding: 12px;
+    font-size: 13px;
+    color: #262626;
+  }
+
+  :global(.ant-table-tbody > tr:hover > td) {
+    background: rgba(2, 2, 2, 0.03);
+  }
+
+  :global(.ant-table-cell-fix-start),
+  :global(.ant-table-cell-fix-left),
+  :global(.ant-table-thead > tr > th.ant-table-cell-fix-start),
+  :global(.ant-table-thead > tr > th.ant-table-cell-fix-left),
+  :global(.ant-table-tbody > tr > td.ant-table-cell-fix-start),
+  :global(.ant-table-tbody > tr > td.ant-table-cell-fix-left),
+  :global(.ant-table-cell-fix-end),
+  :global(.ant-table-cell-fix-right),
+  :global(.ant-table-thead > tr > th.ant-table-cell-fix-end),
+  :global(.ant-table-thead > tr > th.ant-table-cell-fix-right),
+  :global(.ant-table-tbody > tr > td.ant-table-cell-fix-end),
+  :global(.ant-table-tbody > tr > td.ant-table-cell-fix-right) {
+    background: $sticky-bg !important;
+    z-index: 3;
+  }
+
+  :global(.ant-table-thead > tr > th.ant-table-cell-fix-start),
+  :global(.ant-table-thead > tr > th.ant-table-cell-fix-left),
+  :global(.ant-table-thead > tr > th.ant-table-cell-fix-end),
+  :global(.ant-table-thead > tr > th.ant-table-cell-fix-right) {
+    z-index: 4;
+  }
+
+  :global(.ant-table-tbody > tr:hover > td.ant-table-cell-fix-start),
+  :global(.ant-table-tbody > tr:hover > td.ant-table-cell-fix-left),
+  :global(.ant-table-tbody > tr:hover > td.ant-table-cell-fix-end),
+  :global(.ant-table-tbody > tr:hover > td.ant-table-cell-fix-right) {
+    background: $sticky-hover-bg !important;
+  }
+
+  :global(.ant-table-cell-fix-start),
+  :global(.ant-table-cell-fix-left) {
+    overflow: visible;
+    box-shadow: 8px 0 12px -8px rgba(0, 0, 0, 0.08);
+  }
+
+  :global(.ant-table-cell-fix-end),
+  :global(.ant-table-cell-fix-right) {
+    overflow: visible;
+    box-shadow: -8px 0 12px -8px rgba(0, 0, 0, 0.08);
+  }
 }
 
 .assignDrawer {
@@ -29,11 +160,6 @@
   }
 }
 
-.actionLink {
-  padding-inline: 0;
-  font-weight: 600;
-}
-
 .identityCell {
   display: flex;
   flex-direction: column;
@@ -50,12 +176,8 @@
   color: inherit;
   text-decoration: none;
 
-  &:hover .identityCode,
   &:hover .identityName {
-    color: var(--color-primary);
-  }
-
-  &:hover .identityName {
+    color: #121212;
     text-decoration: underline;
   }
 }
@@ -65,7 +187,7 @@
   line-height: 1.3;
   font-weight: 600;
   letter-spacing: 0.02em;
-  color: var(--color-text-muted);
+  color: #8c8c8c;
 }
 
 .identityBadges {
@@ -84,10 +206,10 @@
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.35;
-  color: rgba(0, 0, 0, 0.88);
+  color: #121212;
   word-break: break-word;
 }
 
@@ -96,8 +218,38 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 12px;
-  line-height: 1.35;
-  color: var(--color-text-muted);
+  font-weight: 500;
+  line-height: 1.3;
+  color: #8c8c8c;
+}
+
+.personWithAvatar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.personName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 500;
+  color: #262626;
+}
+
+.actionLink {
+  padding-inline: 0 !important;
+  height: auto !important;
+  font-weight: 600;
+  color: #121212 !important;
+
+  &:hover {
+    color: #2a2a2a !important;
+    text-decoration: underline;
+  }
 }
 
 .assigneeCell {

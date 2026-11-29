@@ -38,6 +38,7 @@ export function CmStaffAssignSummaryBar({
         aria-pressed={activeBucket == null}
         onClick={() => onBucketChange(undefined)}
       >
+        <span className={styles.dot} aria-hidden />
         Tổng: {summary.total}
       </button>
       {CM_STAFF_ASSIGN_BUCKET_ORDER.map((bucket) => (
@@ -50,6 +51,7 @@ export function CmStaffAssignSummaryBar({
           aria-pressed={activeBucket === bucket}
           onClick={() => toggle(bucket)}
         >
+          <span className={styles.dot} aria-hidden />
           {CM_STAFF_ASSIGN_BUCKET_LABELS[bucket]}: {summary[bucket]}
         </button>
       ))}
