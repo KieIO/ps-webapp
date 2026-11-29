@@ -168,7 +168,6 @@ export interface MyTaskColumnDef {
   key: MyTaskColumnKey;
   title: string;
   width: number;
-  fixed?: 'left' | 'right';
   align?: 'left' | 'center' | 'right';
 }
 
@@ -285,8 +284,6 @@ export const getMyTaskListColumnDefsForRole = (
       key,
       title,
       width: resolveColumnWidth(key, title),
-      /* Figma: flat table — no sticky cols (avoids vertical edge lines). */
-      fixed: undefined,
       align: key === 'quantity' ? 'right' : key === 'level' ? 'center' : undefined,
     };
   });
@@ -307,7 +304,7 @@ export interface MyTaskActionsWidthOptions {
   hasDelete?: boolean;
 }
 
-/** Width for the fixed actions column (Figma ⋯ menu). */
+/** Width for the actions column (Figma ⋯ menu). */
 export const getMyTaskActionsWidth = ({
   hasUpdateStatus = false,
   canAssign = false,
@@ -419,7 +416,6 @@ export const buildMyTaskDataColumns = (
       key: def.key,
       width: def.width,
       minWidth: def.width,
-      fixed: def.fixed,
       align: def.align,
       sorter: getMyTaskColumnSorter(def.key),
       showSorterTooltip: def.key === 'urgency' ? false : undefined,
