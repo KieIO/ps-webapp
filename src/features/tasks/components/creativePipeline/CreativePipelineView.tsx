@@ -17,6 +17,7 @@ import { StatusPill, type StatusPillVariant } from '@/shared/ui/StatusPill/Statu
 import { TableWrapper } from '@/shared/ui/TableWrapper/TableWrapper';
 import { useAppSelector } from '@/shared/hooks/useAppSelector';
 import type { AvatarRoleTone } from '@/shared/utils/avatarTone';
+import { MY_TASKS_PAGE_SIZE, MY_TASKS_PAGE_SIZE_OPTIONS } from '../../constants';
 import { useMyTaskList } from '../../hooks/useMyTaskList';
 import { useRehandCreativeToCH } from '../../hooks/useRehandCreativeToCH';
 import type { MyTask, TaskAssignee } from '../../schemas/task.schema';
@@ -124,6 +125,8 @@ export function CreativePipelineView() {
     ...EMPTY_CREATIVE_QUEUE_FILTERS,
   }));
   const [staffAssignBucket, setStaffAssignBucket] = useState<CmStaffAssignBucket | undefined>();
+  const [assignedCurrentPage, setAssignedCurrentPage] = useState(1);
+  const [assignedPageSize, setAssignedPageSize] = useState(MY_TASKS_PAGE_SIZE);
 
   const setView = (next: CreativeQueueView) => {
     setSearchParams(
@@ -216,6 +219,18 @@ export function CreativePipelineView() {
     }
     return { actionableQueue: actionable, assignedQueue: assigned };
   }, [queue, view, cmFrame, role, tasks]);
+
+  // New filter/view scope → start at page 1 (avoid stale deep pages).
+  useEffect(() => {
+    setAssignedCurrentPage(1);
+  }, [view, cmFrame, listFilters, staffAssignBucket]);
+
+  useEffect(() => {
+    const maxPage = Math.max(1, Math.ceil(assignedQueue.length / assignedPageSize));
+    if (assignedCurrentPage > maxPage) {
+      setAssignedCurrentPage(maxPage);
+    }
+  }, [assignedQueue.length, assignedCurrentPage, assignedPageSize]);
 
   const projectOptions = useMemo(() => {
     const names = new Set<string>();
@@ -550,7 +565,21 @@ export function CreativePipelineView() {
                   className={styles.table}
                   rowKey="id"
                   size="middle"
-                  pagination={false}
+                  pagination={{
+                    // Table size="middle" would otherwise force mini pagination;
+                    // keep default size to match Task/Projects.
+                    size: 'default',
+                    current: assignedCurrentPage,
+                    pageSize: assignedPageSize,
+                    total: assignedQueue.length,
+                    showSizeChanger: { showSearch: false },
+                    pageSizeOptions: [...MY_TASKS_PAGE_SIZE_OPTIONS],
+                    showTotal: (count, range) => `Hiển thị ${range[0]}-${range[1]} / ${count} task`,
+                    onChange: (page, pageSize) => {
+                      setAssignedCurrentPage(page);
+                      setAssignedPageSize(pageSize);
+                    },
+                  }}
                   tableLayout="fixed"
                   columns={columns}
                   dataSource={assignedQueue}

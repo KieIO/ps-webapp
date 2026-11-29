@@ -115,7 +115,7 @@ export function RowOverflowMenu({
           ) : (
             <>
               {items.map(renderItem)}
-              {destructiveItems.length > 0 ? (
+              {items.length > 0 && destructiveItems.length > 0 ? (
                 <div className={styles.divider} role="separator" />
               ) : null}
               {destructiveItems.map(renderItem)}
