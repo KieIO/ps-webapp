@@ -1,13 +1,14 @@
 @use '@/styles/variables' as *;
 @use '@/styles/controlChrome' as control;
 
-/* Figma Task dự án: title on canvas, list in white board. */
+/* Figma Task dự án: title + control bar on canvas; list board below.
+   Vertical scroll lives on AuthenticatedLayout `.content` (no nested page scroll). */
 .page {
-  flex: 1;
+  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
-  min-height: 0;
-  height: 100%;
+  gap: 0;
+  width: 100%;
   padding: 4px 8px 8px;
   background: transparent;
 }
@@ -17,10 +18,12 @@
   border-radius: $radius-pill;
   font-weight: 600;
   padding-inline: 16px;
+  background: #121212 !important;
+  border-color: #121212 !important;
 }
 
 .listCard {
-  flex: 1;
+  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
   min-height: 0;

@@ -46,7 +46,7 @@
 }
 
 .search {
-  width: 280px;
+  width: 320px;
   @include control.ant-search-input;
 }
 
@@ -98,14 +98,23 @@
 
 .filterButton {
   @include control.button;
+
+  :global(.anticon) {
+    font-size: 14px;
+  }
+}
+
+.filterButtonActive {
+  border-color: #121212 !important;
+  color: #121212 !important;
 }
 
 .wrapper {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 16px;
+  gap: 12px 16px;
+  margin-bottom: 0;
   flex-wrap: wrap;
 }
 
@@ -121,15 +130,26 @@
   gap: 12px;
   flex-shrink: 0;
   margin-left: auto;
+  min-height: 40px;
 }
 
 .taskCount {
-  font-size: 13px;
-  font-weight: 500;
-  color: $color-text-muted;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  color: rgba(0, 0, 0, 0.69);
   white-space: nowrap;
 }
 
 .export {
   @include control.button;
+}
+
+.advancedRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding-top: 8px;
 }

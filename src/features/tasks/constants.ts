@@ -252,11 +252,10 @@ export const MY_TASK_LIST_PM_COLUMN_KEYS: MyTaskColumnKey[] = [
 
 export const MY_TASK_LIST_ADMIN_COLUMN_KEYS: MyTaskColumnKey[] = [...MY_TASK_LIST_PM_COLUMN_KEYS];
 
-export const MY_TASK_LIST_CREATIVE_HEAD_COLUMN_KEYS: MyTaskColumnKey[] = insertAfter(
-  MY_TASK_LIST_PM_COLUMN_KEYS,
-  'date',
-  'creativeDeadline',
-);
+/** Figma board folds Creative DL into the Deadline cell — no separate column. */
+export const MY_TASK_LIST_CREATIVE_HEAD_COLUMN_KEYS: MyTaskColumnKey[] = [
+  ...MY_TASK_LIST_PM_COLUMN_KEYS,
+];
 
 export const MY_TASK_LIST_CREATIVE_MANAGER_COLUMN_KEYS: MyTaskColumnKey[] = [
   ...MY_TASK_LIST_CREATIVE_HEAD_COLUMN_KEYS,

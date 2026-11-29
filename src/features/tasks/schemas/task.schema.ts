@@ -231,6 +231,8 @@ export const MyTaskListFiltersSchema = z.object({
     .optional(),
   /** Client-side filter: only tasks linked to an overtime request. */
   otOnly: z.boolean().optional(),
+  /** Client-side filter: task urgency (Figma control bar "Ưu tiên"). */
+  urgency: z.enum(PROJECT_URGENCIES).optional(),
 });
 
 export const MyTaskListResponseSchema = z.object({

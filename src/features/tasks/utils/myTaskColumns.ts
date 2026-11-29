@@ -172,26 +172,27 @@ export interface MyTaskColumnDef {
   align?: 'left' | 'center' | 'right';
 }
 
+/** Figma Task dự án column widths (header row). */
 const COLUMN_WIDTHS: Record<MyTaskColumnKey, number> = {
   projectName: 200,
   projectManager: 170,
   assignedBy: 160,
-  taskName: 260,
-  level: 88,
-  quantity: 64,
-  date: 120,
+  taskName: 248,
+  level: 80,
+  quantity: 72,
+  date: 116,
   creativeDeadline: 118,
-  urgency: 120,
+  urgency: 88,
   description: 240,
   staffName: 120,
   designThinking: 130,
   technical: 100,
   contentProcessing: 150,
   additionalFactors: 160,
-  completion: 150,
+  completion: 164,
   evaluation: 120,
   pmNote: 160,
-  confirmation: 168,
+  confirmation: 264,
   staffNote: 160,
   startDate: 110,
   endDate: 110,
@@ -253,13 +254,13 @@ export const getMyTaskColumnKeysForRole = (
   return withCreativeDeadlineColumn([...base], role, department);
 };
 
-/** Figma Task dự án / non-project list board columns. */
+/** Figma Task dự án / non-project list board columns (Creative DL folded into Deadline). */
 export const getMyTaskListColumnKeysForRole = (
   role: Role,
-  department?: string | null,
+  _department?: string | null,
 ): MyTaskColumnKey[] => {
-  const base = LIST_COLUMN_KEYS_BY_ROLE[role] ?? MY_TASK_LIST_EMPLOYEE_COLUMN_KEYS;
-  return withCreativeDeadlineColumn([...base], role, department);
+  void _department;
+  return [...(LIST_COLUMN_KEYS_BY_ROLE[role] ?? MY_TASK_LIST_EMPLOYEE_COLUMN_KEYS)];
 };
 
 const getColumnTitle = (key: MyTaskColumnKey, role: Role): string => {
@@ -285,7 +286,7 @@ export const getMyTaskListColumnDefsForRole = (
       title,
       width: resolveColumnWidth(key, title),
       fixed: key === 'taskName' ? 'left' : undefined,
-      align: key === 'level' || key === 'quantity' ? 'center' : undefined,
+      align: key === 'quantity' ? 'right' : key === 'level' ? 'center' : undefined,
     };
   });
 
@@ -294,8 +295,8 @@ export const getMyTaskTableScrollWidth = (
   actionsWidth: number,
 ): number => columnDefs.reduce((sum, col) => sum + col.width, 0) + actionsWidth;
 
-/** Figma ellipsis menu — single action control width. */
-const ACTIONS_MENU_WIDTH = 48;
+/** Figma actions cell — 72px with 40px icon button. */
+const ACTIONS_MENU_WIDTH = 72;
 
 export interface MyTaskActionsWidthOptions {
   hasUpdateStatus?: boolean;

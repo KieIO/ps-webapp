@@ -61,13 +61,13 @@ function TaskUrgencyTooltipContent() {
 export function TaskUrgencyColumnTitle() {
   return (
     <span className={helpStyles.columnHeader}>
-      Urgency
+      Ưu tiên
       <Tooltip
         title={<TaskUrgencyTooltipContent />}
         placement="topLeft"
         overlayClassName={helpStyles.tooltipOverlay}
       >
-        <InfoCircleOutlined className={helpStyles.infoIcon} aria-label="Cách tính Urgency" />
+        <InfoCircleOutlined className={helpStyles.infoIcon} aria-label="Cách tính ưu tiên" />
       </Tooltip>
     </span>
   );

@@ -240,12 +240,17 @@ const renderTaskDetailLink = (
 };
 
 const DEADLINE_PRIMARY_FORMAT = 'DD/MM, HH:mm';
+const CREATIVE_DEADLINE_FORMAT = 'DD/MM';
+
+const formatCreativeDeadlineSecondary = (iso: string | null | undefined): string => {
+  if (!iso || !dayjs.utc(iso).isValid()) return 'Creative —';
+  return `Creative ${dayjs.utc(iso).format(CREATIVE_DEADLINE_FORMAT)}`;
+};
 
 const renderDate = (value: string, record: MyTask, columnKey: MyTaskColumnKey) => {
   if (columnKey === 'date') {
     const deadline = getTaskDeadline(record);
-    // Figma: primary `15/10, 15:30` + full calendar day underneath.
-    const dateOnly = dayjs.utc(deadline).isValid() ? dayjs.utc(deadline).format(DATE_FORMAT) : null;
+    // Figma: primary `15/10, 15:30` + `Creative DD/MM` underneath.
     return (
       <div className={styles.deadlineCell}>
         <DateWithRiskIndicator
@@ -253,7 +258,9 @@ const renderDate = (value: string, record: MyTask, columnKey: MyTaskColumnKey) =
           atRisk={isMyTaskDateAtRisk(record, columnKey)}
           format={DEADLINE_PRIMARY_FORMAT}
         />
-        {dateOnly ? <span className={styles.deadlineSecondary}>{dateOnly}</span> : null}
+        <span className={styles.deadlineSecondary}>
+          {formatCreativeDeadlineSecondary(record.creativeDeadline)}
+        </span>
       </div>
     );
   }

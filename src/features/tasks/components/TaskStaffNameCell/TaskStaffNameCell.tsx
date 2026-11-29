@@ -33,10 +33,10 @@ export function TaskStaffNameCell({
 
   if (variant === 'avatars') {
     return (
-      <Avatar.Group className={styles.avatarGroup} size={26} max={{ count: 3 }}>
+      <Avatar.Group className={styles.avatarGroup} size={32} max={{ count: 3 }}>
         {unique.map((member) => (
           <Tooltip key={staffOptionKey(member)} title={member.name}>
-            <RoleInitialsAvatar name={member.name} role="member" size={26} />
+            <RoleInitialsAvatar name={member.name} role="member" size={32} />
           </Tooltip>
         ))}
       </Avatar.Group>

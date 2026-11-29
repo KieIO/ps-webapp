@@ -47,6 +47,7 @@ import {
   WORK_DATE_ALL,
   WORK_DATE_PARAM,
 } from '../../utils/taskWorkDate';
+import { resolveTaskUrgencyDisplay } from '../../utils/taskUrgency';
 import type { MyTask, MyTaskListFilters, TaskCategory } from '../../schemas/task.schema';
 import styles from './MyTasksList.module.scss';
 
@@ -231,8 +232,9 @@ export function MyTasksList({ taskCategory, cardClassName }: MyTasksListProps) {
   };
 
   const queryFilters = useMemo(() => {
-    const { otOnly, ...rest } = filters;
+    const { otOnly, urgency, ...rest } = filters;
     void otOnly;
+    void urgency;
     return { ...rest, taskCategory, search: debouncedSearch };
   }, [filters, taskCategory, debouncedSearch]);
 
@@ -259,9 +261,26 @@ export function MyTasksList({ taskCategory, cardClassName }: MyTasksListProps) {
   }, [showCmScopeToggle, roleFilteredItems, cmScope]);
 
   const displayItems = useMemo(() => {
-    if (!filters.statusBucket) return scopedItems;
-    return scopedItems.filter((task) => resolveTaskSummaryBucket(task) === filters.statusBucket);
-  }, [scopedItems, filters.statusBucket]);
+    let items = scopedItems;
+    if (filters.statusBucket) {
+      items = items.filter((task) => resolveTaskSummaryBucket(task) === filters.statusBucket);
+    }
+    if (filters.urgency) {
+      items = items.filter((task) => {
+        if (filters.urgency === 'auto') {
+          return task.urgency === 'auto' || task.urgency == null;
+        }
+        return resolveTaskUrgencyDisplay(task) === filters.urgency;
+      });
+    }
+    if (filters.staffName) {
+      const needle = filters.staffName.trim().toLowerCase();
+      items = items.filter((task) =>
+        task.staff?.some((member) => member.name?.trim().toLowerCase() === needle),
+      );
+    }
+    return items;
+  }, [scopedItems, filters.statusBucket, filters.urgency, filters.staffName]);
 
   // Counts stay on the scoped list so statusBucket filter does not collapse the overview bar.
   const confirmationSummary = useMemo(
@@ -270,7 +289,11 @@ export function MyTasksList({ taskCategory, cardClassName }: MyTasksListProps) {
   );
 
   const tableTotal =
-    filters.otOnly || showCmScopeToggle || filters.statusBucket
+    filters.otOnly ||
+    showCmScopeToggle ||
+    filters.statusBucket ||
+    filters.urgency ||
+    filters.staffName
       ? displayItems.length
       : (data?.total ?? 0);
   const {
@@ -306,16 +329,18 @@ export function MyTasksList({ taskCategory, cardClassName }: MyTasksListProps) {
   };
 
   return (
-    <CardWrapper className={cardClassName}>
-      <MyTaskFilters
-        taskCategory={taskCategory}
-        filters={filters}
-        onChange={handleFiltersChange}
-        onReset={handleReset}
-        onExport={handleExport}
-        exporting={exporting}
-        taskCount={isLoading ? undefined : tableTotal}
-      />
+    <div className={styles.root}>
+      <div className={styles.controlBar}>
+        <MyTaskFilters
+          taskCategory={taskCategory}
+          filters={filters}
+          onChange={handleFiltersChange}
+          onReset={handleReset}
+          onExport={handleExport}
+          exporting={exporting}
+          taskCount={isLoading ? undefined : tableTotal}
+        />
+      </div>
 
       {filters.workDate ? (
         <p className={styles.outputSummary}>
@@ -335,8 +360,11 @@ export function MyTasksList({ taskCategory, cardClassName }: MyTasksListProps) {
           </strong>
           <span>
             {' '}
-            từ {filters.otOnly || filters.statusBucket ? displayItems.length : data.total} task ·{' '}
-            {filters.outputMonth ?? ''}
+            từ{' '}
+            {filters.otOnly || filters.statusBucket || filters.urgency
+              ? displayItems.length
+              : data.total}{' '}
+            task · {filters.outputMonth ?? ''}
           </span>
         </p>
       ) : null}
@@ -351,46 +379,48 @@ export function MyTasksList({ taskCategory, cardClassName }: MyTasksListProps) {
         />
       ) : null}
 
-      {showCmScopeToggle && cmScopeCounts ? (
-        <div className={styles.cmScopeBlock}>
-          <Segmented
-            className={classNames(controlStyles.segmented, styles.cmScopeToggle)}
-            value={cmScope}
-            onChange={(value) => handleCmScopeChange(value as CmProjectTaskScope)}
-            options={[
-              {
-                label: `${CM_PROJECT_TASK_SCOPE_LABELS.received} (${cmScopeCounts.received})`,
-                value: 'received',
-              },
-              {
-                label: `${CM_PROJECT_TASK_SCOPE_LABELS.staff} (${cmScopeCounts.staff})`,
-                value: 'staff',
-              },
-            ]}
+      <CardWrapper className={classNames(styles.board, cardClassName)}>
+        {showCmScopeToggle && cmScopeCounts ? (
+          <div className={styles.cmScopeBlock}>
+            <Segmented
+              className={classNames(controlStyles.segmented, styles.cmScopeToggle)}
+              value={cmScope}
+              onChange={(value) => handleCmScopeChange(value as CmProjectTaskScope)}
+              options={[
+                {
+                  label: `${CM_PROJECT_TASK_SCOPE_LABELS.received} (${cmScopeCounts.received})`,
+                  value: 'received',
+                },
+                {
+                  label: `${CM_PROJECT_TASK_SCOPE_LABELS.staff} (${cmScopeCounts.staff})`,
+                  value: 'staff',
+                },
+              ]}
+            />
+            <p className={styles.cmScopeHint}>{CM_PROJECT_TASK_SCOPE_HINTS[cmScope]}</p>
+          </div>
+        ) : null}
+
+        <TaskConfirmationSummaryBar summary={confirmationSummary} />
+
+        <div className={styles.tableRegion}>
+          <MyTaskTable
+            tasks={displayItems}
+            loading={isLoading}
+            total={tableTotal}
+            onEdit={setEditingTask}
+            canEditTask={canEditRow}
+            onAssign={setAssigningTask}
+            onUpdateStatus={setStatusTask}
+            onEvaluate={setEvaluatingTask}
+            onDelete={canDelete ? handleDelete : undefined}
+            canAssign={canAssign}
+            canEvaluate={canEvaluate}
+            deletingTaskId={isDeleting ? (deletingVariables ?? null) : null}
+            evaluationScope={showCmScopeToggle ? cmScope : undefined}
           />
-          <p className={styles.cmScopeHint}>{CM_PROJECT_TASK_SCOPE_HINTS[cmScope]}</p>
         </div>
-      ) : null}
-
-      <TaskConfirmationSummaryBar summary={confirmationSummary} />
-
-      <div className={styles.tableRegion}>
-        <MyTaskTable
-          tasks={displayItems}
-          loading={isLoading}
-          total={tableTotal}
-          onEdit={setEditingTask}
-          canEditTask={canEditRow}
-          onAssign={setAssigningTask}
-          onUpdateStatus={setStatusTask}
-          onEvaluate={setEvaluatingTask}
-          onDelete={canDelete ? handleDelete : undefined}
-          canAssign={canAssign}
-          canEvaluate={canEvaluate}
-          deletingTaskId={isDeleting ? (deletingVariables ?? null) : null}
-          evaluationScope={showCmScopeToggle ? cmScope : undefined}
-        />
-      </div>
+      </CardWrapper>
 
       <AssignTaskModal
         open={assigningTask !== null}
@@ -435,6 +465,6 @@ export function MyTasksList({ taskCategory, cardClassName }: MyTasksListProps) {
         task={evaluatingTask}
         onClose={() => setEvaluatingTask(null)}
       />
-    </CardWrapper>
+    </div>
   );
 }
