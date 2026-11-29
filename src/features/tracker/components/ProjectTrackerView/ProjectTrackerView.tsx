@@ -1,5 +1,6 @@
-import { DatePicker, message, Popover, Tooltip } from 'antd';
+import { Button, DatePicker, message, Popover, Segmented, Tooltip } from 'antd';
 import { DownloadOutlined, InfoCircleOutlined } from '@ant-design/icons';
+import controlStyles from '@/shared/ui/ControlChrome/ControlChrome.module.scss';
 import classNames from 'classnames';
 import dayjs, { type Dayjs } from 'dayjs';
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
@@ -419,24 +420,16 @@ export function ProjectTrackerView({
             ) : null}
           </div>
 
-          <div className={styles.zoomGroup} role="group" aria-label="Zoom độ rộng ngày">
-            <span className={styles.zoomLabel}>Zoom</span>
-            <div className={styles.zoomToggle}>
-              {TRACKER_ADMIN_DAY_ZOOM_OPTIONS.map((option) => (
-                <button
-                  key={option.value}
-                  type="button"
-                  className={classNames(styles.zoomBtn, {
-                    [styles.zoomBtnActive]: dayZoom === option.value,
-                  })}
-                  aria-pressed={dayZoom === option.value}
-                  onClick={() => setDayZoom(option.value)}
-                >
-                  {option.label}
-                </button>
-              ))}
-            </div>
-          </div>
+          <Segmented
+            value={dayZoom}
+            aria-label="Zoom độ rộng ngày"
+            className={controlStyles.segmented}
+            options={TRACKER_ADMIN_DAY_ZOOM_OPTIONS.map((option) => ({
+              label: option.label,
+              value: option.value,
+            }))}
+            onChange={(value) => setDayZoom(value as TrackerAdminDayZoom)}
+          />
           {sortBySalesName ? (
             <button
               type="button"
@@ -455,14 +448,22 @@ export function ProjectTrackerView({
             arrow={false}
             content={<TrackerLegendContent />}
           >
-            <button type="button" className={styles.legendBtn} aria-label="Chú thích màu">
-              <InfoCircleOutlined /> Chú thích
-            </button>
+            <Button
+              icon={<InfoCircleOutlined />}
+              className={controlStyles.button}
+              aria-label="Chú thích màu"
+            >
+              Chú thích
+            </Button>
           </Popover>
 
-          <button type="button" className={styles.exportBtn} onClick={handleExport}>
-            <DownloadOutlined /> Xuất Excel
-          </button>
+          <Button
+            icon={<DownloadOutlined />}
+            className={controlStyles.button}
+            onClick={handleExport}
+          >
+            Xuất Excel
+          </Button>
         </div>
       </div>
 

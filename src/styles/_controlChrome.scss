@@ -1,0 +1,215 @@
+@use './variables' as *;
+
+/// Shared Figma control surface (40×12, #e5e5e5).
+/// Use from CSS modules via `@use '@/styles/controlChrome' as control;` then `@include control.button`.
+
+@mixin button {
+  height: $control-height !important;
+  padding-inline: 14px !important;
+  border-radius: $control-radius !important;
+  font-size: $font-size-base !important;
+  font-weight: 500 !important;
+  line-height: $line-height-body !important;
+  background: $control-bg !important;
+  border: 1px solid $control-border !important;
+  color: $control-label !important;
+  box-shadow: none !important;
+
+  :global(.anticon) {
+    color: $control-icon;
+  }
+
+  &:hover {
+    border-color: $control-border-hover !important;
+    color: $control-label !important;
+    background: $control-bg !important;
+  }
+}
+
+@mixin native-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: $control-height;
+  padding-inline: 14px;
+  border-radius: $control-radius;
+  border: 1px solid $control-border;
+  background: $control-bg;
+  color: $control-label;
+  font-size: $font-size-base;
+  font-weight: 500;
+  line-height: $line-height-body;
+  cursor: pointer;
+  flex-shrink: 0;
+  white-space: nowrap;
+  box-shadow: none;
+  transition: none;
+
+  &:hover {
+    border-color: $control-border-hover;
+    background: $control-bg;
+  }
+}
+
+@mixin ant-select {
+  &:global(.ant-select) {
+    height: $control-height !important;
+    padding-inline: $control-padding-inline !important;
+    border-radius: $control-radius !important;
+    border: 1px solid $control-border !important;
+    background: $control-bg !important;
+    box-shadow: none !important;
+    color: $control-label !important;
+  }
+
+  &:global(.ant-select:hover) {
+    border-color: $control-border-hover !important;
+  }
+
+  &:global(.ant-select-focused),
+  &:global(.ant-select-open) {
+    border-color: $control-label !important;
+    box-shadow: $control-focus-ring !important;
+  }
+
+  :global(.ant-select-placeholder) {
+    color: $control-label !important;
+    font-size: $font-size-base !important;
+    font-weight: 500 !important;
+    line-height: $line-height-body !important;
+    opacity: 1 !important;
+  }
+
+  :global(.ant-select-content) {
+    font-size: $font-size-base;
+    font-weight: 500;
+    line-height: $line-height-body;
+    color: $control-label !important;
+  }
+
+  :global(.ant-select-input) {
+    color: $control-label !important;
+  }
+
+  :global(.ant-select-suffix) {
+    color: $control-icon !important;
+  }
+
+  :global(.ant-select-clear) {
+    background: $control-bg;
+    color: $control-icon;
+  }
+}
+
+@mixin ant-search-input {
+  &:global(.ant-input-affix-wrapper) {
+    height: $control-height;
+    padding-inline: $control-padding-inline;
+    border-radius: $control-radius !important;
+    border: 1px solid $control-border !important;
+    background: $control-bg !important;
+    box-shadow: none !important;
+  }
+
+  &:global(.ant-input-affix-wrapper:hover) {
+    border-color: $control-border-hover !important;
+  }
+
+  &:global(.ant-input-affix-wrapper-focused),
+  &:global(.ant-input-affix-wrapper:focus-within) {
+    border-color: $control-label !important;
+    box-shadow: $control-focus-ring !important;
+  }
+
+  :global(.ant-input) {
+    font-size: $font-size-base;
+    line-height: $line-height-body;
+    font-weight: 400;
+    color: $control-label;
+    background: transparent !important;
+  }
+
+  :global(.ant-input::placeholder) {
+    color: $control-placeholder !important;
+    font-weight: 400;
+    opacity: 1;
+  }
+
+  :global(.ant-input-prefix) {
+    margin-inline-end: 8px;
+  }
+
+  :global(.ant-input-clear-icon) {
+    color: $control-icon;
+  }
+}
+
+@mixin ant-picker {
+  &:global(.ant-picker) {
+    height: $control-height;
+    padding-inline: $control-padding-inline;
+    border-radius: $control-radius !important;
+    border: 1px solid $control-border !important;
+    background: $control-bg !important;
+    box-shadow: none !important;
+    cursor: pointer;
+  }
+
+  &:global(.ant-picker:hover) {
+    border-color: $control-border-hover !important;
+  }
+
+  &:global(.ant-picker-focused) {
+    border-color: $control-label !important;
+    box-shadow: $control-focus-ring !important;
+  }
+
+  :global(.ant-picker-input > input) {
+    font-size: $font-size-base;
+    font-weight: 500;
+    line-height: $line-height-body;
+    color: $control-label;
+    cursor: pointer;
+    caret-color: transparent;
+    user-select: none;
+  }
+
+  :global(.ant-picker-suffix) {
+    color: $control-icon;
+    margin-inline-start: 8px;
+  }
+}
+
+@mixin ant-segmented {
+  height: $control-height;
+
+  &:global(.ant-segmented) {
+    padding: 3px;
+    border-radius: $control-radius;
+    border: 1px solid $control-border;
+    background: $control-segmented-track;
+  }
+
+  :global(.ant-segmented-item) {
+    min-height: 32px;
+    border-radius: 9px;
+    font-size: $font-size-base;
+    font-weight: 500;
+    line-height: $line-height-body;
+    color: $color-text-muted;
+  }
+
+  :global(.ant-segmented-item-selected) {
+    color: $control-label !important;
+    font-weight: 600;
+    background: $control-bg !important;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  }
+
+  :global(.ant-segmented-thumb) {
+    border-radius: 9px;
+    background: $control-bg !important;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  }
+}

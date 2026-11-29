@@ -1,0 +1,16 @@
+@use '@/styles/controlChrome' as control;
+
+/** Outlined Ant Design Button — Projects actions / Tracker toolbar. */
+.button {
+  @include control.button;
+}
+
+/** Ant Design Segmented — zoom / period toggles. */
+.segmented {
+  @include control.ant-segmented;
+}
+
+/** Standalone month/date Ant Design DatePicker. */
+.picker {
+  @include control.ant-picker;
+}

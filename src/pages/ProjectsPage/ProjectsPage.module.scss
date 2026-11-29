@@ -1,4 +1,5 @@
 @use '@/styles/variables' as *;
+@use '@/styles/controlChrome' as control;
 
 /* Figma: page content sits on canvas — no white card chrome */
 .page {
@@ -14,30 +15,19 @@
 }
 
 .createButton {
-  height: 40px;
+  height: $control-height;
   border-radius: $radius-pill;
   font-weight: 600;
   padding-inline: 16px;
 }
 
 .archiveButton {
-  height: 40px;
-  border-radius: $radius-pill;
-  font-weight: 500;
-  background: $color-bg;
-  border-color: #e5e5e5;
-  padding-inline: 14px;
+  @include control.button;
+  border-radius: $radius-pill !important;
 }
 
 .exportButton {
-  height: 40px;
-  border-radius: 12px;
-  font-weight: 500;
-  background: $color-bg;
-  border-color: #e5e5e5;
-  color: #121212;
-  padding-inline: 14px;
-  box-shadow: none;
+  @include control.button;
 }
 
 .listCard {

@@ -54,4 +54,17 @@
   --dropdown-panel-radius: 10px;
   --dropdown-panel-padding: 6px;
   --dropdown-panel-border: #f0f0f0;
+
+  /* Control chrome (filters, page actions, tracker toolbar) */
+  --control-height: 40px;
+  --control-radius: 12px;
+  --control-border: #e5e5e5;
+  --control-border-hover: #d4d4d4;
+  --control-bg: #ffffff;
+  --control-label: #121212;
+  --control-icon: #0000007c;
+  --control-placeholder: #9ca3af;
+  --control-padding-inline: 12px;
+  --control-focus-ring: 0 0 0 2px rgba(18, 18, 18, 0.06);
+  --control-segmented-track: #f7f7f7;
 }

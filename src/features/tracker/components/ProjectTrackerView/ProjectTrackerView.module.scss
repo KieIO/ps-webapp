@@ -100,12 +100,6 @@ $row-alt: #f7f7f7;
   margin-left: auto;
 }
 
-.zoomGroup {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
 .salesSortChip {
   margin: 0;
   padding: 5px 12px;
@@ -125,48 +119,6 @@ $row-alt: #f7f7f7;
   }
 }
 
-.zoomLabel {
-  font-size: 12px;
-  font-weight: 500;
-  color: #8c8c8c;
-  letter-spacing: 0.02em;
-}
-
-.zoomToggle {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px;
-  border: 1px solid #e5e5e5;
-  border-radius: 12px;
-  background: #f7f7f7;
-}
-
-.zoomBtn {
-  height: 28px;
-  padding: 0 10px;
-  border: none;
-  border-radius: 9px;
-  background: transparent;
-  color: #8c8c8c;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1;
-  cursor: pointer;
-  transition: none;
-
-  &:hover {
-    color: #121212;
-    background: rgba(2, 2, 2, 0.04);
-  }
-}
-
-.zoomBtnActive {
-  background: #fff;
-  color: #121212;
-  font-weight: 600;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
-}
-
 .monthNavWrap {
   display: inline-flex;
   flex-direction: column;
@@ -178,11 +130,11 @@ $row-alt: #f7f7f7;
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  height: 36px;
+  height: $control-height;
   padding: 0 10px;
-  border: 1px solid #e5e5e5;
-  border-radius: 12px;
-  background: #fff;
+  border: 1px solid $control-border;
+  border-radius: $control-radius;
+  background: $control-bg;
 }
 
 .monthNavOutOfRange {
@@ -200,7 +152,7 @@ $row-alt: #f7f7f7;
   border: none;
   border-radius: 8px;
   background: transparent;
-  color: #121212;
+  color: $control-label;
   font-size: 14px;
   line-height: 1;
   cursor: pointer;
@@ -230,9 +182,11 @@ $row-alt: #f7f7f7;
     text-align: center;
     font-size: 13px;
     font-weight: 600;
-    color: #121212;
+    color: $control-label;
     letter-spacing: 0.02em;
     cursor: pointer;
+    caret-color: transparent;
+    user-select: none;
   }
 
   :global(.ant-picker-suffix),
@@ -247,28 +201,6 @@ $row-alt: #f7f7f7;
   line-height: 1.2;
   color: #8c8c8c;
   text-align: center;
-}
-
-.legendBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 36px;
-  padding: 0 12px;
-  border: 1px solid #e5e5e5;
-  border-radius: 12px;
-  background: #fff;
-  color: #121212;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  flex-shrink: 0;
-  white-space: nowrap;
-  transition: none;
-
-  &:hover {
-    background: rgba(2, 2, 2, 0.04);
-  }
 }
 
 .legendPopover {
@@ -373,25 +305,6 @@ $row-alt: #f7f7f7;
 
 .legendBar_cancelled {
   background: $status-on-leave-text;
-}
-
-.exportBtn {
-  height: 36px;
-  padding: 0 14px;
-  border: 1px solid #e5e5e5;
-  border-radius: 12px;
-  background: #fff;
-  color: #121212;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  flex-shrink: 0;
-  white-space: nowrap;
-  transition: none;
-
-  &:hover {
-    background: rgba(2, 2, 2, 0.04);
-  }
 }
 
 .mainBody {

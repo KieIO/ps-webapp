@@ -72,6 +72,19 @@ $radius-pill: 1000px;
 $radius-login-card: 28px;
 $radius-login-image: 16px;
 
+// ─── Control chrome (Projects filters / page actions / Tracker toolbar) ──
+$control-height: var(--control-height);
+$control-radius: var(--control-radius);
+$control-border: var(--control-border);
+$control-border-hover: var(--control-border-hover);
+$control-bg: var(--control-bg);
+$control-label: var(--control-label);
+$control-icon: var(--control-icon);
+$control-placeholder: var(--control-placeholder);
+$control-padding-inline: var(--control-padding-inline);
+$control-focus-ring: var(--control-focus-ring);
+$control-segmented-track: var(--control-segmented-track);
+
 // ─── Shadows ─────────────────────────────────────────
 $shadow-card:
   0 4px 8px -4px var(--shadow-neutral-base),
