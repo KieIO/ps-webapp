@@ -20,6 +20,11 @@
   text-align: left;
   max-width: 100%;
   vertical-align: middle;
+  color: var(--color-text) !important;
+
+  &:hover {
+    color: var(--color-text-body) !important;
+  }
 }
 
 .linkWithAvatar {
@@ -30,6 +35,6 @@
 
 .avatar {
   flex-shrink: 0;
-  background: var(--color-primary);
   font-size: 11px;
+  font-weight: 600;
 }

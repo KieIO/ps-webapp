@@ -1,3 +1,4 @@
+import { FlagFilled } from '@ant-design/icons';
 import classNames from 'classnames';
 import { PROJECT_URGENCY_STYLES } from '../../constants';
 import type { ProjectUrgencyColor } from '../../schemas/project.schema';
@@ -14,11 +15,10 @@ export function ProjectUrgencyBadge({ urgency, className }: ProjectUrgencyBadgeP
 
   return (
     <span className={classNames(styles.badge, className)}>
-      <span
-        className={styles.dot}
+      <FlagFilled
+        className={styles.flag}
         style={{
-          backgroundColor: dot,
-          boxShadow: urgency === 'gray' ? 'inset 0 0 0 1px #D1D5DB' : undefined,
+          color: urgency === 'gray' ? '#9CA3AF' : dot,
         }}
         aria-hidden
       />

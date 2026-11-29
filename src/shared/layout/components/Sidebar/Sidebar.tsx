@@ -1,9 +1,14 @@
 import { Menu, Tooltip } from 'antd';
 import type { MenuProps } from 'antd';
-import { BookOutlined, ExportOutlined } from '@ant-design/icons';
+import {
+  BookOutlined,
+  ExportOutlined,
+  MenuFoldOutlined,
+  MenuUnfoldOutlined,
+} from '@ant-design/icons';
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { APP_NAME, DOCS_URL } from '@/config/constants';
+import { DOCS_URL } from '@/config/constants';
 import {
   SIDEBAR_ITEMS,
   collectSidebarShortcutTargets,
@@ -14,15 +19,18 @@ import {
 import { roleHasPermission } from '@/features/rbac/utils/permissionDerivation';
 import { canViewProjectTracker } from '@/features/rbac/utils/canViewProjectTracker';
 import { canAccessHomePage } from '@/features/home/utils/homeScope';
+import { useAppDispatch } from '@/shared/hooks/useAppDispatch';
 import { useAppSelector } from '@/shared/hooks/useAppSelector';
 import { useSidebarShortcuts } from '@/shared/hooks/useSidebarShortcuts';
 import { formatShortcutLabel } from '@/shared/utils/keyboardShortcut';
+import { toggleSidebar } from '@/store/slices/uiSlice';
 import { SidebarMenuLabel } from './SidebarMenuLabel';
 import styles from './Sidebar.module.scss';
 
 export function Sidebar() {
   const navigate = useNavigate();
   const location = useLocation();
+  const dispatch = useAppDispatch();
   const collapsed = useAppSelector((state) => state.ui.sidebarCollapsed);
   const role = useAppSelector((state) => state.auth.user?.role);
   const permissionConfig = useAppSelector((state) => state.permissionConfig.config);
@@ -159,7 +167,7 @@ export function Sidebar() {
       <BookOutlined className={styles.docsIcon} aria-hidden />
       {!collapsed ? (
         <>
-          <span className={styles.docsLabel}>Docs</span>
+          <span className={styles.docsLabel}>Tài liệu hướng dẫn</span>
           <ExportOutlined className={styles.docsExternal} aria-hidden />
         </>
       ) : null}
@@ -169,8 +177,24 @@ export function Sidebar() {
   return (
     <aside className={[styles.sidebar, collapsed ? styles.collapsed : ''].join(' ')}>
       <div className={styles.logo}>
-        {!collapsed && <span className={styles.logoText}>{APP_NAME}</span>}
-        {collapsed && <span className={styles.logoMark}>P</span>}
+        <img
+          className={styles.logoImage}
+          src="/assets/logo-pokeslide-full.svg"
+          alt="Pokeslide"
+          width={145}
+          height={20}
+        />
+        <span className={styles.logoMark} aria-hidden>
+          P
+        </span>
+        <button
+          type="button"
+          className={styles.collapseButton}
+          onClick={() => dispatch(toggleSidebar())}
+          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+        >
+          {collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+        </button>
       </div>
 
       <Menu

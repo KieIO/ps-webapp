@@ -1,23 +1,24 @@
 @use '@/styles/variables' as *;
 
-$navy: #1a2b4a;
-$teal: #0d9488;
-$yellow: #fef9c3;
-$yellow-border: #fde68a;
-$yellow-text: #92400e;
-$done: #d1d5db;
-$done-text: #9ca3af;
-$today-amber: #fbbf24;
-$today-text: #7c2d12;
-$today-tint: rgb(251 191 36 / 9%);
-$today-line: #ef4444;
-$dow-weekday: #e5e7eb;
-$dow-weekend: #d1d5db;
-$date-weekday: #f9fafb;
-$date-weekend: #e5e7eb;
-$grid-border: #d1d5db;
-$row-border: #f0f0f0;
-$row-alt: #f9fafb;
+/* Figma Pokeslide tracker palette */
+$navy: #121212;
+$teal: #0f73ff;
+$yellow: #ff690027;
+$yellow-border: #e37a02;
+$yellow-text: #532a0a;
+$done: #02020213;
+$done-text: #0000007c;
+$today-amber: #ff5d47;
+$today-text: #620002;
+$today-tint: #ff2c011d;
+$today-line: #ff5d47;
+$dow-weekday: #f7f7f7;
+$dow-weekend: #02020213;
+$date-weekday: #ffffff;
+$date-weekend: #f7f7f7;
+$grid-border: #02020213;
+$row-border: #02020213;
+$row-alt: #f7f7f7;
 
 .root {
   display: flex;
@@ -287,7 +288,7 @@ $row-alt: #f9fafb;
 }
 
 .legendDot_red {
-  background: #ef4444;
+  background: #ff5d47;
 }
 
 .legendDot_orange {
@@ -535,7 +536,7 @@ $row-alt: #f9fafb;
 }
 
 .urgencyDot_red {
-  background: #ef4444;
+  background: #ff5d47;
 }
 
 .urgencyDot_orange {
@@ -786,8 +787,8 @@ $row-alt: #f9fafb;
   display: flex;
   height: 40px;
   flex-shrink: 0;
-  background: #ecfdf5;
-  border-top: 1px solid #a7f3d0;
+  background: #056dff0c;
+  border-top: 1px solid #0161ff1d;
   border-bottom: 2px solid $navy;
 }
 
@@ -800,18 +801,18 @@ $row-alt: #f9fafb;
   flex-shrink: 0;
   height: 40px;
   padding: 2px 1px;
-  border-right: 1px solid rgb(6 95 70 / 8%);
+  border-right: 1px solid #0161ff1d;
 }
 
 .capacityDayWeekend {
-  background: rgb(6 95 70 / 4%);
+  background: #02020213;
 }
 
 .capacitySlides {
   font-size: 8.5px;
   font-weight: 700;
   line-height: 1.2;
-  color: #0f766e;
+  color: #002559;
   white-space: nowrap;
 }
 
@@ -819,17 +820,17 @@ $row-alt: #f9fafb;
   font-size: 8.5px;
   font-weight: 600;
   line-height: 1.2;
-  color: #047857;
+  color: #00479f;
   white-space: nowrap;
 }
 
 .capacityNegative {
-  color: #dc2626;
+  color: #620002;
 }
 
 .capacityEmpty {
   font-size: 9px;
-  color: #94a3b8;
+  color: #0000007c;
 }
 
 .dateCell {
@@ -944,7 +945,7 @@ $row-alt: #f9fafb;
   cursor: pointer;
 
   &:focus-visible {
-    outline: 2px solid #2563eb;
+    outline: 2px solid #0f73ff;
     outline-offset: 1px;
   }
 }
@@ -1104,7 +1105,7 @@ $row-alt: #f9fafb;
   padding: 0;
   border: none;
   background: transparent;
-  color: #2563eb;
+  color: #0f73ff;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;

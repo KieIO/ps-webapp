@@ -1,17 +1,45 @@
+@use '@/styles/variables' as *;
+
 .root {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 110px;
 }
 
 .progress {
   flex: 1;
-  min-width: 72px;
+  min-width: 64px;
   margin: 0;
+  line-height: 0;
+
+  :global(.ant-progress-inner) {
+    border-radius: 100px;
+  }
+
+  :global(.ant-progress-bg) {
+    border-radius: 100px;
+  }
+}
+
+.meta {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .label {
-  font-size: 13px;
-  color: var(--color-text-muted);
-  min-width: 36px;
+  font-size: 12px;
+  font-weight: 500;
+  color: $color-text-body;
+  line-height: 1.2;
+  min-width: 28px;
+}
+
+.detail {
+  font-size: 12px;
+  color: $color-text-muted;
+  line-height: 1.2;
 }

@@ -1,37 +1,57 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button, Space } from 'antd';
-import { InboxOutlined, PlusOutlined } from '@ant-design/icons';
+import { DownloadOutlined, InboxOutlined, PlusOutlined } from '@ant-design/icons';
 import { Link } from 'react-router-dom';
 import { ROUTES } from '@/config/constants';
 import { CreateProjectModal } from '@/features/projects/components/CreateProjectModal/CreateProjectModal';
-import { ProjectsList } from '@/features/projects/components/ProjectsList/ProjectsList';
+import {
+  ProjectsList,
+  type ProjectsListExportHandle,
+} from '@/features/projects/components/ProjectsList/ProjectsList';
+import { PROJECT_FILTER_LABELS } from '@/features/projects/constants';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { PageHeader } from '@/shared/ui/PageHeader/PageHeader';
+import styles from './ProjectsPage.module.scss';
 
 export default function ProjectsPage() {
   const [createOpen, setCreateOpen] = useState(false);
+  const exportHandleRef = useRef<ProjectsListExportHandle | null>(null);
   const { can } = usePermission();
   const canCreate = can('CREATE_PROJECT');
 
   return (
-    <div>
+    <div className={styles.page}>
       <PageHeader
         title="Dự án"
-        subtitle="Danh sách dự án và đánh giá"
+        subtitle="Theo dõi tiến độ, khối lượng và đánh giá của từng dự án"
         actions={
-          <Space>
+          <Space size={8}>
             <Link to={ROUTES.PROJECTS_ARCHIVED}>
-              <Button icon={<InboxOutlined />}>Đã lưu trữ</Button>
+              <Button icon={<InboxOutlined />} className={styles.archiveButton}>
+                Đã lưu trữ
+              </Button>
             </Link>
             {canCreate ? (
-              <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreateOpen(true)}>
+              <Button
+                type="primary"
+                icon={<PlusOutlined />}
+                className={styles.createButton}
+                onClick={() => setCreateOpen(true)}
+              >
                 Tạo dự án
               </Button>
             ) : null}
+            <Button
+              icon={<DownloadOutlined />}
+              className={styles.exportButton}
+              onClick={() => exportHandleRef.current?.exportToCsv()}
+            >
+              {PROJECT_FILTER_LABELS.export}
+            </Button>
           </Space>
         }
       />
-      <ProjectsList />
+      <ProjectsList cardClassName={styles.listCard} exportHandleRef={exportHandleRef} />
       {canCreate ? (
         <CreateProjectModal open={createOpen} onClose={() => setCreateOpen(false)} />
       ) : null}

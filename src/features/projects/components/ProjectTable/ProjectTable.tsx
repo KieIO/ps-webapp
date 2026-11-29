@@ -1,18 +1,8 @@
-import {
-  DeleteOutlined,
-  EditOutlined,
-  InboxOutlined,
-  RollbackOutlined,
-  StarOutlined,
-  SyncOutlined,
-  UserAddOutlined,
-} from '@ant-design/icons';
-import { Button, Popconfirm, Table, Tooltip } from 'antd';
+import { Table, Tooltip } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import dayjs from 'dayjs';
 import { DATE_FORMAT } from '@/config/constants';
 import { ROLES } from '@/config/permissions';
-import { PROJECT_NAME_COLUMN_LABEL } from '../../constants';
 import { ProjectNameLink } from '@/shared/ui/ProjectNameLink/ProjectNameLink';
 import { useAppSelector } from '@/shared/hooks/useAppSelector';
 import { usePermission } from '@/shared/hooks/usePermission';
@@ -21,13 +11,13 @@ import { CompletionProgressCell } from '@/shared/ui/CompletionProgressCell/Compl
 import { TableWrapper } from '@/shared/ui/TableWrapper/TableWrapper';
 import { EvaluationLevelBadge } from '../EvaluationLevelBadge/EvaluationLevelBadge';
 import { ProjectStatusBadge } from '../ProjectStatusBadge/ProjectStatusBadge';
+import { ProjectRowActions } from '../ProjectRowActions/ProjectRowActions';
 import { canEditProjectMeta } from '../../utils/projectEditAuth';
 import {
   PROJECT_EVALUATION_COLUMN_HEADERS,
   PROJECT_TABLE_COLUMN_HEADERS,
   PROJECTS_PAGE_SIZE,
   PROJECTS_PAGE_SIZE_OPTIONS,
-  STATUS_VARIANT,
 } from '../../constants';
 import { DepartmentBadge } from '../DepartmentBadge/DepartmentBadge';
 import { ProjectUrgencyBadge } from '../ProjectUrgencyBadge/ProjectUrgencyBadge';
@@ -40,7 +30,7 @@ import {
   type EvaluationLevel,
   type Project,
 } from '../../schemas/project.schema';
-import { getProjectActionsWidth } from '../../utils/projectActionsWidth';
+import { PROJECT_ROW_ACTIONS_WIDTH } from '../../utils/projectActionsWidth';
 import { resolveProjectUrgencyDisplay } from '../../utils/resolveProjectUrgencyDisplay';
 import styles from './ProjectTable.module.scss';
 
@@ -102,9 +92,24 @@ const renderText = (value: string) => {
   );
 };
 
-const renderWrapText = (value: string) => {
-  if (!value) return <span className={styles.empty}>—</span>;
-  return <span className={styles.wrapText}>{value}</span>;
+/** Figma "07/10 – 12/10/2026" when same year; otherwise full DATE_FORMAT range. */
+const formatScheduleRange = (startDate: string, endDate: string): string => {
+  const start = dayjs(startDate);
+  const end = dayjs(endDate);
+  if (!start.isValid() || !end.isValid()) return '—';
+  if (start.year() === end.year()) {
+    return `${start.format('DD/MM')} – ${end.format('DD/MM/YYYY')}`;
+  }
+  return `${start.format(DATE_FORMAT)} – ${end.format(DATE_FORMAT)}`;
+};
+
+const formatScheduleDuration = (startDate: string, endDate: string): string | null => {
+  const start = dayjs(startDate).startOf('day');
+  const end = dayjs(endDate).startOf('day');
+  if (!start.isValid() || !end.isValid()) return null;
+  const days = end.diff(start, 'day') + 1;
+  if (days < 1) return null;
+  return `${days} ngày`;
 };
 
 export function ProjectTable({
@@ -131,16 +136,8 @@ export function ProjectTable({
   const canEditMeta = (project: Project) => canEdit && canEditProjectMeta(project, role, userId);
   /** Employee list: hide Level + Đánh giá (ops roles still see them). */
   const showLevelAndEvaluation = role !== ROLES.EMPLOYEE;
-  const actionsWidth = getProjectActionsWidth({
-    hasUpdateStatus: canEdit && Boolean(onUpdateStatus),
-    canAssign: canEdit && Boolean(onAssign),
-    hasEdit: canEdit && Boolean(onEdit),
-    canEvaluate: canEdit && Boolean(onEvaluate),
-    hasArchive: canArchive && !archivedView && Boolean(onArchive),
-    hasUnarchive: canArchive && archivedView && Boolean(onUnarchive),
-    hasDelete: canDelete && Boolean(onDelete),
-  });
-  const scrollX = (showLevelAndEvaluation ? 3150 : 3150 - 110 - 120) + actionsWidth;
+  // Base width accounts for merged Dự án + Thời gian cells (drops separate client/endDate cols).
+  const scrollX = (showLevelAndEvaluation ? 3000 : 3000 - 110 - 120) + PROJECT_ROW_ACTIONS_WIDTH;
   const emptyTitle = archivedView ? 'Không có dự án đã lưu trữ' : 'Không tìm thấy dự án';
   const emptyDescription = archivedView
     ? 'Các dự án đã lưu trữ sẽ hiện ở đây.'
@@ -148,55 +145,41 @@ export function ProjectTable({
 
   const columns: ColumnsType<Project> = [
     {
-      title: PROJECT_TABLE_COLUMN_HEADERS.client,
-      dataIndex: 'client',
-      key: 'client',
-      width: 110,
+      title: PROJECT_TABLE_COLUMN_HEADERS.project,
+      key: 'project',
+      width: 220,
       fixed: 'left',
-      render: (client: Project['client']) => renderText(client?.name ?? ''),
-      sorter: (a, b) => compareText(a.client.name, b.client.name),
-    },
-    {
-      title: PROJECT_NAME_COLUMN_LABEL,
-      dataIndex: 'name',
-      key: 'name',
-      width: 180,
       sorter: (a, b) => compareText(a.name, b.name),
-      render: (name: string, record) => (
-        <ProjectNameLink name={name} projectId={record.id} emptyClassName={styles.empty} />
+      render: (_, record) => (
+        <div className={styles.projectCell}>
+          <ProjectNameLink
+            name={record.name}
+            projectId={record.id}
+            className={styles.projectName}
+            emptyClassName={styles.empty}
+          />
+          {record.client?.name ? (
+            <span className={styles.projectClient}>{record.client.name}</span>
+          ) : null}
+        </div>
       ),
     },
     {
-      title: PROJECT_TABLE_COLUMN_HEADERS.department,
-      dataIndex: 'department',
-      key: 'department',
-      width: 130,
-      sorter: (a, b) => compareEnumIndex(PROJECT_DEPARTMENTS, a.department, b.department),
-      render: (department: Project['department']) => <DepartmentBadge department={department} />,
-    },
-    {
-      title: PROJECT_TABLE_COLUMN_HEADERS.tasks,
-      dataIndex: 'taskCount',
-      key: 'taskCount',
-      width: 90,
-      align: 'right',
-      sorter: (a, b) => compareNumber(a.taskCount, b.taskCount),
-    },
-    {
-      title: PROJECT_TABLE_COLUMN_HEADERS.startDate,
-      dataIndex: 'startDate',
-      key: 'startDate',
-      width: 125,
+      title: PROJECT_TABLE_COLUMN_HEADERS.schedule,
+      key: 'schedule',
+      width: 150,
       sorter: (a, b) => compareDate(a.startDate, b.startDate),
-      render: (date: string) => dayjs(date).format(DATE_FORMAT),
-    },
-    {
-      title: PROJECT_TABLE_COLUMN_HEADERS.endDate,
-      dataIndex: 'endDate',
-      key: 'endDate',
-      width: 110,
-      sorter: (a, b) => compareDate(a.endDate, b.endDate),
-      render: (date: string) => dayjs(date).format(DATE_FORMAT),
+      render: (_, record) => {
+        const duration = formatScheduleDuration(record.startDate, record.endDate);
+        return (
+          <div className={styles.scheduleCell}>
+            <span className={styles.scheduleRange}>
+              {formatScheduleRange(record.startDate, record.endDate)}
+            </span>
+            {duration ? <span className={styles.scheduleDuration}>{duration}</span> : null}
+          </div>
+        );
+      },
     },
     {
       title: <ProjectUrgencyColumnTitle />,
@@ -213,6 +196,64 @@ export function ProjectTable({
       render: (_: Project['urgency'], record) => (
         <ProjectUrgencyBadge urgency={resolveProjectUrgencyDisplay(record)} />
       ),
+    },
+    {
+      title: PROJECT_TABLE_COLUMN_HEADERS.pmName,
+      key: 'pmName',
+      width: 170,
+      sorter: (a, b) => compareText(a.pm.name, b.pm.name),
+      render: (_, record) => (
+        <UserNameLink name={record.pm.name} userId={record.pm.userId} showAvatar />
+      ),
+    },
+    {
+      title: PROJECT_TABLE_COLUMN_HEADERS.members,
+      key: 'members',
+      width: 140,
+      sorter: compareMembers,
+      render: (_, record) => (
+        <ProjectMembersCell members={record.members} emptyClassName={styles.empty} />
+      ),
+    },
+    {
+      title: PROJECT_TABLE_COLUMN_HEADERS.completion,
+      dataIndex: 'completionPercent',
+      key: 'completionPercent',
+      width: 180,
+      sorter: (a, b) => compareNumber(a.completionPercent, b.completionPercent),
+      render: (percent: number, record) => (
+        <CompletionProgressCell
+          percent={percent}
+          tone="neutral"
+          detail={
+            typeof record.totalSlides === 'number' ? `${record.totalSlides} slides` : undefined
+          }
+        />
+      ),
+    },
+    {
+      title: PROJECT_TABLE_COLUMN_HEADERS.status,
+      dataIndex: 'status',
+      key: 'status',
+      width: 130,
+      sorter: (a, b) => compareEnumIndex(PROJECT_STATUSES, a.status, b.status),
+      render: (status: Project['status']) => <ProjectStatusBadge status={status} />,
+    },
+    {
+      title: PROJECT_TABLE_COLUMN_HEADERS.department,
+      dataIndex: 'department',
+      key: 'department',
+      width: 130,
+      sorter: (a, b) => compareEnumIndex(PROJECT_DEPARTMENTS, a.department, b.department),
+      render: (department: Project['department']) => <DepartmentBadge department={department} />,
+    },
+    {
+      title: PROJECT_TABLE_COLUMN_HEADERS.tasks,
+      dataIndex: 'taskCount',
+      key: 'taskCount',
+      width: 90,
+      align: 'right',
+      sorter: (a, b) => compareNumber(a.taskCount, b.taskCount),
     },
     ...(showLevelAndEvaluation
       ? [
@@ -240,9 +281,10 @@ export function ProjectTable({
       title: PROJECT_TABLE_COLUMN_HEADERS.brief,
       dataIndex: 'brief',
       key: 'brief',
-      width: 220,
+      width: 200,
+      ellipsis: true,
       sorter: (a, b) => compareText(a.brief, b.brief),
-      render: renderWrapText,
+      render: renderText,
     },
     {
       title: PROJECT_EVALUATION_COLUMN_HEADERS.volume,
@@ -278,40 +320,12 @@ export function ProjectTable({
       render: renderText,
     },
     {
-      title: PROJECT_TABLE_COLUMN_HEADERS.pmName,
-      key: 'pmName',
-      width: 170,
-      sorter: (a, b) => compareText(a.pm.name, b.pm.name),
-      render: (_, record) => (
-        <UserNameLink name={record.pm.name} userId={record.pm.userId} showAvatar />
-      ),
-    },
-    {
-      title: PROJECT_TABLE_COLUMN_HEADERS.members,
-      key: 'members',
-      width: 180,
-      sorter: compareMembers,
-      render: (_, record) => (
-        <ProjectMembersCell members={record.members} emptyClassName={styles.empty} />
-      ),
-    },
-    {
       title: PROJECT_TABLE_COLUMN_HEADERS.slides,
       dataIndex: 'totalSlides',
       key: 'totalSlides',
       width: 80,
       align: 'right',
       sorter: (a, b) => compareNumber(a.totalSlides, b.totalSlides),
-    },
-    {
-      title: PROJECT_TABLE_COLUMN_HEADERS.completion,
-      dataIndex: 'completionPercent',
-      key: 'completionPercent',
-      width: 160,
-      sorter: (a, b) => compareNumber(a.completionPercent, b.completionPercent),
-      render: (percent: number, record) => (
-        <CompletionProgressCell percent={percent} variant={STATUS_VARIANT[record.status]} />
-      ),
     },
     ...(showLevelAndEvaluation
       ? [
@@ -329,17 +343,10 @@ export function ProjectTable({
       title: PROJECT_TABLE_COLUMN_HEADERS.note,
       dataIndex: 'note',
       key: 'note',
-      width: 180,
+      width: 160,
+      ellipsis: true,
       sorter: (a, b) => compareText(a.note, b.note),
-      render: renderWrapText,
-    },
-    {
-      title: PROJECT_TABLE_COLUMN_HEADERS.status,
-      dataIndex: 'status',
-      key: 'status',
-      width: 130,
-      sorter: (a, b) => compareEnumIndex(PROJECT_STATUSES, a.status, b.status),
-      render: (status: Project['status']) => <ProjectStatusBadge status={status} />,
+      render: renderText,
     },
     {
       title: PROJECT_TABLE_COLUMN_HEADERS.finishedDate,
@@ -353,121 +360,33 @@ export function ProjectTable({
     {
       title: '',
       key: 'actions',
-      width: actionsWidth,
+      width: PROJECT_ROW_ACTIONS_WIDTH,
       fixed: 'right',
       render: (_, record) => {
         const busyId = deletingProjectId ?? archivingProjectId ?? unarchivingProjectId ?? null;
-        const isBusy = busyId != null;
-        const isThisBusy =
-          deletingProjectId === record.id ||
-          archivingProjectId === record.id ||
-          unarchivingProjectId === record.id;
+        const canMeta = canEditMeta(record);
 
         return (
           <div className={styles.actions}>
-            {canEditMeta(record) && onUpdateStatus ? (
-              <Tooltip title="Update status">
-                <Button
-                  type="text"
-                  icon={<SyncOutlined />}
-                  aria-label={`Update status for ${record.name}`}
-                  onClick={() => onUpdateStatus(record)}
-                  disabled={isBusy && !isThisBusy}
-                />
-              </Tooltip>
-            ) : null}
-            {canEdit && onAssign ? (
-              <Tooltip title="Assign staff">
-                <Button
-                  type="text"
-                  icon={<UserAddOutlined />}
-                  aria-label={`Assign staff for ${record.name}`}
-                  onClick={() => onAssign(record)}
-                  disabled={isBusy && !isThisBusy}
-                />
-              </Tooltip>
-            ) : null}
-            {canEditMeta(record) && onEdit ? (
-              <Tooltip title="Edit">
-                <Button
-                  type="text"
-                  icon={<EditOutlined />}
-                  aria-label={`Edit ${record.name}`}
-                  onClick={() => onEdit(record)}
-                  disabled={isBusy && !isThisBusy}
-                />
-              </Tooltip>
-            ) : null}
-            {canEdit && onEvaluate ? (
-              <Tooltip title="Evaluate">
-                <Button
-                  type="text"
-                  icon={<StarOutlined />}
-                  aria-label={`Evaluate ${record.name}`}
-                  onClick={() => onEvaluate(record)}
-                  disabled={isBusy && !isThisBusy}
-                />
-              </Tooltip>
-            ) : null}
-            {canArchive && !archivedView && onArchive ? (
-              <Popconfirm
-                title="Lưu trữ dự án này?"
-                description={archiveConfirmDescription(record)}
-                okText="Lưu trữ"
-                cancelText="Hủy"
-                onConfirm={() => onArchive(record)}
-              >
-                <Tooltip title="Lưu trữ">
-                  <Button
-                    type="text"
-                    icon={<InboxOutlined />}
-                    aria-label={`Archive ${record.name}`}
-                    loading={archivingProjectId === record.id}
-                    disabled={isBusy && !isThisBusy}
-                  />
-                </Tooltip>
-              </Popconfirm>
-            ) : null}
-            {canArchive && archivedView && onUnarchive ? (
-              <Popconfirm
-                title="Khôi phục dự án này?"
-                description="Dự án sẽ quay lại danh sách đang hoạt động."
-                okText="Khôi phục"
-                cancelText="Hủy"
-                onConfirm={() => onUnarchive(record)}
-              >
-                <Tooltip title="Khôi phục">
-                  <Button
-                    type="text"
-                    icon={<RollbackOutlined />}
-                    aria-label={`Unarchive ${record.name}`}
-                    loading={unarchivingProjectId === record.id}
-                    disabled={isBusy && !isThisBusy}
-                  />
-                </Tooltip>
-              </Popconfirm>
-            ) : null}
-            {canDelete && onDelete ? (
-              <Popconfirm
-                title="Xóa dự án này?"
-                description="Hành động này không thể hoàn tác."
-                okText="Xóa"
-                okButtonProps={{ danger: true }}
-                cancelText="Hủy"
-                onConfirm={() => onDelete(record)}
-              >
-                <Tooltip title="Xóa">
-                  <Button
-                    type="text"
-                    danger
-                    icon={<DeleteOutlined />}
-                    aria-label={`Delete ${record.name}`}
-                    loading={deletingProjectId === record.id}
-                    disabled={isBusy && !isThisBusy}
-                  />
-                </Tooltip>
-              </Popconfirm>
-            ) : null}
+            <ProjectRowActions
+              project={record}
+              busyProjectId={busyId}
+              showEdit={canMeta && Boolean(onEdit)}
+              showEvaluate={canEdit && Boolean(onEvaluate)}
+              showAssign={canEdit && Boolean(onAssign)}
+              showUpdateStatus={canMeta && Boolean(onUpdateStatus)}
+              showArchive={canArchive && !archivedView && Boolean(onArchive)}
+              showUnarchive={canArchive && archivedView && Boolean(onUnarchive)}
+              showDelete={canDelete && Boolean(onDelete)}
+              archiveConfirmDescription={archiveConfirmDescription(record)}
+              onEdit={onEdit}
+              onEvaluate={onEvaluate}
+              onAssign={onAssign}
+              onUpdateStatus={onUpdateStatus}
+              onArchive={onArchive}
+              onUnarchive={onUnarchive}
+              onDelete={onDelete}
+            />
           </div>
         );
       },
@@ -476,6 +395,7 @@ export function ProjectTable({
 
   return (
     <TableWrapper
+      className={styles.tableShell}
       loading={loading}
       isEmpty={!loading && projects.length === 0}
       emptyTitle={emptyTitle}
@@ -490,7 +410,7 @@ export function ProjectTable({
         pagination={{
           defaultPageSize: PROJECTS_PAGE_SIZE,
           total,
-          showSizeChanger: true,
+          showSizeChanger: { showSearch: false },
           pageSizeOptions: [...PROJECTS_PAGE_SIZE_OPTIONS],
           showTotal: (count, range) => `Hiển thị ${range[0]}-${range[1]} / ${count} dự án`,
         }}

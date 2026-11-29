@@ -1,75 +1,96 @@
+@use '@/styles/variables' as *;
+
+/* Figma shell header: sits on canvas gray — no white card */
 .header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 64px;
-  padding: 0 24px 0 16px;
-  background: var(--color-bg);
-  border-bottom: 1px solid var(--color-border);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  gap: 16px;
+  min-height: 40px;
+  padding: 4px 8px 0;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
   flex-shrink: 0;
 }
 
-.left {
+.breadcrumb {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 2px;
   min-width: 0;
+  font-size: 12px;
+  line-height: 16px;
 }
 
-.greeting {
-  font-size: 14px;
-  color: var(--color-text-body);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.breadcrumbItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.breadcrumbSeparator {
+  color: $color-text-disabled;
+  flex-shrink: 0;
+}
+
+.breadcrumbLink {
+  color: $color-text-muted;
+  text-decoration: none;
+
+  &:hover {
+    color: $color-text;
+  }
+}
+
+.breadcrumbMuted {
+  color: $color-text-muted;
+}
+
+.breadcrumbCurrent {
+  color: $color-text-body;
+  font-weight: 500;
 }
 
 .actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  flex-shrink: 0;
 }
 
-.iconButton {
-  display: flex;
+.roleBadge {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border: none;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--color-text-muted);
-  cursor: pointer;
-  font-size: 16px;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: $radius-pill;
+  background: rgba(2, 2, 2, 0.07);
+  color: $color-text;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+}
 
-  &:hover {
-    background: var(--color-primary-subtle);
-    color: var(--color-primary);
-  }
+.roleIcon {
+  font-size: 14px;
+  color: $color-text-muted;
 }
 
 .userButton {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
   border: none;
   background: transparent;
   cursor: pointer;
-  padding: 4px 8px;
-  border-radius: 6px;
+  padding: 0;
+  border-radius: 999px;
 
   &:hover {
-    background: var(--color-divider);
+    opacity: 0.9;
   }
-}
-
-.userName {
-  font-size: 14px;
-  color: var(--color-text);
-  max-width: 120px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }

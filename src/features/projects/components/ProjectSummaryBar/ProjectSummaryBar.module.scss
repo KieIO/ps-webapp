@@ -6,8 +6,6 @@
   flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 16px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--color-border);
 }
 
 .pillTotal,
@@ -17,15 +15,30 @@
 .pillCancel {
   display: inline-flex;
   align-items: center;
-  padding: 4px 12px;
+  gap: 6px;
+  padding: 6px 12px 6px 10px;
   border-radius: $radius-pill;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
+  line-height: 16px;
+
+  &::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: currentColor;
+  }
 }
 
 .pillTotal {
-  background: $status-on-leave-bg;
-  color: $status-on-leave-text;
+  background: rgba(2, 2, 2, 0.07);
+  color: $color-text;
+
+  &::before {
+    background: $color-text;
+  }
 }
 
 .pillNotUpdated {
@@ -44,6 +57,6 @@
 }
 
 .pillCancel {
-  background: $status-on-leave-bg;
-  color: $status-on-leave-text;
+  background: rgba(2, 2, 2, 0.07);
+  color: $color-text-muted;
 }

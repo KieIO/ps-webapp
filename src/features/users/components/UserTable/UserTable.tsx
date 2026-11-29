@@ -150,7 +150,7 @@ export function UserTable({ users, loading }: UserTableProps) {
           dataSource={users}
           pagination={{
             pageSize: PAGINATION.DEFAULT_PAGE_SIZE,
-            showSizeChanger: true,
+            showSizeChanger: { showSearch: false },
             pageSizeOptions: [...PAGINATION.PAGE_SIZE_OPTIONS],
             showTotal: (total) => `${total} users`,
           }}

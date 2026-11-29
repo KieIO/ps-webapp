@@ -16,5 +16,10 @@ interface StatusPillProps {
 }
 
 export function StatusPill({ label, variant, className }: StatusPillProps) {
-  return <span className={classNames(styles.pill, styles[variant], className)}>{label}</span>;
+  return (
+    <span className={classNames(styles.pill, styles[variant], className)}>
+      <span className={styles.dot} aria-hidden />
+      {label}
+    </span>
+  );
 }

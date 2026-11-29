@@ -1,4 +1,5 @@
 import { test, expect, loginAs } from '../fixtures/auth';
+import { projectRowAction } from './helpers';
 
 /**
  * PM-39 (UI slice) — Urgency via Edit project modal
@@ -10,7 +11,7 @@ test.describe('PM-39 Urgency edit modal', () => {
     await page.goto('/projects');
     await expect(page.getByRole('heading', { name: 'Dự án' })).toBeVisible();
 
-    const editBtn = page.getByRole('button', { name: /^Edit / }).first();
+    const editBtn = await projectRowAction(page, /^Edit /, { exact: false });
     await expect(editBtn).toBeVisible({ timeout: 30_000 });
     const aria = await editBtn.getAttribute('aria-label');
     expect(aria).toBeTruthy();

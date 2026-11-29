@@ -7,9 +7,17 @@ interface CardWrapperProps {
   actions?: ReactNode;
   children: ReactNode;
   className?: string;
+  bodyClassName?: string;
 }
 
-export function CardWrapper({ title, subtitle, actions, children, className }: CardWrapperProps) {
+export function CardWrapper({
+  title,
+  subtitle,
+  actions,
+  children,
+  className,
+  bodyClassName,
+}: CardWrapperProps) {
   return (
     <section className={[styles.card, className].filter(Boolean).join(' ')}>
       {(title || actions) && (
@@ -21,7 +29,7 @@ export function CardWrapper({ title, subtitle, actions, children, className }: C
           {actions && <div className={styles.actions}>{actions}</div>}
         </div>
       )}
-      <div className={styles.body}>{children}</div>
+      <div className={[styles.body, bodyClassName].filter(Boolean).join(' ')}>{children}</div>
     </section>
   );
 }

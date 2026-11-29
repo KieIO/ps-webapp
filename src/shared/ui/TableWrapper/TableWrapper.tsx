@@ -9,6 +9,7 @@ interface TableWrapperProps {
   emptyDescription?: string;
   emptyAction?: ReactNode;
   children: ReactNode;
+  className?: string;
 }
 
 export function TableWrapper({
@@ -18,10 +19,11 @@ export function TableWrapper({
   emptyDescription = 'There is nothing to display yet.',
   emptyAction,
   children,
+  className,
 }: TableWrapperProps) {
   if (loading) {
     return (
-      <div className={styles.loading}>
+      <div className={[styles.loading, className].filter(Boolean).join(' ')}>
         <Spin size="large" />
       </div>
     );
@@ -29,7 +31,7 @@ export function TableWrapper({
 
   if (isEmpty) {
     return (
-      <div className={styles.empty}>
+      <div className={[styles.empty, className].filter(Boolean).join(' ')}>
         <Empty description={emptyTitle}>
           <p className={styles.emptyDescription}>{emptyDescription}</p>
           {emptyAction}
@@ -38,5 +40,5 @@ export function TableWrapper({
     );
   }
 
-  return <div className={styles.wrapper}>{children}</div>;
+  return <div className={[styles.wrapper, className].filter(Boolean).join(' ')}>{children}</div>;
 }

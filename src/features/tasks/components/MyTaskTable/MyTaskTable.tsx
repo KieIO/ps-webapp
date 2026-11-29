@@ -467,7 +467,7 @@ export function MyTaskTable({
         pagination={{
           defaultPageSize: MY_TASKS_PAGE_SIZE,
           total,
-          showSizeChanger: true,
+          showSizeChanger: { showSearch: false },
           pageSizeOptions: [...MY_TASKS_PAGE_SIZE_OPTIONS],
           showTotal: (count, range) => `Showing ${range[0]}-${range[1]} / ${count} tasks`,
         }}

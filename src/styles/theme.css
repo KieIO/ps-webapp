@@ -1,26 +1,57 @@
 :root {
   /* Backgrounds */
-  --color-bg: #FFFFFF;
-  --color-surface: #F8FAFC;
+  --color-bg: #ffffff;
+  --color-surface: #f7f7f7;
+  --color-canvas: #f7f7f7;
 
   /* Text */
-  --color-text: #0F172A;
-  --color-text-body: #334155;
-  --color-text-muted: #64748B;
-  --color-text-disabled: #94A3B8;
+  --color-text: #121212;
+  --color-text-body: #000000b0;
+  --color-text-muted: #0000007c;
+  --color-text-disabled: #00000044;
+  --color-text-placeholder: #01010172;
 
-  /* Brand */
-  --color-primary: #2563EB;
-  --color-primary-light: #3B82F6;
-  --color-primary-subtle: #EFF6FF;
+  /* Brand / Accent (Figma Color/Background/Accent/Solid) */
+  --color-primary: #ff5d47;
+  --color-primary-light: #ff7a68;
+  --color-primary-subtle: #ff2c011d;
+  --color-primary-strong: #620002;
 
-  /* Status */
-  --color-success: #16A34A;
-  --color-warning: #D97706;
-  --color-error: #DC2626;
-  --color-info: #0284C7;
+  /* Status / Semantic */
+  --color-success: #3a9c4c;
+  --color-success-strong: #003512;
+  --color-success-subtle: #01a10123;
+  --color-warning: #e37a02;
+  --color-warning-strong: #532a0a;
+  --color-warning-subtle: #ff690027;
+  --color-error: #ff5d47;
+  --color-error-strong: #620002;
+  --color-error-subtle: #ff2c011d;
+  --color-info: #0f73ff;
+  --color-info-strong: #002559;
+  --color-info-subtle: #0161ff1d;
+
+  /* Support */
+  --color-support-blue: #0f73ff;
+  --color-support-violet: #7755e7;
+  --color-support-green: #3a9c4c;
+  --color-support-orange: #e37a02;
 
   /* Borders */
-  --color-border: #E2E8F0;
-  --color-divider: #F1F5F9;
+  --color-border: #01010121;
+  --color-border-subtle: #02020213;
+  --color-divider: #02020213;
+
+  /* Shadows */
+  --shadow-neutral-light: #0000000a;
+  --shadow-neutral-base: #00000014;
+  --shadow-neutral-strong: #0000001f;
+
+  /* Dropdown / menu option chrome (shared: Select, Pagination size, row actions) */
+  --dropdown-option-radius: 8px;
+  --dropdown-option-hover-bg: rgba(2, 2, 2, 0.04);
+  --dropdown-option-selected-bg: rgba(2, 2, 2, 0.07);
+  --dropdown-panel-radius: 10px;
+  --dropdown-panel-padding: 6px;
+  --dropdown-panel-border: #f0f0f0;
 }

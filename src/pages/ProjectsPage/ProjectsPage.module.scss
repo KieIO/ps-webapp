@@ -1,0 +1,52 @@
+@use '@/styles/variables' as *;
+
+/* Figma: page content sits on canvas — no white card chrome */
+.page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  padding: 4px 8px 8px;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.createButton {
+  height: 40px;
+  border-radius: $radius-pill;
+  font-weight: 600;
+  padding-inline: 16px;
+}
+
+.archiveButton {
+  height: 40px;
+  border-radius: $radius-pill;
+  font-weight: 500;
+  background: $color-bg;
+  border-color: #e5e5e5;
+  padding-inline: 14px;
+}
+
+.exportButton {
+  height: 40px;
+  border-radius: 12px;
+  font-weight: 500;
+  background: $color-bg;
+  border-color: #e5e5e5;
+  color: #121212;
+  padding-inline: 14px;
+  box-shadow: none;
+}
+
+.listCard {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+}

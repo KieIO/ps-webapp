@@ -1,28 +1,35 @@
 import { Avatar, Dropdown } from 'antd';
 import type { MenuProps } from 'antd';
-import {
-  LogoutOutlined,
-  MenuFoldOutlined,
-  MenuUnfoldOutlined,
-  UserOutlined,
-} from '@ant-design/icons';
+import { LogoutOutlined, SafetyCertificateOutlined, UserOutlined } from '@ant-design/icons';
+import { ChevronRight } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ROUTES } from '@/config/constants';
+import { ROLE_LABELS, type Role } from '@/config/permissions';
 import { NotificationBell } from '@/features/notifications/components/NotificationBell/NotificationBell';
 import { useAppDispatch } from '@/shared/hooks/useAppDispatch';
 import { useAppSelector } from '@/shared/hooks/useAppSelector';
 import { logout } from '@/store/slices/authSlice';
 import { clearPermissions } from '@/store/slices/permissionSlice';
-import { toggleSidebar } from '@/store/slices/uiSlice';
+import { resolveShellBreadcrumb } from '../../utils/shellBreadcrumb';
 import styles from './TopHeader.module.scss';
+
+const SHORT_ROLE_LABELS: Partial<Record<Role, string>> = {
+  admin: 'Admin',
+  pm: 'PM',
+  head: 'Head',
+  creative_head: 'Creative Head',
+  creative_manager: 'CM',
+  employee: 'Employee',
+};
 
 export function TopHeader() {
   const navigate = useNavigate();
+  const location = useLocation();
   const dispatch = useAppDispatch();
   const queryClient = useQueryClient();
   const user = useAppSelector((state) => state.auth.user);
-  const collapsed = useAppSelector((state) => state.ui.sidebarCollapsed);
+  const crumbs = resolveShellBreadcrumb(location.pathname);
 
   const handleLogout = () => {
     dispatch(logout());
@@ -33,6 +40,12 @@ export function TopHeader() {
 
   const menuItems: MenuProps['items'] = [
     {
+      key: 'profile',
+      label: user?.name ?? 'User',
+      disabled: true,
+    },
+    { type: 'divider' },
+    {
       key: 'logout',
       icon: <LogoutOutlined />,
       label: 'Sign out',
@@ -40,27 +53,49 @@ export function TopHeader() {
     },
   ];
 
+  const roleLabel = user?.role ? (SHORT_ROLE_LABELS[user.role] ?? ROLE_LABELS[user.role]) : null;
+
   return (
     <header className={styles.header}>
-      <div className={styles.left}>
-        <button
-          type="button"
-          className={styles.iconButton}
-          onClick={() => dispatch(toggleSidebar())}
-          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-        >
-          {collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-        </button>
-        <span className={styles.greeting}>Welcome back{user?.name ? `, ${user.name}` : ''}</span>
-      </div>
+      <nav className={styles.breadcrumb} aria-label="Breadcrumb">
+        {crumbs.map((item, index) => {
+          const isLast = index === crumbs.length - 1;
+          return (
+            <span key={`${item.label}-${index}`} className={styles.breadcrumbItem}>
+              {index > 0 ? (
+                <ChevronRight size={12} className={styles.breadcrumbSeparator} aria-hidden />
+              ) : null}
+              {item.path && !isLast ? (
+                <Link to={item.path} className={styles.breadcrumbLink}>
+                  {item.label}
+                </Link>
+              ) : (
+                <span className={isLast ? styles.breadcrumbCurrent : styles.breadcrumbMuted}>
+                  {item.label}
+                </span>
+              )}
+            </span>
+          );
+        })}
+      </nav>
 
       <div className={styles.actions}>
+        {roleLabel ? (
+          <span className={styles.roleBadge}>
+            <SafetyCertificateOutlined className={styles.roleIcon} aria-hidden />
+            {roleLabel}
+          </span>
+        ) : null}
+
         <NotificationBell />
 
         <Dropdown menu={{ items: menuItems }} placement="bottomRight" trigger={['click']}>
-          <button type="button" className={styles.userButton}>
+          <button
+            type="button"
+            className={styles.userButton}
+            aria-label={user?.name ? `Account menu for ${user.name}` : 'Account menu'}
+          >
             <Avatar size={32} icon={<UserOutlined />} />
-            <span className={styles.userName}>{user?.name ?? 'User'}</span>
           </button>
         </Dropdown>
       </div>

@@ -179,7 +179,7 @@ export function OvertimeTable({ records, loading, onRowClick, onEdit }: Overtime
         rowKey="id"
         columns={columns}
         dataSource={records}
-        pagination={{ pageSize: 20, showSizeChanger: true }}
+        pagination={{ pageSize: 20, showSizeChanger: { showSearch: false } }}
         scroll={{ x: 1280 }}
         onRow={(record) => ({
           onClick: () => onRowClick?.(record),

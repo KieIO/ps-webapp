@@ -1,16 +1,17 @@
+@use '@/styles/variables' as *;
+
 .badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   line-height: 1.4;
+  color: $color-text-body;
   white-space: nowrap;
 }
 
-.dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  flex-shrink: 0;
+.flag {
+  font-size: 14px;
+  line-height: 1;
 }

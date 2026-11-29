@@ -2,6 +2,7 @@ import { Avatar, Button } from 'antd';
 import classNames from 'classnames';
 import { useNavigate } from 'react-router-dom';
 import { buildUserDetailPath } from '@/config/constants';
+import { getAvatarTone } from '@/shared/utils/avatarTone';
 import { getInitials } from '@/shared/utils/person';
 import styles from './UserNameLink.module.scss';
 
@@ -14,26 +15,19 @@ interface UserNameLinkProps {
 export function UserNameLink({ name, userId, showAvatar = false }: UserNameLinkProps) {
   const navigate = useNavigate();
 
-  const avatar = showAvatar ? (
+  const content = showAvatar ? (
     <span className={styles.withAvatar}>
-      <Avatar size={28} className={styles.avatar}>
+      <Avatar size={28} className={styles.avatar} style={{ backgroundColor: getAvatarTone(name) }}>
         {getInitials(name)}
       </Avatar>
       <span className={styles.name}>{name}</span>
     </span>
-  ) : null;
+  ) : (
+    <span className={styles.name}>{name}</span>
+  );
 
   if (!userId) {
-    return showAvatar ? (
-      <span className={styles.withAvatar}>
-        <Avatar size={28} className={styles.avatar}>
-          {getInitials(name)}
-        </Avatar>
-        <span className={styles.name}>{name}</span>
-      </span>
-    ) : (
-      <span className={styles.name}>{name}</span>
-    );
+    return content;
   }
 
   return (
@@ -42,7 +36,7 @@ export function UserNameLink({ name, userId, showAvatar = false }: UserNameLinkP
       className={classNames(styles.link, showAvatar && styles.linkWithAvatar)}
       onClick={() => navigate(buildUserDetailPath(userId))}
     >
-      {showAvatar ? avatar : name}
+      {content}
     </Button>
   );
 }

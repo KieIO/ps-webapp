@@ -156,7 +156,7 @@ export function CapacityTable({
         dataSource={items}
         pagination={{
           defaultPageSize: PAGINATION.DEFAULT_PAGE_SIZE,
-          showSizeChanger: true,
+          showSizeChanger: { showSearch: false },
           pageSizeOptions: [...PAGINATION.PAGE_SIZE_OPTIONS],
           showTotal: (total) => `${total} employees`,
         }}

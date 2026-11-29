@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { Badge, Button, Popover } from 'antd';
-import { BellOutlined } from '@ant-design/icons';
+import { Button, Popover } from 'antd';
 import { Link } from 'react-router-dom';
 import { ROUTES } from '@/config/constants';
 import {
@@ -21,6 +20,7 @@ export function NotificationBell() {
 
   const unreadCount = listQuery.data?.unreadCount ?? 0;
   const items = listQuery.data?.items ?? [];
+  const badgeLabel = unreadCount > 99 ? '99+' : String(unreadCount);
 
   const content = (
     <div className={styles.panel}>
@@ -74,11 +74,21 @@ export function NotificationBell() {
       }}
       overlayClassName={styles.overlay}
     >
-      <Badge count={unreadCount} size="small" overflowCount={99} offset={[-2, 2]}>
-        <button type="button" className={styles.iconButton} aria-label="Notifications">
-          <BellOutlined />
-        </button>
-      </Badge>
+      <button type="button" className={styles.iconButton} aria-label="Notifications">
+        <img
+          className={styles.icon}
+          src="/assets/icons/bell-01-line.svg"
+          alt=""
+          width={20}
+          height={20}
+          aria-hidden
+        />
+        {unreadCount > 0 ? (
+          <span className={styles.badge} aria-hidden>
+            {badgeLabel}
+          </span>
+        ) : null}
+      </button>
     </Popover>
   );
 }

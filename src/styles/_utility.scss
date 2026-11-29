@@ -108,12 +108,3 @@
   background: $status-on-leave-bg;
   color: $status-on-leave-text;
 }
-
-// ─── Login background (Brand Guideline §7) ───────────
-.u-login-background {
-  background: $login-gradient;
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}

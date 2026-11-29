@@ -16,8 +16,10 @@
   min-height: 56px;
   padding: 0 20px;
   margin: 0;
-  font-size: 20px;
-  font-weight: 700;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.36px;
   color: $color-text;
   flex-shrink: 0;
+  border-bottom: 1px solid $color-divider;
 }

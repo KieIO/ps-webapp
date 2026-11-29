@@ -19,8 +19,7 @@ export function LoginForm() {
     form.setFieldsValue({ email, password: devPassword });
   };
 
-  const errorMessage =
-    error instanceof Error ? error.message : 'Invalid email or password. Please try again.';
+  const errorMessage = error instanceof Error ? error.message : 'Check them and try again.';
 
   return (
     <Form
@@ -58,42 +57,62 @@ export function LoginForm() {
               </div>
             </div>
           }
-          className={styles.alert}
+          className={styles.devAlert}
         />
       )}
 
-      {error && (
+      {error ? (
         <Alert
           type="error"
-          message="Login failed"
-          description={errorMessage}
           showIcon
-          className={styles.alert}
+          message="Incorrect email or password"
+          description={errorMessage}
+          className={styles.errorAlert}
         />
-      )}
+      ) : null}
 
-      <Form.Item
-        label="Email"
-        name="email"
-        rules={[
-          { required: true, message: 'Please enter your email' },
-          { type: 'email', message: 'Please enter a valid email' },
-        ]}
-      >
-        <Input placeholder="employee@pokeslide.dev" size="large" autoComplete="email" />
-      </Form.Item>
+      <div className={styles.fields}>
+        <Form.Item
+          name="email"
+          rules={[
+            { required: true, message: 'Please enter your email' },
+            { type: 'email', message: 'Please enter a valid email' },
+          ]}
+          className={styles.field}
+        >
+          <Input
+            aria-label="Email"
+            placeholder="Enter your email"
+            autoComplete="email"
+            className={styles.input}
+          />
+        </Form.Item>
 
-      <Form.Item
-        label="Password"
-        name="password"
-        rules={[{ required: true, message: 'Please enter your password' }]}
-      >
-        <Input.Password placeholder={devPassword} size="large" autoComplete="current-password" />
-      </Form.Item>
+        <Form.Item
+          name="password"
+          rules={[{ required: true, message: 'Please enter your password' }]}
+          className={styles.field}
+          validateStatus={error ? 'error' : undefined}
+        >
+          <Input.Password
+            aria-label="Password"
+            placeholder="Password"
+            autoComplete="current-password"
+            className={styles.input}
+          />
+        </Form.Item>
+      </div>
 
       <Form.Item className={styles.submit}>
-        <Button type="primary" htmlType="submit" size="large" block loading={isPending}>
-          Sign in
+        <Button
+          type="primary"
+          htmlType="submit"
+          size="large"
+          block
+          loading={isPending}
+          className={styles.submitButton}
+        >
+          Sign In
         </Button>
       </Form.Item>
     </Form>

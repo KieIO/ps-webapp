@@ -1,35 +1,42 @@
+@use '@/styles/variables' as *;
+
 .layout {
   display: flex;
+  gap: 8px;
   height: 100vh;
   height: 100dvh;
   max-height: 100vh;
   max-height: 100dvh;
+  padding: 8px;
   overflow: hidden;
-  background: var(--color-bg);
+  background: $color-canvas;
 }
 
 .main {
   flex: 1;
   display: flex;
   flex-direction: column;
+  gap: 12px;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  background: var(--color-bg);
+  background: transparent;
 }
 
 .content {
   flex: 1;
-  padding: 24px;
-  max-width: 1440px;
-  width: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  max-width: none;
+  width: auto;
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
-  background: var(--color-bg);
+  background: transparent;
 }
 
-/** Full-bleed pages (e.g. Project Tracker V2) — no padded container */
+/** Full-bleed pages (e.g. Project Tracker) */
 .contentFlush {
   padding: 0;
   max-width: none;
@@ -38,4 +45,7 @@
   flex: 1;
   min-height: 0;
   overflow: hidden;
+  background: $color-bg;
+  border-radius: 20px;
+  box-shadow: $shadow-card;
 }

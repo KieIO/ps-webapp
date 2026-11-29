@@ -381,7 +381,7 @@ export function ProjectDetailTaskTable({ tasks, loading, total }: ProjectDetailT
           pagination={{
             defaultPageSize: PROJECT_TASKS_PAGE_SIZE,
             total,
-            showSizeChanger: true,
+            showSizeChanger: { showSearch: false },
             pageSizeOptions: [...PROJECT_TASKS_PAGE_SIZE_OPTIONS],
             showTotal: (count, range) => `Showing ${range[0]}-${range[1]} / ${count} tasks`,
           }}

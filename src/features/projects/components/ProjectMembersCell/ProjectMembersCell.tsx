@@ -1,6 +1,7 @@
-import { Fragment } from 'react';
+import { Avatar, Tooltip } from 'antd';
 import type { PersonWithCode } from '@/features/projects/schemas/project.schema';
-import { UserNameLink } from '@/shared/ui/UserNameLink/UserNameLink';
+import { getAvatarTone } from '@/shared/utils/avatarTone';
+import { getInitials } from '@/shared/utils/person';
 import styles from './ProjectMembersCell.module.scss';
 
 interface ProjectMembersCellProps {
@@ -14,13 +15,22 @@ export function ProjectMembersCell({ members, emptyClassName }: ProjectMembersCe
   }
 
   return (
-    <span className={styles.root}>
-      {members.map((member, index) => (
-        <Fragment key={member.userId ?? member.code}>
-          {index > 0 ? <span className={styles.separator}>, </span> : null}
-          <UserNameLink name={member.name} userId={member.userId} />
-        </Fragment>
+    <Avatar.Group
+      className={styles.group}
+      max={{ count: 3, style: { backgroundColor: '#E5E7EB', color: '#374151', fontSize: 11 } }}
+      size={28}
+    >
+      {members.map((member) => (
+        <Tooltip key={member.userId ?? member.code} title={member.name}>
+          <Avatar
+            size={28}
+            className={styles.avatar}
+            style={{ backgroundColor: getAvatarTone(member.name || member.code) }}
+          >
+            {getInitials(member.name)}
+          </Avatar>
+        </Tooltip>
       ))}
-    </span>
+    </Avatar.Group>
   );
 }

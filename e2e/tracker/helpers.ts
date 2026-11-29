@@ -288,9 +288,17 @@ export function formatUiDate(isoYmd: string): string {
 export async function openEditProjectModal(page: Page, projectName: string): Promise<void> {
   await page.goto('/projects');
   await expect(page.getByRole('heading', { name: 'Dự án' })).toBeVisible({ timeout: 30_000 });
-  // Wait for list data before filtering — empty search races leave Tổng: 0.
-  const editBtn = page.getByRole('button', { name: `Edit ${projectName}` });
-  await expect(editBtn).toBeVisible({ timeout: 30_000 });
+  // Narrow list so the target row (and its ⋯ menu) is on the current page.
+  await page.locator('#project-search').fill(projectName);
+  // Row actions live under the ⋯ hover/click menu (Figma).
+  const actionsBtn = page.getByRole('button', {
+    name: `Actions for ${projectName}`,
+    exact: true,
+  });
+  await expect(actionsBtn).toBeVisible({ timeout: 30_000 });
+  await actionsBtn.hover();
+  const editBtn = page.getByRole('button', { name: `Edit ${projectName}`, exact: true });
+  await expect(editBtn).toBeVisible({ timeout: 5_000 });
   await editBtn.click();
   await expect(page.getByRole('dialog').getByText(/Edit project/)).toBeVisible();
 }

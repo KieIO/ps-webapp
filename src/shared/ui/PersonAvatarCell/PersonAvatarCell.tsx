@@ -1,6 +1,7 @@
 import { Avatar } from 'antd';
 import { Link } from 'react-router-dom';
 import { buildUserDetailPath } from '@/config/constants';
+import { getAvatarTone } from '@/shared/utils/avatarTone';
 import { getInitials } from '@/shared/utils/person';
 import classNames from 'classnames';
 import styles from './PersonAvatarCell.module.scss';
@@ -14,7 +15,7 @@ interface PersonAvatarCellProps {
 export function PersonAvatarCell({ name, userId, className }: PersonAvatarCellProps) {
   const content = (
     <>
-      <Avatar size={28} className={styles.avatar}>
+      <Avatar size={28} className={styles.avatar} style={{ backgroundColor: getAvatarTone(name) }}>
         {getInitials(name)}
       </Avatar>
       <span>{name}</span>

@@ -97,9 +97,13 @@ export const PROJECT_EVALUATION_COLUMN_HEADERS = {
 
 export const PROJECT_TABLE_COLUMN_HEADERS = {
   code: 'Project code',
+  /** Figma list column: project name + client stacked. */
+  project: 'Dự án',
   client: 'Khách hàng',
   department: 'Phòng ban',
   tasks: 'Tasks',
+  /** Figma list column: start–end + duration. */
+  schedule: 'Thời gian',
   startDate: 'Ngày bắt đầu',
   endDate: 'Ngày kết thúc',
   level: 'Level',
@@ -108,7 +112,7 @@ export const PROJECT_TABLE_COLUMN_HEADERS = {
   pmName: 'PM',
   members: 'Thành viên',
   slides: 'Slides',
-  completion: '% Hoàn thành',
+  completion: 'Tiến độ',
   evaluation: 'Đánh giá',
   note: 'Ghi chú',
   status: 'Trạng thái',
@@ -126,17 +130,17 @@ export const PROJECT_DETAIL_TYPE_QUANTITY_HINT =
 
 export const PROJECT_FILTER_LABELS = {
   search: 'Tìm kiếm',
-  searchPlaceholder: 'Tìm dự án, khách hàng hoặc brief...',
+  searchPlaceholder: 'Tìm dự án, khách hàng...',
   client: 'Khách hàng',
-  clientPlaceholder: 'Tất cả khách hàng',
+  clientPlaceholder: 'Khách hàng',
   status: 'Trạng thái',
-  statusPlaceholder: 'Tất cả trạng thái',
+  statusPlaceholder: 'Trạng thái',
   headName: 'Trưởng phòng',
-  headPlaceholder: 'Tất cả trưởng phòng',
+  headPlaceholder: 'Trưởng phòng',
   pm: 'PM',
-  pmPlaceholder: 'Tất cả PM',
+  pmPlaceholder: 'PM',
   level: 'Level dự án',
-  levelPlaceholder: 'Tất cả level',
+  levelPlaceholder: 'Level',
   export: 'Xuất Excel',
 } as const;
 

@@ -1,4 +1,5 @@
 import { test, expect, loginAs, logout } from '../fixtures/auth';
+import { projectRowAction } from './helpers';
 
 /**
  * PM-48 (UI slice) — Evaluate Project modal (Head / Admin)
@@ -10,7 +11,7 @@ test.describe('PM-48 Evaluate project modal', () => {
     await page.goto('/projects');
     await expect(page.getByRole('heading', { name: 'Dự án' })).toBeVisible();
 
-    const evaluateBtn = page.getByRole('button', { name: /^Evaluate / }).first();
+    const evaluateBtn = await projectRowAction(page, /^Evaluate /, { exact: false });
     await expect(evaluateBtn).toBeVisible({ timeout: 30_000 });
     const aria = await evaluateBtn.getAttribute('aria-label');
     expect(aria).toBeTruthy();
@@ -55,7 +56,7 @@ test.describe('PM-48 Evaluate project modal', () => {
     await page.goto('/projects');
     await expect(page.getByRole('heading', { name: 'Dự án' })).toBeVisible();
 
-    const evaluateBtn = page.getByRole('button', { name: /^Evaluate / }).first();
+    const evaluateBtn = await projectRowAction(page, /^Evaluate /, { exact: false });
     await expect(evaluateBtn).toBeVisible({ timeout: 30_000 });
     await evaluateBtn.click();
     await expect(page.getByRole('dialog').getByText('Evaluate project')).toBeVisible();

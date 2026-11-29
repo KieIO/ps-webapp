@@ -1,37 +1,165 @@
+@use '@/styles/variables' as *;
+
+/*
+  Figma Content tokens:
+  - Select empty label / Bộ lọc: Neutral/Strongest #121212 (Body/Base/Medium)
+  - Search placeholder: light muted (~#9CA3AF) — contrast vs dropdown labels
+  - Icons/chevron: Neutral/Light #0000007c
+  Ant Design 6 Select: border on root `.ant-select`.
+*/
+$filter-control-height: 40px;
+$filter-radius: 12px;
+$filter-border: #e5e5e5;
+$filter-bg: #ffffff;
+$filter-label: #121212;
+$filter-placeholder: #9ca3af;
+$filter-icon: #0000007c;
+$filter-padding-inline: 12px;
+
 .field {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  min-width: 160px;
+  gap: 0;
+  min-width: 0;
 }
 
 .label {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--color-text-muted);
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.searchIcon,
+.chevron {
+  color: $filter-icon;
+  font-size: 14px;
 }
 
 .search {
-  width: 260px;
+  width: 300px;
+
+  &:global(.ant-input-affix-wrapper) {
+    height: $filter-control-height;
+    padding-inline: $filter-padding-inline;
+    border-radius: $filter-radius !important;
+    border: 1px solid $filter-border !important;
+    background: $filter-bg !important;
+    box-shadow: none !important;
+  }
+
+  &:global(.ant-input-affix-wrapper:hover) {
+    border-color: #d4d4d4 !important;
+  }
+
+  &:global(.ant-input-affix-wrapper-focused),
+  &:global(.ant-input-affix-wrapper:focus-within) {
+    border-color: $color-text !important;
+    box-shadow: 0 0 0 2px rgba(18, 18, 18, 0.06) !important;
+  }
+
+  :global(.ant-input) {
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 400;
+    color: $filter-label;
+    background: transparent !important;
+  }
+
+  :global(.ant-input::placeholder) {
+    color: $filter-placeholder !important;
+    font-weight: 400;
+    opacity: 1;
+  }
+
+  :global(.ant-input-prefix) {
+    margin-inline-end: 8px;
+  }
+
+  :global(.ant-input-clear-icon) {
+    color: $filter-icon;
+  }
 }
 
 .select {
-  width: 180px;
+  min-width: 132px;
+  width: auto;
+  color: $filter-label;
+
+  &:global(.ant-select) {
+    height: $filter-control-height !important;
+    padding-inline: $filter-padding-inline !important;
+    border-radius: $filter-radius !important;
+    border: 1px solid $filter-border !important;
+    background: $filter-bg !important;
+    box-shadow: none !important;
+    color: $filter-label !important;
+  }
+
+  &:global(.ant-select:hover) {
+    border-color: #d4d4d4 !important;
+  }
+
+  &:global(.ant-select-focused),
+  &:global(.ant-select-open) {
+    border-color: $color-text !important;
+    box-shadow: 0 0 0 2px rgba(18, 18, 18, 0.06) !important;
+  }
+
+  :global(.ant-select-placeholder) {
+    color: $filter-label !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    line-height: 20px !important;
+    opacity: 1 !important;
+  }
+
+  :global(.ant-select-content) {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    color: $filter-label !important;
+  }
+
+  :global(.ant-select-input) {
+    color: $filter-label !important;
+  }
+
+  :global(.ant-select-suffix) {
+    color: $filter-icon !important;
+  }
+
+  :global(.ant-select-clear) {
+    background: $filter-bg;
+    color: $filter-icon;
+  }
+}
+
+.filterButton {
+  color: $filter-label !important;
+  border-color: $filter-border !important;
+  border-radius: $filter-radius !important;
+  font-weight: 500 !important;
+
+  :global(.anticon) {
+    color: $filter-icon;
+  }
 }
 
 .wrapper {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
+  align-items: center;
+  gap: 8px;
   margin-bottom: 16px;
 }
 
 .filterSection {
   flex: 1;
   margin-bottom: 0;
-}
-
-.export {
-  flex-shrink: 0;
+  min-width: 0;
 }

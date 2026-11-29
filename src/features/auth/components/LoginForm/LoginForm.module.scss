@@ -1,22 +1,86 @@
+@use '@/styles/variables' as *;
+
 .form {
   width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
 }
 
-.alert {
-  margin-bottom: 16px;
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+}
+
+.field {
+  margin-bottom: 0;
+}
+
+.input {
+  height: 40px;
+  border-radius: $radius-input;
+  font-weight: 500;
+
+  &::placeholder {
+    color: $color-text-placeholder;
+    font-weight: 500;
+  }
+}
+
+.devAlert {
+  margin-bottom: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+
+  :global(.ant-alert-message) {
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  :global(.ant-alert-description) {
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  :global(.ant-alert-icon) {
+    font-size: 14px;
+    margin-inline-end: 8px;
+  }
+}
+
+.errorAlert {
+  margin-bottom: 0;
+  border: none;
+  border-radius: $radius-input;
+  background: $color-error-subtle;
+
+  :global(.ant-alert-message) {
+    color: $color-error-strong;
+    font-weight: 600;
+  }
+
+  :global(.ant-alert-description) {
+    color: $color-error-strong;
+  }
+
+  :global(.ant-alert-icon) {
+    color: $color-primary;
+  }
 }
 
 .devHint {
   p {
-    margin: 0 0 8px;
-    font-size: 13px;
+    margin: 0 0 4px;
+    font-size: 12px;
+    line-height: 16px;
   }
 }
 
 .devAccounts {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 8px;
+  gap: 0 8px;
 }
 
 .devAccountButton {
@@ -27,6 +91,13 @@
 }
 
 .submit {
-  margin-bottom: 0;
-  margin-top: 8px;
+  margin: $space-5 0 0;
+}
+
+/* Ant primary is already #121212; only force pill sizing from Figma. */
+.submitButton {
+  height: 48px;
+  border-radius: $radius-pill;
+  font-weight: 600;
+  box-shadow: $shadow-action;
 }

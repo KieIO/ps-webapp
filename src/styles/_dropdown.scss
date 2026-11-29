@@ -1,0 +1,98 @@
+/*
+  Shared dropdown / popup-menu option chrome app-wide.
+  Matches ProjectRowActions menu: instant gray hover, no open animation lag.
+*/
+
+$option-radius: var(--dropdown-option-radius);
+$option-hover: var(--dropdown-option-hover-bg);
+$option-selected: var(--dropdown-option-selected-bg);
+$panel-radius: var(--dropdown-panel-radius);
+$panel-padding: var(--dropdown-panel-padding);
+$panel-border: var(--dropdown-panel-border);
+
+@mixin instant-option-hover {
+  transition: none !important;
+  cursor: pointer;
+  border-radius: $option-radius !important;
+}
+
+/* ── Ant Select popup (filters, pagination size, forms…) ── */
+.ant-select-dropdown {
+  padding: $panel-padding !important;
+  border-radius: $panel-radius !important;
+  border: 1px solid $panel-border;
+  animation-duration: 0s !important;
+  transition: none !important;
+
+  .ant-select-item {
+    @include instant-option-hover;
+    min-height: 36px;
+    padding-block: 8px;
+    padding-inline: 10px;
+    color: #262626;
+    font-size: 13px;
+    line-height: 1.3;
+  }
+
+  .ant-select-item-option-active:not(.ant-select-item-option-disabled) {
+    background: $option-hover !important;
+  }
+
+  .ant-select-item-option-selected:not(.ant-select-item-option-disabled) {
+    background: $option-selected !important;
+    font-weight: 500;
+    color: #121212;
+  }
+
+  .ant-select-item-option-selected.ant-select-item-option-active:not(
+      .ant-select-item-option-disabled
+    ) {
+    background: $option-selected !important;
+  }
+}
+
+/* ── Ant Dropdown Menu (standard menu items) ── */
+.ant-dropdown {
+  animation-duration: 0s !important;
+
+  .ant-dropdown-menu {
+    padding: $panel-padding !important;
+    border-radius: $panel-radius !important;
+    border: 1px solid $panel-border;
+    box-shadow:
+      0 6px 16px rgba(0, 0, 0, 0.08),
+      0 3px 6px -4px rgba(0, 0, 0, 0.12);
+  }
+
+  .ant-dropdown-menu-item {
+    @include instant-option-hover;
+    padding: 8px 10px !important;
+    color: #262626;
+    font-size: 13px;
+    line-height: 1.3;
+
+    &:hover,
+    &.ant-dropdown-menu-item-active {
+      background: $option-hover !important;
+    }
+  }
+
+  .ant-dropdown-menu-item-danger {
+    color: #cf1322 !important;
+
+    &:hover,
+    &.ant-dropdown-menu-item-active {
+      background: rgba(207, 19, 34, 0.06) !important;
+    }
+  }
+}
+
+/*
+  Ant Pagination hardcodes showSearch on the size-changer Select.
+  Hide the caret so it matches pick-from-list filters (still open on click).
+*/
+.ant-pagination-options {
+  .ant-select-selection-search-input {
+    caret-color: transparent !important;
+  }
+}
