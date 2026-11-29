@@ -118,7 +118,8 @@ const router = createBrowserRouter([
       {
         element: <AuthenticatedLayout />,
         children: [
-          { index: true, element: <LandingPage />, handle: { contentLayout: 'flush' } },
+          // Tracker title/toolbar sit on canvas; white card wraps the grid only.
+          { index: true, element: <LandingPage /> },
           {
             element: (
               <ProtectedRoute allowedRoles={[ROLES.CREATIVE_HEAD, ROLES.HEAD, ROLES.ADMIN]} />

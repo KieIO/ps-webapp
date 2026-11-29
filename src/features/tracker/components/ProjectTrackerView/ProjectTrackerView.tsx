@@ -53,7 +53,6 @@ import { mergeProjectRowLayout } from '../../utils/rowContentHeight';
 import {
   buildCalendarDays,
   buildCalendarMonths,
-  formatRangeSubtitle,
   getAdminZoomDayWidth,
   getBlockPosition,
   getCalendarWidth,
@@ -74,6 +73,9 @@ import styles from './ProjectTrackerView.module.scss';
 interface ProjectTrackerViewProps {
   projects: TrackerProject[];
   offDays: TrackerOffDay[];
+  /** Page chrome outside the white board card. */
+  title?: string;
+  subtitle?: string;
 }
 
 function TrackerLegendContent() {
@@ -136,7 +138,12 @@ function TrackerLegendContent() {
   );
 }
 
-export function ProjectTrackerView({ projects, offDays }: ProjectTrackerViewProps) {
+export function ProjectTrackerView({
+  projects,
+  offDays,
+  title = 'Project Tracker',
+  subtitle,
+}: ProjectTrackerViewProps) {
   const { can } = usePermission();
   const role = useAppSelector((state) => state.auth.user?.role) as Role | undefined;
   const canManageMilestones = canManageProjectMilestones(role);
@@ -364,102 +371,102 @@ export function ProjectTrackerView({ projects, offDays }: ProjectTrackerViewProp
         [styles.rootAdminZoom]: dayZoom !== 'fit',
       })}
     >
-      <div className={styles.board}>
-        <div className={styles.controlsBar}>
-          <p className={styles.controlsMeta}>
-            {projects.length} projects ·{' '}
-            {formatRangeSubtitle(TRACKER_RANGE_START, TRACKER_RANGE_END)}
-          </p>
-
-          <div className={styles.controlsActions}>
-            <div className={styles.monthNavWrap}>
-              <div
-                className={classNames(styles.monthNav, {
-                  [styles.monthNavOutOfRange]: isOutOfDataRange,
-                })}
-              >
-                <button
-                  type="button"
-                  className={styles.navBtn}
-                  onClick={handlePrevMonth}
-                  aria-label="Previous month"
-                >
-                  ←
-                </button>
-                <DatePicker
-                  picker="month"
-                  allowClear={false}
-                  inputReadOnly
-                  value={selectedMonth}
-                  onChange={handleMonthChange}
-                  format={(value) => value.format('MMM YYYY').toUpperCase()}
-                  className={styles.monthNavPicker}
-                  aria-label="Pick month and year"
-                  suffixIcon={null}
-                />
-                <button
-                  type="button"
-                  className={styles.navBtn}
-                  onClick={handleNextMonth}
-                  aria-label="Next month"
-                >
-                  →
-                </button>
-              </div>
-              {isOutOfDataRange ? (
-                <span className={styles.monthNavHint}>
-                  Khong co du lieu tracker cho thang/nam da chon
-                </span>
-              ) : null}
-            </div>
-
-            <div className={styles.zoomGroup} role="group" aria-label="Zoom độ rộng ngày">
-              <span className={styles.zoomLabel}>Zoom</span>
-              <div className={styles.zoomToggle}>
-                {TRACKER_ADMIN_DAY_ZOOM_OPTIONS.map((option) => (
-                  <button
-                    key={option.value}
-                    type="button"
-                    className={classNames(styles.zoomBtn, {
-                      [styles.zoomBtnActive]: dayZoom === option.value,
-                    })}
-                    aria-pressed={dayZoom === option.value}
-                    onClick={() => setDayZoom(option.value)}
-                  >
-                    {option.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-            {sortBySalesName ? (
-              <button
-                type="button"
-                className={styles.salesSortChip}
-                title="Đang sắp xếp theo Sales A→Z — click để tắt"
-                aria-pressed
-                onClick={() => setSortBySalesName(false)}
-              >
-                Sort Sales A→Z
-              </button>
-            ) : null}
-
-            <Popover
-              trigger="click"
-              placement="bottomRight"
-              arrow={false}
-              content={<TrackerLegendContent />}
-            >
-              <button type="button" className={styles.legendBtn} aria-label="Chú thích màu">
-                <InfoCircleOutlined /> Chú thích
-              </button>
-            </Popover>
-
-            <button type="button" className={styles.exportBtn} onClick={handleExport}>
-              <DownloadOutlined /> Xuất Excel
-            </button>
-          </div>
+      <div className={styles.chrome}>
+        <div className={styles.chromeTitle}>
+          <h1 className={styles.pageTitle}>{title}</h1>
+          {subtitle ? <p className={styles.pageSubtitle}>{subtitle}</p> : null}
         </div>
 
+        <div className={styles.controlsActions}>
+          <div className={styles.monthNavWrap}>
+            <div
+              className={classNames(styles.monthNav, {
+                [styles.monthNavOutOfRange]: isOutOfDataRange,
+              })}
+            >
+              <button
+                type="button"
+                className={styles.navBtn}
+                onClick={handlePrevMonth}
+                aria-label="Previous month"
+              >
+                ←
+              </button>
+              <DatePicker
+                picker="month"
+                allowClear={false}
+                inputReadOnly
+                value={selectedMonth}
+                onChange={handleMonthChange}
+                format={(value) => value.format('MMM YYYY').toUpperCase()}
+                className={styles.monthNavPicker}
+                aria-label="Pick month and year"
+                suffixIcon={null}
+              />
+              <button
+                type="button"
+                className={styles.navBtn}
+                onClick={handleNextMonth}
+                aria-label="Next month"
+              >
+                →
+              </button>
+            </div>
+            {isOutOfDataRange ? (
+              <span className={styles.monthNavHint}>
+                Không có dữ liệu tracker cho tháng/năm đã chọn
+              </span>
+            ) : null}
+          </div>
+
+          <div className={styles.zoomGroup} role="group" aria-label="Zoom độ rộng ngày">
+            <span className={styles.zoomLabel}>Zoom</span>
+            <div className={styles.zoomToggle}>
+              {TRACKER_ADMIN_DAY_ZOOM_OPTIONS.map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  className={classNames(styles.zoomBtn, {
+                    [styles.zoomBtnActive]: dayZoom === option.value,
+                  })}
+                  aria-pressed={dayZoom === option.value}
+                  onClick={() => setDayZoom(option.value)}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          {sortBySalesName ? (
+            <button
+              type="button"
+              className={styles.salesSortChip}
+              title="Đang sắp xếp theo Sales A→Z — click để tắt"
+              aria-pressed
+              onClick={() => setSortBySalesName(false)}
+            >
+              Sort Sales A→Z
+            </button>
+          ) : null}
+
+          <Popover
+            trigger="click"
+            placement="bottomRight"
+            arrow={false}
+            content={<TrackerLegendContent />}
+          >
+            <button type="button" className={styles.legendBtn} aria-label="Chú thích màu">
+              <InfoCircleOutlined /> Chú thích
+            </button>
+          </Popover>
+
+          <button type="button" className={styles.exportBtn} onClick={handleExport}>
+            <DownloadOutlined /> Xuất Excel
+          </button>
+        </div>
+      </div>
+
+      <div className={styles.board}>
         <div className={styles.mainBody} ref={mainBodyRef}>
           <div className={styles.leftPanel}>
             <div
