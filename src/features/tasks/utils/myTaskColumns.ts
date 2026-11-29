@@ -211,45 +211,46 @@ const COLUMN_HEADER_PADDING = 36;
 const resolveColumnWidth = (key: MyTaskColumnKey, title: string): number =>
   Math.max(COLUMN_WIDTHS[key], title.length * COLUMN_HEADER_CHAR_WIDTH + COLUMN_HEADER_PADDING);
 
+const FULL_COLUMN_KEYS_BY_ROLE: Record<Role, readonly MyTaskColumnKey[]> = {
+  [ROLES.ADMIN]: MY_TASK_ADMIN_COLUMN_KEYS,
+  [ROLES.HEAD]: MY_TASK_HEAD_COLUMN_KEYS,
+  [ROLES.EMPLOYEE]: MY_TASK_EMPLOYEE_COLUMN_KEYS,
+  [ROLES.PM]: MY_TASK_PM_COLUMN_KEYS,
+  [ROLES.CREATIVE_HEAD]: MY_TASK_CREATIVE_HEAD_COLUMN_KEYS,
+  [ROLES.CREATIVE_MANAGER]: MY_TASK_CREATIVE_MANAGER_COLUMN_KEYS,
+};
+
+const LIST_COLUMN_KEYS_BY_ROLE: Record<Role, readonly MyTaskColumnKey[]> = {
+  [ROLES.ADMIN]: MY_TASK_LIST_ADMIN_COLUMN_KEYS,
+  [ROLES.HEAD]: MY_TASK_LIST_HEAD_COLUMN_KEYS,
+  [ROLES.EMPLOYEE]: MY_TASK_LIST_EMPLOYEE_COLUMN_KEYS,
+  [ROLES.PM]: MY_TASK_LIST_PM_COLUMN_KEYS,
+  [ROLES.CREATIVE_HEAD]: MY_TASK_LIST_CREATIVE_HEAD_COLUMN_KEYS,
+  [ROLES.CREATIVE_MANAGER]: MY_TASK_LIST_CREATIVE_MANAGER_COLUMN_KEYS,
+};
+
+const withCreativeDeadlineColumn = (
+  keys: MyTaskColumnKey[],
+  role: Role,
+  department?: string | null,
+): MyTaskColumnKey[] => {
+  if (!canViewCreativeDeadline(role, department) || keys.includes('creativeDeadline')) {
+    return keys;
+  }
+  const dateIndex = keys.indexOf('date');
+  if (dateIndex >= 0) {
+    return [...keys.slice(0, dateIndex + 1), 'creativeDeadline', ...keys.slice(dateIndex + 1)];
+  }
+  return [...keys, 'creativeDeadline'];
+};
+
 /** Full operational columns — edit modals / field gates (not the Figma list board). */
 export const getMyTaskColumnKeysForRole = (
   role: Role,
   department?: string | null,
 ): MyTaskColumnKey[] => {
-  let keys: MyTaskColumnKey[];
-  switch (role) {
-    case ROLES.ADMIN:
-      keys = [...MY_TASK_ADMIN_COLUMN_KEYS];
-      break;
-    case ROLES.HEAD:
-      keys = [...MY_TASK_HEAD_COLUMN_KEYS];
-      break;
-    case ROLES.EMPLOYEE:
-      keys = [...MY_TASK_EMPLOYEE_COLUMN_KEYS];
-      break;
-    case ROLES.PM:
-      keys = [...MY_TASK_PM_COLUMN_KEYS];
-      break;
-    case ROLES.CREATIVE_HEAD:
-      keys = [...MY_TASK_CREATIVE_HEAD_COLUMN_KEYS];
-      break;
-    case ROLES.CREATIVE_MANAGER:
-      keys = [...MY_TASK_CREATIVE_MANAGER_COLUMN_KEYS];
-      break;
-    default:
-      keys = [...MY_TASK_EMPLOYEE_COLUMN_KEYS];
-  }
-
-  if (canViewCreativeDeadline(role, department) && !keys.includes('creativeDeadline')) {
-    const dateIndex = keys.indexOf('date');
-    if (dateIndex >= 0) {
-      keys = [...keys.slice(0, dateIndex + 1), 'creativeDeadline', ...keys.slice(dateIndex + 1)];
-    } else {
-      keys = [...keys, 'creativeDeadline'];
-    }
-  }
-
-  return keys;
+  const base = FULL_COLUMN_KEYS_BY_ROLE[role] ?? MY_TASK_EMPLOYEE_COLUMN_KEYS;
+  return withCreativeDeadlineColumn([...base], role, department);
 };
 
 /** Figma Task dự án / non-project list board columns. */
@@ -257,40 +258,8 @@ export const getMyTaskListColumnKeysForRole = (
   role: Role,
   department?: string | null,
 ): MyTaskColumnKey[] => {
-  let keys: MyTaskColumnKey[];
-  switch (role) {
-    case ROLES.ADMIN:
-      keys = [...MY_TASK_LIST_ADMIN_COLUMN_KEYS];
-      break;
-    case ROLES.HEAD:
-      keys = [...MY_TASK_LIST_HEAD_COLUMN_KEYS];
-      break;
-    case ROLES.EMPLOYEE:
-      keys = [...MY_TASK_LIST_EMPLOYEE_COLUMN_KEYS];
-      break;
-    case ROLES.PM:
-      keys = [...MY_TASK_LIST_PM_COLUMN_KEYS];
-      break;
-    case ROLES.CREATIVE_HEAD:
-      keys = [...MY_TASK_LIST_CREATIVE_HEAD_COLUMN_KEYS];
-      break;
-    case ROLES.CREATIVE_MANAGER:
-      keys = [...MY_TASK_LIST_CREATIVE_MANAGER_COLUMN_KEYS];
-      break;
-    default:
-      keys = [...MY_TASK_LIST_EMPLOYEE_COLUMN_KEYS];
-  }
-
-  if (canViewCreativeDeadline(role, department) && !keys.includes('creativeDeadline')) {
-    const dateIndex = keys.indexOf('date');
-    if (dateIndex >= 0) {
-      keys = [...keys.slice(0, dateIndex + 1), 'creativeDeadline', ...keys.slice(dateIndex + 1)];
-    } else {
-      keys = [...keys, 'creativeDeadline'];
-    }
-  }
-
-  return keys;
+  const base = LIST_COLUMN_KEYS_BY_ROLE[role] ?? MY_TASK_LIST_EMPLOYEE_COLUMN_KEYS;
+  return withCreativeDeadlineColumn([...base], role, department);
 };
 
 const getColumnTitle = (key: MyTaskColumnKey, role: Role): string => {
@@ -304,33 +273,6 @@ const getColumnTitle = (key: MyTaskColumnKey, role: Role): string => {
 const getListColumnTitle = (key: MyTaskColumnKey, role: Role): string =>
   MY_TASK_LIST_COLUMN_HEADERS[key] ?? getColumnTitle(key, role);
 
-export const getMyTaskColumnDefsForRole = (
-  role: Role,
-  department?: string | null,
-): MyTaskColumnDef[] =>
-  getMyTaskColumnKeysForRole(role, department).map((key) => {
-    const title = getColumnTitle(key, role);
-    return {
-      key,
-      title,
-      width: resolveColumnWidth(key, title),
-      fixed: key === 'projectName' ? 'left' : undefined,
-      align:
-        key === 'level' ||
-        key === 'projectLevel' ||
-        key === 'volume' ||
-        key === 'nature' ||
-        key === 'projectTime' ||
-        key === 'designThinking' ||
-        key === 'technical' ||
-        key === 'contentProcessing'
-          ? 'center'
-          : key === 'quantity'
-            ? 'right'
-            : undefined,
-    };
-  });
-
 /** List board defs — task identity sticky left (Figma TASK column). */
 export const getMyTaskListColumnDefsForRole = (
   role: Role,
@@ -343,12 +285,7 @@ export const getMyTaskListColumnDefsForRole = (
       title,
       width: resolveColumnWidth(key, title),
       fixed: key === 'taskName' ? 'left' : undefined,
-      align:
-        key === 'level' || key === 'quantity'
-          ? 'center'
-          : key === 'completion'
-            ? 'left'
-            : undefined,
+      align: key === 'level' || key === 'quantity' ? 'center' : undefined,
     };
   });
 

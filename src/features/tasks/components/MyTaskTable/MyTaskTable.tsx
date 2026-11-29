@@ -13,7 +13,7 @@ import type { MyTaskColumnKey } from '../../constants';
 import type { ColumnsType } from 'antd/es/table';
 import dayjs from 'dayjs';
 import { Link } from 'react-router-dom';
-import { buildMyTaskDetailPath, DATE_FORMAT, DATETIME_SHORT_FORMAT } from '@/config/constants';
+import { buildMyTaskDetailPath, DATE_FORMAT } from '@/config/constants';
 import { useAppSelector } from '@/shared/hooks/useAppSelector';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { CompletionProgressCell } from '@/shared/ui/CompletionProgressCell/CompletionProgressCell';
@@ -239,16 +239,19 @@ const renderTaskDetailLink = (
   );
 };
 
+const DEADLINE_PRIMARY_FORMAT = 'DD/MM, HH:mm';
+
 const renderDate = (value: string, record: MyTask, columnKey: MyTaskColumnKey) => {
   if (columnKey === 'date') {
     const deadline = getTaskDeadline(record);
-    const dateOnly = dayjs(deadline).isValid() ? dayjs(deadline).format('DD/MM') : null;
+    // Figma: primary `15/10, 15:30` + full calendar day underneath.
+    const dateOnly = dayjs.utc(deadline).isValid() ? dayjs.utc(deadline).format(DATE_FORMAT) : null;
     return (
       <div className={styles.deadlineCell}>
         <DateWithRiskIndicator
           date={deadline}
           atRisk={isMyTaskDateAtRisk(record, columnKey)}
-          format={DATETIME_SHORT_FORMAT}
+          format={DEADLINE_PRIMARY_FORMAT}
         />
         {dateOnly ? <span className={styles.deadlineSecondary}>{dateOnly}</span> : null}
       </div>
