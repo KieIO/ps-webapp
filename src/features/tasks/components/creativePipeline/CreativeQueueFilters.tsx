@@ -1,6 +1,7 @@
 import { DatePicker, Input, Select } from 'antd';
 import { DownOutlined, FilterOutlined, SearchOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
+import type { ReactNode } from 'react';
 import { DATE_FORMAT } from '@/config/constants';
 import { FilterSection } from '@/shared/ui/FilterSection/FilterSection';
 import {
@@ -24,6 +25,8 @@ interface CreativeQueueFiltersProps {
   projectOptions: string[];
   onChange: (filters: CreativeQueueListFilters) => void;
   onReset: () => void;
+  /** Figma control bar: CH/CM Segmented sits after search. */
+  afterSearch?: ReactNode;
 }
 
 const selectSuffix = <DownOutlined className={styles.chevron} />;
@@ -34,6 +37,7 @@ export function CreativeQueueFilters({
   projectOptions,
   onChange,
   onReset,
+  afterSearch,
 }: CreativeQueueFiltersProps) {
   const evaluationOptions =
     visibility.evaluationLayer === 'handoff'
@@ -60,12 +64,14 @@ export function CreativeQueueFilters({
             id="creative-queue-search"
             allowClear
             value={filters.search ?? ''}
-            placeholder="Tìm task, dự án..."
+            placeholder="Tìm kiếm..."
             prefix={<SearchOutlined className={styles.searchIcon} aria-hidden />}
             onChange={(event) => onChange({ ...filters, search: event.target.value || undefined })}
             className={styles.search}
           />
         </div>
+
+        {afterSearch}
 
         <div className={styles.field}>
           <label className={styles.label} htmlFor="creative-queue-project">
