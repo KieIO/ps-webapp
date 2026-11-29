@@ -23,6 +23,13 @@ import {
   MY_TASK_EMPLOYEE_COLUMN_KEYS,
   MY_TASK_HEAD_COLUMN_HEADERS,
   MY_TASK_HEAD_COLUMN_KEYS,
+  MY_TASK_LIST_ADMIN_COLUMN_KEYS,
+  MY_TASK_LIST_COLUMN_HEADERS,
+  MY_TASK_LIST_CREATIVE_HEAD_COLUMN_KEYS,
+  MY_TASK_LIST_CREATIVE_MANAGER_COLUMN_KEYS,
+  MY_TASK_LIST_EMPLOYEE_COLUMN_KEYS,
+  MY_TASK_LIST_HEAD_COLUMN_KEYS,
+  MY_TASK_LIST_PM_COLUMN_KEYS,
   MY_TASK_PM_COLUMN_KEYS,
   type MyTaskColumnKey,
 } from '../constants';
@@ -168,23 +175,23 @@ export interface MyTaskColumnDef {
 const COLUMN_WIDTHS: Record<MyTaskColumnKey, number> = {
   projectName: 200,
   projectManager: 170,
-  assignedBy: 200,
-  taskName: 140,
-  level: 90,
-  quantity: 110,
-  date: 145,
+  assignedBy: 160,
+  taskName: 260,
+  level: 88,
+  quantity: 64,
+  date: 120,
   creativeDeadline: 118,
-  urgency: 135,
+  urgency: 120,
   description: 240,
-  staffName: 180,
+  staffName: 120,
   designThinking: 130,
   technical: 100,
   contentProcessing: 150,
   additionalFactors: 160,
-  completion: 160,
+  completion: 150,
   evaluation: 120,
   pmNote: 160,
-  confirmation: 145,
+  confirmation: 168,
   staffNote: 160,
   startDate: 110,
   endDate: 110,
@@ -204,7 +211,7 @@ const COLUMN_HEADER_PADDING = 36;
 const resolveColumnWidth = (key: MyTaskColumnKey, title: string): number =>
   Math.max(COLUMN_WIDTHS[key], title.length * COLUMN_HEADER_CHAR_WIDTH + COLUMN_HEADER_PADDING);
 
-/** Column visibility per role for `/tasks/project` and `/tasks/non-project`. */
+/** Full operational columns — edit modals / field gates (not the Figma list board). */
 export const getMyTaskColumnKeysForRole = (
   role: Role,
   department?: string | null,
@@ -245,6 +252,47 @@ export const getMyTaskColumnKeysForRole = (
   return keys;
 };
 
+/** Figma Task dự án / non-project list board columns. */
+export const getMyTaskListColumnKeysForRole = (
+  role: Role,
+  department?: string | null,
+): MyTaskColumnKey[] => {
+  let keys: MyTaskColumnKey[];
+  switch (role) {
+    case ROLES.ADMIN:
+      keys = [...MY_TASK_LIST_ADMIN_COLUMN_KEYS];
+      break;
+    case ROLES.HEAD:
+      keys = [...MY_TASK_LIST_HEAD_COLUMN_KEYS];
+      break;
+    case ROLES.EMPLOYEE:
+      keys = [...MY_TASK_LIST_EMPLOYEE_COLUMN_KEYS];
+      break;
+    case ROLES.PM:
+      keys = [...MY_TASK_LIST_PM_COLUMN_KEYS];
+      break;
+    case ROLES.CREATIVE_HEAD:
+      keys = [...MY_TASK_LIST_CREATIVE_HEAD_COLUMN_KEYS];
+      break;
+    case ROLES.CREATIVE_MANAGER:
+      keys = [...MY_TASK_LIST_CREATIVE_MANAGER_COLUMN_KEYS];
+      break;
+    default:
+      keys = [...MY_TASK_LIST_EMPLOYEE_COLUMN_KEYS];
+  }
+
+  if (canViewCreativeDeadline(role, department) && !keys.includes('creativeDeadline')) {
+    const dateIndex = keys.indexOf('date');
+    if (dateIndex >= 0) {
+      keys = [...keys.slice(0, dateIndex + 1), 'creativeDeadline', ...keys.slice(dateIndex + 1)];
+    } else {
+      keys = [...keys, 'creativeDeadline'];
+    }
+  }
+
+  return keys;
+};
+
 const getColumnTitle = (key: MyTaskColumnKey, role: Role): string => {
   if (role === ROLES.HEAD) {
     const headLabel = MY_TASK_HEAD_COLUMN_HEADERS[key];
@@ -252,6 +300,9 @@ const getColumnTitle = (key: MyTaskColumnKey, role: Role): string => {
   }
   return MY_TASK_COLUMN_HEADERS[key];
 };
+
+const getListColumnTitle = (key: MyTaskColumnKey, role: Role): string =>
+  MY_TASK_LIST_COLUMN_HEADERS[key] ?? getColumnTitle(key, role);
 
 export const getMyTaskColumnDefsForRole = (
   role: Role,
@@ -280,14 +331,34 @@ export const getMyTaskColumnDefsForRole = (
     };
   });
 
+/** List board defs — task identity sticky left (Figma TASK column). */
+export const getMyTaskListColumnDefsForRole = (
+  role: Role,
+  department?: string | null,
+): MyTaskColumnDef[] =>
+  getMyTaskListColumnKeysForRole(role, department).map((key) => {
+    const title = getListColumnTitle(key, role);
+    return {
+      key,
+      title,
+      width: resolveColumnWidth(key, title),
+      fixed: key === 'taskName' ? 'left' : undefined,
+      align:
+        key === 'level' || key === 'quantity'
+          ? 'center'
+          : key === 'completion'
+            ? 'left'
+            : undefined,
+    };
+  });
+
 export const getMyTaskTableScrollWidth = (
   columnDefs: MyTaskColumnDef[],
   actionsWidth: number,
 ): number => columnDefs.reduce((sum, col) => sum + col.width, 0) + actionsWidth;
 
-const ACTION_BUTTON_WIDTH = 32;
-const ACTION_BUTTON_GAP = 2;
-const ACTION_CELL_PADDING = 28;
+/** Figma ellipsis menu — single action control width. */
+const ACTIONS_MENU_WIDTH = 48;
 
 export interface MyTaskActionsWidthOptions {
   hasUpdateStatus?: boolean;
@@ -297,7 +368,7 @@ export interface MyTaskActionsWidthOptions {
   hasDelete?: boolean;
 }
 
-/** Width for the fixed actions column — must fit all visible icon buttons without clipping. */
+/** Width for the fixed actions column (Figma ⋯ menu). */
 export const getMyTaskActionsWidth = ({
   hasUpdateStatus = false,
   canAssign = false,
@@ -309,11 +380,7 @@ export const getMyTaskActionsWidth = ({
     Boolean,
   ).length;
 
-  if (count === 0) return 0;
-
-  return (
-    count * ACTION_BUTTON_WIDTH + Math.max(0, count - 1) * ACTION_BUTTON_GAP + ACTION_CELL_PADDING
-  );
+  return count === 0 ? 0 : ACTIONS_MENU_WIDTH;
 };
 
 const formatDate = (value?: string): string => (value ? dayjs.utc(value).format(DATE_FORMAT) : '');

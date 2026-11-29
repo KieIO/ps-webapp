@@ -4,14 +4,32 @@ import { PROJECT_URGENCY_STYLES } from '../../constants';
 import type { ProjectUrgencyColor } from '../../schemas/project.schema';
 import styles from './ProjectUrgencyBadge.module.scss';
 
+/** Short VN labels for Figma Task list (Ưu tiên column). */
+const COMPACT_URGENCY_LABELS: Record<ProjectUrgencyColor, string> = {
+  red: 'Cao',
+  orange: 'TB',
+  yellow: 'Feedback',
+  cyan: 'Brief',
+  purple: 'Freelancer',
+  green: 'Thấp',
+  gray: 'Kết thúc',
+};
+
 interface ProjectUrgencyBadgeProps {
   /** Display color only — resolve `auto` before passing. */
   urgency: ProjectUrgencyColor;
   className?: string;
+  /** Figma Task board: short Vietnamese priority copy. */
+  compact?: boolean;
 }
 
-export function ProjectUrgencyBadge({ urgency, className }: ProjectUrgencyBadgeProps) {
+export function ProjectUrgencyBadge({
+  urgency,
+  className,
+  compact = false,
+}: ProjectUrgencyBadgeProps) {
   const { dot, label } = PROJECT_URGENCY_STYLES[urgency];
+  const displayLabel = compact ? COMPACT_URGENCY_LABELS[urgency] : label;
 
   return (
     <span className={classNames(styles.badge, className)}>
@@ -22,7 +40,7 @@ export function ProjectUrgencyBadge({ urgency, className }: ProjectUrgencyBadgeP
         }}
         aria-hidden
       />
-      {label}
+      {displayLabel}
     </span>
   );
 }

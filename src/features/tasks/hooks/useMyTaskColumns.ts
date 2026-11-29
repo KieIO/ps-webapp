@@ -3,12 +3,13 @@ import { ROLES } from '@/config/permissions';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { useAppSelector } from '@/shared/hooks/useAppSelector';
 import {
-  getMyTaskColumnDefsForRole,
-  getMyTaskColumnKeysForRole,
+  getMyTaskListColumnDefsForRole,
+  getMyTaskListColumnKeysForRole,
   type MyTaskColumnDef,
 } from '../utils/myTaskColumns';
 import type { MyTaskColumnKey } from '../constants';
 
+/** Table / export columns for Task list boards (Figma compact set). */
 export const useMyTaskColumns = (): {
   columnKeys: MyTaskColumnKey[];
   columnDefs: MyTaskColumnDef[];
@@ -19,8 +20,8 @@ export const useMyTaskColumns = (): {
   return useMemo(() => {
     const effectiveRole = role ?? ROLES.EMPLOYEE;
     return {
-      columnKeys: getMyTaskColumnKeysForRole(effectiveRole, department),
-      columnDefs: getMyTaskColumnDefsForRole(effectiveRole, department),
+      columnKeys: getMyTaskListColumnKeysForRole(effectiveRole, department),
+      columnDefs: getMyTaskListColumnDefsForRole(effectiveRole, department),
     };
   }, [role, department]);
 };

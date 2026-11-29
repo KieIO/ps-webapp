@@ -374,21 +374,23 @@ export function MyTasksList({ taskCategory, cardClassName }: MyTasksListProps) {
 
       <TaskConfirmationSummaryBar summary={confirmationSummary} />
 
-      <MyTaskTable
-        tasks={displayItems}
-        loading={isLoading}
-        total={tableTotal}
-        onEdit={setEditingTask}
-        canEditTask={canEditRow}
-        onAssign={setAssigningTask}
-        onUpdateStatus={setStatusTask}
-        onEvaluate={setEvaluatingTask}
-        onDelete={canDelete ? handleDelete : undefined}
-        canAssign={canAssign}
-        canEvaluate={canEvaluate}
-        deletingTaskId={isDeleting ? (deletingVariables ?? null) : null}
-        evaluationScope={showCmScopeToggle ? cmScope : undefined}
-      />
+      <div className={styles.tableRegion}>
+        <MyTaskTable
+          tasks={displayItems}
+          loading={isLoading}
+          total={tableTotal}
+          onEdit={setEditingTask}
+          canEditTask={canEditRow}
+          onAssign={setAssigningTask}
+          onUpdateStatus={setStatusTask}
+          onEvaluate={setEvaluatingTask}
+          onDelete={canDelete ? handleDelete : undefined}
+          canAssign={canAssign}
+          canEvaluate={canEvaluate}
+          deletingTaskId={isDeleting ? (deletingVariables ?? null) : null}
+          evaluationScope={showCmScopeToggle ? cmScope : undefined}
+        />
+      </div>
 
       <AssignTaskModal
         open={assigningTask !== null}

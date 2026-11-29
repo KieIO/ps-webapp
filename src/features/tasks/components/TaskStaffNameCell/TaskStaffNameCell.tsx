@@ -1,8 +1,10 @@
+import { Avatar, Tooltip } from 'antd';
 import { Fragment } from 'react';
+import { RoleInitialsAvatar } from '@/shared/ui/RoleInitialsAvatar/RoleInitialsAvatar';
+import { UserNameLink } from '@/shared/ui/UserNameLink/UserNameLink';
 import { UNASSIGNED_STAFF_LABEL } from '../../constants';
 import type { TaskAssignee } from '../../schemas/task.schema';
 import { dedupeTaskStaff, staffOptionKey } from '../../utils/staff';
-import { UserNameLink } from '@/shared/ui/UserNameLink/UserNameLink';
 import styles from './TaskStaffNameCell.module.scss';
 
 interface TaskStaffNameCellProps {
@@ -10,12 +12,15 @@ interface TaskStaffNameCellProps {
   showAvatarForFirst?: boolean;
   /** When set, show plain text (no avatar / user links). */
   plainLabel?: string | null;
+  /** Figma Task list: overlapping initials chips. */
+  variant?: 'text' | 'avatars';
 }
 
 export function TaskStaffNameCell({
   staff,
   showAvatarForFirst = false,
   plainLabel,
+  variant = 'text',
 }: TaskStaffNameCellProps) {
   if (plainLabel) {
     return <span className={styles.plain}>{plainLabel}</span>;
@@ -24,6 +29,18 @@ export function TaskStaffNameCell({
   const unique = dedupeTaskStaff(staff);
   if (!unique.length) {
     return <span className={styles.empty}>{UNASSIGNED_STAFF_LABEL}</span>;
+  }
+
+  if (variant === 'avatars') {
+    return (
+      <Avatar.Group className={styles.avatarGroup} size={26} max={{ count: 3 }}>
+        {unique.map((member) => (
+          <Tooltip key={staffOptionKey(member)} title={member.name}>
+            <RoleInitialsAvatar name={member.name} role="member" size={26} />
+          </Tooltip>
+        ))}
+      </Avatar.Group>
+    );
   }
 
   return (

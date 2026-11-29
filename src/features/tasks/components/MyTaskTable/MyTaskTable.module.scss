@@ -1,22 +1,123 @@
+@use '@/styles/variables' as *;
+
+/* White board sticky cols — opaque so scrolled cells don't show through. */
+$sticky-bg: #fff;
+$sticky-hover-bg: #f7f7f7;
+
+.tableShell {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  width: 100%;
+
+  :global(.ant-table-wrapper),
+  :global(.ant-spin),
+  :global(.ant-spin-nested-loading),
+  :global(.ant-spin-container) {
+    flex: 1 1 0% !important;
+    display: flex !important;
+    flex-direction: column;
+    min-height: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+
+  :global(.ant-table) {
+    flex: 0 1 auto;
+    min-height: 0;
+  }
+
+  :global(.ant-pagination) {
+    flex-shrink: 0;
+    margin-block-start: auto !important;
+    margin-block-end: 0 !important;
+    padding-block: 12px 4px;
+    background: #fff;
+  }
+}
+
 .table {
+  :global(.ant-table) {
+    background: transparent;
+  }
+
+  :global(.ant-table-container) {
+    border: none !important;
+  }
+
   :global(.ant-table-thead > tr > th) {
     white-space: nowrap;
     overflow: visible;
     text-overflow: unset;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #8c8c8c;
+    border-bottom: 1px solid $color-divider !important;
+    background: transparent !important;
+    padding: 10px 12px;
   }
 
   :global(.ant-table-tbody > tr > td) {
-    vertical-align: top;
+    vertical-align: middle;
+    border-bottom: 1px solid $color-divider !important;
+    background: transparent;
+    padding: 12px;
+    font-size: 13px;
+    color: #262626;
   }
 
+  :global(.ant-table-tbody > tr:hover > td) {
+    background: rgba(2, 2, 2, 0.03);
+  }
+
+  :global(.ant-table-cell-fix-start),
+  :global(.ant-table-cell-fix-left),
+  :global(.ant-table-thead > tr > th.ant-table-cell-fix-start),
+  :global(.ant-table-thead > tr > th.ant-table-cell-fix-left),
+  :global(.ant-table-tbody > tr > td.ant-table-cell-fix-start),
+  :global(.ant-table-tbody > tr > td.ant-table-cell-fix-left) {
+    background: $sticky-bg !important;
+    z-index: 3;
+  }
+
+  :global(.ant-table-cell-fix-end),
+  :global(.ant-table-cell-fix-right),
+  :global(.ant-table-thead > tr > th.ant-table-cell-fix-end),
+  :global(.ant-table-thead > tr > th.ant-table-cell-fix-right),
+  :global(.ant-table-tbody > tr > td.ant-table-cell-fix-end),
+  :global(.ant-table-tbody > tr > td.ant-table-cell-fix-right) {
+    background: $sticky-bg !important;
+    z-index: 3;
+  }
+
+  :global(.ant-table-thead > tr > th.ant-table-cell-fix-start),
+  :global(.ant-table-thead > tr > th.ant-table-cell-fix-left),
+  :global(.ant-table-thead > tr > th.ant-table-cell-fix-end),
+  :global(.ant-table-thead > tr > th.ant-table-cell-fix-right) {
+    z-index: 4;
+  }
+
+  :global(.ant-table-tbody > tr:hover > td.ant-table-cell-fix-start),
+  :global(.ant-table-tbody > tr:hover > td.ant-table-cell-fix-left),
+  :global(.ant-table-tbody > tr:hover > td.ant-table-cell-fix-end),
+  :global(.ant-table-tbody > tr:hover > td.ant-table-cell-fix-right) {
+    background: $sticky-hover-bg !important;
+  }
+
+  :global(.ant-table-cell-fix-start),
+  :global(.ant-table-cell-fix-left) {
+    box-shadow: 8px 0 12px -8px rgba(0, 0, 0, 0.08);
+  }
+
+  :global(.ant-table-cell-fix-end),
   :global(.ant-table-cell-fix-right) {
     overflow: visible;
     z-index: 2;
-  }
-
-  :global(th.ant-table-cell-fix-right),
-  :global(td.ant-table-cell-fix-right) {
-    padding-inline: 8px 16px;
+    padding-inline: 8px 12px;
+    box-shadow: -8px 0 12px -8px rgba(0, 0, 0, 0.08);
   }
 
   :global(.ant-table-container) {
@@ -39,14 +140,16 @@
 }
 
 .taskNameLink {
-  color: var(--color-text);
+  color: #121212;
   font-weight: 600;
+  font-size: 14px;
+  line-height: 1.35;
   text-decoration: none;
   min-width: 0;
   max-width: 100%;
 
   &:hover {
-    color: var(--color-text);
+    color: #121212;
     text-decoration: underline;
   }
 }
@@ -55,8 +158,18 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 4px;
+  gap: 2px;
   max-width: 100%;
+  min-width: 0;
+}
+
+.taskProject {
+  display: block;
+  width: 100%;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: #8c8c8c;
 }
 
 .taskNameBadges {
@@ -64,6 +177,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 4px;
+  margin-top: 2px;
 }
 
 .revisionBadgeLink {
@@ -80,6 +194,32 @@
   flex-shrink: 0;
 }
 
+.deadlineCell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  white-space: nowrap;
+}
+
+.deadlineSecondary {
+  font-size: 12px;
+  font-weight: 500;
+  color: #8c8c8c;
+  line-height: 1.3;
+}
+
+.resultCell {
+  min-width: 120px;
+  max-width: 160px;
+}
+
+.statusCell {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
 .empty {
   color: var(--color-text-muted);
 }
@@ -88,7 +228,19 @@
   display: inline-flex;
   align-items: center;
   flex-wrap: nowrap;
-  gap: 2px;
+  gap: 0;
   white-space: nowrap;
-  min-width: max-content;
+  width: fit-content;
+
+  :global(.ant-btn) {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    color: #8c8c8c;
+  }
+
+  :global(.ant-btn:hover) {
+    color: #121212;
+    background: rgba(2, 2, 2, 0.05);
+  }
 }

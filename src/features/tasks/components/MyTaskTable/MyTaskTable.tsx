@@ -2,49 +2,38 @@ import { useMemo } from 'react';
 import {
   DeleteOutlined,
   EditOutlined,
+  MoreOutlined,
   StarOutlined,
   SyncOutlined,
   UserAddOutlined,
 } from '@ant-design/icons';
-import { Button, Popconfirm, Table, Tag, Tooltip } from 'antd';
+import { Button, Dropdown, Modal, Table, Tag, Tooltip } from 'antd';
+import type { MenuProps } from 'antd';
 import type { MyTaskColumnKey } from '../../constants';
 import type { ColumnsType } from 'antd/es/table';
+import dayjs from 'dayjs';
 import { Link } from 'react-router-dom';
 import { buildMyTaskDetailPath, DATE_FORMAT, DATETIME_SHORT_FORMAT } from '@/config/constants';
 import { useAppSelector } from '@/shared/hooks/useAppSelector';
 import { usePermission } from '@/shared/hooks/usePermission';
+import { CompletionProgressCell } from '@/shared/ui/CompletionProgressCell/CompletionProgressCell';
+import { DateWithRiskIndicator } from '@/shared/ui/DateWithRiskIndicator/DateWithRiskIndicator';
+import { ProjectNameLink } from '@/shared/ui/ProjectNameLink/ProjectNameLink';
+import { StatusPill } from '@/shared/ui/StatusPill/StatusPill';
 import { TableWrapper } from '@/shared/ui/TableWrapper/TableWrapper';
-import { ClassificationLevelBadge } from '../ClassificationLevelBadge/ClassificationLevelBadge';
+import { UserNameLink } from '@/shared/ui/UserNameLink/UserNameLink';
 import { EvaluationLevelBadge } from '@/features/projects/components/EvaluationLevelBadge/EvaluationLevelBadge';
-import { ProjectUrgencyBadge } from '@/features/projects/components/ProjectUrgencyBadge/ProjectUrgencyBadge';
 import { ProjectStatusBadge } from '@/features/projects/components/ProjectStatusBadge/ProjectStatusBadge';
+import { ProjectUrgencyBadge } from '@/features/projects/components/ProjectUrgencyBadge/ProjectUrgencyBadge';
 import type { EvaluationLevel } from '@/features/projects/schemas/project.schema';
+import { ClassificationLevelBadge } from '../ClassificationLevelBadge/ClassificationLevelBadge';
 import { TaskConfirmationBadge } from '../TaskConfirmationBadge/TaskConfirmationBadge';
+import { TaskStaffNameCell } from '../TaskStaffNameCell/TaskStaffNameCell';
 import { TaskUrgencyColumnTitle } from '../TaskUrgencyColumnTitle/TaskUrgencyColumnTitle';
 import { MY_TASKS_PAGE_SIZE, MY_TASKS_PAGE_SIZE_OPTIONS } from '../../constants';
 import { useMyTaskColumns } from '../../hooks/useMyTaskColumns';
 import type { ClassificationLevel, MyTask } from '../../schemas/task.schema';
-import {
-  buildMyTaskDataColumns,
-  getMyTaskActionsWidth,
-  getMyTaskTableScrollWidth,
-} from '../../utils/myTaskColumns';
-import { TaskStaffNameCell } from '../TaskStaffNameCell/TaskStaffNameCell';
 import { resolveAssigneePlainLabel, resolveAssignedByDisplay } from '../../utils/assigneeDisplay';
-import { getMyTaskCompletionProgressStatus, isMyTaskDateAtRisk } from '../../utils/taskDeadline';
-import { getTaskDeadline } from '../../utils/taskDetail';
-import type { CmProjectTaskScope } from '../../utils/taskListVisibility';
-import {
-  canEvaluateTaskLayer,
-  EVALUATION_LAYER_BADGE_LABELS,
-  EVALUATION_LAYER_TITLES,
-  hasChEvaluation,
-  hasHandoffEvaluation,
-  isCreativePastChToCmHandoff,
-  canEvaluateCmHandoffPackage,
-  resolveEvaluateUnavailableReason,
-} from '../../utils/taskEvaluation';
-import { formatEvaluationBadgeLabel, hasCmEvaluation } from '../../utils/evaluationRemainder';
 import {
   inferParentTaskCodeFromSplit,
   isSplitChildTask,
@@ -54,6 +43,25 @@ import {
   SPLIT_PARENT_BADGE_HINT,
   SPLIT_PARENT_BADGE_LABEL,
 } from '../../utils/creativePipeline';
+import { formatEvaluationBadgeLabel, hasCmEvaluation } from '../../utils/evaluationRemainder';
+import {
+  buildMyTaskDataColumns,
+  getMyTaskActionsWidth,
+  getMyTaskTableScrollWidth,
+} from '../../utils/myTaskColumns';
+import { getMyTaskCompletionProgressStatus, isMyTaskDateAtRisk } from '../../utils/taskDeadline';
+import { getTaskDeadline } from '../../utils/taskDetail';
+import type { CmProjectTaskScope } from '../../utils/taskListVisibility';
+import {
+  canEvaluateCmHandoffPackage,
+  canEvaluateTaskLayer,
+  EVALUATION_LAYER_BADGE_LABELS,
+  EVALUATION_LAYER_TITLES,
+  hasChEvaluation,
+  hasHandoffEvaluation,
+  isCreativePastChToCmHandoff,
+  resolveEvaluateUnavailableReason,
+} from '../../utils/taskEvaluation';
 import {
   areParentActionsLockedByActiveRevision,
   formatHasRevisionChildrenLabel,
@@ -69,10 +77,6 @@ import {
   TASK_STATUS_ASSIGNEE_ONLY_MESSAGE,
   TASK_STATUS_LOCKED_MESSAGE,
 } from '../../utils/taskStatusLock';
-import { CompletionProgressCell } from '@/shared/ui/CompletionProgressCell/CompletionProgressCell';
-import { DateWithRiskIndicator } from '@/shared/ui/DateWithRiskIndicator/DateWithRiskIndicator';
-import { ProjectNameLink } from '@/shared/ui/ProjectNameLink/ProjectNameLink';
-import { UserNameLink } from '@/shared/ui/UserNameLink/UserNameLink';
 import styles from './MyTaskTable.module.scss';
 
 interface MyTaskTableProps {
@@ -149,6 +153,11 @@ const renderTaskDetailLink = (
           <span className={styles.truncate}>{label}</span>
         </Tooltip>
       </Link>
+      {record.projectName ? (
+        <span className={styles.taskProject} title={record.projectName}>
+          {record.projectName}
+        </span>
+      ) : null}
       <span className={styles.taskNameBadges}>
         {record.overtimeRequestId ? (
           <Tag color="orange" className={styles.otBadge}>
@@ -230,20 +239,58 @@ const renderTaskDetailLink = (
   );
 };
 
-const renderDate = (value: string, record: MyTask, columnKey: MyTaskColumnKey) => (
-  <DateWithRiskIndicator
-    date={columnKey === 'date' ? getTaskDeadline(record) : value}
-    atRisk={isMyTaskDateAtRisk(record, columnKey)}
-    format={columnKey === 'date' ? DATETIME_SHORT_FORMAT : DATE_FORMAT}
-  />
-);
+const renderDate = (value: string, record: MyTask, columnKey: MyTaskColumnKey) => {
+  if (columnKey === 'date') {
+    const deadline = getTaskDeadline(record);
+    const dateOnly = dayjs(deadline).isValid() ? dayjs(deadline).format('DD/MM') : null;
+    return (
+      <div className={styles.deadlineCell}>
+        <DateWithRiskIndicator
+          date={deadline}
+          atRisk={isMyTaskDateAtRisk(record, columnKey)}
+          format={DATETIME_SHORT_FORMAT}
+        />
+        {dateOnly ? <span className={styles.deadlineSecondary}>{dateOnly}</span> : null}
+      </div>
+    );
+  }
 
-const renderCompletion = (value: number | undefined, record: MyTask) =>
-  value != null ? (
-    <CompletionProgressCell percent={value} status={getMyTaskCompletionProgressStatus(record)} />
-  ) : (
-    <span className={styles.empty}>Chưa đánh giá</span>
+  return (
+    <DateWithRiskIndicator
+      date={value}
+      atRisk={isMyTaskDateAtRisk(record, columnKey)}
+      format={DATE_FORMAT}
+    />
   );
+};
+
+const renderCompletion = (value: number | undefined, record: MyTask) => {
+  if (value == null) {
+    return <span className={styles.empty}>Chưa đánh giá</span>;
+  }
+  const score = record.pmEvaluation?.trim();
+  return (
+    <div className={styles.resultCell}>
+      <CompletionProgressCell
+        percent={value}
+        status={getMyTaskCompletionProgressStatus(record)}
+        tone="neutral"
+        detail={score ? `Điểm ${score}` : undefined}
+      />
+    </div>
+  );
+};
+
+const renderStatus = (record: MyTask) => (
+  <span className={styles.statusCell}>
+    <TaskConfirmationBadge
+      status={record.staffConfirmation}
+      completionPercent={record.completionPercent}
+      pmEvaluation={record.pmEvaluation}
+    />
+    {isMyTaskDateAtRisk(record, 'date') ? <StatusPill label="Trễ hạn" variant="overdue" /> : null}
+  </span>
+);
 
 const renderEvaluationLevel = (level: EvaluationLevel) => <EvaluationLevelBadge level={level} />;
 
@@ -280,13 +327,7 @@ export function MyTaskTable({
       renderEvaluationLevel,
       renderText,
       renderTaskName: (name, record) => renderTaskDetailLink(name, record, evaluationScope),
-      renderConfirmation: (record) => (
-        <TaskConfirmationBadge
-          status={record.staffConfirmation}
-          completionPercent={record.completionPercent}
-          pmEvaluation={record.pmEvaluation}
-        />
-      ),
+      renderConfirmation: (record) => renderStatus(record),
       renderProjectStatus: (status) => <ProjectStatusBadge status={status} />,
       renderProjectName: (record) => (
         <ProjectNameLink
@@ -306,21 +347,24 @@ export function MyTaskTable({
         const display = resolveAssignedByDisplay(record, role);
         if (!display) return <span className={styles.empty}>—</span>;
         return (
-          <>
-            <UserNameLink name={display.name} userId={display.userId} showAvatar />
-            {display.roleLabel ? <span> ({display.roleLabel})</span> : null}
-          </>
+          <UserNameLink
+            name={display.name}
+            userId={display.userId}
+            showAvatar
+            avatarRole="member"
+          />
         );
       },
       renderStaffName: (record) => (
         <TaskStaffNameCell
           staff={record.staff}
           plainLabel={resolveAssigneePlainLabel(role, record)}
+          variant="avatars"
         />
       ),
       renderDate,
       renderCompletion,
-      renderUrgency: (urgency) => <ProjectUrgencyBadge urgency={urgency} />,
+      renderUrgency: (urgency) => <ProjectUrgencyBadge urgency={urgency} compact />,
       renderUrgencyTitle: () => <TaskUrgencyColumnTitle />,
       renderDescription: (record) => renderWrapText(record.description),
     });
@@ -338,97 +382,100 @@ export function MyTaskTable({
             Boolean(onUpdateStatus) &&
             canChangeTaskStatus(record, role, userId) &&
             !lockedByActiveRevision;
-          const statusTooltip = lockedByActiveRevision
-            ? PARENT_ACTIONS_LOCKED_BY_ACTIVE_REVISION
-            : canUpdateStatus
-              ? 'Update status'
-              : isCancelledTask(record)
-                ? TASK_STATUS_LOCKED_MESSAGE
-                : TASK_STATUS_ASSIGNEE_ONLY_MESSAGE;
-          const editTooltip = lockedByActiveRevision
-            ? PARENT_ACTIONS_LOCKED_BY_ACTIVE_REVISION
-            : 'Edit';
-          const canEvaluateRow = canEvaluateTaskLayer(role, record);
+          const canEditRow =
+            Boolean(onEdit) &&
+            (!canEditTaskRow || canEditTaskRow(record)) &&
+            !lockedByActiveRevision;
+          const canEvaluateRow =
+            Boolean(canEvaluate && onEvaluate) &&
+            canEvaluateTaskLayer(role, record) &&
+            !lockedByActiveRevision;
           const evaluateBlockedReason = lockedByActiveRevision
             ? PARENT_ACTIONS_LOCKED_BY_ACTIVE_REVISION
             : resolveEvaluateUnavailableReason(role, record);
-          const evaluateEnabled = canEvaluateRow && !lockedByActiveRevision;
-          const evaluateTooltip = evaluateEnabled
-            ? 'Evaluate'
-            : (evaluateBlockedReason ?? 'Evaluate');
+
+          const items: MenuProps['items'] = [];
+          if (onUpdateStatus) {
+            items.push({
+              key: 'status',
+              icon: <SyncOutlined />,
+              label: 'Cập nhật trạng thái',
+              disabled: !canUpdateStatus,
+              title: canUpdateStatus
+                ? undefined
+                : lockedByActiveRevision
+                  ? PARENT_ACTIONS_LOCKED_BY_ACTIVE_REVISION
+                  : isCancelledTask(record)
+                    ? TASK_STATUS_LOCKED_MESSAGE
+                    : TASK_STATUS_ASSIGNEE_ONLY_MESSAGE,
+              onClick: () => {
+                if (canUpdateStatus) onUpdateStatus(record);
+              },
+            });
+          }
+          if (canAssign && onAssign) {
+            items.push({
+              key: 'assign',
+              icon: <UserAddOutlined />,
+              label: 'Gán nhân sự',
+              onClick: () => onAssign(record),
+            });
+          }
+          if (onEdit && (!canEditTaskRow || canEditTaskRow(record))) {
+            items.push({
+              key: 'edit',
+              icon: <EditOutlined />,
+              label: 'Sửa',
+              disabled: !canEditRow,
+              title: lockedByActiveRevision ? PARENT_ACTIONS_LOCKED_BY_ACTIVE_REVISION : undefined,
+              onClick: () => {
+                if (canEditRow) onEdit(record);
+              },
+            });
+          }
+          if (canEvaluate && onEvaluate) {
+            items.push({
+              key: 'evaluate',
+              icon: <StarOutlined />,
+              label: 'Đánh giá',
+              disabled: !canEvaluateRow,
+              title: canEvaluateRow ? undefined : (evaluateBlockedReason ?? undefined),
+              onClick: () => {
+                if (canEvaluateRow) onEvaluate(record);
+              },
+            });
+          }
+          if (onDelete) {
+            items.push({
+              key: 'delete',
+              icon: <DeleteOutlined />,
+              label: 'Xóa',
+              danger: true,
+              disabled: deletingTaskId != null && deletingTaskId !== record.id,
+              onClick: () => {
+                Modal.confirm({
+                  title: 'Xóa task này?',
+                  content: 'Thao tác không thể hoàn tác.',
+                  okText: 'Xóa',
+                  okButtonProps: { danger: true },
+                  cancelText: 'Hủy',
+                  onOk: () => onDelete(record),
+                });
+              },
+            });
+          }
+
+          if (items.length === 0) return null;
 
           return (
             <div className={styles.actions}>
-              {onUpdateStatus ? (
-                <Tooltip title={statusTooltip}>
-                  <Button
-                    type="text"
-                    icon={<SyncOutlined />}
-                    aria-label={`Update status for ${record.taskName}`}
-                    disabled={!canUpdateStatus}
-                    onClick={() => {
-                      if (canUpdateStatus) onUpdateStatus(record);
-                    }}
-                  />
-                </Tooltip>
-              ) : null}
-              {canAssign && onAssign ? (
-                <Tooltip title="Assign staff">
-                  <Button
-                    type="text"
-                    icon={<UserAddOutlined />}
-                    aria-label={`Assign staff for ${record.taskName}`}
-                    onClick={() => onAssign(record)}
-                  />
-                </Tooltip>
-              ) : null}
-              {onEdit && (!canEditTaskRow || canEditTaskRow(record)) ? (
-                <Tooltip title={editTooltip}>
-                  <Button
-                    type="text"
-                    icon={<EditOutlined />}
-                    aria-label={`Edit ${record.taskName}`}
-                    disabled={lockedByActiveRevision}
-                    onClick={() => {
-                      if (!lockedByActiveRevision) onEdit(record);
-                    }}
-                  />
-                </Tooltip>
-              ) : null}
-              {canEvaluate && onEvaluate ? (
-                <Tooltip title={evaluateTooltip}>
-                  <Button
-                    type="text"
-                    icon={<StarOutlined />}
-                    aria-label={`Evaluate ${record.taskName}`}
-                    disabled={!evaluateEnabled}
-                    onClick={() => {
-                      if (evaluateEnabled) onEvaluate(record);
-                    }}
-                  />
-                </Tooltip>
-              ) : null}
-              {onDelete ? (
-                <Popconfirm
-                  title="Delete this task?"
-                  description="This action cannot be undone."
-                  okText="Delete"
-                  okButtonProps={{ danger: true }}
-                  cancelText="Cancel"
-                  onConfirm={() => onDelete(record)}
-                >
-                  <Tooltip title="Delete">
-                    <Button
-                      type="text"
-                      danger
-                      icon={<DeleteOutlined />}
-                      aria-label={`Delete ${record.taskName}`}
-                      loading={deletingTaskId === record.id}
-                      disabled={deletingTaskId != null && deletingTaskId !== record.id}
-                    />
-                  </Tooltip>
-                </Popconfirm>
-              ) : null}
+              <Dropdown menu={{ items }} trigger={['click']} placement="bottomRight">
+                <Button
+                  type="text"
+                  icon={<MoreOutlined />}
+                  aria-label={`Thao tác ${record.taskName}`}
+                />
+              </Dropdown>
             </div>
           );
         },
@@ -453,6 +500,7 @@ export function MyTaskTable({
 
   return (
     <TableWrapper
+      className={styles.tableShell}
       loading={loading}
       isEmpty={!loading && tasks.length === 0}
       emptyTitle="No tasks found"

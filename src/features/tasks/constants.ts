@@ -221,6 +221,60 @@ export const MY_TASK_CREATIVE_MANAGER_COLUMN_KEYS: MyTaskColumnKey[] = [
   ...MY_TASK_CREATIVE_HEAD_COLUMN_KEYS,
 ];
 
+/**
+ * Figma Task dự án list columns (compact).
+ * Edit modals / field gates still use the fuller `MY_TASK_*_COLUMN_KEYS` above.
+ */
+export const MY_TASK_LIST_COLUMN_HEADERS: Partial<Record<MyTaskColumnKey, string>> = {
+  taskName: 'Task',
+  level: 'Level',
+  quantity: 'SL',
+  date: 'Deadline',
+  creativeDeadline: 'DL Creative',
+  urgency: 'Ưu tiên',
+  staffName: 'Nhân sự',
+  assignedBy: 'Người giao',
+  completion: 'Kết quả',
+  confirmation: 'Trạng thái',
+};
+
+/** Admin / PM / Creative — Figma board columns. */
+export const MY_TASK_LIST_PM_COLUMN_KEYS: MyTaskColumnKey[] = [
+  'taskName',
+  'level',
+  'quantity',
+  'date',
+  'urgency',
+  'staffName',
+  'completion',
+  'confirmation',
+];
+
+export const MY_TASK_LIST_ADMIN_COLUMN_KEYS: MyTaskColumnKey[] = [...MY_TASK_LIST_PM_COLUMN_KEYS];
+
+export const MY_TASK_LIST_CREATIVE_HEAD_COLUMN_KEYS: MyTaskColumnKey[] = insertAfter(
+  MY_TASK_LIST_PM_COLUMN_KEYS,
+  'date',
+  'creativeDeadline',
+);
+
+export const MY_TASK_LIST_CREATIVE_MANAGER_COLUMN_KEYS: MyTaskColumnKey[] = [
+  ...MY_TASK_LIST_CREATIVE_HEAD_COLUMN_KEYS,
+];
+
+/** Head — same Figma board (project classification stays on detail / edit). */
+export const MY_TASK_LIST_HEAD_COLUMN_KEYS: MyTaskColumnKey[] = [...MY_TASK_LIST_PM_COLUMN_KEYS];
+
+/** Employee — compact personal inbox. */
+export const MY_TASK_LIST_EMPLOYEE_COLUMN_KEYS: MyTaskColumnKey[] = [
+  'taskName',
+  'assignedBy',
+  'quantity',
+  'date',
+  'urgency',
+  'confirmation',
+];
+
 export const TASK_STATUS_CHANGE_NOTE_LABEL = 'Note khi đổi trạng thái (nếu có)';
 
 /** Head / project evaluation score shown in ĐÁNH GIÁ column (1–5). */
