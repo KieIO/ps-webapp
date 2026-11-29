@@ -1,5 +1,11 @@
 import { Button, DatePicker, Input, Select, Tooltip } from 'antd';
-import { DownloadOutlined } from '@ant-design/icons';
+import {
+  CalendarOutlined,
+  DownloadOutlined,
+  DownOutlined,
+  FilterOutlined,
+  SearchOutlined,
+} from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { DATE_FORMAT } from '@/config/constants';
 import { FilterSection } from '@/shared/ui/FilterSection/FilterSection';
@@ -16,7 +22,11 @@ interface MyTaskFiltersProps {
   onReset: () => void;
   onExport: () => void;
   exporting?: boolean;
+  /** Visible task count for the Figma toolbar meta ("12 task"). */
+  taskCount?: number;
 }
+
+const selectSuffix = <DownOutlined className={styles.chevron} />;
 
 export function MyTaskFilters({
   taskCategory,
@@ -25,6 +35,7 @@ export function MyTaskFilters({
   onReset,
   onExport,
   exporting,
+  taskCount,
 }: MyTaskFiltersProps) {
   const { data: projectOptions = [] } = useMyTaskProjectOptions(taskCategory);
   const { data: staffNameOptions = [] } = useMyTaskStaffNameOptions(taskCategory);
@@ -33,7 +44,28 @@ export function MyTaskFilters({
 
   return (
     <div className={styles.wrapper}>
-      <FilterSection onReset={onReset} className={styles.filterSection}>
+      <FilterSection
+        onReset={onReset}
+        resetLabel="Bộ lọc"
+        resetIcon={<FilterOutlined />}
+        className={styles.filterSection}
+        resetClassName={styles.filterButton}
+      >
+        <div className={styles.field}>
+          <label className={styles.label} htmlFor="my-task-search">
+            Tìm kiếm
+          </label>
+          <Input
+            id="my-task-search"
+            allowClear
+            value={filters.search ?? ''}
+            placeholder="Tìm task, dự án, nhân sự..."
+            prefix={<SearchOutlined className={styles.searchIcon} aria-hidden />}
+            onChange={(event) => onChange({ ...filters, search: event.target.value || undefined })}
+            className={styles.search}
+          />
+        </div>
+
         {taskCategory === 'project' ? (
           <div className={styles.field}>
             <label className={styles.label} htmlFor="my-task-work-date-filter">
@@ -43,6 +75,7 @@ export function MyTaskFilters({
               <Tooltip title="Task có khoảng date → deadline trùng hôm nay">
                 <Button
                   type={isTodaySelected ? 'primary' : 'default'}
+                  className={styles.todayButton}
                   onClick={() => onChange({ ...filters, workDate: today })}
                 >
                   Hôm nay
@@ -52,6 +85,7 @@ export function MyTaskFilters({
                 id="my-task-work-date-filter"
                 picker="date"
                 allowClear
+                inputReadOnly
                 format={DATE_FORMAT}
                 placeholder="Tất cả ngày"
                 presets={[{ label: 'Hôm nay', value: dayjs() }]}
@@ -62,57 +96,10 @@ export function MyTaskFilters({
                     workDate: value?.format('YYYY-MM-DD'),
                   })
                 }
+                suffixIcon={<CalendarOutlined className={styles.chevron} aria-hidden />}
                 className={styles.datePicker}
               />
             </div>
-          </div>
-        ) : null}
-
-        <div className={styles.field}>
-          <label className={styles.label} htmlFor="my-task-search">
-            Search
-          </label>
-          <Input.Search
-            id="my-task-search"
-            placeholder="Search project, task, or description..."
-            allowClear
-            value={filters.search ?? ''}
-            onChange={(event) => onChange({ ...filters, search: event.target.value || undefined })}
-            className={styles.search}
-          />
-        </div>
-
-        <div className={styles.field}>
-          <label className={styles.label} htmlFor="my-task-project-filter">
-            Project
-          </label>
-          <Select
-            id="my-task-project-filter"
-            placeholder="All projects"
-            allowClear
-            value={filters.projectName}
-            onChange={(value) => onChange({ ...filters, projectName: value })}
-            options={projectOptions.map((name) => ({ value: name, label: name }))}
-            className={styles.select}
-          />
-        </div>
-
-        {taskCategory === 'project' ? (
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="my-task-staff-filter">
-              Staff name
-            </label>
-            <Select
-              id="my-task-staff-filter"
-              placeholder="All staff"
-              allowClear
-              showSearch
-              optionFilterProp="label"
-              value={filters.staffName}
-              onChange={(value) => onChange({ ...filters, staffName: value })}
-              options={staffNameOptions.map((name) => ({ value: name, label: name }))}
-              className={styles.select}
-            />
           </div>
         ) : null}
 
@@ -122,16 +109,56 @@ export function MyTaskFilters({
           </label>
           <Select
             id="my-task-status-bucket-filter"
-            placeholder="Tất cả trạng thái"
+            placeholder="Trạng thái"
             allowClear
             value={filters.statusBucket}
             onChange={(value) =>
               onChange({ ...filters, statusBucket: value, confirmation: undefined })
             }
             options={[...TASK_SUMMARY_BUCKET_OPTIONS]}
+            suffixIcon={selectSuffix}
             className={styles.select}
+            popupMatchSelectWidth={false}
           />
         </div>
+
+        <div className={styles.field}>
+          <label className={styles.label} htmlFor="my-task-project-filter">
+            Dự án
+          </label>
+          <Select
+            id="my-task-project-filter"
+            placeholder="Dự án"
+            allowClear
+            value={filters.projectName}
+            onChange={(value) => onChange({ ...filters, projectName: value })}
+            options={projectOptions.map((name) => ({ value: name, label: name }))}
+            suffixIcon={selectSuffix}
+            className={styles.select}
+            popupMatchSelectWidth={false}
+          />
+        </div>
+
+        {taskCategory === 'project' ? (
+          <div className={styles.field}>
+            <label className={styles.label} htmlFor="my-task-staff-filter">
+              Nhân sự
+            </label>
+            <Select
+              id="my-task-staff-filter"
+              placeholder="Nhân sự"
+              allowClear
+              showSearch
+              optionFilterProp="label"
+              value={filters.staffName}
+              onChange={(value) => onChange({ ...filters, staffName: value })}
+              options={staffNameOptions.map((name) => ({ value: name, label: name }))}
+              suffixIcon={selectSuffix}
+              className={styles.select}
+              popupMatchSelectWidth={false}
+            />
+          </div>
+        ) : null}
 
         {taskCategory === 'project' ? (
           <>
@@ -141,7 +168,7 @@ export function MyTaskFilters({
               </label>
               <Select
                 id="my-task-timeliness-filter"
-                placeholder="Tất cả task"
+                placeholder="Kết quả hoàn thành"
                 allowClear
                 value={filters.timeliness}
                 onChange={(value) => {
@@ -158,7 +185,9 @@ export function MyTaskFilters({
                   { value: 'on_time', label: 'Đúng hạn' },
                   { value: 'not_on_time', label: 'Không đúng hạn' },
                 ]}
+                suffixIcon={selectSuffix}
                 className={styles.select}
+                popupMatchSelectWidth={false}
               />
             </div>
             <div className={styles.field}>
@@ -168,19 +197,20 @@ export function MyTaskFilters({
               <DatePicker
                 id="my-task-completed-month-filter"
                 picker="month"
-                format="MM/YYYY"
+                format={(value) => `Tháng ${value.format('M/YYYY')}`}
                 allowClear
-                placeholder="Chọn tháng"
+                inputReadOnly
+                placeholder="Tháng hoàn thành"
                 value={filters.completedMonth ? dayjs(filters.completedMonth, 'YYYY-MM') : null}
                 onChange={(value) =>
                   onChange({
                     ...filters,
-                    // Month filter requires a completion result; default to all finished tasks.
                     timeliness: value ? (filters.timeliness ?? 'completed') : undefined,
                     completedMonth: value?.format('YYYY-MM'),
                   })
                 }
-                className={styles.select}
+                suffixIcon={<CalendarOutlined className={styles.chevron} aria-hidden />}
+                className={`${styles.datePicker} ${styles.datePickerWide}`}
               />
             </div>
             <div className={styles.field}>
@@ -189,7 +219,7 @@ export function MyTaskFilters({
               </label>
               <Select
                 id="my-task-output-filter"
-                placeholder="Tất cả output"
+                placeholder="Loại output"
                 allowClear
                 value={filters.outputMetric}
                 onChange={(value) =>
@@ -205,7 +235,9 @@ export function MyTaskFilters({
                   { value: 'project_slides', label: 'Slides · Project' },
                   { value: 'creative_da', label: 'DA · Creative' },
                 ]}
+                suffixIcon={selectSuffix}
                 className={styles.select}
+                popupMatchSelectWidth={false}
               />
             </div>
             <div className={styles.field}>
@@ -215,19 +247,20 @@ export function MyTaskFilters({
               <DatePicker
                 id="my-task-output-month-filter"
                 picker="month"
-                format="MM/YYYY"
+                format={(value) => `Tháng ${value.format('M/YYYY')}`}
                 allowClear
-                placeholder="Chọn tháng"
+                inputReadOnly
+                placeholder="Tháng task"
                 value={filters.outputMonth ? dayjs(filters.outputMonth, 'YYYY-MM') : null}
                 onChange={(value) =>
                   onChange({
                     ...filters,
-                    // Month filter requires an output type; default to project slides.
                     outputMetric: value ? (filters.outputMetric ?? 'project_slides') : undefined,
                     outputMonth: value?.format('YYYY-MM'),
                   })
                 }
-                className={styles.select}
+                suffixIcon={<CalendarOutlined className={styles.chevron} aria-hidden />}
+                className={`${styles.datePicker} ${styles.datePickerWide}`}
               />
             </div>
             <div className={styles.field}>
@@ -236,28 +269,33 @@ export function MyTaskFilters({
               </label>
               <Select
                 id="my-task-ot-filter"
-                placeholder="Tất cả"
+                placeholder="Overtime"
                 allowClear
                 value={filters.otOnly ? 'ot' : undefined}
                 onChange={(value) =>
                   onChange({ ...filters, otOnly: value === 'ot' ? true : undefined })
                 }
                 options={[{ value: 'ot', label: 'Chỉ task OT' }]}
+                suffixIcon={selectSuffix}
                 className={styles.select}
+                popupMatchSelectWidth={false}
               />
             </div>
           </>
         ) : null}
       </FilterSection>
 
-      <Button
-        icon={<DownloadOutlined />}
-        onClick={onExport}
-        loading={exporting}
-        className={styles.export}
-      >
-        Export Excel
-      </Button>
+      <div className={styles.toolbarMeta}>
+        {taskCount != null ? <span className={styles.taskCount}>{taskCount} task</span> : null}
+        <Button
+          icon={<DownloadOutlined />}
+          onClick={onExport}
+          loading={exporting}
+          className={styles.export}
+        >
+          Xuất Excel
+        </Button>
+      </div>
     </div>
   );
 }

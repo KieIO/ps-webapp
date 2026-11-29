@@ -3,8 +3,8 @@ import { TaskManagementView } from '@/features/tasks/components/TaskManagementVi
 export default function MyTasksPage() {
   return (
     <TaskManagementView
-      title="Project Tasks"
-      subtitle="Project task list and status"
+      title="Task dự án"
+      subtitle="Theo dõi task theo dự án, deadline, nhân sự và kết quả đánh giá"
       taskCategory="project"
     />
   );

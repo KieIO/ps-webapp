@@ -39,13 +39,14 @@
 }
 
 .taskNameLink {
-  color: var(--color-primary);
-  font-weight: 500;
+  color: var(--color-text);
+  font-weight: 600;
   text-decoration: none;
   min-width: 0;
   max-width: 100%;
 
   &:hover {
+    color: var(--color-text);
     text-decoration: underline;
   }
 }

@@ -50,6 +50,7 @@ import styles from './MyTasksList.module.scss';
 
 interface MyTasksListProps {
   taskCategory: TaskCategory;
+  cardClassName?: string;
 }
 
 const formatNumber = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 });
@@ -113,7 +114,7 @@ const writeWorkDateParam = (
   searchParams.set(WORK_DATE_PARAM, WORK_DATE_ALL);
 };
 
-export function MyTasksList({ taskCategory }: MyTasksListProps) {
+export function MyTasksList({ taskCategory, cardClassName }: MyTasksListProps) {
   const [searchParams, setSearchParams] = useSearchParams();
   const { can, role } = usePermission();
   const userId = useAppSelector((state) => state.auth.user?.id);
@@ -303,7 +304,7 @@ export function MyTasksList({ taskCategory }: MyTasksListProps) {
   };
 
   return (
-    <CardWrapper>
+    <CardWrapper className={cardClassName}>
       <MyTaskFilters
         taskCategory={taskCategory}
         filters={filters}
@@ -311,6 +312,7 @@ export function MyTasksList({ taskCategory }: MyTasksListProps) {
         onReset={handleReset}
         onExport={handleExport}
         exporting={exporting}
+        taskCount={isLoading ? undefined : tableTotal}
       />
 
       {filters.workDate ? (

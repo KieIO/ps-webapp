@@ -44,7 +44,7 @@ export function CreativeQueueFilters({
     <div className={styles.wrapper}>
       <FilterSection onReset={onReset} className={styles.filterSection}>
         <div className={styles.field}>
-          <label className={styles.label} htmlFor="creative-queue-search">
+          <label className={styles.labelVisible} htmlFor="creative-queue-search">
             Search
           </label>
           <Input.Search
@@ -58,7 +58,7 @@ export function CreativeQueueFilters({
         </div>
 
         <div className={styles.field}>
-          <label className={styles.label} htmlFor="creative-queue-project">
+          <label className={styles.labelVisible} htmlFor="creative-queue-project">
             Project
           </label>
           <Select
@@ -74,7 +74,7 @@ export function CreativeQueueFilters({
 
         {visibility.showAssignShape ? (
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="creative-queue-assign-shape">
+            <label className={styles.labelVisible} htmlFor="creative-queue-assign-shape">
               Hình thức giao
             </label>
             <Select
@@ -99,7 +99,7 @@ export function CreativeQueueFilters({
 
         {visibility.showSplitDate ? (
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="creative-queue-split-range">
+            <label className={styles.labelVisible} htmlFor="creative-queue-split-range">
               Thời gian chia
             </label>
             <DatePicker.RangePicker
@@ -129,7 +129,7 @@ export function CreativeQueueFilters({
 
         {visibility.showEvaluation ? (
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="creative-queue-evaluation">
+            <label className={styles.labelVisible} htmlFor="creative-queue-evaluation">
               Đánh giá
             </label>
             <Select
@@ -146,7 +146,7 @@ export function CreativeQueueFilters({
 
         {visibility.showConfirmation ? (
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="creative-queue-status-bucket">
+            <label className={styles.labelVisible} htmlFor="creative-queue-status-bucket">
               Trạng thái
             </label>
             <Select

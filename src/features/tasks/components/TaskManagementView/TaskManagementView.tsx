@@ -9,6 +9,7 @@ import { CreateTaskDrawer } from '../CreateTaskDrawer/CreateTaskDrawer';
 import { CreateTaskModal } from '../CreateTaskModal/CreateTaskModal';
 import { MyTasksList } from '../MyTasksList/MyTasksList';
 import type { TaskCategory } from '../../schemas/task.schema';
+import styles from './TaskManagementView.module.scss';
 
 interface TaskManagementViewProps {
   title: string;
@@ -25,20 +26,25 @@ export function TaskManagementView({ title, subtitle, taskCategory }: TaskManage
   const canCreate = can('CREATE_TASK') && !(isProjectList && role === ROLES.ADMIN);
 
   return (
-    <div>
+    <div className={styles.page}>
       <PageHeader
         title={title}
         subtitle={subtitle}
         actions={
           canCreate ? (
-            <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreateOpen(true)}>
+            <Button
+              type="primary"
+              icon={<PlusOutlined />}
+              className={styles.createButton}
+              onClick={() => setCreateOpen(true)}
+            >
               {isProjectList ? 'Tạo task' : 'Create task'}
             </Button>
           ) : undefined
         }
       />
 
-      <MyTasksList taskCategory={taskCategory} />
+      <MyTasksList taskCategory={taskCategory} cardClassName={styles.listCard} />
 
       {canCreate && isProjectList ? (
         <CreateTaskDrawer open={createOpen} onClose={() => setCreateOpen(false)} />

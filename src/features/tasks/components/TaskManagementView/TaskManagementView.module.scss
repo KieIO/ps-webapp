@@ -1,0 +1,27 @@
+@use '@/styles/variables' as *;
+@use '@/styles/controlChrome' as control;
+
+/* Figma Task dự án: title on canvas, list in white board. */
+.page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  padding: 4px 8px 8px;
+  background: transparent;
+}
+
+.createButton {
+  height: $control-height;
+  border-radius: $radius-pill;
+  font-weight: 600;
+  padding-inline: 16px;
+}
+
+.listCard {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
