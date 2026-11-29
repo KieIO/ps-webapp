@@ -48,6 +48,14 @@ $sticky-hover-bg: #f0f0f0;
     border: none !important;
   }
 
+  /* Figma: no L/R scroll-edge / sticky inset shadows on the table frame. */
+  :global(.ant-table-container)::before,
+  :global(.ant-table-container)::after {
+    display: none !important;
+    box-shadow: none !important;
+    width: 0 !important;
+  }
+
   :global(.ant-table-thead > tr > th) {
     white-space: nowrap;
     overflow: visible;
@@ -118,15 +126,27 @@ $sticky-hover-bg: #f0f0f0;
     background: $sticky-hover-bg !important;
   }
 
+  /* Figma: no vertical sticky edge lines / Ant inset shadows. */
   :global(.ant-table-cell-fix-start),
-  :global(.ant-table-cell-fix-left) {
-    box-shadow: 8px 0 12px -8px rgba(0, 0, 0, 0.08);
+  :global(.ant-table-cell-fix-left),
+  :global(.ant-table-cell-fix-end),
+  :global(.ant-table-cell-fix-right) {
+    box-shadow: none !important;
+  }
+
+  :global(.ant-table-cell-fix)::after,
+  :global(.ant-table-cell-fix-start)::after,
+  :global(.ant-table-cell-fix-end)::after,
+  :global(.ant-table-cell-fix-start-shadow-show)::after,
+  :global(.ant-table-cell-fix-end-shadow-show)::after {
+    display: none !important;
+    box-shadow: none !important;
+    width: 0 !important;
   }
 
   :global(.ant-table-cell-fix-end),
   :global(.ant-table-cell-fix-right) {
     overflow: hidden;
-    box-shadow: -8px 0 12px -8px rgba(0, 0, 0, 0.08);
   }
 }
 

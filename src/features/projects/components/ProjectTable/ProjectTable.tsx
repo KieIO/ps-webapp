@@ -148,7 +148,6 @@ export function ProjectTable({
       title: PROJECT_TABLE_COLUMN_HEADERS.project,
       key: 'project',
       width: 220,
-      fixed: 'left',
       sorter: (a, b) => compareText(a.name, b.name),
       render: (_, record) => (
         <div className={styles.projectCell}>
@@ -361,7 +360,6 @@ export function ProjectTable({
       title: '',
       key: 'actions',
       width: PROJECT_ROW_ACTIONS_WIDTH,
-      fixed: 'right',
       render: (_, record) => {
         const busyId = deletingProjectId ?? archivingProjectId ?? unarchivingProjectId ?? null;
         const canMeta = canEditMeta(record);

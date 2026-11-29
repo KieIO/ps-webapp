@@ -385,7 +385,6 @@ export function MyTaskTable({
         title: '',
         key: 'actions',
         width: actionsWidth,
-        fixed: 'right',
         render: (_, record) => {
           const lockedByActiveRevision = areParentActionsLockedByActiveRevision(record);
           const canUpdateStatus =

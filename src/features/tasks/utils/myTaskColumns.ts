@@ -285,7 +285,8 @@ export const getMyTaskListColumnDefsForRole = (
       key,
       title,
       width: resolveColumnWidth(key, title),
-      fixed: key === 'taskName' ? 'left' : undefined,
+      /* Figma: flat table — no sticky cols (avoids vertical edge lines). */
+      fixed: undefined,
       align: key === 'quantity' ? 'right' : key === 'level' ? 'center' : undefined,
     };
   });
