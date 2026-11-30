@@ -8,7 +8,10 @@ export const getDefaultCapacityFilters = (): CapacityListFilters => ({
   date: dayjs().format('YYYY-MM-DD'),
 });
 
-export const getDefaultCapacityMonthlyFilters = (): CapacityMonthlyFilters => ({
+export const getDefaultCapacityMonthlyFilters = (): Extract<
+  CapacityMonthlyFilters,
+  { mode: 'month' }
+> => ({
   mode: 'month',
   year: dayjs().year(),
   month: dayjs().month() + 1,

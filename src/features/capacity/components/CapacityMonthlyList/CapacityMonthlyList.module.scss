@@ -1,22 +1,119 @@
-@use '@/styles/variables' as *;
-
-.pageStack {
+/* Figma 08 · flat board + heatmap cards */
+.board {
   display: flex;
   flex-direction: column;
-  gap: $space-6;
-  margin-top: $space-6;
+  gap: 16px;
+  min-height: 0;
 }
 
-.chartSkeleton {
-  width: 100% !important;
-  height: 290px !important;
-  border-radius: $radius-card !important;
+.alert {
+  margin-bottom: 0;
 }
 
 .panel {
-  border: 1px solid #d1d5db;
-  border-radius: $radius-card;
+  padding: 24px;
+  border: none;
+  border-radius: 24px;
   background: #fff;
+  box-shadow:
+    0 0 2px rgba(0, 0, 0, 0.04),
+    0 1px 4px -2px rgba(0, 0, 0, 0.12),
+    0 4px 8px -4px rgba(0, 0, 0, 0.08);
+}
+
+.panelHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.panelTitleBlock {
+  min-width: 0;
+  flex: 1;
+}
+
+.panelTitle {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 24px;
+  color: #121212;
+}
+
+.panelSubtitle {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: rgba(0, 0, 0, 0.49);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  flex-shrink: 0;
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 16px;
+  color: rgba(0, 0, 0, 0.69);
+}
+
+.swatch {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.swatchCapacity_zero {
+  background: #f7f7f7;
+  border: 1px solid rgba(1, 1, 1, 0.13);
+}
+
+.swatchCapacity_low {
+  background: #e8f1ff;
+}
+
+.swatchCapacity_mid {
+  background: #b3d4ff;
+}
+
+.swatchCapacity_high {
+  background: #0f73ff;
+}
+
+.swatchCapacity_over {
+  background: #ff5d47;
+}
+
+.swatchSlides_zero {
+  background: #f7f7f7;
+  border: 1px solid rgba(1, 1, 1, 0.13);
+}
+
+.swatchSlides_low {
+  background: #e8f1ff;
+}
+
+.swatchSlides_mid {
+  background: #b3d4ff;
+}
+
+.swatchSlides_high {
+  background: #0f73ff;
 }
 
 .scrollArea {
@@ -24,52 +121,12 @@
   width: 100%;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-x: contain;
-  border-radius: $radius-card;
-}
-
-.scrollContent {
-  width: max-content;
-  min-width: 100%;
-}
-
-.metricBlock {
-  padding: $space-4 $space-4 $space-5;
-}
-
-.metricBlock + .metricBlock {
-  border-top: 2px solid #e5e7eb;
-}
-
-.metricHeader {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: $space-3;
-  margin-bottom: $space-3;
-}
-
-.metricTitle {
-  margin: 0;
-  font-size: $font-size-subsection;
-  font-weight: 600;
-  color: $color-text;
-}
-
-.metricHint {
-  margin: 0;
-  font-size: $font-size-caption;
-  color: $color-text-muted;
-}
-
-.gridEmbedded {
-  border: none;
-  border-radius: 0;
 }
 
 .loading,
 .empty {
-  padding: $space-8;
+  padding: 32px 16px;
   text-align: center;
-  color: $color-text-muted;
-  font-size: $font-size-base;
+  color: rgba(0, 0, 0, 0.49);
+  font-size: 14px;
 }

@@ -34,6 +34,17 @@ interface OverallMetricGridProps {
   homeHero?: boolean;
   projectMix?: CapacityMixItem[];
   creativeMix?: CapacityMixItem[];
+  /** Override default “Capacity phòng Project” label (e.g. Báo cáo năng suất). */
+  projectCapacityLabel?: string;
+  /** Override default “Capacity phòng Creative” label. */
+  creativeCapacityLabel?: string;
+  /** Extra card after department capacity cards (e.g. Chất lượng on productivity). */
+  afterCapacity?: ReactNode;
+  /**
+   * Figma Báo cáo năng suất: title + caption left, % right, gray mix tiles,
+   * no gauge icon / weekly bars.
+   */
+  capacityLayout?: 'default' | 'report';
 }
 
 const formatNumber = new Intl.NumberFormat('vi-VN');
@@ -189,10 +200,13 @@ function MetricLabel({
   label,
   explanation,
   forceClose = false,
+  report = false,
 }: {
   label: string;
   explanation?: ReactNode;
   forceClose?: boolean;
+  /** Figma Báo cáo năng suất: 18px Semi Bold #121212 title */
+  report?: boolean;
 }) {
   const [open, setOpen] = useState(false);
 
@@ -202,7 +216,7 @@ function MetricLabel({
 
   return (
     <div className={styles.labelRow}>
-      <p className={styles.eyebrow}>{label}</p>
+      <p className={report ? styles.reportTitle : styles.eyebrow}>{label}</p>
       {explanation && (
         <Tooltip
           title={explanation}
@@ -232,11 +246,22 @@ function MetricLabel({
   );
 }
 
-function CapacityMixRow({ items, cardLabel }: { items: CapacityMixItem[]; cardLabel: string }) {
+function CapacityMixRow({
+  items,
+  cardLabel,
+  report,
+}: {
+  items: CapacityMixItem[];
+  cardLabel: string;
+  report?: boolean;
+}) {
   if (items.length === 0) return null;
 
   return (
-    <div className={styles.mixRow} aria-label={`Tỷ lệ mix task của ${cardLabel}`}>
+    <div
+      className={`${styles.mixRow} ${report ? styles.mixRowReport : ''}`}
+      aria-label={`Tỷ lệ mix task của ${cardLabel}`}
+    >
       {items.map((item) => {
         const value =
           item.metric.available && item.metric.percent != null
@@ -244,9 +269,14 @@ function CapacityMixRow({ items, cardLabel }: { items: CapacityMixItem[]; cardLa
             : '—';
 
         return (
-          <div key={item.label} className={styles.mixItem}>
+          <div
+            key={item.label}
+            className={`${styles.mixItem} ${report ? styles.mixItemReport : ''}`}
+          >
             <div className={styles.mixLabelRow}>
-              <p className={styles.mixLabel}>{item.label}</p>
+              <p className={`${styles.mixLabel} ${report ? styles.mixLabelReport : ''}`}>
+                {item.label}
+              </p>
               <Tooltip title={item.explanation} placement="top" mouseEnterDelay={0.15}>
                 <button
                   type="button"
@@ -257,10 +287,20 @@ function CapacityMixRow({ items, cardLabel }: { items: CapacityMixItem[]; cardLa
                 </button>
               </Tooltip>
             </div>
-            <p className={item.metric.available ? styles.mixValue : styles.mixUnavailable}>
+            <p
+              className={
+                item.metric.available
+                  ? report
+                    ? styles.mixValueReport
+                    : styles.mixValue
+                  : report
+                    ? styles.mixUnavailableReport
+                    : styles.mixUnavailable
+              }
+            >
               {value}
             </p>
-            <p className={styles.mixHint}>{item.hint}</p>
+            <p className={report ? styles.mixHintReport : styles.mixHint}>{item.hint}</p>
           </div>
         );
       })}
@@ -276,6 +316,7 @@ function CapacityCard({
   explanation,
   forceCloseHelp,
   mixItems,
+  layout = 'default',
 }: {
   label: string;
   value: number | null;
@@ -284,7 +325,41 @@ function CapacityCard({
   explanation: ReactNode;
   forceCloseHelp?: boolean;
   mixItems?: CapacityMixItem[];
+  layout?: 'default' | 'report';
 }) {
+  const report = layout === 'report';
+  const percentLabel = value == null ? '—' : formatPercent(value);
+  const caption =
+    value == null
+      ? 'Chưa có năng lực khả dụng để tính Capacity'
+      : 'Capacity trung bình trong tháng';
+
+  if (report) {
+    return (
+      <article className={`${styles.capacityCard} ${styles.capacityCardReport}`}>
+        <div className={styles.capacityHeaderReport}>
+          <div className={styles.capacityTitleBlock}>
+            <MetricLabel
+              label={label}
+              explanation={explanation}
+              forceClose={forceCloseHelp}
+              report
+            />
+            <p className={styles.capacityCaption}>{caption}</p>
+          </div>
+          <p
+            className={value == null ? styles.capacityValueReportMuted : styles.capacityValueReport}
+          >
+            {percentLabel}
+          </p>
+        </div>
+        {mixItems && mixItems.length > 0 && (
+          <CapacityMixRow items={mixItems} cardLabel={label} report />
+        )}
+      </article>
+    );
+  }
+
   return (
     <article className={`${styles.capacityCard} ${styles[tone]}`}>
       <div className={styles.capacityHeader}>
@@ -298,11 +373,7 @@ function CapacityCard({
           <Gauge size={18} aria-hidden />
         </span>
       </div>
-      <p className={styles.muted}>
-        {value == null
-          ? 'Chưa có năng lực khả dụng để tính Capacity'
-          : 'Capacity trung bình trong tháng'}
-      </p>
+      <p className={styles.muted}>{caption}</p>
       {mixItems && mixItems.length > 0 && <CapacityMixRow items={mixItems} cardLabel={label} />}
       {weeks.length > 0 && (
         <div className={styles.miniBars} aria-label={`Capacity theo tuần của ${label}`}>
@@ -381,6 +452,10 @@ export function OverallMetricGrid({
   homeHero = false,
   projectMix,
   creativeMix,
+  projectCapacityLabel = 'Capacity phòng Project',
+  creativeCapacityLabel = 'Capacity phòng Creative',
+  afterCapacity,
+  capacityLayout = 'default',
 }: OverallMetricGridProps) {
   const navigate = useNavigate();
   const weekly = data.capacity.weekly;
@@ -473,7 +548,13 @@ export function OverallMetricGrid({
   return (
     <section className={styles.section} aria-label="Chỉ số tổng quan">
       <div
-        className={`${styles.capacityGrid} ${!showCompanyCapacity ? styles.capacityGridDepartment : ''}`}
+        className={`${styles.capacityGrid} ${
+          !showCompanyCapacity
+            ? afterCapacity
+              ? styles.capacityGridWithExtra
+              : styles.capacityGridDepartment
+            : ''
+        }`}
       >
         {showCompanyCapacity && (
           <CapacityCard
@@ -493,7 +574,7 @@ export function OverallMetricGrid({
           />
         )}
         <CapacityCard
-          label="Capacity phòng Project"
+          label={projectCapacityLabel}
           value={calculateCapacityPercent(
             data.capacity.details.project.workloadPoints,
             data.capacity.details.project.availableCapacityPoints,
@@ -501,6 +582,7 @@ export function OverallMetricGrid({
           weeks={buildCapacityWeeks(weekly, 'project')}
           tone="project"
           mixItems={projectMix}
+          layout={capacityLayout}
           forceCloseHelp={breakdownScope != null}
           explanation={
             <CapacityExplanation
@@ -512,7 +594,7 @@ export function OverallMetricGrid({
           }
         />
         <CapacityCard
-          label="Capacity phòng Creative"
+          label={creativeCapacityLabel}
           value={calculateCapacityPercent(
             data.capacity.details.creative.workloadPoints,
             data.capacity.details.creative.availableCapacityPoints,
@@ -520,6 +602,7 @@ export function OverallMetricGrid({
           weeks={buildCapacityWeeks(weekly, 'creative')}
           tone="creative"
           mixItems={creativeMix}
+          layout={capacityLayout}
           forceCloseHelp={breakdownScope != null}
           explanation={
             <CapacityExplanation
@@ -530,6 +613,7 @@ export function OverallMetricGrid({
             />
           }
         />
+        {afterCapacity}
       </div>
 
       {!hideStatGrid && (

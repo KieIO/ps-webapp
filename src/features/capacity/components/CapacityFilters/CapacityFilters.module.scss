@@ -1,39 +1,80 @@
+@use '@/styles/variables' as *;
+@use '@/styles/controlChrome' as control;
+
+/* Figma 09 · Capacity theo nhân sự — Control-Bar */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+}
+
+.label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.searchIcon,
+.chevron {
+  color: $control-icon;
+  font-size: 14px;
+}
+
+.search {
+  width: 300px;
+  @include control.ant-search-input;
+}
+
+.select,
+.modeSelect,
+.statusSelect {
+  min-width: 132px;
+  width: auto;
+  color: $control-label;
+  @include control.ant-select;
+
+  &:global(.ant-select) {
+    border-radius: $radius-pill !important;
+  }
+
+  :global(.ant-select-content),
+  :global(.ant-select-placeholder) {
+    font-weight: 600 !important;
+  }
+}
+
+.modeSelect {
+  min-width: 112px;
+}
+
+.statusSelect {
+  min-width: 168px;
+}
+
 .wrapper {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
 }
 
 .filterSection {
   flex: 1;
   margin-bottom: 0;
+  min-width: 0;
 }
 
 .export {
   flex-shrink: 0;
-}
-
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 180px;
-}
-
-.label {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--color-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.select {
-  width: 220px;
-}
-
-.datePicker {
-  width: 160px;
+  @include control.button;
+  border-radius: $radius-pill !important;
+  font-weight: 600 !important;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04) !important;
 }

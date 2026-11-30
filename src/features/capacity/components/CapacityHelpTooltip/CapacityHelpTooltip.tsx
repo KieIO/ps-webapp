@@ -195,9 +195,13 @@ export function ConversionRatioColumnTitle() {
   );
 }
 
-export function SpecialistTaskPointsColumnTitle() {
+export function SpecialistTaskPointsColumnTitle({
+  label = 'Điểm task CM',
+}: {
+  label?: string;
+} = {}) {
   return (
-    <ColumnTitleWithHelp label="Điểm task CM" ariaLabel="Giải thích Điểm task CM">
+    <ColumnTitleWithHelp label={label} ariaLabel="Giải thích Điểm task CM">
       <SpecialistTaskPointsTooltipContent />
     </ColumnTitleWithHelp>
   );

@@ -1,12 +1,13 @@
 import { PageHeader } from '@/shared/ui/PageHeader/PageHeader';
 import { CapacityList } from '@/features/capacity/components/CapacityList/CapacityList';
+import styles from './CapacityPage.module.scss';
 
 export default function CapacityPage() {
   return (
-    <div>
+    <div className={styles.page}>
       <PageHeader
-        title="Capacity"
-        subtitle="Workload by employee — utilization and availability"
+        title="Capacity theo nhân sự"
+        subtitle="Điểm task đã nhận so với capacity của từng người"
       />
       <CapacityList />
     </div>

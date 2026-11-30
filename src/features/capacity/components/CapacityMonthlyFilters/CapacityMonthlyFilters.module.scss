@@ -1,16 +1,64 @@
+@use '@/styles/variables' as *;
+@use '@/styles/controlChrome' as control;
+
+/* Figma 08 · Capacity theo tháng — Control-Bar */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+}
+
+.label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.chevron {
+  color: $control-icon;
+  font-size: 14px;
+}
+
+.departmentSelect {
+  min-width: 148px;
+  width: auto;
+  color: $control-label;
+  @include control.ant-select;
+
+  &:global(.ant-select) {
+    border-radius: $radius-pill !important;
+  }
+
+  :global(.ant-select-content),
+  :global(.ant-select-placeholder) {
+    font-weight: 600 !important;
+  }
+}
+
 .wrapper {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
 }
 
 .filterSection {
   flex: 1;
   margin-bottom: 0;
+  min-width: 0;
 }
 
 .export {
   flex-shrink: 0;
+  @include control.button;
+  border-radius: $radius-pill !important;
+  font-weight: 600 !important;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04) !important;
 }

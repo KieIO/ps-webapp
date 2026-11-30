@@ -29,10 +29,16 @@ export function CompletionProgressCell({
   const strokeColor =
     tone === 'neutral' ? '#121212' : variant ? STATUS_VARIANT_STROKE_COLOR[variant] : undefined;
 
+  const barPercent = Math.min(Math.max(percent, 0), 100);
+  const label = `${percent.toLocaleString('vi-VN', {
+    maximumFractionDigits: 1,
+    minimumFractionDigits: 0,
+  })}%`;
+
   return (
     <div className={styles.root}>
       <Progress
-        percent={percent}
+        percent={barPercent}
         size={['100%', 6]}
         status={tone === 'neutral' || variant ? undefined : status}
         strokeColor={strokeColor}
@@ -45,7 +51,7 @@ export function CompletionProgressCell({
           className={styles.label}
           style={tone === 'status' && strokeColor ? { color: strokeColor } : undefined}
         >
-          {percent}%
+          {label}
         </span>
         {detail ? <span className={styles.detail}>{detail}</span> : null}
       </div>

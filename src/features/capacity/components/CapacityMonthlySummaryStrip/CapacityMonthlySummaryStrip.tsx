@@ -1,10 +1,22 @@
-import { FolderKanban, Layers, CalendarDays, CalendarRange } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { CalendarOutlined, FolderOutlined, FundProjectionScreenOutlined } from '@ant-design/icons';
+import type { CapacityMonthlyFilters } from '../../schemas/capacityMonthly.schema';
 import type { CapacityMonthlySummary } from '../../schemas/capacityMonthly.schema';
 import styles from './CapacityMonthlySummaryStrip.module.scss';
 
+type MetricTone = 'blue' | 'purple' | 'ink';
+
+function MetricCircleIcon({ tone, children }: { tone: MetricTone; children: ReactNode }) {
+  return (
+    <span className={`${styles.metricCircle} ${styles[`metricCircle_${tone}`]}`} aria-hidden>
+      {children}
+    </span>
+  );
+}
+
 interface CapacityMonthlySummaryStripProps {
   summary: CapacityMonthlySummary;
-  periodLabel: string;
+  filters: CapacityMonthlyFilters;
   loading?: boolean;
 }
 
@@ -12,58 +24,62 @@ function formatNumber(value: number) {
   return value.toLocaleString('vi-VN');
 }
 
+function formatInPeriodHint(filters: CapacityMonthlyFilters): string {
+  if (filters.mode === 'month') {
+    return `Trong tháng ${filters.month}/${filters.year}`;
+  }
+  return 'Trong kỳ đã chọn';
+}
+
+function formatWorkingDaysHint(
+  summary: CapacityMonthlySummary,
+  filters: CapacityMonthlyFilters,
+): string {
+  if (filters.mode === 'month') {
+    return `Trên ${summary.dayCount} ngày của tháng ${filters.month}`;
+  }
+  return `Trên ${summary.dayCount} ngày trong kỳ`;
+}
+
 export function CapacityMonthlySummaryStrip({
   summary,
-  periodLabel,
+  filters,
   loading,
 }: CapacityMonthlySummaryStripProps) {
-  const items = [
-    {
-      key: 'projects',
-      label: 'Total projects',
-      value: formatNumber(summary.totalProjects),
-      hint: 'Distinct projects with tasks in period',
-      icon: FolderKanban,
-      tone: styles.toneBlue,
-    },
-    {
-      key: 'slides',
-      label: 'Total slides',
-      value: formatNumber(summary.totalSlides),
-      hint: 'Sum of task quantity delivered',
-      icon: Layers,
-      tone: styles.toneAmber,
-    },
-    {
-      key: 'working',
-      label: 'Working days',
-      value: formatNumber(summary.workingDays),
-      hint: 'Weekdays in selected period',
-      icon: CalendarDays,
-      tone: styles.toneTeal,
-    },
-    {
-      key: 'days',
-      label: 'Days in view',
-      value: formatNumber(summary.dayCount),
-      hint: periodLabel,
-      icon: CalendarRange,
-      tone: styles.toneSlate,
-    },
-  ] as const;
-
   return (
-    <div className={styles.strip} aria-busy={loading}>
-      {items.map(({ key, label, value, hint, icon: Icon, tone }) => (
-        <div key={key} className={[styles.card, tone].join(' ')}>
-          <div className={styles.cardHeader}>
-            <span className={styles.cardLabel}>{label}</span>
-            <Icon size={16} className={styles.cardIcon} aria-hidden />
-          </div>
-          <div className={styles.cardValue}>{loading ? '—' : value}</div>
-          <div className={styles.cardHint}>{hint}</div>
+    <section className={styles.grid} aria-label="Chỉ số capacity theo tháng" aria-busy={loading}>
+      <article className={styles.card}>
+        <div className={styles.header}>
+          <MetricCircleIcon tone="blue">
+            <FolderOutlined />
+          </MetricCircleIcon>
+          <p className={styles.label}>Dự án có task</p>
         </div>
-      ))}
-    </div>
+        <p className={styles.value}>{loading ? '—' : formatNumber(summary.totalProjects)}</p>
+        <p className={styles.hint}>{formatInPeriodHint(filters)}</p>
+      </article>
+
+      <article className={styles.card}>
+        <div className={styles.header}>
+          <MetricCircleIcon tone="purple">
+            <FundProjectionScreenOutlined />
+          </MetricCircleIcon>
+          <p className={styles.label}>Slides đã giao</p>
+        </div>
+        <p className={styles.value}>{loading ? '—' : formatNumber(summary.totalSlides)}</p>
+        <p className={styles.hint}>Tổng khối lượng task trong kỳ</p>
+      </article>
+
+      <article className={styles.card}>
+        <div className={styles.header}>
+          <MetricCircleIcon tone="ink">
+            <CalendarOutlined />
+          </MetricCircleIcon>
+          <p className={styles.label}>Ngày làm việc</p>
+        </div>
+        <p className={styles.value}>{loading ? '—' : formatNumber(summary.workingDays)}</p>
+        <p className={styles.hint}>{formatWorkingDaysHint(summary, filters)}</p>
+      </article>
+    </section>
   );
 }

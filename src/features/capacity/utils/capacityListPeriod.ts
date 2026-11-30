@@ -27,14 +27,14 @@ export function getCapacityListWorkStatusTitle(
   periodLabel: string,
 ): string {
   if (filters.mode === 'date' && dayjs(filters.date).isSame(dayjs(), 'day')) {
-    return 'Today';
+    return 'Hôm nay';
   }
 
   if (filters.mode === 'date') {
     return periodLabel;
   }
 
-  return 'Status';
+  return 'Trạng thái';
 }
 
 export function buildCapacityListApiParams(filters: CapacityListFilters) {
@@ -69,7 +69,10 @@ export function resolveCapacityListAnchorDate(filters: CapacityListFilters): day
     return start;
   }
 
-  const monthStart = dayjs().year(filters.year).month(filters.month - 1).startOf('month');
+  const monthStart = dayjs()
+    .year(filters.year)
+    .month(filters.month - 1)
+    .startOf('month');
   const monthEnd = monthStart.endOf('month');
   const today = dayjs();
   if (!today.isBefore(monthStart, 'day') && !today.isAfter(monthEnd, 'day')) {

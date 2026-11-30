@@ -12,7 +12,7 @@ export function formatPeriodLabel(input: PeriodLabelInput): string {
   }
 
   if (input.mode === 'month') {
-    return dayjs().year(input.year).month(input.month - 1).format('MMMM YYYY');
+    return `Tháng ${input.month}/${input.year}`;
   }
 
   const start = dayjs(input.startDate);

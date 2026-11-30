@@ -1,62 +1,81 @@
+/* Figma 10 · 4 output KPI cards */
+
 .grid {
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
 }
 
-.primaryCell {
-  grid-column: span 3;
-}
-
-.secondaryCell {
-  grid-column: span 4;
-}
-
-.secondaryStatCard {
-  padding: 20px;
-}
-
-.secondaryIcon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: var(--color-bg-subtle);
-  color: var(--color-text-secondary);
-}
-
-.trendCard {
+.card {
   min-width: 0;
-  padding: 20px;
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-  background: var(--color-bg);
-  box-shadow: 0 1px 3px rgb(15 23 42 / 5%);
+  padding: 24px;
+  border: none;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow:
+    0 0 2px rgba(0, 0, 0, 0.04),
+    0 1px 4px -2px rgba(0, 0, 0, 0.12),
+    0 4px 8px -4px rgba(0, 0, 0, 0.08);
+}
+
+.clickable {
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid #0f73ff;
+    outline-offset: 2px;
+  }
 }
 
 .header {
   display: flex;
+  flex-direction: column;
   align-items: flex-start;
-  justify-content: space-between;
   gap: 12px;
-  margin-bottom: 8px;
+}
+
+.metricCircle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 18px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.metricCircle_blue {
+  background: #0f73ff;
+}
+
+.metricCircle_purple {
+  background: #7755e7;
+}
+
+.metricCircle_ink {
+  background: #121212;
+}
+
+.metricCircle_orange {
+  background: #ff5d47;
 }
 
 .labelRow {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   min-width: 0;
 }
 
 .label {
   margin: 0;
-  color: var(--color-text-body);
-  font-size: 13px;
-  font-weight: 600;
+  color: rgba(0, 0, 0, 0.49);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
 }
 
 .helpButton {
@@ -66,77 +85,51 @@
   width: 20px;
   height: 20px;
   padding: 0;
-  color: var(--color-text-muted);
+  color: rgba(0, 0, 0, 0.35);
   border: 0;
   border-radius: 50%;
   background: transparent;
   cursor: help;
 
   &:hover {
-    color: var(--color-primary);
-    background: var(--color-primary-subtle);
+    color: #0f73ff;
+    background: rgba(15, 115, 255, 0.08);
   }
-}
-
-.icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: var(--color-bg-subtle);
-  color: var(--color-text-secondary);
 }
 
 .value {
-  margin: 0 0 6px;
-  font-size: 24px;
+  margin: 12px 0 0;
+  color: #121212;
+  font-size: 34px;
   font-weight: 700;
-  line-height: 1.1;
-  color: var(--color-text-primary);
+  letter-spacing: -1.2px;
+  line-height: 1;
 }
 
 .unavailable {
-  margin: 0 0 6px;
-  font-size: 18px;
+  margin: 12px 0 0;
+  color: rgba(0, 0, 0, 0.35);
+  font-size: 20px;
   font-weight: 600;
-  color: var(--color-text-muted);
 }
 
 .hint {
-  margin: 0;
+  margin: 6px 0 0;
+  color: rgba(0, 0, 0, 0.49);
   font-size: 12px;
   line-height: 1.45;
-  color: var(--color-text-muted);
 }
 
-.delta {
+.actionHint {
   margin: 8px 0 0;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
+  color: #121212;
 }
 
-.deltaUp {
-  color: #16a34a;
-}
-
-.deltaDown {
-  color: #dc2626;
-}
-
-.deltaFlat {
-  color: var(--color-text-muted);
-}
-
-@media (max-width: 1180px) {
+@media (max-width: 1100px) {
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .primaryCell,
-  .secondaryCell {
-    grid-column: auto;
   }
 }
 

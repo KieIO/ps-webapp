@@ -1,21 +1,23 @@
 import { Table } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { PAGINATION } from '@/config/constants';
-import { DepartmentBadge } from '@/features/users/components/DepartmentBadge/DepartmentBadge';
+import { useNavigate } from 'react-router-dom';
+import { PAGINATION, buildUserDetailPath } from '@/config/constants';
 import { CompletionProgressCell } from '@/shared/ui/CompletionProgressCell/CompletionProgressCell';
+import { RoleInitialsAvatar } from '@/shared/ui/RoleInitialsAvatar/RoleInitialsAvatar';
+import { RowOverflowMenu } from '@/shared/ui/RowOverflowMenu/RowOverflowMenu';
 import { StatusPill } from '@/shared/ui/StatusPill/StatusPill';
 import { TableWrapper } from '@/shared/ui/TableWrapper/TableWrapper';
 import { UserNameLink } from '@/shared/ui/UserNameLink/UserNameLink';
-import { WORK_STATUS_LABELS } from '../../constants';
+import { JOB_LEVEL_LABELS } from '../../constants';
 import type { EmployeeCapacity } from '../../schemas/capacity.schema';
 import { getCapacityProgressVariant } from '../../utils/capacityProgress';
+import { isCapacityOverloaded } from '../../utils/capacityPersonStats';
 import {
   compareAchievedTaskPoints,
   compareCapacityPercent,
   compareDepartment,
   compareEmployeeName,
   compareJobLevel,
-  compareJobTitleName,
   comparePositionCode,
   compareSpecialistTaskPoints,
   compareWorkStatus,
@@ -24,7 +26,6 @@ import {
   CapacityColumnTitle,
   SpecialistTaskPointsColumnTitle,
 } from '../CapacityHelpTooltip/CapacityHelpTooltip';
-import { JobLevelBadge } from '../JobLevelBadge/JobLevelBadge';
 import styles from './CapacityTable.module.scss';
 
 interface CapacityTableProps {
@@ -37,6 +38,45 @@ interface CapacityTableProps {
 
 const formatPoints = (value: number) => value.toLocaleString('vi-VN');
 
+const DEPARTMENT_DISPLAY: Record<EmployeeCapacity['department'], string> = {
+  creative_hcm: 'Creative HCM',
+  project: 'Project',
+  creative_ag: 'Creative AG',
+};
+
+function formatDepartmentLabel(department: EmployeeCapacity['department']): string {
+  return DEPARTMENT_DISPLAY[department];
+}
+
+function formatLevelLabel(record: EmployeeCapacity): string {
+  const level = JOB_LEVEL_LABELS[record.jobLevel];
+  return record.positionCode ? `${level} ${record.positionCode}` : level;
+}
+
+function EmployeeCell({ record }: { record: EmployeeCapacity }) {
+  return (
+    <div className={styles.personCell}>
+      <RoleInitialsAvatar name={record.name} role="member" size={32} />
+      <div className={styles.personText}>
+        <UserNameLink name={record.name} userId={record.id} />
+        <p className={styles.personMeta}>{record.jobTitleName || '—'}</p>
+      </div>
+    </div>
+  );
+}
+
+function TodayStatusCell({ record }: { record: EmployeeCapacity }) {
+  if (record.workStatus === 'off') {
+    return <StatusPill label="Nghỉ" variant="on-leave" />;
+  }
+
+  if (isCapacityOverloaded(record)) {
+    return <StatusPill label="Quá tải" variant="overdue" />;
+  }
+
+  return <StatusPill label="Đang làm" variant="completed" />;
+}
+
 export function CapacityTable({
   items,
   loading,
@@ -44,52 +84,40 @@ export function CapacityTable({
   isPeriodView = false,
   workStatusTitle,
 }: CapacityTableProps) {
+  const navigate = useNavigate();
+
   const columns: ColumnsType<EmployeeCapacity> = [
     {
-      title: 'Employee',
+      title: 'Nhân sự',
       dataIndex: 'name',
       key: 'name',
       sorter: compareEmployeeName,
       sortDirections: ['ascend', 'descend'],
-      render: (name: string, record) => <UserNameLink name={name} userId={record.id} />,
+      render: (_name: string, record) => <EmployeeCell record={record} />,
     },
     {
-      title: 'Department',
+      title: 'Phòng ban',
       dataIndex: 'department',
       key: 'department',
       sorter: compareDepartment,
       sortDirections: ['ascend', 'descend'],
-      render: (department: EmployeeCapacity['department']) => (
-        <DepartmentBadge department={department} />
-      ),
+      render: (department: EmployeeCapacity['department']) => formatDepartmentLabel(department),
     },
     {
-      title: 'Job level',
-      dataIndex: 'jobLevel',
+      title: 'Cấp bậc',
       key: 'jobLevel',
-      sorter: compareJobLevel,
+      sorter: (a, b) => {
+        const byLevel = compareJobLevel(a, b);
+        return byLevel !== 0 ? byLevel : comparePositionCode(a, b);
+      },
       sortDirections: ['ascend', 'descend'],
-      render: (jobLevel: EmployeeCapacity['jobLevel']) => <JobLevelBadge level={jobLevel} />,
+      render: (_value, record) => formatLevelLabel(record),
     },
     {
-      title: 'Position code',
-      dataIndex: 'positionCode',
-      key: 'positionCode',
-      sorter: comparePositionCode,
-      sortDirections: ['ascend', 'descend'],
-    },
-    {
-      title: 'Job title',
-      dataIndex: 'jobTitleName',
-      key: 'jobTitleName',
-      sorter: compareJobTitleName,
-      sortDirections: ['ascend', 'descend'],
-    },
-    {
-      title: <SpecialistTaskPointsColumnTitle />,
+      title: <SpecialistTaskPointsColumnTitle label="Điểm CM" />,
       dataIndex: 'specialistTaskPoints',
       key: 'specialistTaskPoints',
-      width: 130,
+      width: 110,
       align: 'right',
       sorter: compareSpecialistTaskPoints,
       sortDirections: ['ascend', 'descend'],
@@ -97,29 +125,15 @@ export function CapacityTable({
         formatPoints(specialistTaskPoints),
     },
     {
-      title: 'Điểm task đã đạt',
+      title: 'Đã đạt',
       dataIndex: 'achievedTaskPoints',
       key: 'achievedTaskPoints',
-      width: 150,
+      width: 100,
       align: 'right',
       sorter: compareAchievedTaskPoints,
       sortDirections: ['ascend', 'descend'],
       render: (achievedTaskPoints: EmployeeCapacity['achievedTaskPoints']) =>
         formatPoints(achievedTaskPoints),
-    },
-    {
-      title: workStatusTitle,
-      dataIndex: 'workStatus',
-      key: 'workStatus',
-      width: 120,
-      sorter: compareWorkStatus,
-      sortDirections: ['ascend', 'descend'],
-      render: (workStatus: EmployeeCapacity['workStatus']) => (
-        <StatusPill
-          label={WORK_STATUS_LABELS[workStatus]}
-          variant={workStatus === 'working' ? 'completed' : 'on-leave'}
-        />
-      ),
     },
     {
       title: <CapacityColumnTitle periodLabel={periodLabel} isPeriodView={isPeriodView} />,
@@ -141,24 +155,59 @@ export function CapacityTable({
         );
       },
     },
+    {
+      title: workStatusTitle,
+      dataIndex: 'workStatus',
+      key: 'workStatus',
+      width: 128,
+      sorter: compareWorkStatus,
+      sortDirections: ['ascend', 'descend'],
+      render: (_workStatus, record) => <TodayStatusCell record={record} />,
+    },
+    {
+      title: '',
+      key: 'actions',
+      width: 56,
+      align: 'right',
+      render: (_value, record) => (
+        <div
+          className={styles.actions}
+          onClick={(event) => event.stopPropagation()}
+          onKeyDown={(event) => event.stopPropagation()}
+        >
+          <RowOverflowMenu
+            ariaLabel={`Thao tác ${record.name}`}
+            items={[
+              {
+                key: 'profile',
+                label: 'Xem hồ sơ',
+                onClick: () => navigate(buildUserDetailPath(record.id)),
+              },
+            ]}
+          />
+        </div>
+      ),
+    },
   ];
 
   return (
     <TableWrapper
       loading={loading}
       isEmpty={!loading && items.length === 0}
-      emptyTitle="No employees found"
-      emptyDescription="Try adjusting the filters."
+      emptyTitle="Không tìm thấy nhân sự"
+      emptyDescription="Thử điều chỉnh bộ lọc hoặc từ khóa tìm kiếm."
+      className={styles.tableShell}
     >
       <Table
         rowKey="id"
         columns={columns}
         dataSource={items}
+        className={styles.table}
         pagination={{
           defaultPageSize: PAGINATION.DEFAULT_PAGE_SIZE,
           showSizeChanger: { showSearch: false },
           pageSizeOptions: [...PAGINATION.PAGE_SIZE_OPTIONS],
-          showTotal: (total) => `${total} employees`,
+          showTotal: (total) => `${total} nhân sự`,
         }}
       />
     </TableWrapper>

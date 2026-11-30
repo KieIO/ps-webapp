@@ -1,58 +1,87 @@
-import { Progress } from 'antd';
 import classNames from 'classnames';
-import { STATUS_VARIANT_STROKE_COLOR } from '@/shared/ui/StatusPill/statusVariantColors';
 import {
   AvgCapacityTooltipContent,
   CapacityHelpTooltip,
 } from '../CapacityHelpTooltip/CapacityHelpTooltip';
-import { getCapacityProgressVariant, type CapacityProgressVariant } from '../../utils/capacityProgress';
+import { formatCapacityPercent } from '../../utils/capacityPersonStats';
 import styles from './CapacitySummaryBar.module.scss';
 
-const VARIANT_VALUE_CLASS: Record<CapacityProgressVariant, string> = {
-  completed: styles.valueCompleted,
-  'in-progress': styles.valueInProgress,
-  overdue: styles.valueOverdue,
-};
+const CAPACITY_METRIC_ICONS = {
+  average: '/assets/icons/metrics/capacity-avg.png',
+  overload: '/assets/icons/metrics/capacity-overload.png',
+  idle: '/assets/icons/metrics/capacity-idle.png',
+} as const;
+
+function MetricAssetIcon({ src }: { src: string }) {
+  return <img src={src} alt="" width={40} height={40} className={styles.metricAsset} aria-hidden />;
+}
 
 interface CapacitySummaryBarProps {
   averagePercent: number;
   periodLabel: string;
   isPeriodView?: boolean;
+  employeeCount: number;
+  overloadedCount: number;
+  topOverloadedName: string | null;
+  topOverloadedPercent: number | null;
+  noTaskPointsCount: number;
 }
 
 export function CapacitySummaryBar({
   averagePercent,
   periodLabel,
   isPeriodView = false,
+  employeeCount,
+  overloadedCount,
+  topOverloadedName,
+  topOverloadedPercent,
+  noTaskPointsCount,
 }: CapacitySummaryBarProps) {
-  const variant = getCapacityProgressVariant(averagePercent);
+  const overloadedHint =
+    topOverloadedName && topOverloadedPercent != null
+      ? `${topOverloadedName} · ${formatCapacityPercent(topOverloadedPercent)} capacity`
+      : 'Không có nhân sự quá tải trong kỳ này';
 
   return (
-    <div className={styles.bar}>
-      <div className={styles.metric}>
-        <div className={styles.labelRow}>
-          <span className={styles.label}>Avg capacity</span>
-          <CapacityHelpTooltip
-            title={<AvgCapacityTooltipContent periodLabel={periodLabel} isPeriodView={isPeriodView} />}
-            ariaLabel="Cách tính Avg capacity"
-          />
+    <section className={styles.grid} aria-label="Chỉ số capacity theo nhân sự">
+      <article className={styles.card}>
+        <div className={styles.header}>
+          <MetricAssetIcon src={CAPACITY_METRIC_ICONS.average} />
+          <div className={styles.labelRow}>
+            <p className={styles.label}>Capacity trung bình</p>
+            <CapacityHelpTooltip
+              title={
+                <AvgCapacityTooltipContent periodLabel={periodLabel} isPeriodView={isPeriodView} />
+              }
+              ariaLabel="Cách tính Capacity trung bình"
+            />
+          </div>
         </div>
-        <span className={classNames(styles.value, VARIANT_VALUE_CLASS[variant])}>
-          {averagePercent}%
-        </span>
-      </div>
+        <p className={styles.value}>{formatCapacityPercent(averagePercent)}</p>
+        <p className={styles.hint}>
+          {employeeCount} nhân sự · {isPeriodView ? `kỳ ${periodLabel}` : `ngày ${periodLabel}`}
+        </p>
+      </article>
 
-      <Progress
-        percent={averagePercent}
-        showInfo={false}
-        strokeColor={STATUS_VARIANT_STROKE_COLOR[variant]}
-        strokeLinecap="round"
-        className={styles.progress}
-      />
+      <article className={styles.card}>
+        <div className={styles.header}>
+          <MetricAssetIcon src={CAPACITY_METRIC_ICONS.overload} />
+          <p className={styles.label}>Quá tải</p>
+        </div>
+        <p className={classNames(styles.value, overloadedCount > 0 && styles.valueAlert)}>
+          {overloadedCount} người
+        </p>
+        <p className={styles.hint}>{overloadedHint}</p>
+      </article>
 
-      <div className={styles.meta}>
-        <span className={styles.metaText}>Team average for {periodLabel}</span>
-      </div>
-    </div>
+      <article className={styles.card}>
+        <div className={styles.header}>
+          <MetricAssetIcon src={CAPACITY_METRIC_ICONS.idle} />
+          <p className={styles.label}>Chưa có điểm task</p>
+        </div>
+        <p className={styles.value}>{noTaskPointsCount} người</p>
+        <p className={styles.hint}>Có thể nhận thêm việc</p>
+      </article>
+    </section>
   );
 }

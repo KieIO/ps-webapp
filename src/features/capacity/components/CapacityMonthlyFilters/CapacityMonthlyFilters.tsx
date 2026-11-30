@@ -1,81 +1,72 @@
-import { Button, Segmented } from 'antd';
-import { DownloadOutlined } from '@ant-design/icons';
-import dayjs from 'dayjs';
+import { Button, Select } from 'antd';
+import { DownOutlined, DownloadOutlined } from '@ant-design/icons';
 import { FilterSection } from '@/shared/ui/FilterSection/FilterSection';
-import type { CapacityMonthlyFilters } from '../../schemas/capacityMonthly.schema';
+import { DEPARTMENT_OPTIONS } from '../../constants';
+import type { CapacityMonthlyFilters as CapacityMonthlyFiltersValue } from '../../schemas/capacityMonthly.schema';
+import type { UserDepartment } from '@/features/users/constants';
 import { CapacityPeriodFilters } from '../CapacityPeriodFilters/CapacityPeriodFilters';
-import periodStyles from '../CapacityPeriodFilters/CapacityPeriodFilters.module.scss';
 import styles from './CapacityMonthlyFilters.module.scss';
 
+type MonthFilters = Extract<CapacityMonthlyFiltersValue, { mode: 'month' }>;
+
 interface CapacityMonthlyFiltersProps {
-  filters: CapacityMonthlyFilters;
-  onChange: (filters: CapacityMonthlyFilters) => void;
-  onReset: () => void;
+  filters: MonthFilters;
+  department?: UserDepartment;
+  onChange: (filters: MonthFilters) => void;
+  onDepartmentChange: (department: UserDepartment | undefined) => void;
   onExport: () => void;
   exporting?: boolean;
   exportDisabled?: boolean;
 }
 
+const selectSuffix = <DownOutlined className={styles.chevron} />;
+
+const DEPARTMENT_FILTER_OPTIONS = DEPARTMENT_OPTIONS.map((option) => ({
+  value: option.value,
+  label:
+    option.value === 'creative_hcm'
+      ? 'Creative HCM'
+      : option.value === 'creative_ag'
+        ? 'Creative AG'
+        : 'Project',
+}));
+
 export function CapacityMonthlyFilters({
   filters,
+  department,
   onChange,
-  onReset,
+  onDepartmentChange,
   onExport,
   exporting,
   exportDisabled,
 }: CapacityMonthlyFiltersProps) {
-  const handleModeChange = (mode: string) => {
-    if (mode === 'month') {
-      const anchor =
-        filters.mode === 'range'
-          ? dayjs(filters.startDate)
-          : dayjs()
-              .year(filters.year)
-              .month(filters.month - 1);
-      onChange({
-        mode: 'month',
-        year: anchor.year(),
-        month: anchor.month() + 1,
-      });
-      return;
-    }
-
-    const anchor =
-      filters.mode === 'month'
-        ? dayjs()
-            .year(filters.year)
-            .month(filters.month - 1)
-        : dayjs(filters.startDate);
-    onChange({
-      mode: 'range',
-      startDate: anchor.startOf('month').format('YYYY-MM-DD'),
-      endDate: anchor.endOf('month').format('YYYY-MM-DD'),
-    });
-  };
-
   return (
     <div className={styles.wrapper}>
-      <FilterSection onReset={onReset} className={styles.filterSection}>
-        <div className={periodStyles.modeField}>
-          <span className={periodStyles.label}>Period type</span>
-          <Segmented
-            value={filters.mode}
-            onChange={handleModeChange}
-            options={[
-              { label: 'Month', value: 'month' },
-              { label: 'Date range', value: 'range' },
-            ]}
-          />
-        </div>
-
+      <FilterSection className={styles.filterSection}>
         <CapacityPeriodFilters
           filters={filters}
           onChange={(period) => {
-            if (period.mode !== 'date') {
-              onChange(period);
-            }
+            if (period.mode === 'month') onChange(period);
           }}
+          monthChip
         />
+
+        <div className={styles.field}>
+          <label className={styles.label} htmlFor="capacity-monthly-department">
+            Phòng ban
+          </label>
+          <Select
+            id="capacity-monthly-department"
+            placeholder="Phòng ban"
+            allowClear
+            value={department}
+            onChange={(value) => onDepartmentChange(value)}
+            options={DEPARTMENT_FILTER_OPTIONS}
+            suffixIcon={selectSuffix}
+            className={styles.departmentSelect}
+            popupMatchSelectWidth={false}
+          />
+        </div>
       </FilterSection>
 
       <Button

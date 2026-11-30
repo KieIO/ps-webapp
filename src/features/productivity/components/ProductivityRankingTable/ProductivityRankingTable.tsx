@@ -1,15 +1,15 @@
 import { useMemo, useState } from 'react';
-import { DownloadOutlined } from '@ant-design/icons';
+import { DownOutlined, DownloadOutlined } from '@ant-design/icons';
 import { Alert, Button, Select, Skeleton, Table, Tooltip, message } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { CardWrapper } from '@/shared/ui/CardWrapper/CardWrapper';
+import { ArrowDown, ArrowUp, Minus } from 'lucide-react';
+import { RoleInitialsAvatar } from '@/shared/ui/RoleInitialsAvatar/RoleInitialsAvatar';
 import type { ProductivityRankingRow } from '../../schemas/productivityDashboard.schema';
 import { exportProductivityRankingToCsv } from '../../utils/exportProductivityRanking';
 import { formatCapacityPercent } from '../../utils/formatCapacityPercent';
-import { DepartmentTag } from '../DepartmentTag/DepartmentTag';
 import styles from './ProductivityRankingTable.module.scss';
 
-type DepartmentFilter = 'all' | 'Project' | 'Creative';
+export type DepartmentFilter = 'all' | 'Project' | 'Creative';
 
 interface ProductivityRankingTableProps {
   rows: ProductivityRankingRow[];
@@ -26,11 +26,17 @@ interface ProductivityRankingTableProps {
     overloadedCount: number;
     overloadThreshold?: number;
   };
+  /** Controlled department filter (Figma page control bar). */
+  departmentFilter?: DepartmentFilter;
+  onDepartmentFilterChange?: (value: DepartmentFilter) => void;
+  /** Hide export when page-level Xuất Excel owns it. */
+  hideExport?: boolean;
 }
 
 const DEFAULT_OVERLOAD_THRESHOLD = 90;
 
 const formatNumber = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 });
+const selectSuffix = <DownOutlined className={styles.chevron} />;
 
 function trimName(value: string | null | undefined): string {
   return value?.trim() ?? '';
@@ -48,7 +54,6 @@ function ManagerCell({ row }: { row: ProductivityRankingRow }) {
   const cm = trimName(row.cmName);
   const isCreative = row.displayDepartment === 'Creative';
 
-  // Project staff: PM only. Creative staff: PM (if any) + CM (— when unset).
   if (!isCreative) {
     if (!pm) return <span className={styles.muted}>—</span>;
     return (
@@ -56,6 +61,7 @@ function ManagerCell({ row }: { row: ProductivityRankingRow }) {
         <div className={styles.managerCell}>
           <span className={styles.managerLine}>
             <span className={styles.managerRole}>PM</span>
+            <RoleInitialsAvatar name={pm} role="member" size={20} />
             <span className={styles.managerName}>{pm}</span>
           </span>
         </div>
@@ -77,19 +83,36 @@ function ManagerCell({ row }: { row: ProductivityRankingRow }) {
         {pm ? (
           <span className={styles.managerLine}>
             <span className={styles.managerRole}>PM</span>
+            <RoleInitialsAvatar name={pm} role="member" size={20} />
             <span className={styles.managerName}>{pm}</span>
           </span>
         ) : null}
         <span className={pm ? styles.managerSecondary : styles.managerLine}>
           <span className={styles.managerRole}>CM</span>
           {cm ? (
-            <span className={styles.managerName}>{cm}</span>
+            <>
+              <RoleInitialsAvatar name={cm} role="member" size={20} />
+              <span className={styles.managerName}>{cm}</span>
+            </>
           ) : (
             <span className={styles.muted}>—</span>
           )}
         </span>
       </div>
     </Tooltip>
+  );
+}
+
+function CapacityCell({ value, overloaded }: { value: number; overloaded: boolean }) {
+  const width = Math.min(Math.max(value, 0), 100);
+  return (
+    <span className={`${styles.capacityCell} ${overloaded ? styles.capacityOverload : ''}`}>
+      <span className={styles.capacityTrack} aria-hidden>
+        <span className={styles.capacityFill} style={{ width: `${width}%` }} />
+      </span>
+      <span className={styles.capacityValue}>{formatCapacityPercent(value)}</span>
+      {overloaded ? <span className={styles.overloadBadge}>Overload</span> : null}
+    </span>
   );
 }
 
@@ -100,18 +123,20 @@ function TrendCell({
   trend: ProductivityRankingRow['trend'];
   delta: number | null;
 }) {
-  const symbol = trend === 'up' ? '▲' : trend === 'down' ? '▼' : '=';
+  const label = trend === 'up' ? 'Tăng' : trend === 'down' ? 'Giảm' : 'Giữ nguyên';
+  const Icon = trend === 'up' ? ArrowUp : trend === 'down' ? ArrowDown : Minus;
   const tone =
     trend === 'up' ? styles.trendUp : trend === 'down' ? styles.trendDown : styles.trendFlat;
-  const label =
+  const title =
     delta == null
       ? 'Chưa đủ dữ liệu tháng trước'
       : `Capacity ${delta > 0 ? '+' : ''}${delta.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}% so với tháng trước`;
 
   return (
-    <Tooltip title={label}>
-      <span className={`${styles.trend} ${tone}`} aria-label={label}>
-        {symbol}
+    <Tooltip title={title}>
+      <span className={`${styles.trendPill} ${tone}`} aria-label={title}>
+        <Icon size={14} strokeWidth={2.25} aria-hidden />
+        {label}
       </span>
     </Tooltip>
   );
@@ -125,10 +150,15 @@ export function ProductivityRankingTable({
   showManagers = false,
   period,
   teamSummary,
+  departmentFilter: controlledFilter,
+  onDepartmentFilterChange,
+  hideExport = false,
 }: ProductivityRankingTableProps) {
-  const [departmentFilter, setDepartmentFilter] = useState<DepartmentFilter>('all');
+  const [internalFilter, setInternalFilter] = useState<DepartmentFilter>('all');
   const [exporting, setExporting] = useState(false);
   const overloadThreshold = teamSummary?.overloadThreshold ?? DEFAULT_OVERLOAD_THRESHOLD;
+  const departmentFilter = controlledFilter ?? internalFilter;
+  const setDepartmentFilter = onDepartmentFilterChange ?? setInternalFilter;
 
   const filteredRows = useMemo(() => {
     if (departmentFilter === 'all') return rows;
@@ -155,7 +185,6 @@ export function ProductivityRankingTable({
     const seen = new Map<string, string>();
     for (const row of rows) {
       const names = [trimName(row.pmName)];
-      // CM only applies to Creative staff in ranking.
       if (row.displayDepartment === 'Creative') {
         names.push(trimName(row.cmName));
       }
@@ -170,15 +199,14 @@ export function ProductivityRankingTable({
       .map((name) => ({ text: name, value: name }));
   }, [rows, showManagers]);
 
+  /** Figma People section: title + filter only (no subtitle). Keep subtitle for team view. */
   const subtitle = teamSummary
     ? teamSummary.avgCapacity == null
       ? `${rows.length} người trong nhóm`
       : teamSummary.overloadedCount === 0
         ? `TB nhóm ${formatCapacityPercent(teamSummary.avgCapacity)} · không overload`
         : `TB nhóm ${formatCapacityPercent(teamSummary.avgCapacity)} · ${teamSummary.overloadedCount} người overload`
-    : showManagers
-      ? 'Sắp xếp mặc định theo capacity giảm dần · PM từ project · CM chỉ Creative (từ task)'
-      : 'Sắp xếp mặc định theo capacity giảm dần · trend so với tháng trước';
+    : null;
 
   const columns = useMemo<ColumnsType<ProductivityRankingRow>>(() => {
     const cols: ColumnsType<ProductivityRankingRow> = [
@@ -187,21 +215,19 @@ export function ProductivityRankingTable({
         dataIndex: 'name',
         key: 'name',
         fixed: 'left',
-        width: 180,
+        width: 200,
         sorter: (a, b) => a.name.localeCompare(b.name),
-        render: (name: string) => <span className={styles.nameCell}>{name}</span>,
-      },
-      {
-        title: 'Phòng',
-        dataIndex: 'displayDepartment',
-        key: 'displayDepartment',
-        width: 110,
-        filters: [
-          { text: 'Project', value: 'Project' },
-          { text: 'Creative', value: 'Creative' },
-        ],
-        onFilter: (value, record) => record.displayDepartment === value,
-        render: (department: string) => <DepartmentTag department={department} />,
+        render: (name: string, row) => (
+          <div className={styles.personCell}>
+            <RoleInitialsAvatar name={name} role="member" size={32} />
+            <span className={styles.personMeta}>
+              <span className={styles.nameCell}>{name}</span>
+              {row.displayDepartment ? (
+                <span className={styles.departmentCell}>{row.displayDepartment}</span>
+              ) : null}
+            </span>
+          </div>
+        ),
       },
     ];
 
@@ -209,7 +235,7 @@ export function ProductivityRankingTable({
       cols.push({
         title: 'PM / CM',
         key: 'managers',
-        width: 168,
+        width: 180,
         sorter: (a, b) => managerSortKey(a).localeCompare(managerSortKey(b), 'vi'),
         filters: managerFilters.length > 0 ? managerFilters : undefined,
         filterSearch: managerFilters.length > 8,
@@ -230,24 +256,19 @@ export function ProductivityRankingTable({
         title: 'Capacity',
         dataIndex: 'capacityPercent',
         key: 'capacityPercent',
-        width: teamSummary ? 130 : 100,
+        width: teamSummary ? 160 : 140,
         defaultSortOrder: 'descend',
         sorter: (a, b) => (a.capacityPercent ?? -1) - (b.capacityPercent ?? -1),
         render: (value: number | null) => {
           if (value == null) return <span className={styles.muted}>—</span>;
           const overloaded = teamSummary != null && value > overloadThreshold;
-          return (
-            <span className={overloaded ? styles.capacityOverload : undefined}>
-              {formatCapacityPercent(value)}
-              {overloaded ? <span className={styles.overloadBadge}>Overload</span> : null}
-            </span>
-          );
+          return <CapacityCell value={value} overloaded={overloaded} />;
         },
       },
       {
         title: 'Output',
         key: 'output',
-        width: 120,
+        width: 110,
         sorter: (a, b) => a.outputValue - b.outputValue,
         render: (_, row) => (
           <span>
@@ -256,9 +277,9 @@ export function ProductivityRankingTable({
         ),
       },
       {
-        title: 'vs Target',
+        title: 'So mục tiêu',
         key: 'vsTarget',
-        width: 100,
+        width: 110,
         sorter: (a, b) => (a.vsTarget.percent ?? -1) - (b.vsTarget.percent ?? -1),
         render: (_, row) => {
           if (!row.vsTarget.available || row.vsTarget.percent == null) {
@@ -268,17 +289,15 @@ export function ProductivityRankingTable({
               </Tooltip>
             );
           }
-          const value = row.vsTarget.percent;
-          const tone = value >= 100 ? styles.good : value >= 80 ? styles.warn : styles.bad;
           return (
             <Tooltip title={row.vsTarget.message}>
-              <span className={tone}>{row.vsTarget.label}</span>
+              <span className={styles.metricValue}>{row.vsTarget.label}</span>
             </Tooltip>
           );
         },
       },
       {
-        title: 'On-time',
+        title: 'Đúng hạn',
         dataIndex: 'onTimePercent',
         key: 'onTimePercent',
         width: 100,
@@ -288,9 +307,7 @@ export function ProductivityRankingTable({
             <span className={styles.muted}>—</span>
           ) : (
             <Tooltip title={`${row.onTimeOnTime}/${row.onTimeFinished} task đúng hạn`}>
-              <span className={value >= 85 ? styles.good : value >= 80 ? styles.warn : styles.bad}>
-                {Math.round(value)}%
-              </span>
+              <span className={styles.metricValue}>{Math.round(value)}%</span>
             </Tooltip>
           ),
       },
@@ -310,37 +327,26 @@ export function ProductivityRankingTable({
           ),
       },
       {
-        title: 'Quality',
+        title: 'Chất lượng',
         dataIndex: 'qualityScore',
         key: 'qualityScore',
-        width: 100,
+        width: 110,
         sorter: (a, b) => (a.qualityScore ?? -1) - (b.qualityScore ?? -1),
         render: (value: number | null, row) =>
           value == null ? (
             <span className={styles.muted}>—</span>
           ) : (
             <Tooltip title={`Trung bình từ ${row.qualityReviewed} review`}>
-              <span className={value >= 80 ? styles.good : value >= 70 ? styles.warn : styles.bad}>
-                {formatNumber.format(value)}/100
-              </span>
+              <span className={styles.metricValue}>{formatNumber.format(value)}/100</span>
             </Tooltip>
           ),
       },
       {
-        title: 'OT hours',
-        dataIndex: 'overtimeHours',
-        key: 'overtimeHours',
-        width: 100,
-        sorter: (a, b) => a.overtimeHours - b.overtimeHours,
-        render: (value: number) =>
-          value > 0 ? `${formatNumber.format(value)}h` : <span className={styles.muted}>—</span>,
-      },
-      {
-        title: 'Trend',
+        title: 'Xu hướng',
         dataIndex: 'trend',
         key: 'trend',
-        width: 72,
-        align: 'center',
+        width: 130,
+        align: 'left',
         render: (trend: ProductivityRankingRow['trend'], row) => (
           <TrendCell trend={trend} delta={row.capacityDelta} />
         ),
@@ -351,34 +357,40 @@ export function ProductivityRankingTable({
   }, [managerFilters, overloadThreshold, showManagers, teamSummary]);
 
   return (
-    <CardWrapper
-      title="Nhân sự theo Capacity"
-      subtitle={subtitle}
-      className={styles.card}
-      actions={
+    <section className={styles.panel} aria-label="Nhân sự theo capacity">
+      <header className={styles.panelHeader}>
+        <div className={styles.panelTitleBlock}>
+          <h2 className={styles.panelTitle}>Nhân sự theo capacity</h2>
+          {subtitle ? <p className={styles.panelSubtitle}>{subtitle}</p> : null}
+        </div>
         <div className={styles.actions}>
           <Select<DepartmentFilter>
             value={departmentFilter}
             onChange={setDepartmentFilter}
             options={[
-              { value: 'all', label: 'Tất cả phòng ban' },
+              { value: 'all', label: 'Phòng ban' },
               { value: 'Project', label: 'Project' },
               { value: 'Creative', label: 'Creative' },
             ]}
+            suffixIcon={selectSuffix}
             className={styles.filter}
+            popupMatchSelectWidth={false}
             aria-label="Lọc phòng ban"
           />
-          <Button
-            icon={<DownloadOutlined />}
-            onClick={handleExport}
-            loading={exporting}
-            disabled={loading || error}
-          >
-            Xuất Excel
-          </Button>
+          {!hideExport ? (
+            <Button
+              icon={<DownloadOutlined />}
+              onClick={handleExport}
+              loading={exporting}
+              disabled={loading || error}
+              className={styles.export}
+            >
+              Xuất Excel
+            </Button>
+          ) : null}
         </div>
-      }
-    >
+      </header>
+
       {error ? (
         <Alert
           type="error"
@@ -401,11 +413,11 @@ export function ProductivityRankingTable({
           columns={columns}
           dataSource={filteredRows}
           pagination={{ pageSize: 10, showSizeChanger: false, hideOnSinglePage: true }}
-          scroll={{ x: showManagers ? 1260 : 1100 }}
-          size="small"
+          scroll={{ x: showManagers ? 1200 : 1040 }}
+          size="middle"
           locale={{ emptyText: 'Chưa có dữ liệu nhân sự trong kỳ này' }}
         />
       )}
-    </CardWrapper>
+    </section>
   );
 }

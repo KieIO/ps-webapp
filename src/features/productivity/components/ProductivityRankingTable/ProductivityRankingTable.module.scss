@@ -1,5 +1,45 @@
-.card {
+@use '@/styles/controlChrome' as control;
+@use '@/styles/variables' as *;
+
+.panel {
   min-width: 0;
+  padding: 24px;
+  border: 1px solid rgba(2, 2, 2, 0.075);
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: none;
+  box-sizing: border-box;
+}
+
+.panelHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  min-height: 40px;
+  flex-wrap: wrap;
+}
+
+.panelTitleBlock {
+  min-width: 0;
+  flex: 1;
+}
+
+.panelTitle {
+  margin: 0;
+  color: #121212;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.4px;
+  line-height: 28px;
+}
+
+.panelSubtitle {
+  margin: 4px 0 0;
+  color: rgba(0, 0, 0, 0.69);
+  font-size: 12px;
+  line-height: 16px;
 }
 
 .actions {
@@ -9,30 +49,101 @@
   gap: 8px;
 }
 
-.filter {
-  min-width: 180px;
+.chevron {
+  color: $control-icon;
+  font-size: 14px;
 }
 
-.table {
-  :global(.ant-table-thead > tr > th) {
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--color-text-muted);
-    background: var(--color-bg-subtle);
+.filter {
+  min-width: 126px;
+  @include control.ant-select;
+
+  &:global(.ant-select) {
+    border-radius: $radius-pill !important;
+  }
+
+  :global(.ant-select-content),
+  :global(.ant-select-placeholder) {
+    font-weight: 600 !important;
   }
 }
 
+.export {
+  @include control.button;
+  border-radius: $radius-pill !important;
+  font-weight: 600 !important;
+}
+
+.table {
+  :global(.ant-table) {
+    background: transparent;
+  }
+
+  :global(.ant-table-thead > tr > th) {
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+    color: rgba(0, 0, 0, 0.49);
+    background: transparent !important;
+    border-bottom: 1px solid rgba(2, 2, 2, 0.075) !important;
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: uppercase;
+  }
+
+  :global(.ant-table-tbody > tr > td) {
+    padding-top: 12px !important;
+    padding-bottom: 12px !important;
+    border-bottom: 1px solid rgba(2, 2, 2, 0.075) !important;
+    vertical-align: middle;
+    color: #121212;
+    font-size: 14px;
+    font-weight: 400;
+    letter-spacing: -0.14px;
+    line-height: 20px;
+  }
+
+  :global(.ant-table-tbody > tr:last-child > td) {
+    border-bottom: none !important;
+  }
+}
+
+.personCell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.personMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
 .nameCell {
-  font-weight: 600;
-  color: var(--color-text-primary);
+  overflow: hidden;
+  color: #121212;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: -0.14px;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.departmentCell {
+  color: rgba(0, 0, 0, 0.49);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 16px;
 }
 
 .managerCell {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
   min-width: 0;
   line-height: 1.25;
 }
@@ -40,63 +151,104 @@
 .managerLine,
 .managerSecondary {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 6px;
   min-width: 0;
 }
 
 .managerSecondary {
-  color: var(--color-text-muted);
+  color: rgba(0, 0, 0, 0.49);
   font-size: 12px;
 }
 
 .managerRole {
   flex: 0 0 auto;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--color-text-muted);
+  color: rgba(0, 0, 0, 0.49);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .managerName {
   overflow: hidden;
+  color: #121212;
+  font-size: 12px;
+  font-weight: 400;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--color-text-primary);
 }
 
 .managerSecondary .managerName {
-  color: var(--color-text-muted);
+  color: #121212;
 }
 
-.muted {
-  color: var(--color-text-muted);
+.capacityCell {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.capacityTrack {
+  width: 64px;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(2, 2, 2, 0.08);
+  flex-shrink: 0;
+}
+
+.capacityFill {
+  height: 100%;
+  border-radius: inherit;
+  background: #121212;
+}
+
+.capacityValue {
+  color: #121212;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
 }
 
 .capacityOverload {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  font-weight: 600;
-  color: #dc2626;
+  .capacityFill {
+    background: #ff5d47;
+  }
+
+  .capacityValue {
+    color: #ff5d47;
+  }
 }
 
 .overloadBadge {
   display: inline-flex;
   padding: 1px 6px;
   border-radius: 999px;
+  color: #b91c1c;
+  background: #fef2f2;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.02em;
   text-transform: uppercase;
-  color: #b91c1c;
-  background: #fef2f2;
+}
+
+.metricValue {
+  color: #121212;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: -0.14px;
+  line-height: 20px;
+}
+
+.muted {
+  color: rgba(0, 0, 0, 0.35);
 }
 
 .good {
-  color: #16a34a;
+  color: #15803d;
   font-weight: 600;
 }
 
@@ -110,19 +262,31 @@
   font-weight: 600;
 }
 
-.trend {
-  font-weight: 700;
-  font-size: 13px;
+.trendPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.14px;
+  line-height: 20px;
+  white-space: nowrap;
 }
 
 .trendUp {
-  color: #16a34a;
+  color: #003512;
+  background: rgba(1, 161, 1, 0.14);
 }
 
 .trendDown {
-  color: #dc2626;
+  color: #5c0000;
+  background: rgba(255, 93, 71, 0.16);
 }
 
 .trendFlat {
-  color: var(--color-text-muted);
+  color: #121212;
+  background: rgba(2, 2, 2, 0.075);
 }

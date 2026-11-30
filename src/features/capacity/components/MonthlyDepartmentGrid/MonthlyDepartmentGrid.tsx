@@ -1,29 +1,68 @@
 import classNames from 'classnames';
-import type { CapacityMonthlyDay, CapacityMonthlyRowKey } from '../../schemas/capacityMonthly.schema';
+import dayjs from 'dayjs';
+import type {
+  CapacityMonthlyDay,
+  CapacityMonthlyRowKey,
+} from '../../schemas/capacityMonthly.schema';
 import { CAPACITY_MONTHLY_ROW_KEYS } from '../../schemas/capacityMonthly.schema';
-import { CAPACITY_MONTHLY_ROW_LABELS } from '../../constants';
-import { getCapacityDayLabel, spansMultipleMonths } from '../../utils/capacityMonthlyPeriod';
+import type { UserDepartment } from '@/features/users/constants';
+import { getCapacityHeatBucket, getSlidesHeatBucket } from '../../utils/monthlyHeatmapBuckets';
 import styles from './MonthlyDepartmentGrid.module.scss';
 
-const CELL_WIDTH = 52;
-const LABEL_WIDTH = 148;
-
 export type MonthlyGridMetric = 'capacity' | 'slides';
+
+const ROW_LABELS: Record<CapacityMonthlyRowKey, string> = {
+  total: 'Toàn công ty',
+  creative_hcm: 'Creative HCM',
+  project: 'Project',
+  creative_ag: 'Creative AG',
+};
+
+const FIGMA_ROW_ORDER: CapacityMonthlyRowKey[] = [
+  'total',
+  'creative_hcm',
+  'project',
+  'creative_ag',
+];
+
+const WEEKDAY_LABELS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'] as const;
 
 interface MonthlyDepartmentGridProps {
   days: CapacityMonthlyDay[];
   metric: MonthlyGridMetric;
-  showDateHeader?: boolean;
+  department?: UserDepartment;
 }
 
-function StatusIcon({ hasData }: { hasData: boolean }) {
-  if (hasData) return <span className={styles.statusActive} title="Has data">☀️</span>;
-  return <span className={styles.statusEmpty} title="No data">🥀</span>;
-}
-
-function formatMetricValue(value: number, metric: MonthlyGridMetric) {
-  if (metric === 'capacity') return `${value}%`;
+function formatCellValue(value: number, metric: MonthlyGridMetric): string {
+  if (value <= 0) return '-';
+  if (metric === 'capacity') {
+    return value.toLocaleString('vi-VN', {
+      maximumFractionDigits: 0,
+      minimumFractionDigits: 0,
+    });
+  }
   return value.toLocaleString('vi-VN');
+}
+
+function formatAvg(value: number | null, metric: MonthlyGridMetric): string {
+  if (value == null) return '-';
+  if (metric === 'capacity') {
+    return `${value.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%`;
+  }
+  return value.toLocaleString('vi-VN', { maximumFractionDigits: 1 });
+}
+
+function computeRowAverage(
+  days: CapacityMonthlyDay[],
+  rowKey: CapacityMonthlyRowKey,
+  metric: MonthlyGridMetric,
+): number | null {
+  const values = days
+    .filter((day) => !day.isWeekend)
+    .map((day) => (metric === 'capacity' ? day.capacity[rowKey] : day.slides[rowKey]) ?? 0);
+  if (values.length === 0) return null;
+  const sum = values.reduce((acc, value) => acc + value, 0);
+  return sum / values.length;
 }
 
 function MetricCell({
@@ -35,99 +74,89 @@ function MetricCell({
   isWeekend: boolean;
   metric: MonthlyGridMetric;
 }) {
-  const hasValue = value > 0;
+  const empty = value <= 0;
+  const bucket = metric === 'capacity' ? getCapacityHeatBucket(value) : getSlidesHeatBucket(value);
+  const display = formatCellValue(value, metric);
 
   return (
     <div
-      className={classNames(styles.dataCell, {
-        [styles.dataCellActiveCapacity]: metric === 'capacity' && hasValue,
-        [styles.dataCellActiveSlides]: metric === 'slides' && hasValue,
-        [styles.dataCellWeekend]: isWeekend && !hasValue,
-      })}
+      className={classNames(
+        styles.dataCell,
+        styles[`bucket_${bucket}`],
+        empty && styles.dataCellEmpty,
+        isWeekend && styles.dataCellWeekend,
+      )}
+      title={empty ? undefined : metric === 'capacity' ? `${display}%` : display}
     >
-      {formatMetricValue(value, metric)}
+      <span className={styles.cellValue}>{display}</span>
     </div>
   );
 }
 
-export function MonthlyDepartmentGrid({
-  days,
-  metric,
-  showDateHeader = true,
-}: MonthlyDepartmentGridProps) {
-  const gridWidth = days.length * CELL_WIDTH;
-  const metricModifier = metric === 'capacity' ? styles.gridCapacity : styles.gridSlides;
-  const multiMonth = spansMultipleMonths(days);
+export function MonthlyDepartmentGrid({ days, metric, department }: MonthlyDepartmentGridProps) {
+  const today = dayjs().format('YYYY-MM-DD');
+  const rowKeys = FIGMA_ROW_ORDER.filter((key) => {
+    if (!CAPACITY_MONTHLY_ROW_KEYS.includes(key)) return false;
+    if (!department) return true;
+    return key === 'total' || key === department;
+  });
 
   const getValue = (day: CapacityMonthlyDay, rowKey: CapacityMonthlyRowKey) =>
     metric === 'capacity' ? (day.capacity[rowKey] ?? 0) : (day.slides[rowKey] ?? 0);
 
-  const hasMetricData = (day: CapacityMonthlyDay) =>
-    metric === 'capacity' ? day.hasData : day.hasSlidesData;
-
-  const renderRow = (rowKey: CapacityMonthlyRowKey, label: string, isTotal = false) => (
-    <div
-      key={`${metric}-${rowKey}`}
-      className={classNames(styles.row, { [styles.rowTotal]: isTotal })}
-    >
-      <div className={styles.labelCell}>{label}</div>
-      <div className={styles.dataTrack} style={{ width: gridWidth }}>
-        {days.map((day) => (
-          <MetricCell
-            key={`${metric}-${rowKey}-${day.date}`}
-            value={getValue(day, rowKey)}
-            isWeekend={day.isWeekend}
-            metric={metric}
-          />
-        ))}
-      </div>
-    </div>
-  );
-
   return (
-    <div className={classNames(styles.wrapper, metricModifier)}>
-      <div className={styles.grid} style={{ minWidth: LABEL_WIDTH + gridWidth }}>
+    <div
+      className={classNames(
+        styles.wrapper,
+        metric === 'capacity' ? styles.gridCapacity : styles.gridSlides,
+      )}
+    >
+      <div className={styles.grid}>
         <div className={styles.row}>
-          <div className={classNames(styles.labelCell, styles.labelCellMuted)} />
-          <div className={styles.dataTrack} style={{ width: gridWidth }}>
-            {days.map((day) => (
-              <div
-                key={`${metric}-status-${day.date}`}
-                className={classNames(styles.statusCell, {
-                  [styles.statusCellWeekend]: day.isWeekend,
-                })}
-              >
-                <StatusIcon hasData={hasMetricData(day)} />
-              </div>
-            ))}
+          <div className={classNames(styles.labelCell, styles.labelCellHeader)}>Phòng ban</div>
+          <div className={classNames(styles.avgCell, styles.avgCellHeader)}>TB</div>
+          <div className={styles.dataTrack}>
+            {days.map((day) => {
+              const weekday = WEEKDAY_LABELS[dayjs(day.date).day()];
+              const isToday = day.date === today;
+              return (
+                <div
+                  key={`${metric}-day-${day.date}`}
+                  className={classNames(styles.dayHeader, {
+                    [styles.dayHeaderWeekend]: day.isWeekend,
+                    [styles.dayHeaderToday]: isToday,
+                  })}
+                >
+                  <span className={styles.weekday}>{weekday}</span>
+                  <span className={styles.dayNumber}>{day.dayOfMonth}</span>
+                </div>
+              );
+            })}
           </div>
         </div>
 
-        {showDateHeader ? (
-          <div className={styles.row}>
-            <div className={classNames(styles.labelCell, styles.labelCellDate)}>DATE</div>
-            <div className={styles.dataTrack} style={{ width: gridWidth }}>
-              {days.map((day) => (
-                <div
-                  key={`${metric}-date-${day.date}`}
-                  className={classNames(styles.dateCell, {
-                    [styles.dateCellWeekend]: day.isWeekend,
-                  })}
-                >
-                  {getCapacityDayLabel(day, multiMonth)}
-                </div>
-              ))}
+        {rowKeys.map((rowKey) => {
+          const avg = computeRowAverage(days, rowKey, metric);
+          return (
+            <div
+              key={`${metric}-${rowKey}`}
+              className={classNames(styles.row, { [styles.rowTotal]: rowKey === 'total' })}
+            >
+              <div className={styles.labelCell}>{ROW_LABELS[rowKey]}</div>
+              <div className={styles.avgCell}>{formatAvg(avg, metric)}</div>
+              <div className={styles.dataTrack}>
+                {days.map((day) => (
+                  <MetricCell
+                    key={`${metric}-${rowKey}-${day.date}`}
+                    value={getValue(day, rowKey)}
+                    isWeekend={day.isWeekend}
+                    metric={metric}
+                  />
+                ))}
+              </div>
             </div>
-          </div>
-        ) : null}
-
-        {CAPACITY_MONTHLY_ROW_KEYS.map((rowKey) =>
-          renderRow(
-            rowKey,
-            CAPACITY_MONTHLY_ROW_LABELS[rowKey],
-            rowKey === 'total',
-          ),
-        )}
+          );
+        })}
       </div>
     </div>
   );

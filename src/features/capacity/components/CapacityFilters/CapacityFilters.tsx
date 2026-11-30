@@ -1,5 +1,5 @@
-import { Button, Segmented, Select } from 'antd';
-import { DownloadOutlined } from '@ant-design/icons';
+import { Button, Input, Select } from 'antd';
+import { DownOutlined, DownloadOutlined, SearchOutlined } from '@ant-design/icons';
 import { FilterSection } from '@/shared/ui/FilterSection/FilterSection';
 import { DEPARTMENT_OPTIONS, WORK_STATUS_OPTIONS } from '../../constants';
 import type { CapacityListFilters } from '../../schemas/capacity.schema';
@@ -9,22 +9,36 @@ import {
   getCapacityListPeriod,
 } from '../../utils/capacityPeriodFilters';
 import { CapacityPeriodFilters } from '../CapacityPeriodFilters/CapacityPeriodFilters';
-import periodStyles from '../CapacityPeriodFilters/CapacityPeriodFilters.module.scss';
 import styles from './CapacityFilters.module.scss';
 
 interface CapacityFiltersProps {
   filters: CapacityListFilters;
+  search: string;
   onChange: (filters: CapacityListFilters) => void;
-  onReset: () => void;
+  onSearchChange: (search: string) => void;
   onExport: () => void;
   exporting?: boolean;
   exportDisabled?: boolean;
 }
 
+const selectSuffix = <DownOutlined className={styles.chevron} />;
+
+const WORK_STATUS_FILTER_OPTIONS = WORK_STATUS_OPTIONS.map((option) => ({
+  ...option,
+  label: option.value === 'working' ? 'Đang làm' : 'Nghỉ',
+}));
+
+const PERIOD_MODE_OPTIONS = [
+  { value: 'date', label: 'Ngày' },
+  { value: 'month', label: 'Tháng' },
+  { value: 'range', label: 'Khoảng ngày' },
+] as const;
+
 export function CapacityFilters({
   filters,
+  search,
   onChange,
-  onReset,
+  onSearchChange,
   onExport,
   exporting,
   exportDisabled,
@@ -64,17 +78,34 @@ export function CapacityFilters({
 
   return (
     <div className={styles.wrapper}>
-      <FilterSection onReset={onReset} className={styles.filterSection}>
-        <div className={periodStyles.modeField}>
-          <span className={periodStyles.label}>Period type</span>
-          <Segmented
+      <FilterSection className={styles.filterSection}>
+        <div className={styles.field}>
+          <label className={styles.label} htmlFor="capacity-search">
+            Tìm nhân sự
+          </label>
+          <Input
+            id="capacity-search"
+            allowClear
+            value={search}
+            placeholder="Tìm nhân sự…"
+            prefix={<SearchOutlined className={styles.searchIcon} aria-hidden />}
+            onChange={(event) => onSearchChange(event.target.value)}
+            className={styles.search}
+          />
+        </div>
+
+        <div className={styles.field}>
+          <label className={styles.label} htmlFor="capacity-period-mode">
+            Kỳ xem
+          </label>
+          <Select
+            id="capacity-period-mode"
             value={filters.mode}
             onChange={handleModeChange}
-            options={[
-              { label: 'Month', value: 'month' },
-              { label: 'Date range', value: 'range' },
-              { label: 'Date', value: 'date' },
-            ]}
+            options={[...PERIOD_MODE_OPTIONS]}
+            suffixIcon={selectSuffix}
+            className={styles.modeSelect}
+            popupMatchSelectWidth={false}
           />
         </div>
 
@@ -84,35 +115,40 @@ export function CapacityFilters({
           monthPickerId="capacity-daily-month-filter"
           rangePickerId="capacity-daily-range-filter"
           datePickerId="capacity-daily-date-filter"
+          todayPrefix
         />
 
         <div className={styles.field}>
           <label className={styles.label} htmlFor="capacity-department-filter">
-            Department
+            Phòng ban
           </label>
           <Select
             id="capacity-department-filter"
-            placeholder="All departments"
+            placeholder="Phòng ban"
             allowClear
             value={filters.department}
             onChange={(value) => onChange({ ...filters, department: value })}
             options={DEPARTMENT_OPTIONS}
+            suffixIcon={selectSuffix}
             className={styles.select}
+            popupMatchSelectWidth={false}
           />
         </div>
 
         <div className={styles.field}>
           <label className={styles.label} htmlFor="capacity-work-status-filter">
-            Work Status
+            Trạng thái làm việc
           </label>
           <Select
             id="capacity-work-status-filter"
-            placeholder="All statuses"
+            placeholder="Trạng thái làm việc"
             allowClear
             value={filters.workStatus}
             onChange={(value) => onChange({ ...filters, workStatus: value })}
-            options={WORK_STATUS_OPTIONS}
-            className={styles.select}
+            options={WORK_STATUS_FILTER_OPTIONS}
+            suffixIcon={selectSuffix}
+            className={styles.statusSelect}
+            popupMatchSelectWidth={false}
           />
         </div>
       </FilterSection>

@@ -1,62 +1,32 @@
-@use '@/styles/variables' as *;
-
-$grid-border: #d1d5db;
-$label-bg: #f8fafc;
-$date-bg: #e8f4fc;
-$capacity-active-bg: #b8e0e6;
-$capacity-total-bg: #eef6f8;
-$slides-active-bg: #fde68a;
-$slides-total-bg: #fffbeb;
-$weekend-bg: #f3f4f6;
+/* Figma 08 · Heatmap — brand blue scale, full-width day columns */
 
 .wrapper {
-  border: 1px solid $grid-border;
-  border-radius: $radius-card;
-  background: #fff;
-  width: max-content;
-  min-width: 100%;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  width: 100%;
 }
 
 .grid {
   display: flex;
   flex-direction: column;
-  min-width: max-content;
+  width: 100%;
+  min-width: 0;
 }
 
 .row {
   display: flex;
-  border-bottom: 1px solid $grid-border;
+  width: 100%;
+  border-bottom: 1px solid rgba(2, 2, 2, 0.06);
 
   &:last-child {
     border-bottom: none;
   }
 }
 
-.gridCapacity {
-  .rowTotal {
-    .labelCell {
-      background: $capacity-total-bg;
-      font-weight: 800;
-    }
-
-    .dataCellActiveCapacity {
-      background: #9fd4dc;
-      font-weight: 700;
-    }
-  }
-}
-
-.gridSlides {
-  .rowTotal {
-    .labelCell {
-      background: $slides-total-bg;
-      font-weight: 800;
-    }
-
-    .dataCellActiveSlides {
-      background: #fcd34d;
-      font-weight: 700;
-    }
+.rowTotal {
+  .labelCell {
+    font-weight: 700;
   }
 }
 
@@ -67,96 +37,190 @@ $weekend-bg: #f3f4f6;
   display: flex;
   align-items: center;
   flex-shrink: 0;
-  width: 148px;
-  min-width: 148px;
-  padding: 10px 12px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: #1f2937;
-  background: $label-bg;
-  border-right: 1px solid $grid-border;
-  box-shadow: 2px 0 4px rgb(0 0 0 / 4%);
-}
-
-.labelCellMuted {
-  min-height: 36px;
+  width: 128px;
+  min-width: 128px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #121212;
   background: #fff;
+  border-right: 1px solid rgba(2, 2, 2, 0.06);
+  box-shadow: 2px 0 4px rgb(0 0 0 / 3%);
 }
 
-.labelCellDate {
-  background: $date-bg;
-  color: #0f4c5c;
+.labelCellHeader {
+  font-size: 11px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: rgba(0, 0, 0, 0.49);
+  align-items: flex-end;
+  padding-bottom: 10px;
 }
 
-.dataTrack {
-  display: flex;
-  flex-shrink: 0;
-}
-
-.statusCell,
-.dateCell,
-.dataCell {
+.avgCell {
+  position: sticky;
+  left: 128px;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 52px;
-  min-width: 52px;
-  border-right: 1px solid $grid-border;
+  width: 48px;
+  min-width: 48px;
+  border-right: 1px solid rgba(2, 2, 2, 0.06);
   font-size: 12px;
   font-weight: 600;
+  color: #121212;
+  background: #fff;
+  box-shadow: 2px 0 4px rgb(0 0 0 / 3%);
+}
 
-  &:last-child {
-    border-right: none;
+.avgCellHeader {
+  align-items: flex-end;
+  padding-bottom: 10px;
+  font-size: 11px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: rgba(0, 0, 0, 0.49);
+}
+
+.dataTrack {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.dayHeader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  flex: 1 1 0;
+  min-width: 24px;
+  min-height: 48px;
+  padding-bottom: 8px;
+  position: relative;
+}
+
+.weekday {
+  font-size: 9px;
+  font-weight: 400;
+  line-height: 1;
+  color: rgba(0, 0, 0, 0.45);
+  text-transform: uppercase;
+}
+
+.dayNumber {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  color: rgba(0, 0, 0, 0.69);
+}
+
+.dayHeaderWeekend {
+  background: rgba(2, 2, 2, 0.02);
+
+  .weekday,
+  .dayNumber {
+    color: rgba(0, 0, 0, 0.35);
   }
 }
 
-.statusCell {
-  min-height: 36px;
-  background: #fff;
-  font-size: 14px;
-}
-
-.statusCellWeekend {
-  background: $weekend-bg;
-}
-
-.statusActive,
-.statusEmpty {
-  line-height: 1;
-}
-
-.dateCell {
-  min-height: 34px;
-  background: $date-bg;
-  color: #0f4c5c;
-  font-weight: 700;
-}
-
-.dateCellWeekend {
-  background: $weekend-bg;
-  color: #9ca3af;
+.dayHeaderToday {
+  .dayNumber {
+    color: #fff;
+    font-weight: 700;
+    background: #e11d48;
+  }
 }
 
 .dataCell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 0;
+  min-width: 24px;
   min-height: 40px;
-  background: #fff;
-  color: #111827;
+  padding: 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: #121212;
+  box-sizing: border-box;
 }
 
-.dataCellActiveCapacity {
-  background: $capacity-active-bg;
-  color: #0f4c5c;
-}
-
-.dataCellActiveSlides {
-  background: $slides-active-bg;
-  color: #92400e;
+.cellValue {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-height: 40px;
 }
 
 .dataCellWeekend {
-  background: $weekend-bg;
-  color: #9ca3af;
+  background: rgba(2, 2, 2, 0.02);
+}
+
+.dataCellEmpty {
+  color: rgba(0, 0, 0, 0.28);
   font-weight: 500;
+}
+
+/* Figma tokens: Blue Pale / Subtle / Solid #0f73ff · Accent #ff5d47 */
+.gridCapacity {
+  .bucket_zero {
+    color: rgba(0, 0, 0, 0.28);
+    font-weight: 500;
+  }
+
+  .bucket_low {
+    background: #e8f1ff;
+    color: #0f73ff;
+  }
+
+  .bucket_mid {
+    background: #b3d4ff;
+    color: #002559;
+  }
+
+  .bucket_high {
+    background: #0f73ff;
+    color: #fff;
+  }
+
+  .bucket_over {
+    background: #ff5d47;
+    color: #fff;
+  }
+}
+
+.gridSlides {
+  .bucket_zero {
+    color: rgba(0, 0, 0, 0.28);
+    font-weight: 500;
+  }
+
+  .bucket_low {
+    background: #e8f1ff;
+    color: #0f73ff;
+  }
+
+  .bucket_mid {
+    background: #b3d4ff;
+    color: #002559;
+  }
+
+  .bucket_high {
+    background: #0f73ff;
+    color: #fff;
+  }
 }
