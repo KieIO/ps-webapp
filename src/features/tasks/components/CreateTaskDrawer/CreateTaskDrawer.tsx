@@ -48,7 +48,7 @@ import {
 } from '../../utils/taskDates';
 import { computeTaskLevel } from '../../utils/taskLevel';
 import { wholeTaskQuantityRule } from '../../utils/taskQuantity';
-import { staffMatchesDepartment } from '../../utils/staffAvailability';
+import { filterProjectAssignableExecutors } from '../../utils/creativePipeline';
 import { buildCapacityStaffSelectOptions } from '../../utils/staffAssignSelect';
 import type { AssignDirection, TaskPerson, TaskWorkflowKind } from '../../schemas/task.schema';
 import { AssigneeOptionLabel } from '../creativePipeline/AssigneeOptionLabel';
@@ -370,7 +370,7 @@ export function CreateTaskDrawer({ open, onClose, preset, onCreated }: CreateTas
   const projectStaffOptions = useMemo(
     () =>
       buildCapacityStaffSelectOptions(
-        staffOptions.filter((staff) => staffMatchesDepartment(staff, 'project')),
+        filterProjectAssignableExecutors(staffOptions),
         allTasks,
         capacityByUserId,
       ),

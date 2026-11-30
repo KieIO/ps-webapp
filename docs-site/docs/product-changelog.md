@@ -10,6 +10,12 @@ Trang này ghi lại các thay đổi sản phẩm đã đưa vào hệ thống.
 
 ---
 
+## 2026-11-30
+
+**Creative — CM cập nhật trạng thái task cha:** CM phụ trách đổi status task Creative / cha đã chia qua **Cập nhật trạng thái**. Chi tiết (kèm rule Cancelled chỉ Admin): [Trạng thái Task](/tasks/status).
+
+**Tạo / giao task Project — ẩn Department Head khỏi picker Giao cho:** Khi chọn **Phòng Project**, dropdown **Giao cho** (Tạo task mới, Assign / Edit cùng pool) không còn hiện role **Department Head**. Vẫn hiện Employee / PM (và user project-dept khác không phải Head).
+
 ## 2026-11-26
 
 **Edit task — hết 422 giả khi PM sửa Quantity:** Modal **Edit task** của PM/Admin/Head không còn gửi PATCH đánh giá kèm lúc Save meta (Quantity…). Trước đó, khi PM chưa được Evaluate (vd. Creative `returned_to_pm` / chờ CH→CM), Save vẫn gọi evaluation → toast **Task updated successfully** + lỗi **422**.

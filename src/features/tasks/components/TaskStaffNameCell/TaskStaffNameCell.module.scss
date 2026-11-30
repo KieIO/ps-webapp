@@ -10,6 +10,12 @@
   vertical-align: middle;
 }
 
+.avatarHit {
+  display: inline-flex;
+  line-height: 0;
+  cursor: default;
+}
+
 .separator {
   color: inherit;
 }

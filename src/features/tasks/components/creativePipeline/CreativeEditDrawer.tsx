@@ -11,7 +11,6 @@ import {
   Select,
   message,
 } from 'antd';
-import { EditOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { useEffect, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
@@ -799,7 +798,13 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
     <div className={styles.header}>
       <div className={styles.headerTop}>
         <span className={styles.iconWrap} aria-hidden>
-          <EditOutlined />
+          <img
+            className={styles.iconImage}
+            src="/assets/icons/icon-edit-02-line.svg"
+            alt=""
+            width={22}
+            height={22}
+          />
         </span>
         <h2 className={styles.title}>{canEdit ? 'Sửa / Chia task' : 'Xem task'}</h2>
       </div>

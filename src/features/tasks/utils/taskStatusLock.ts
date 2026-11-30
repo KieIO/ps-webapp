@@ -1,7 +1,17 @@
 import { openConfirmModal } from '@/shared/ui/ConfirmModal/confirmModal';
 import { ROLES, type Role } from '@/config/permissions';
 import { TASK_STATUS_OPTIONS } from '../constants';
-import type { MyTask, TaskConfirmationStatus } from '../schemas/task.schema';
+import type { CreativePipelineStage, MyTask, TaskConfirmationStatus } from '../schemas/task.schema';
+
+/** Stages where the owning CM may manually set parent/handoff status. */
+const CM_MANUAL_STATUS_STAGES = new Set<CreativePipelineStage>([
+  'awaiting_cm',
+  'assigned_staff',
+  'split',
+]);
+
+type TaskStatusGate = Pick<MyTask, 'staffConfirmation' | 'staff'> &
+  Partial<Pick<MyTask, 'creativeManager' | 'pipelineStage'>>;
 
 export const CANCELLED_TASK_STATUS: TaskConfirmationStatus = 'cancelled';
 
@@ -72,15 +82,29 @@ export const taskHasAssignedStaff = (task: Pick<MyTask, 'staff'>): boolean =>
 export const isTaskAssignee = (task: Pick<MyTask, 'staff'>, userId: string | undefined): boolean =>
   Boolean(userId && task.staff.some((member) => member.userId === userId));
 
+/** CM of this Creative handoff may set status (incl. split parent) without being Staff. */
+export const isOwningCreativeManagerForStatus = (
+  task: Partial<Pick<MyTask, 'creativeManager' | 'pipelineStage'>>,
+  role: Role | undefined,
+  userId: string | undefined,
+): boolean => {
+  if (role !== ROLES.CREATIVE_MANAGER || !userId) return false;
+  if (task.creativeManager?.userId !== userId) return false;
+  const stage = task.pipelineStage;
+  // Missing stage: still allow when CM is recorded on the task (API lag / older rows).
+  if (stage == null) return true;
+  return CM_MANUAL_STATUS_STAGES.has(stage);
+};
+
 /**
  * Who may change staffConfirmation (task status):
  * - Cancelled → Admin only (unchanged)
  * - No assignee yet → anyone who can open the status UI (unchanged)
- * - Has assignee → only that assigned staff (or Admin break-glass)
- * PM / Head / others are view-only once staff is assigned.
+ * - Has assignee → assigned staff, Admin break-glass, or owning CM on Creative handoff/parent
+ * PM / Head / others remain view-only once staff is assigned.
  */
 export const canChangeTaskStatus = (
-  task: Pick<MyTask, 'staffConfirmation' | 'staff'>,
+  task: TaskStatusGate,
   role: Role | undefined,
   userId?: string,
 ): boolean => {
@@ -88,7 +112,8 @@ export const canChangeTaskStatus = (
   if (isCancelledTask(task)) return role === ROLES.ADMIN;
   if (!taskHasAssignedStaff(task)) return true;
   if (role === ROLES.ADMIN) return true;
-  return isTaskAssignee(task, userId);
+  if (isTaskAssignee(task, userId)) return true;
+  return isOwningCreativeManagerForStatus(task, role, userId);
 };
 
 export const isTransitioningToCancelled = (
@@ -114,7 +139,7 @@ export const TASK_STATUS_LOCKED_MESSAGE =
   'This task is cancelled. Only an admin can change its status.';
 
 export const TASK_STATUS_ASSIGNEE_ONLY_MESSAGE =
-  'Chỉ Staff được giao task mới cập nhật được trạng thái. PM chỉ xem.';
+  'Chỉ Staff được giao hoặc CM phụ trách task mới cập nhật được trạng thái.';
 
 /** Confirm copy — destructive-status pattern: consequence first, clear primary CTA. */
 export const TASK_CANCEL_CONFIRM = {

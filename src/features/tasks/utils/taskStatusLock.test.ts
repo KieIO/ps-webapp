@@ -19,12 +19,39 @@ describe('canChangeTaskStatus', () => {
     staffConfirmation: 'not_updated' as const,
     staff: [] as { code: string; name: string; userId?: string }[],
   };
+  const splitParentOwnedByCm = {
+    staffConfirmation: 'not_updated' as const,
+    staff: [{ code: 'E1', name: 'Emp', userId: 'usr-emp' }],
+    creativeManager: { code: 'CM', name: 'Hoan Thong', userId: 'usr-cm' },
+    pipelineStage: 'split' as const,
+  };
 
   it('allows assignee staff; blocks PM/Head when staff is assigned', () => {
     expect(canChangeTaskStatus(assigned, ROLES.EMPLOYEE, 'usr-emp')).toBe(true);
     expect(canChangeTaskStatus(assigned, ROLES.PM, 'usr-pm')).toBe(false);
     expect(canChangeTaskStatus(assigned, ROLES.HEAD, 'usr-head')).toBe(false);
     expect(canChangeTaskStatus(assigned, ROLES.ADMIN, 'usr-admin')).toBe(true);
+  });
+
+  it('allows owning CM to change status on Creative split/handoff parent', () => {
+    expect(canChangeTaskStatus(splitParentOwnedByCm, ROLES.CREATIVE_MANAGER, 'usr-cm')).toBe(true);
+    expect(canChangeTaskStatus(splitParentOwnedByCm, ROLES.CREATIVE_MANAGER, 'other-cm')).toBe(
+      false,
+    );
+    expect(
+      canChangeTaskStatus(
+        { ...splitParentOwnedByCm, pipelineStage: 'assigned_staff' },
+        ROLES.CREATIVE_MANAGER,
+        'usr-cm',
+      ),
+    ).toBe(true);
+    expect(
+      canChangeTaskStatus(
+        { ...splitParentOwnedByCm, pipelineStage: 'awaiting_ch' },
+        ROLES.CREATIVE_MANAGER,
+        'usr-cm',
+      ),
+    ).toBe(false);
   });
 
   it('allows status change when no assignee yet', () => {
@@ -34,6 +61,7 @@ describe('canChangeTaskStatus', () => {
   it('locks cancelled for non-admin', () => {
     const cancelled = { ...assigned, staffConfirmation: 'cancelled' as const };
     expect(canChangeTaskStatus(cancelled, ROLES.EMPLOYEE, 'usr-emp')).toBe(false);
+    expect(canChangeTaskStatus(cancelled, ROLES.CREATIVE_MANAGER, 'usr-cm')).toBe(false);
     expect(canChangeTaskStatus(cancelled, ROLES.ADMIN, 'usr-admin')).toBe(true);
   });
 });

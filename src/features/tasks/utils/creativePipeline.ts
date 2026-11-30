@@ -148,6 +148,9 @@ export const isCreativeManagerAssignee = (staff: TaskAssignee): boolean =>
 export const isCreativeHeadAssignee = (staff: TaskAssignee): boolean =>
   staff.role === ROLES.CREATIVE_HEAD || staff.userId === `dev-${ROLES.CREATIVE_HEAD}`;
 
+export const isDepartmentHeadAssignee = (staff: TaskAssignee): boolean =>
+  staff.role === ROLES.HEAD || staff.userId === `dev-${ROLES.HEAD}`;
+
 /** Prefer persisted stage; fall back for live API tasks that only have department + staff. */
 export const resolveEffectivePipelineStage = (task: MyTask): CreativePipelineStage | undefined => {
   if (task.pipelineStage) return task.pipelineStage;
@@ -690,11 +693,12 @@ export const filterCreativeAssignableExecutors = (
   return staff;
 };
 
-/** Project-department executors for PM/Admin assign on Project tasks. */
+/** Project-department executors for PM/Admin assign on Project tasks (no Head). */
 export const filterProjectAssignableExecutors = (staffOptions: TaskAssignee[]): TaskAssignee[] =>
   staffOptions.filter(
     (staff) =>
       staffMatchesDepartment(staff, 'project') &&
+      !isDepartmentHeadAssignee(staff) &&
       !isCreativeManagerAssignee(staff) &&
       !isCreativeHeadAssignee(staff),
   );

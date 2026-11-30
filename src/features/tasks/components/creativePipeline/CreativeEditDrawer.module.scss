@@ -43,16 +43,23 @@ $placeholder: rgba(1, 1, 1, 0.45);
 
   :global(.ant-drawer-header-title) {
     flex-direction: row-reverse;
+    align-items: flex-start;
     gap: 12px;
   }
 
   :global(.ant-drawer-close) {
     margin-inline-end: 0;
+    margin-top: 0;
     width: 32px;
     height: 32px;
+    padding: 0;
     border-radius: $radius-pill;
+    color: $text-strong;
+    font-size: 16px;
+    line-height: 32px;
 
     &:hover {
+      color: $text-strong;
       background: rgba(0, 0, 0, 0.04);
     }
   }
@@ -74,7 +81,7 @@ $placeholder: rgba(1, 1, 1, 0.45);
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding-inline-end: 8px;
+  padding-inline-end: 4px;
 }
 
 .headerTop {
@@ -87,13 +94,16 @@ $placeholder: rgba(1, 1, 1, 0.45);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 999px;
-  background: rgba(2, 2, 2, 0.06);
-  color: $text-strong;
-  font-size: 20px;
-  line-height: 1;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.iconImage {
+  display: block;
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
 }
 
 .title {
@@ -481,30 +491,38 @@ $placeholder: rgba(1, 1, 1, 0.45);
 
 .childRow {
   display: grid;
-  grid-template-columns: 24px minmax(0, 1fr) 56px max-content;
+  // Wider qty column so stepper arrows do not clip 3-digit values (Figma ~72–80).
+  grid-template-columns: 24px minmax(0, 1fr) 72px max-content;
   gap: 8px;
-  align-items: start;
+  align-items: center;
   min-height: 48px;
-  padding: 10px;
-  background: #fff;
-  border: 1px solid $panel-border;
-  border-radius: 12px;
+  padding: 8px 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
 
   :global(.ant-input-number) {
     height: 32px !important;
     width: 100% !important;
-    margin-top: 2px;
+    border-radius: $radius-input !important;
+    border-color: $input-border !important;
   }
 
   :global(.ant-input-number-input) {
     height: 30px !important;
-    padding-inline: 4px !important;
+    padding-inline: 4px 20px !important;
     font-size: 14px;
+    font-weight: 500;
     text-align: center;
   }
 
   :global(.ant-input-number-handler-wrap) {
-    display: none;
+    width: 18px !important;
+    opacity: 1;
+  }
+
+  :global(.ant-input-number-handler) {
+    height: 50% !important;
   }
 }
 
@@ -513,12 +531,11 @@ $placeholder: rgba(1, 1, 1, 0.45);
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding-top: 2px;
 }
 
 .childStatus {
   align-self: flex-start;
-  margin-top: 4px;
+  margin-top: 2px;
   padding: 2px 8px 2px 6px !important;
   font-size: 11px !important;
   line-height: 14px !important;
@@ -547,13 +564,10 @@ $placeholder: rgba(1, 1, 1, 0.45);
 .childLink {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
   height: 32px;
-  margin-top: 2px;
-  padding: 0 8px;
-  border-radius: 8px;
-  border: 1px solid $input-border;
-  background: #fff;
+  padding: 0;
+  border: none;
+  background: transparent;
   font-size: 12px;
   font-weight: 600;
   line-height: 16px;
@@ -563,7 +577,8 @@ $placeholder: rgba(1, 1, 1, 0.45);
 
   &:hover {
     color: $text-strong;
-    border-color: rgba(1, 1, 1, 0.22);
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
 }
 

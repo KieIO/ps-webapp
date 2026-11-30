@@ -36,7 +36,10 @@ export function TaskStaffNameCell({
       <Avatar.Group className={styles.avatarGroup} size={32} max={{ count: 3 }}>
         {unique.map((member) => (
           <Tooltip key={staffOptionKey(member)} title={member.name}>
-            <RoleInitialsAvatar name={member.name} role="member" size={32} />
+            {/* Span so Tooltip gets a real hover target inside Avatar.Group. */}
+            <span className={styles.avatarHit}>
+              <RoleInitialsAvatar name={member.name} role="member" size={32} />
+            </span>
           </Tooltip>
         ))}
       </Avatar.Group>

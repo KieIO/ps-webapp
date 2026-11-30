@@ -420,10 +420,15 @@ describe('creativePipeline helpers', () => {
       assignee({ userId: 'admin', role: ROLES.ADMIN, department: 'creative_hcm' }),
       assignee({ userId: 'staff', role: ROLES.EMPLOYEE, department: 'creative_hcm' }),
       assignee({ userId: 'proj', role: ROLES.EMPLOYEE, department: 'project' }),
+      assignee({ userId: 'head', role: ROLES.HEAD, department: 'project' }),
+      assignee({ userId: 'pm', role: ROLES.PM, department: 'project' }),
     ];
     expect(filterCreativeManagers(options).map((item) => item.userId)).toEqual(['cm']);
     expect(filterCreativeStaff(options).map((item) => item.userId)).toEqual(['staff']);
-    expect(filterProjectAssignableExecutors(options).map((item) => item.userId)).toEqual(['proj']);
+    expect(filterProjectAssignableExecutors(options).map((item) => item.userId)).toEqual([
+      'proj',
+      'pm',
+    ]);
     expect(
       filterAssignableExecutorsForDepartmentPool(options, 'creative', ROLES.ADMIN, 'admin').map(
         (item) => item.userId,
@@ -441,7 +446,7 @@ describe('creativePipeline helpers', () => {
       filterAssignableExecutorsForDepartmentPool(options, 'project', ROLES.ADMIN, 'admin').map(
         (item) => item.userId,
       ),
-    ).toEqual(['proj']);
+    ).toEqual(['proj', 'pm']);
   });
 
   it('shows Chưa giao Staff for unassigned split children', () => {
