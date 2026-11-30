@@ -5,7 +5,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 24px;
-  margin-bottom: 16px;
+  margin-bottom: $page-section-gap;
 }
 
 .header {
@@ -84,8 +84,8 @@
 .cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin-bottom: 16px;
+  gap: $page-section-gap;
+  margin-bottom: $page-section-gap;
 }
 
 .infoCard {
@@ -167,7 +167,7 @@
   flex-direction: column;
   gap: 8px;
   padding: 24px;
-  margin-bottom: 16px;
+  margin-bottom: $page-section-gap;
   background: #fff;
   border: 1px solid rgba(2, 2, 2, 0.07);
   border-radius: 24px;
@@ -226,7 +226,7 @@
 .metrics {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 16px;
+  gap: $page-section-gap;
 }
 
 .metricCard {

@@ -16,7 +16,7 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: $page-gutter-y;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
@@ -27,7 +27,8 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  padding: 0;
+  /* Shared Figma gutters — pages should not re-add horizontal 8px padding. */
+  padding: 0 $page-gutter-x $page-gutter-x;
   max-width: none;
   width: auto;
   min-height: 0;

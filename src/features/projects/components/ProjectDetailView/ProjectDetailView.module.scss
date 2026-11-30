@@ -1,7 +1,7 @@
 @use '@/styles/variables' as *;
 
 .summary {
-  margin-bottom: 16px;
+  margin-bottom: $page-section-gap;
 
   :global(.ant-tag) {
     margin-inline-end: 0;
@@ -13,7 +13,7 @@
 .body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 320px;
-  gap: 16px;
+  gap: $page-section-gap;
   align-items: start;
 }
 
@@ -24,9 +24,9 @@
 .side {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: $page-section-gap;
   position: sticky;
-  top: 16px;
+  top: $page-gutter-y;
 }
 
 .tabsCard {

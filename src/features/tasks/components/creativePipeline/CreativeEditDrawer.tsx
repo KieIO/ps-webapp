@@ -11,18 +11,22 @@ import {
   Select,
   message,
 } from 'antd';
+import { EditOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { useEffect, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { buildMyTaskDetailPath, DATETIME_SHORT_FORMAT } from '@/config/constants';
 import { openConfirmModal } from '@/shared/ui/ConfirmModal/confirmModal';
+import { RoleInitialsAvatar } from '@/shared/ui/RoleInitialsAvatar/RoleInitialsAvatar';
 import { ROLES } from '@/config/permissions';
-import type { ProjectUrgency } from '@/features/projects/schemas/project.schema';
-import { ProjectUrgencyBadge } from '@/features/projects/components/ProjectUrgencyBadge/ProjectUrgencyBadge';
+import type {
+  ProjectUrgency,
+  ProjectUrgencyColor,
+} from '@/features/projects/schemas/project.schema';
 import { useTaskScoreList } from '@/features/task-scores/hooks/useTaskScoreList';
 import { resolveTaskType } from '@/features/task-scores/utils/resolveTaskType';
 import { useAppSelector } from '@/shared/hooks/useAppSelector';
-import { CONFIRMATION_LABELS, MY_TASK_COLUMN_HEADERS } from '../../constants';
+import { MY_TASK_COLUMN_HEADERS } from '../../constants';
 import { useAssignPickerCapacity } from '../../hooks/useAssignPickerCapacity';
 import { useCreateTaskStaffOptions } from '../../hooks/useCreateTaskOptions';
 import { useCreativeSplitChildren } from '../../hooks/useCreativeSplitChildren';
@@ -30,7 +34,7 @@ import { useMyTaskList } from '../../hooks/useMyTaskList';
 import { useUpdateCreativePipeline } from '../../hooks/useUpdateCreativePipeline';
 import type { MyTask } from '../../schemas/task.schema';
 import {
-  formatTaskDateTime,
+  formatTaskDateTimeCompact,
   fromTaskDeadline,
   isCreativeDeadlineAfterPmDeadline,
   toTaskDeadline,
@@ -56,7 +60,6 @@ import {
   isSplitChildTask,
   isSplitParentTask,
   pickPrimaryEditableSplitChild,
-  PIPELINE_STAGE_LABELS,
   SPLIT_CHILD_BADGE_LABEL,
   SPLIT_PARENT_BADGE_LABEL,
   resolveAssigneeAvailability,
@@ -85,10 +88,32 @@ import {
 } from '../CreativeDeadlineFieldLabel/CreativeDeadlineFieldLabel';
 import { AssigneeOptionLabel } from './AssigneeOptionLabel';
 import { CreativeAssignModeSection } from './CreativeAssignModeSection';
-import styles from './creativePipeline.module.scss';
+import pipelineStyles from './creativePipeline.module.scss';
+import styles from './CreativeEditDrawer.module.scss';
 
 /** Stable empty list — `data = []` in destructuring allocates a new array every render. */
 const EMPTY_SPLIT_FAMILY: MyTask[] = [];
+
+/** Short VN urgency labels for Figma summary pills (matches Task board compact). */
+const SUMMARY_URGENCY_LABELS: Record<ProjectUrgencyColor, string> = {
+  red: 'Cao',
+  orange: 'TB',
+  yellow: 'Feedback',
+  cyan: 'Brief',
+  purple: 'Freelancer',
+  green: 'Thấp',
+  gray: 'Kết thúc',
+};
+
+const URGENCY_TAG_CLASS: Record<ProjectUrgencyColor, string> = {
+  red: styles.urgencyRed,
+  orange: styles.urgencyOrange,
+  yellow: styles.urgencyYellow,
+  cyan: styles.urgencyCyan,
+  purple: styles.urgencyPurple,
+  green: styles.urgencyGreen,
+  gray: styles.urgencyGray,
+};
 
 interface CreativeEditDrawerProps {
   open: boolean;
@@ -271,11 +296,10 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
     watchedCreativeDeadline,
     pmDeadlineLimit,
   );
-  const pmDeadlineLabel = pmDeadlineIso ? formatTaskDateTime(pmDeadlineIso) : '—';
+  const pmDeadlineLabel = pmDeadlineIso ? formatTaskDateTimeCompact(pmDeadlineIso) : '—';
   const creativeDeadlineLabel = task?.creativeDeadline
-    ? formatTaskDateTime(task.creativeDeadline)
+    ? formatTaskDateTimeCompact(task.creativeDeadline)
     : '—';
-  const statusLabel = task ? CONFIRMATION_LABELS[task.staffConfirmation] : '—';
   const quantityFamily = useMemo(() => {
     if (!splitParent && !splitChild) return EMPTY_SPLIT_FAMILY;
     return [...splitFamily].sort((a, b) => a.taskCode.localeCompare(b.taskCode));
@@ -771,23 +795,59 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
   const openChildQtyLocked = Boolean(splitChild && task && isSplitChildQuantityLocked(task));
   const openChildQtyDirty = Boolean(splitChild && task && dirtyExistingChildIds.has(task.id));
 
+  const drawerTitle = (
+    <div className={styles.header}>
+      <div className={styles.headerTop}>
+        <span className={styles.iconWrap} aria-hidden>
+          <EditOutlined />
+        </span>
+        <h2 className={styles.title}>{canEdit ? 'Sửa / Chia task' : 'Xem task'}</h2>
+      </div>
+      {task ? (
+        <>
+          <p className={styles.caption}>
+            {task.taskCode} · {task.taskName}
+            {task.projectName ? ` · ${task.projectName}` : ''}
+          </p>
+          <div className={styles.people}>
+            {task.projectManager.name ? (
+              <span className={styles.person}>
+                <RoleInitialsAvatar name={task.projectManager.name} role="pm" size={20} />
+                <span className={styles.personName}>{task.projectManager.name}</span>
+                <span className={styles.personRole}>PM</span>
+              </span>
+            ) : null}
+            {task.creativeManager?.name ? (
+              <span className={styles.person}>
+                <RoleInitialsAvatar name={task.creativeManager.name} role="cm" size={20} />
+                <span className={styles.personName}>{task.creativeManager.name}</span>
+                <span className={styles.personRole}>CM</span>
+              </span>
+            ) : null}
+          </div>
+        </>
+      ) : null}
+    </div>
+  );
+
   return (
     <Drawer
-      title={canEdit ? 'Sửa / Đổi giao task Creative' : 'Xem task Creative'}
+      title={drawerTitle}
       open={open}
       onClose={handleCloseRequest}
-      width={520}
+      width={440}
       destroyOnHidden
       maskClosable={!isPending}
-      className={styles.assignDrawer}
+      className={styles.drawer}
       footer={
         <div className={styles.footer}>
-          <Button onClick={handleCloseRequest} disabled={isPending}>
+          <Button className={styles.cancelBtn} onClick={handleCloseRequest} disabled={isPending}>
             {canEdit ? 'Hủy' : 'Đóng'}
           </Button>
           {canEdit ? (
             <Button
               type="primary"
+              className={styles.submitBtn}
               loading={isPending}
               disabled={!allocationWithinParent}
               onClick={() => void handleSubmit()}
@@ -799,54 +859,51 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
       }
     >
       {task ? (
-        <div className={styles.root}>
-          <div className={styles.contextCard}>
-            <p className={styles.contextTitle}>
-              {task.taskCode}: {task.taskName}
-            </p>
-            {splitChild && task.parentTaskId ? (
-              <p className={styles.contextMeta}>
-                Task cha:{' '}
-                <Link to={buildMyTaskDetailPath(task.parentTaskId, { from: task.id })}>
-                  {inferParentTaskCodeFromSplit(task.taskCode) ?? 'mở task gốc'}
-                </Link>
-              </p>
-            ) : null}
-            <p className={`${styles.contextMeta} ${styles.metaInline}`}>
-              <span>
-                {task.projectName}
-                {task.projectManager.name ? ` · PM: ${task.projectManager.name}` : ''}
-                {stage ? ` · ${PIPELINE_STAGE_LABELS[stage]}` : ''}
-              </span>
-              {!canEditSchedule && urgencyDisplay ? (
-                <ProjectUrgencyBadge urgency={urgencyDisplay} />
-              ) : null}
-            </p>
-            <div className={styles.factsRow}>
-              <div className={styles.fact}>
-                <span className={styles.factLabel}>
+        <div className={styles.body}>
+          <div className={styles.summary}>
+            <div className={styles.stats}>
+              <div className={styles.stat}>
+                <span className={styles.statLabel}>
                   {splitChild ? 'SL phần' : splitParent ? 'SL tổng' : 'SL'}
                 </span>
-                <span className={styles.factValue}>
+                <p className={styles.statValue}>
                   {splitParent
                     ? (parentTotalFromForm ?? headerQuantity ?? '—')
                     : headerQuantity != null
                       ? headerQuantity
                       : '—'}
+                </p>
+              </div>
+              <div className={styles.stat}>
+                <span className={styles.statLabel}>Deadline PM</span>
+                <p className={styles.statValue}>{pmDeadlineLabel}</p>
+              </div>
+              <div className={styles.stat}>
+                <span className={styles.statLabel}>Creative DL</span>
+                <p className={styles.statValue}>{creativeDeadlineLabel}</p>
+              </div>
+            </div>
+            <div className={styles.tags}>
+              {splitParent ? (
+                <span className={styles.splitTag}>{SPLIT_PARENT_BADGE_LABEL}</span>
+              ) : null}
+              {splitChild ? (
+                <span className={styles.splitTag}>{SPLIT_CHILD_BADGE_LABEL}</span>
+              ) : null}
+              {urgencyDisplay ? (
+                <span className={`${styles.urgencyTag} ${URGENCY_TAG_CLASS[urgencyDisplay]}`}>
+                  {SUMMARY_URGENCY_LABELS[urgencyDisplay]}
                 </span>
-              </div>
-              <div className={styles.fact}>
-                <span className={styles.factLabel}>Deadline PM</span>
-                <span className={styles.factValue}>{pmDeadlineLabel}</span>
-              </div>
-              <div className={styles.fact}>
-                <span className={styles.factLabel}>Creative DL</span>
-                <span className={styles.factValue}>{creativeDeadlineLabel}</span>
-              </div>
-              <div className={styles.fact}>
-                <span className={styles.factLabel}>Status</span>
-                <span className={styles.statusChip}>{statusLabel}</span>
-              </div>
+              ) : null}
+              <span className={styles.levelTag}>Level {computedLevel ?? task.level ?? '—'}</span>
+              {splitChild && task.parentTaskId ? (
+                <Link
+                  className={styles.parentLink}
+                  to={buildMyTaskDetailPath(task.parentTaskId, { from: task.id })}
+                >
+                  Task cha · {inferParentTaskCodeFromSplit(task.taskCode) ?? 'mở'}
+                </Link>
+              ) : null}
             </div>
           </div>
 
@@ -856,27 +913,27 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
             form={form}
             layout="vertical"
             disabled={!canEdit || isPending}
-            className={styles.editForm}
+            className={styles.form}
             scrollToFirstError={{ behavior: 'smooth', block: 'center' }}
             onValuesChange={handleFormValuesChange}
           >
-            <div className={styles.formSection}>
+            <div className={styles.section}>
               {splitChild ? (
-                <div className={styles.allocationBlock}>
-                  <div className={styles.allocationHeader}>
-                    <span className={styles.allocationChip}>{SPLIT_CHILD_BADGE_LABEL}</span>
+                <div className={styles.splitStack}>
+                  <div className={styles.sectionHead}>
+                    <p className={styles.sectionTitle}>Chia task</p>
                     {parentTotalFromForm != null ? (
                       <span
-                        className={`${styles.allocationSum} ${
-                          allocationWithinParent ? '' : styles.allocationSumWarn
+                        className={`${styles.splitBadge} ${
+                          allocationWithinParent ? '' : styles.splitBadgeWarn
                         }`}
                       >
-                        {allocatedFromForm} / {parentTotalFromForm} SL cha
+                        {allocatedFromForm} / {parentTotalFromForm}
                         {allocationWithinParent ? '' : ' · vượt'}
                       </span>
                     ) : null}
                   </div>
-                  <p className={styles.allocationHint}>
+                  <p className={styles.sectionHint}>
                     Chỉ sửa SL / Staff của phần này. Quản lý toàn bộ task nhỏ trên{' '}
                     {task.parentTaskId ? (
                       <Link to={buildMyTaskDetailPath(task.parentTaskId, { from: task.id })}>
@@ -891,7 +948,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                     <Alert
                       type="warning"
                       showIcon
-                      className={styles.banner}
+                      className={pipelineStyles.banner}
                       message="Tổng SL các phần lớn hơn SL task cha"
                     />
                   ) : null}
@@ -930,21 +987,25 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                   ) : null}
                 </div>
               ) : splitParent ? (
-                <div className={styles.allocationBlock}>
-                  <div className={styles.allocationHeader}>
-                    <span className={styles.allocationChip}>{SPLIT_PARENT_BADGE_LABEL}</span>
+                <div className={styles.splitStack}>
+                  <div className={styles.sectionHead}>
+                    <p className={styles.sectionTitle}>Chia task</p>
                     <span
-                      className={`${styles.allocationSum} ${
-                        allocationWithinParent ? '' : styles.allocationSumWarn
+                      className={`${styles.splitBadge} ${
+                        allocationWithinParent ? '' : styles.splitBadgeWarn
                       }`}
                     >
                       {allocatedFromForm} / {parentTotalFromForm}
-                      {allocationWithinParent ? '' : ' · vượt'}
+                      {allocationWithinParent
+                        ? allocatedFromForm === parentTotalFromForm
+                          ? ' · Đã chia đủ'
+                          : ''
+                        : ' · vượt'}
                     </span>
                   </div>
-                  <p className={styles.allocationHint}>
+                  <p className={styles.sectionHint}>
                     {canEditSplitTotal
-                      ? 'Chỉnh SL tổng hoặc từng phần. Tổng các phần scope (không gồm QA) không được lớn hơn SL task cha. Phần finished/huỷ bị khoá.'
+                      ? 'Tổng SL các phần (không gồm QA) không vượt SL task cha. Phần đã hoàn thành / huỷ bị khoá.'
                       : canEditChildQty
                         ? 'SL tổng do người tạo task hoặc Admin sửa. Mọi role (trừ Nhân viên) được sửa SL từng phần còn mở; tổng scope không gồm QA.'
                         : 'SL tổng do người tạo task hoặc Admin sửa. Chỉ xem số lượng từng phần.'}
@@ -972,7 +1033,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                     <Alert
                       type="warning"
                       showIcon
-                      className={styles.banner}
+                      className={pipelineStyles.banner}
                       message="Tổng SL các phần lớn hơn SL task cha"
                     />
                   ) : null}
@@ -980,102 +1041,103 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                     <Alert
                       type="info"
                       showIcon
-                      className={styles.banner}
+                      className={pipelineStyles.banner}
                       message="Đang tải danh sách task nhỏ…"
                     />
                   ) : quantityFamily.length > 0 ? (
                     <>
-                      {quantityFamily.map((child, index) => {
-                        const qtyLocked = isSplitChildQuantityLocked(child);
-                        const isQaChild = isQaSplitChildTask(child);
-                        const qtyDirty = dirtyExistingChildIds.has(child.id);
-                        return (
-                          <div className={styles.allocationRowWrap} key={child.id}>
-                            <div className={styles.allocationRow}>
-                              <div className={styles.allocationMeta}>
-                                <div className={styles.allocationTitleRow}>
-                                  <p className={styles.allocationTitle}>
+                      <div className={styles.childList}>
+                        {quantityFamily.map((child, index) => {
+                          const qtyLocked = isSplitChildQuantityLocked(child);
+                          const isQaChild = isQaSplitChildTask(child);
+                          const qtyDirty = dirtyExistingChildIds.has(child.id);
+                          const staffName = child.staff[0]?.name;
+                          return (
+                            <div key={child.id}>
+                              <div className={styles.childRow}>
+                                <RoleInitialsAvatar
+                                  name={staffName || child.taskName}
+                                  role="member"
+                                  size={24}
+                                />
+                                <div className={styles.childInfo}>
+                                  <p className={styles.childTitle}>
                                     {index + 1}. {isQaChild ? `QA ${child.level}` : child.taskName}
                                     {isQaChild ? (
-                                      <span className={styles.qaChip}>QA · SL riêng</span>
+                                      <span className={pipelineStyles.qaChip}> QA · SL riêng</span>
                                     ) : null}
+                                  </p>
+                                  <p className={styles.childSub}>
+                                    {child.taskCode}
+                                    {staffName ? ` · ${staffName}` : ''}
                                   </p>
                                   <TaskConfirmationBadge
                                     status={child.staffConfirmation}
                                     completionPercent={child.completionPercent}
                                     pmEvaluation={child.pmEvaluation}
-                                    className={styles.childStatusBadge}
+                                    className={styles.childStatus}
                                   />
                                 </div>
-                                <p className={styles.allocationSub}>
-                                  {child.taskCode}
-                                  {child.staff[0]?.name ? ` · ${child.staff[0].name}` : ''}
-                                </p>
-                              </div>
-                              <div className={styles.allocationQty}>
-                                <Form.Item
-                                  name={['childQuantities', child.id]}
-                                  rules={
-                                    qtyLocked
-                                      ? undefined
-                                      : [
-                                          { required: true, message: 'Nhập SL' },
-                                          nonNegativeWholeQuantityRule,
-                                        ]
-                                  }
+                                <div className={pipelineStyles.allocationQty}>
+                                  <Form.Item
+                                    name={['childQuantities', child.id]}
+                                    rules={
+                                      qtyLocked
+                                        ? undefined
+                                        : [
+                                            { required: true, message: 'Nhập SL' },
+                                            nonNegativeWholeQuantityRule,
+                                          ]
+                                    }
+                                  >
+                                    <InputNumber
+                                      min={qtyLocked ? undefined : 0}
+                                      precision={qtyLocked ? undefined : 0}
+                                      step={1}
+                                      style={{ width: '100%' }}
+                                      disabled={!canEditChildQty || qtyLocked || isPending}
+                                      aria-label={`SL ${child.taskCode}`}
+                                    />
+                                  </Form.Item>
+                                </div>
+                                <Link
+                                  className={styles.childLink}
+                                  to={buildMyTaskDetailPath(child.id)}
                                 >
-                                  <InputNumber
-                                    min={qtyLocked ? undefined : 0}
-                                    precision={qtyLocked ? undefined : 0}
-                                    step={1}
-                                    style={{ width: '100%' }}
-                                    disabled={!canEditChildQty || qtyLocked || isPending}
-                                    aria-label={`SL ${child.taskCode}`}
+                                  Chi tiết
+                                </Link>
+                              </div>
+                              {qtyDirty && canEditChildQty ? (
+                                <Form.Item
+                                  name={['childChangeReasons', child.id]}
+                                  className={pipelineStyles.childChangeReason}
+                                  rules={[{ required: true, message: 'Nhập lý do đổi SL' }]}
+                                >
+                                  <Input
+                                    size="small"
+                                    placeholder="Lý do đổi SL (bắt buộc)"
+                                    disabled={isPending}
+                                    aria-label={`Lý do đổi SL ${child.taskCode}`}
                                   />
                                 </Form.Item>
-                              </div>
-                              <Link
-                                className={styles.allocationLink}
-                                to={buildMyTaskDetailPath(child.id)}
-                              >
-                                Chi tiết
-                              </Link>
+                              ) : null}
                             </div>
-                            {qtyDirty && canEditChildQty ? (
-                              <Form.Item
-                                name={['childChangeReasons', child.id]}
-                                className={styles.childChangeReason}
-                                rules={[{ required: true, message: 'Nhập lý do đổi SL' }]}
-                              >
-                                <Input
-                                  size="small"
-                                  placeholder="Lý do đổi SL (bắt buộc)"
-                                  disabled={isPending}
-                                  aria-label={`Lý do đổi SL ${child.taskCode}`}
-                                />
-                              </Form.Item>
-                            ) : null}
-                          </div>
-                        );
-                      })}
+                          );
+                        })}
+                      </div>
                       {canAddSplitChild ? (
-                        <div className={styles.newChildrenBlock}>
-                          <div className={styles.newChildrenHeader}>
-                            <p className={styles.sectionLabel}>Thêm task con</p>
-                            <p className={styles.allocationHint}>
-                              Còn {Math.max(0, parentTotalFromForm - allocatedFromForm)} SL scope
-                              chưa chia. Tick QA để tạo task QA (SL riêng, không trừ SL tổng). Điền
-                              brief → Lưu thay đổi.
-                            </p>
-                          </div>
+                        <div className={pipelineStyles.newChildrenBlock}>
                           <Form.List name="newChildren">
                             {(fields, { add, remove }) => (
-                              <div className={styles.formSectionStack}>
+                              <div className={pipelineStyles.formSectionStack}>
                                 {fields.map((field, index) => {
                                   const asQa = Boolean(watchedNewChildren?.[field.name]?.asQa);
                                   return (
-                                    <div className={styles.subtaskCardCompact} key={field.key}>
-                                      <div className={styles.subtaskHeader}>
+                                    <div
+                                      className={pipelineStyles.subtaskCardCompact}
+                                      key={field.key}
+                                    >
+                                      <div className={pipelineStyles.subtaskHeader}>
                                         <span>
                                           Task con mới {index + 1}
                                           {asQa ? ' · QA' : ''}
@@ -1092,7 +1154,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                                       <Form.Item
                                         name={[field.name, 'asQa']}
                                         valuePropName="checked"
-                                        className={styles.qaCheckboxItem}
+                                        className={pipelineStyles.qaCheckboxItem}
                                       >
                                         <Checkbox
                                           onChange={(event) => {
@@ -1158,7 +1220,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                                           }
                                         />
                                       </Form.Item>
-                                      <div className={styles.deadlineRow}>
+                                      <div className={pipelineStyles.deadlineRow}>
                                         <Form.Item
                                           name={[field.name, 'staffUserId']}
                                           label="Giao cho"
@@ -1231,7 +1293,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                                 <Button
                                   type="dashed"
                                   block
-                                  className={styles.addSubtask}
+                                  className={styles.addChildBtn}
                                   onClick={() => {
                                     const defaultCreative = watchedCreativeDeadline?.isValid()
                                       ? watchedCreativeDeadline
@@ -1249,6 +1311,13 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                                 >
                                   + Thêm task con
                                 </Button>
+                                {(watchedNewChildren?.length ?? 0) === 0 ? (
+                                  <p className={styles.sectionHint}>
+                                    Còn {Math.max(0, parentTotalFromForm - allocatedFromForm)} SL
+                                    scope. Tick QA trên task con mới nếu SL riêng (không trừ SL
+                                    tổng).
+                                  </p>
+                                ) : null}
                               </div>
                             )}
                           </Form.List>
@@ -1272,7 +1341,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                     <Alert
                       type="warning"
                       showIcon
-                      className={styles.banner}
+                      className={pipelineStyles.banner}
                       message={
                         splitFamilyError ? 'Không tải được danh sách task nhỏ' : 'Chưa có task nhỏ'
                       }
@@ -1281,7 +1350,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                   )}
                 </div>
               ) : (
-                <div className={styles.formSectionStack}>
+                <div className={pipelineStyles.formSectionStack}>
                   <CreativeAssignModeSection task={task} allTasks={allTasks} />
                   <Form.Item
                     name="quantity"
@@ -1316,8 +1385,8 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
             </div>
 
             {canReassign ? (
-              <div className={styles.formSection}>
-                <p className={styles.sectionLabel}>Đổi Staff nhận task</p>
+              <div className={styles.section}>
+                <p className={styles.sectionTitle}>Đổi Staff nhận task</p>
                 <Form.Item
                   name="staffUserId"
                   label="Creative Staff"
@@ -1357,8 +1426,8 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
             ) : null}
 
             {canReassignCm ? (
-              <div className={styles.formSection}>
-                <p className={styles.sectionLabel}>Đổi Creative Manager</p>
+              <div className={styles.section}>
+                <p className={styles.sectionTitle}>Đổi Creative Manager</p>
                 <Form.Item
                   name="cmUserId"
                   label="Creative Manager"
@@ -1390,9 +1459,9 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
               </div>
             ) : null}
 
-            <div className={styles.formSection}>
-              <p className={styles.sectionLabel}>Nội dung</p>
-              <div className={styles.formSectionStack}>
+            <div className={styles.section}>
+              <p className={styles.sectionTitle}>Nội dung</p>
+              <div className={pipelineStyles.formSectionStack}>
                 <Form.Item name="description" label="Brief / mô tả">
                   <Input.TextArea rows={3} />
                 </Form.Item>
@@ -1417,14 +1486,14 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
               </div>
             </div>
 
-            <div className={styles.formSection}>
-              <p className={styles.sectionLabel}>Lịch</p>
-              <div className={styles.formSectionStack}>
-                <div className={styles.deadlineRow}>
+            <div className={styles.section}>
+              <p className={styles.sectionTitle}>Lịch</p>
+              <div className={pipelineStyles.formSectionStack}>
+                <div className={pipelineStyles.deadlineRow}>
                   <Form.Item
                     name="deadline"
                     label="Deadline PM"
-                    className={styles.deadlineField}
+                    className={pipelineStyles.deadlineField}
                     rules={
                       canEditSchedule
                         ? [{ required: true, message: 'Chọn deadline PM' }]
@@ -1449,7 +1518,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                     label={
                       <CreativeDeadlineFieldLabel>Creative deadline</CreativeDeadlineFieldLabel>
                     }
-                    className={styles.deadlineField}
+                    className={pipelineStyles.deadlineField}
                     extra={
                       !canEditCreativeDl ? (
                         role === ROLES.CREATIVE_MANAGER ? (
@@ -1481,7 +1550,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                   <Form.Item
                     name="urgency"
                     label="Urgency"
-                    className={styles.urgencyField}
+                    className={pipelineStyles.urgencyField}
                     rules={[{ required: true, message: 'Chọn mức urgency' }]}
                   >
                     <TaskUrgencySelect />
@@ -1490,25 +1559,25 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
               </div>
             </div>
 
-            <div className={styles.formSection}>
+            <div className={styles.section}>
               <Collapse
                 ghost
-                className={styles.secondaryPanel}
+                className={pipelineStyles.secondaryPanel}
                 items={[
                   {
                     key: 'level',
                     label: (
-                      <span className={styles.sectionLabel} style={{ margin: 0 }}>
+                      <span className={styles.sectionTitle} style={{ margin: 0 }}>
                         Phân loại độ khó / Level · {computedLevel ?? '—'}
                       </span>
                     ),
                     children: (
-                      <div className={styles.formSectionStack}>
+                      <div className={pipelineStyles.formSectionStack}>
                         {levelLocked ? (
                           <Alert
                             type="info"
                             showIcon
-                            className={styles.banner}
+                            className={pipelineStyles.banner}
                             message="Staff đã confirm. Không đổi Level được."
                           />
                         ) : null}
@@ -1516,7 +1585,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                           <Alert
                             type="info"
                             showIcon
-                            className={styles.banner}
+                            className={pipelineStyles.banner}
                             message="Creative Manager không được đổi Level. Admin, Creative Head hoặc Head đổi được."
                           />
                         ) : null}
@@ -1541,7 +1610,9 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                             disabled={!canEdit || !canEditLevel || levelLocked}
                           />
                         </Form.Item>
-                        <div className={styles.levelBox}>Level task: {computedLevel ?? '—'}</div>
+                        <div className={pipelineStyles.levelBox}>
+                          Level task: {computedLevel ?? '—'}
+                        </div>
                       </div>
                     ),
                   },

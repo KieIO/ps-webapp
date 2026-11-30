@@ -67,4 +67,9 @@
   --control-padding-inline: 12px;
   --control-focus-ring: 0 0 0 2px rgba(18, 18, 18, 0.06);
   --control-segmented-track: #f7f7f7;
+
+  /* Page gutters — Figma content inset (shared across non-flush pages) */
+  --page-gutter-x: 18px;
+  --page-gutter-y: 16px;
+  --page-section-gap: 16px;
 }

@@ -65,6 +65,10 @@ export const normalizeTaskDateEnd = (value: string): string =>
 export const formatTaskDateTime = (value: string): string =>
   dayjs.utc(value).format(DATETIME_FORMAT);
 
+/** Compact summary format for Figma drawers (DD/MM, HH:mm), still UTC wall-clock. */
+export const formatTaskDateTimeCompact = (value: string): string =>
+  dayjs.utc(value).format('DD/MM, HH:mm');
+
 /** Soft warning under Creative deadline when it is after Deadline PM (allowed, not blocked). */
 export const CREATIVE_DEADLINE_AFTER_PM_WARNING = 'Đang sau deadline PM.';
 

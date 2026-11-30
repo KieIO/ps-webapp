@@ -50,7 +50,13 @@ $space-6: 24px;
 $space-8: 32px;
 $space-10: 40px;
 $space-12: 48px;
-$page-padding: $space-6;
+/** Horizontal inset for main content (aligns with TopHeader). */
+$page-gutter-x: var(--page-gutter-x);
+/** Vertical rhythm between header ↔ content and section stacks. */
+$page-gutter-y: var(--page-gutter-y);
+/** Default gap between page sections / card grids (Figma medium). */
+$page-section-gap: var(--page-section-gap);
+$page-padding: $page-gutter-x;
 $card-padding: $space-6;
 $form-field-gap: $space-3;
 
@@ -60,7 +66,7 @@ $sidebar-width-collapsed: 64px;
 $sidebar-logo-height: 64px;
 $sidebar-logo-padding-left: 20px;
 $header-height: 64px;
-$header-padding: 0 $space-6;
+$header-padding: 0 $page-gutter-x;
 $content-min-height: calc(100vh - #{$header-height});
 
 // ─── Borders & radius (Figma) ────────────────────────
