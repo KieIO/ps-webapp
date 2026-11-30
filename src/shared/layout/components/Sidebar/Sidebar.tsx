@@ -1,9 +1,9 @@
 import { Menu, Tooltip } from 'antd';
 import type { MenuProps } from 'antd';
-import { BookOutlined, ExportOutlined } from '@ant-design/icons';
-import { useEffect, useMemo, useState } from 'react';
+import { BookOutlined, ExportOutlined, SkinOutlined } from '@ant-design/icons';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { APP_NAME, DOCS_URL } from '@/config/constants';
+import { APP_NAME, DESIGN_PREVIEW_URL, DOCS_URL } from '@/config/constants';
 import {
   SIDEBAR_ITEMS,
   collectSidebarShortcutTargets,
@@ -148,23 +148,22 @@ export function Sidebar() {
     [collapsed, visibleItems],
   );
 
-  const docsLink = (
-    <a
-      className={styles.docsLink}
-      href={DOCS_URL}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="Open PokeSlide Docs in a new tab"
-    >
-      <BookOutlined className={styles.docsIcon} aria-hidden />
-      {!collapsed ? (
-        <>
-          <span className={styles.docsLabel}>Docs</span>
-          <ExportOutlined className={styles.docsExternal} aria-hidden />
-        </>
-      ) : null}
-    </a>
-  );
+  const footerLinks = [
+    {
+      href: DESIGN_PREVIEW_URL,
+      label: 'Giao diện mới',
+      tooltip: 'Giao diện mới',
+      ariaLabel: 'Open new UI preview in a new tab',
+      icon: <SkinOutlined className={styles.docsIcon} aria-hidden />,
+    },
+    {
+      href: DOCS_URL,
+      label: 'Tài liệu hướng dẫn',
+      tooltip: 'Docs',
+      ariaLabel: 'Open PokeSlide Docs in a new tab',
+      icon: <BookOutlined className={styles.docsIcon} aria-hidden />,
+    },
+  ] as const;
 
   return (
     <aside className={[styles.sidebar, collapsed ? styles.collapsed : ''].join(' ')}>
@@ -189,13 +188,37 @@ export function Sidebar() {
       />
 
       <div className={styles.footer}>
-        {collapsed ? (
-          <Tooltip title="Docs" placement="right">
-            {docsLink}
-          </Tooltip>
-        ) : (
-          docsLink
-        )}
+        {footerLinks.map((link) => {
+          const anchor = (
+            <a
+              className={styles.docsLink}
+              href={link.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={link.ariaLabel}
+            >
+              {link.icon}
+              {!collapsed ? (
+                <>
+                  <span className={styles.docsLabel}>{link.label}</span>
+                  <ExportOutlined className={styles.docsExternal} aria-hidden />
+                </>
+              ) : null}
+            </a>
+          );
+
+          return (
+            <Fragment key={link.href}>
+              {collapsed ? (
+                <Tooltip title={link.tooltip} placement="right">
+                  {anchor}
+                </Tooltip>
+              ) : (
+                anchor
+              )}
+            </Fragment>
+          );
+        })}
       </div>
     </aside>
   );
