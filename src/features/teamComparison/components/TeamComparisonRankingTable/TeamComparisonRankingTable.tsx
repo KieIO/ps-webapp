@@ -1,9 +1,8 @@
 import { useMemo } from 'react';
 import { Button, Table, Tooltip } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { ArrowUpRight } from 'lucide-react';
-import { CardWrapper } from '@/shared/ui/CardWrapper/CardWrapper';
-import { DepartmentTag } from '@/features/productivity/components/DepartmentTag/DepartmentTag';
+import { ArrowDown, ArrowUp, ArrowUpRight, Minus } from 'lucide-react';
+import { RoleInitialsAvatar } from '@/shared/ui/RoleInitialsAvatar/RoleInitialsAvatar';
 import type { ProductivityRankingRow } from '@/features/productivity/schemas/productivityDashboard.schema';
 import { formatCapacityPercent } from '@/features/productivity/utils/formatCapacityPercent';
 import type { MainMetricKey } from '../../utils/sortRanking';
@@ -21,7 +20,6 @@ interface TeamComparisonRankingTableProps {
   selectedUserId: string | null;
   onSelectUser: (userId: string) => void;
   onOpenUser: (userId: string) => void;
-  monthLabel: string;
 }
 
 const formatNumber = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 });
@@ -33,18 +31,20 @@ function TrendCell({
   trend: ProductivityRankingRow['trend'];
   delta: number | null;
 }) {
-  const symbol = trend === 'up' ? '▲' : trend === 'down' ? '▼' : '=';
+  const label = trend === 'up' ? 'Tăng' : trend === 'down' ? 'Giảm' : 'Giữ nguyên';
+  const Icon = trend === 'up' ? ArrowUp : trend === 'down' ? ArrowDown : Minus;
   const tone =
     trend === 'up' ? styles.trendUp : trend === 'down' ? styles.trendDown : styles.trendFlat;
-  const label =
+  const title =
     delta == null
       ? 'Chưa đủ dữ liệu tháng trước'
       : `Capacity ${delta > 0 ? '+' : ''}${delta.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}% so với tháng trước`;
 
   return (
-    <Tooltip title={label}>
-      <span className={`${styles.trend} ${tone}`} aria-label={label}>
-        {symbol}
+    <Tooltip title={title}>
+      <span className={`${styles.trendPill} ${tone}`} aria-label={title}>
+        <Icon size={14} strokeWidth={2.25} aria-hidden />
+        {label}
       </span>
     </Tooltip>
   );
@@ -72,9 +72,7 @@ export function TeamComparisonRankingTable({
   selectedUserId,
   onSelectUser,
   onOpenUser,
-  monthLabel,
 }: TeamComparisonRankingTableProps) {
-  // Keep columns stable across row selection — highlight uses rowClassName/onRow only.
   const columns = useMemo<ColumnsType<RankedRow>>(
     () => [
       {
@@ -90,15 +88,18 @@ export function TeamComparisonRankingTable({
         dataIndex: 'displayName',
         key: 'displayName',
         fixed: 'left',
-        width: 160,
-        render: (name: string) => <span className={styles.nameCell}>{name}</span>,
-      },
-      {
-        title: 'Phòng',
-        dataIndex: 'displayDepartment',
-        key: 'displayDepartment',
-        width: 100,
-        render: (department: string) => <DepartmentTag department={department} />,
+        width: 200,
+        render: (name: string, row) => (
+          <div className={styles.personCell}>
+            <RoleInitialsAvatar name={row.name} role="member" size={32} />
+            <span className={styles.personMeta}>
+              <span className={styles.nameCell}>{name}</span>
+              {row.displayDepartment ? (
+                <span className={styles.departmentCell}>{row.displayDepartment}</span>
+              ) : null}
+            </span>
+          </div>
+        ),
       },
       {
         title: 'Capacity',
@@ -109,9 +110,7 @@ export function TeamComparisonRankingTable({
           value == null ? (
             <span className={styles.muted}>—</span>
           ) : (
-            <span className={value > 90 ? styles.bad : undefined}>
-              {formatCapacityPercent(value)}
-            </span>
+            <span className={styles.metricValue}>{formatCapacityPercent(value)}</span>
           ),
       },
       {
@@ -119,15 +118,15 @@ export function TeamComparisonRankingTable({
         key: 'output',
         width: 110,
         render: (_, row) => (
-          <span>
+          <span className={styles.metricValue}>
             {formatNumber.format(row.outputValue)} {row.outputUnit}
           </span>
         ),
       },
       {
-        title: 'Vs target',
+        title: 'So mục tiêu',
         key: 'vsTarget',
-        width: 100,
+        width: 110,
         render: (_, row) => {
           if (!row.vsTarget.available || row.vsTarget.percent == null) {
             return (
@@ -136,28 +135,24 @@ export function TeamComparisonRankingTable({
               </Tooltip>
             );
           }
-          const value = row.vsTarget.percent;
-          const tone = value >= 100 ? styles.good : value >= 80 ? styles.warn : styles.bad;
           return (
             <Tooltip title={row.vsTarget.message}>
-              <span className={tone}>{row.vsTarget.label}</span>
+              <span className={styles.metricValue}>{row.vsTarget.label}</span>
             </Tooltip>
           );
         },
       },
       {
-        title: 'On-time',
+        title: 'Đúng hạn',
         dataIndex: 'onTimePercent',
         key: 'onTimePercent',
-        width: 90,
+        width: 100,
         render: (value: number | null, row) =>
           value == null ? (
             <span className={styles.muted}>—</span>
           ) : (
             <Tooltip title={`${row.onTimeOnTime}/${row.onTimeFinished} task đúng hạn`}>
-              <span className={value >= 85 ? styles.good : value >= 80 ? styles.warn : styles.bad}>
-                {Math.round(value)}%
-              </span>
+              <span className={styles.metricValue}>{Math.round(value)}%</span>
             </Tooltip>
           ),
       },
@@ -171,33 +166,23 @@ export function TeamComparisonRankingTable({
             <span className={styles.muted}>—</span>
           ) : (
             <Tooltip title={`${row.revisionRevised}/${row.revisionReviewed} task có revision`}>
-              <span
-                className={
-                  value != null && value >= 40
-                    ? styles.bad
-                    : value != null && value >= 25
-                      ? styles.warn
-                      : styles.good
-                }
-              >
+              <span className={styles.metricValue}>
                 {value == null ? '—' : `${Math.round(value)}%`}
               </span>
             </Tooltip>
           ),
       },
       {
-        title: 'Quality',
+        title: 'Chất lượng',
         dataIndex: 'qualityScore',
         key: 'qualityScore',
-        width: 90,
+        width: 110,
         render: (value: number | null, row) =>
           value == null ? (
             <span className={styles.muted}>—</span>
           ) : (
             <Tooltip title={`Trung bình từ ${row.qualityReviewed} review`}>
-              <span className={value >= 80 ? styles.good : value >= 70 ? styles.warn : styles.bad}>
-                {formatNumber.format(value)}
-              </span>
+              <span className={styles.metricValue}>{formatNumber.format(value)}</span>
             </Tooltip>
           ),
       },
@@ -207,14 +192,18 @@ export function TeamComparisonRankingTable({
         key: 'overtimeHours',
         width: 90,
         render: (value: number) =>
-          value > 0 ? `${formatNumber.format(value)}h` : <span className={styles.muted}>—</span>,
+          value > 0 ? (
+            <span className={styles.metricValue}>{formatNumber.format(value)}h</span>
+          ) : (
+            <span className={styles.muted}>—</span>
+          ),
       },
       {
-        title: 'Trend',
+        title: 'Xu hướng',
         dataIndex: 'trend',
         key: 'trend',
-        width: 72,
-        align: 'center',
+        width: 140,
+        align: 'left',
         render: (trend: ProductivityRankingRow['trend'], row) => (
           <TrendCell trend={trend} delta={row.capacityDelta} />
         ),
@@ -246,11 +235,14 @@ export function TeamComparisonRankingTable({
   );
 
   return (
-    <CardWrapper
-      title={`Nhân sự theo ${mainMetricShortLabel(mainMetric)}`}
-      subtitle={`Tháng ${monthLabel} · chọn dòng để so sánh trên radar`}
-      className={styles.card}
-    >
+    <article className={styles.panel}>
+      <header className={styles.panelHeader}>
+        <div className={styles.panelTitleBlock}>
+          <h2 className={styles.panelTitle}>Xếp hạng theo {mainMetricShortLabel(mainMetric)}</h2>
+        </div>
+        <p className={styles.panelHint}>Chọn một dòng để so sánh</p>
+      </header>
+
       <Table
         className={styles.table}
         rowKey="userId"
@@ -258,7 +250,7 @@ export function TeamComparisonRankingTable({
         dataSource={rows}
         pagination={{ pageSize: 10, showSizeChanger: false, hideOnSinglePage: true }}
         scroll={{ x: 'max-content' }}
-        size="small"
+        size="middle"
         locale={{ emptyText: 'Chưa có dữ liệu nhân sự trong kỳ này' }}
         rowClassName={(record) =>
           record.userId === selectedUserId
@@ -275,6 +267,6 @@ export function TeamComparisonRankingTable({
           'aria-selected': record.userId === selectedUserId,
         })}
       />
-    </CardWrapper>
+    </article>
   );
 }

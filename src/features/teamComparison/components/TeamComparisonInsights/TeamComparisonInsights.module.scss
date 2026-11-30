@@ -1,55 +1,91 @@
-.card {
+.panel {
   min-width: 0;
-  background: var(--color-primary-subtle);
-  border-color: color-mix(in srgb, var(--color-primary) 22%, var(--color-border));
+  height: 100%;
+  padding: 24px;
+  border: 1px solid rgba(2, 2, 2, 0.075);
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: none;
+  box-sizing: border-box;
+}
+
+.panelHeader {
+  margin-bottom: 16px;
+}
+
+.panelTitle {
+  margin: 0;
+  color: #121212;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.36px;
+  line-height: 24px;
 }
 
 .list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 10px;
 }
 
 .item {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 8px;
-  background: #fff;
-  border: 1px solid color-mix(in srgb, var(--color-border) 80%, transparent);
+  gap: 12px;
 }
 
-.icon {
+.iconBubble {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
-  margin-top: 1px;
-  color: var(--color-text-muted);
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  color: #121212;
+  background: rgba(2, 2, 2, 0.07);
 }
 
-.positive .icon {
-  color: var(--color-success);
+.positive .iconBubble {
+  color: #003512;
+  background: rgba(1, 161, 1, 0.14);
 }
 
-.warning .icon {
-  color: var(--color-warning);
+.warning .iconBubble {
+  color: #5c0000;
+  background: rgba(255, 93, 71, 0.16);
 }
 
-.info .icon {
-  color: var(--color-info);
+.info .iconBubble {
+  color: #0f73ff;
+  background: rgba(15, 115, 255, 0.1);
 }
 
-.text {
+.copy {
+  min-width: 0;
+}
+
+.title {
   margin: 0;
+  color: #121212;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.14px;
+  line-height: 20px;
+}
+
+.detail {
+  margin: 2px 0 0;
+  color: rgba(0, 0, 0, 0.49);
   font-size: 12px;
-  line-height: 1.55;
-  color: var(--color-text-body);
+  line-height: 16px;
 }
 
 .empty {
   margin: 0;
+  color: rgba(0, 0, 0, 0.49);
   font-size: 12px;
-  color: var(--color-text-muted);
 }

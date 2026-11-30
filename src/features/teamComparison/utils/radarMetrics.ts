@@ -76,19 +76,6 @@ export function computeTeamRadarAverage(rows: ProductivityRankingRow[]): RadarAx
   };
 }
 
-/** Recharts radar data rows: one per axis with team + individual values (0 when missing). */
-export function buildRadarChartData(
-  team: RadarAxisValues,
-  individual: RadarAxisValues,
-): Array<{ metric: string; team: number; individual: number; fullMark: number }> {
-  return RADAR_METRICS.map((def) => ({
-    metric: def.label,
-    team: clampPercent(team[def.key] ?? 0),
-    individual: clampPercent(individual[def.key] ?? 0),
-    fullMark: 100,
-  }));
-}
-
 export function formatRadarLegendValue(key: RadarMetricKey, values: RadarAxisValues): string {
   if (key === 'revisionInv') {
     return values.revisionRaw == null ? '—' : `${Math.round(values.revisionRaw)}%`;

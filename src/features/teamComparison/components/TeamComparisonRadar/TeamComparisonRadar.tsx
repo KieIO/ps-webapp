@@ -1,22 +1,14 @@
+import { DownOutlined } from '@ant-design/icons';
 import { Select } from 'antd';
-import { ChartNoAxesCombined } from 'lucide-react';
-import {
-  PolarAngleAxis,
-  PolarGrid,
-  PolarRadiusAxis,
-  Radar,
-  RadarChart,
-  ResponsiveContainer,
-  Tooltip as ChartTooltip,
-} from 'recharts';
-import { CardWrapper } from '@/shared/ui/CardWrapper/CardWrapper';
 import type { ProductivityRankingRow } from '@/features/productivity/schemas/productivityDashboard.schema';
+import { RoleInitialsAvatar } from '@/shared/ui/RoleInitialsAvatar/RoleInitialsAvatar';
 import {
   RADAR_METRICS,
-  buildRadarChartData,
   computeTeamRadarAverage,
   formatRadarLegendValue,
   rowToRadarValues,
+  type RadarAxisValues,
+  type RadarMetricKey,
 } from '../../utils/radarMetrics';
 import styles from './TeamComparisonRadar.module.scss';
 
@@ -25,6 +17,102 @@ interface TeamComparisonRadarProps {
   selectedUserId: string | null;
   onSelectUser: (userId: string) => void;
   displayName: (row: ProductivityRankingRow) => string;
+}
+
+const selectSuffix = <DownOutlined className={styles.chevron} />;
+
+const METRIC_UI: Record<RadarMetricKey, { title: string }> = {
+  onTime: { title: 'Đúng hạn' },
+  outputVsTarget: { title: 'So mục tiêu' },
+  capacity: { title: 'Capacity' },
+  quality: { title: 'Chất lượng' },
+  revisionInv: { title: 'Revision' },
+};
+
+const TEAM_RING_CIRC = 2 * Math.PI * 46;
+const PERSON_RING_CIRC = 2 * Math.PI * 34;
+
+function ringPercent(key: RadarMetricKey, values: RadarAxisValues): number | null {
+  if (key === 'revisionInv') return values.revisionRaw;
+  if (key === 'quality') return values.quality;
+  return values[key];
+}
+
+function formatDelta(person: number | null, team: number | null): string | null {
+  if (person == null || team == null) return null;
+  const diff = person - team;
+  if (Math.abs(diff) < 0.05) return 'Bằng nhóm';
+  const formatted = Math.abs(diff).toLocaleString('vi-VN', { maximumFractionDigits: 1 });
+  return `${diff > 0 ? '+' : '−'}${formatted} điểm`;
+}
+
+function DualRingGauge({
+  title,
+  personLabel,
+  teamLabel,
+  personValue,
+  teamValue,
+  delta,
+  empty,
+}: {
+  title: string;
+  personLabel: string;
+  teamLabel: string;
+  personValue: number | null;
+  teamValue: number | null;
+  delta: string | null;
+  empty: boolean;
+}) {
+  const teamFill = Math.max(0, Math.min(100, teamValue ?? 0));
+  const personFill = Math.max(0, Math.min(100, personValue ?? 0));
+  const centerEmpty = empty || personValue == null;
+
+  return (
+    <div className={styles.metric}>
+      <div className={styles.gaugeWrap} aria-label={`${title}: ${personLabel}`}>
+        <svg className={styles.gaugeSvg} viewBox="0 0 112 112" aria-hidden>
+          <circle className={styles.track} cx="56" cy="56" r="46" />
+          {!empty && teamValue != null ? (
+            <circle
+              className={styles.teamArc}
+              cx="56"
+              cy="56"
+              r="46"
+              strokeDasharray={`${(teamFill / 100) * TEAM_RING_CIRC} ${TEAM_RING_CIRC}`}
+            />
+          ) : null}
+          <circle className={styles.innerTrack} cx="56" cy="56" r="34" />
+          {!empty && personValue != null ? (
+            <circle
+              className={styles.personArc}
+              cx="56"
+              cy="56"
+              r="34"
+              strokeDasharray={`${(personFill / 100) * PERSON_RING_CIRC} ${PERSON_RING_CIRC}`}
+            />
+          ) : null}
+        </svg>
+        <div className={styles.gaugeCenter}>
+          <span className={centerEmpty ? styles.gaugeEmpty : styles.gaugeValue}>{personLabel}</span>
+        </div>
+      </div>
+      <p className={styles.metricTitle}>{title}</p>
+      <p className={styles.metricTeam}>{teamLabel}</p>
+      {delta ? (
+        <span
+          className={`${styles.delta} ${
+            delta === 'Bằng nhóm'
+              ? styles.deltaFlat
+              : delta.startsWith('+')
+                ? styles.deltaUp
+                : styles.deltaDown
+          }`}
+        >
+          {delta}
+        </span>
+      ) : null}
+    </div>
+  );
 }
 
 export function TeamComparisonRadar({
@@ -36,22 +124,24 @@ export function TeamComparisonRadar({
   const selected = rows.find((row) => row.userId === selectedUserId) ?? rows[0] ?? null;
   const teamAvg = computeTeamRadarAverage(rows);
   const individual = selected ? rowToRadarValues(selected) : null;
-  const chartData = individual != null ? buildRadarChartData(teamAvg, individual) : [];
-  const personLabel = selected ? displayName(selected) : 'Cá nhân';
-  const missingMetrics =
-    individual == null
-      ? RADAR_METRICS
-      : RADAR_METRICS.filter(
-          (metric) => teamAvg[metric.key] == null || individual[metric.key] == null,
-        );
-  const canRenderRadar = individual != null && missingMetrics.length === 0;
+  const personName = selected ? displayName(selected) : 'Cá nhân';
+
+  const missingLabels = RADAR_METRICS.filter((metric) => {
+    if (!individual) return true;
+    const team = ringPercent(metric.key, teamAvg);
+    const person = ringPercent(metric.key, individual);
+    return team == null || person == null;
+  }).map((metric) => METRIC_UI[metric.key].title);
 
   return (
-    <CardWrapper
-      title="Team vs cá nhân"
-      subtitle="Trung bình nhóm so với nhân viên được chọn"
-      className={styles.card}
-      actions={
+    <article className={styles.panel}>
+      <header className={styles.panelHeader}>
+        <div className={styles.panelTitleBlock}>
+          <h2 className={styles.panelTitle}>Nhóm và cá nhân</h2>
+          <p className={styles.panelSubtitle}>
+            Trung bình {rows.length} người so với người được chọn
+          </p>
+        </div>
         <Select
           className={styles.select}
           value={selected?.userId}
@@ -63,111 +153,70 @@ export function TeamComparisonRadar({
           placeholder="Chọn nhân viên"
           showSearch
           optionFilterProp="label"
+          suffixIcon={selectSuffix}
           aria-label="Chọn nhân viên để so sánh"
           disabled={rows.length === 0}
+          popupMatchSelectWidth={false}
+          prefix={
+            selected ? (
+              <RoleInitialsAvatar name={selected.name} role="member" size={20} />
+            ) : undefined
+          }
         />
-      }
-    >
+      </header>
+
       {rows.length === 0 || !individual ? (
         <div className={styles.empty}>Chưa có dữ liệu để so sánh</div>
       ) : (
-        <div className={styles.content}>
-          <div className={styles.chart} aria-label="Biểu đồ radar nhóm vs cá nhân">
-            {canRenderRadar ? (
-              <ResponsiveContainer width="100%" height={300}>
-                <RadarChart data={chartData} cx="50%" cy="50%" outerRadius="76%">
-                  <PolarGrid stroke="#e2e8f0" />
-                  <PolarAngleAxis dataKey="metric" tick={{ fontSize: 11, fill: '#475569' }} />
-                  <PolarRadiusAxis
-                    angle={90}
-                    domain={[0, 100]}
-                    tick={{ fontSize: 9, fill: '#94a3b8' }}
-                    tickCount={5}
-                    axisLine={false}
-                  />
-                  <Radar
-                    name="TB nhóm"
-                    dataKey="team"
-                    stroke="#2563eb"
-                    fill="#2563eb"
-                    fillOpacity={0.14}
-                    strokeWidth={2}
-                  />
-                  <Radar
-                    name={personLabel}
-                    dataKey="individual"
-                    stroke="#0f172a"
-                    fill="#0f172a"
-                    fillOpacity={0.04}
-                    strokeWidth={2.5}
-                    dot={{ r: 3.5, fill: '#0f172a', stroke: '#fff', strokeWidth: 2 }}
-                  />
-                  <ChartTooltip
-                    formatter={(value, name) => [
-                      Number(value).toLocaleString('vi-VN', {
-                        maximumFractionDigits: 1,
-                      }),
-                      name,
-                    ]}
-                  />
-                </RadarChart>
-              </ResponsiveContainer>
-            ) : (
-              <div className={styles.incomplete}>
-                <span className={styles.incompleteIcon}>
-                  <ChartNoAxesCombined size={22} aria-hidden />
-                </span>
-                <strong>Chưa đủ dữ liệu để vẽ radar</strong>
-                <p>
-                  Cần đủ On-time, Vs target, Capacity, Quality và Revision cho cả nhóm và nhân viên.
-                </p>
-                <span className={styles.missing}>
-                  Còn thiếu: {missingMetrics.map((metric) => metric.legendLabel).join(', ')}
-                </span>
-              </div>
-            )}
+        <>
+          <div className={styles.legend} aria-label="Chú thích">
+            <span className={styles.legendItem}>
+              <i className={styles.swatchTeam} aria-hidden />
+              Trung bình nhóm
+            </span>
+            <span className={styles.legendItem}>
+              <i className={styles.swatchPerson} aria-hidden />
+              {personName}
+            </span>
           </div>
 
-          <div className={styles.legend}>
-            <div className={styles.legendHeader}>
-              <span>Chỉ số</span>
-              <span className={styles.legendColumn}>
-                <i className={styles.swatchTeam} aria-hidden />
-                TB nhóm
-              </span>
-              <span className={styles.legendColumn}>
-                <i className={styles.swatchIndividual} aria-hidden />
-                {personLabel}
-              </span>
-            </div>
-            <div className={styles.comparison}>
-              {RADAR_METRICS.map((def) => {
-                const teamDisplay = formatRadarLegendValue(def.key, teamAvg);
-                const individualDisplay = formatRadarLegendValue(def.key, individual);
-                const unavailable = teamDisplay === '—' && individualDisplay === '—';
-
-                return (
-                  <div key={def.key} className={styles.comparisonRow}>
-                    <span className={styles.comparisonLabel}>{def.legendLabel}</span>
-                    {unavailable ? (
-                      <span className={styles.unavailableValue}>Chưa có dữ liệu</span>
-                    ) : (
-                      <div className={styles.comparisonValues}>
-                        <span className={styles.teamValue}>{teamDisplay}</span>
-                        <span className={styles.individualValue}>{individualDisplay}</span>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-            <p className={styles.hint}>
-              Radar đảo Revision thành 100 − tỷ lệ revision (càng cao càng tốt). Vs target = %
-              output chính so với target từ capacity kỳ.
-            </p>
+          <div className={styles.metrics}>
+            {RADAR_METRICS.map((metric) => {
+              const person = ringPercent(metric.key, individual);
+              const team = ringPercent(metric.key, teamAvg);
+              const empty = person == null && team == null;
+              return (
+                <DualRingGauge
+                  key={metric.key}
+                  title={METRIC_UI[metric.key].title}
+                  personLabel={formatRadarLegendValue(metric.key, individual)}
+                  teamLabel={
+                    team == null
+                      ? 'Chưa có dữ liệu'
+                      : `Nhóm ${formatRadarLegendValue(metric.key, teamAvg)}`
+                  }
+                  personValue={person}
+                  teamValue={team}
+                  delta={formatDelta(person, team)}
+                  empty={empty}
+                />
+              );
+            })}
           </div>
-        </div>
+
+          {missingLabels.length > 0 ? (
+            <div className={styles.inlineMessage} role="status">
+              <span className={styles.inlineIcon} aria-hidden>
+                i
+              </span>
+              <p>
+                Thiếu dữ liệu {missingLabels.join(' và ')}. Cần dữ liệu của cả nhóm và {personName}{' '}
+                để so sánh đủ 5 chỉ số.
+              </p>
+            </div>
+          ) : null}
+        </>
       )}
-    </CardWrapper>
+    </article>
   );
 }
