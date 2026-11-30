@@ -3,8 +3,10 @@ import { ROLES } from '@/config/permissions';
 import type { MyTask } from '../schemas/task.schema';
 import {
   countCmProjectTaskScopes,
+  filterTasksAssignedToEmployee,
   filterTasksForCmProjectScope,
   filterTasksForViewerRole,
+  isEmployeeAssigneeOnTask,
   matchesCmProjectTaskScope,
   parseCmProjectTaskScope,
   shouldHideSplitChildFromTaskList,
@@ -40,6 +42,29 @@ describe('taskListVisibility', () => {
     const child = task({ id: 'child', parentTaskId: 'parent', taskKind: 'split' });
     expect(shouldHideSplitChildFromTaskList(child, ROLES.CREATIVE_MANAGER)).toBe(false);
     expect(shouldHideSplitChildFromTaskList(child, ROLES.EMPLOYEE)).toBe(false);
+  });
+
+  it('scopes Employee lists to assigned tasks only', () => {
+    const mine = task({
+      id: 'mine',
+      staff: [{ userId: 'emp-1', code: 'E1', name: 'Staff' }],
+    });
+    const other = task({
+      id: 'other',
+      staff: [{ userId: 'emp-2', code: 'E2', name: 'Other' }],
+    });
+    const asCm = task({
+      id: 'cm-owned',
+      creativeManager: { userId: 'emp-1', code: 'CM', name: 'Staff' },
+      staff: [{ userId: 'emp-2', code: 'E2', name: 'Other' }],
+    });
+    expect(isEmployeeAssigneeOnTask(mine, 'emp-1')).toBe(true);
+    expect(isEmployeeAssigneeOnTask(other, 'emp-1')).toBe(false);
+    expect(filterTasksAssignedToEmployee([mine, other, asCm], ROLES.EMPLOYEE, 'emp-1')).toEqual([
+      mine,
+      asCm,
+    ]);
+    expect(filterTasksAssignedToEmployee([mine, other], ROLES.PM, 'emp-1')).toEqual([mine, other]);
   });
 
   it('never hides parents or revision children from oversight lists', () => {

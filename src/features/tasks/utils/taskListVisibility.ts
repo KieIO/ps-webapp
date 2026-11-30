@@ -7,6 +7,25 @@ import { isRevisionTask } from './taskRevision';
 export const isOversightTaskListRole = (role: Role | undefined): boolean =>
   role === ROLES.PM || role === ROLES.CREATIVE_HEAD || role === ROLES.HEAD || role === ROLES.ADMIN;
 
+/** Employee task lists (Project Tasks / project detail): only rows they are assigned to. */
+export const isEmployeeAssigneeOnTask = (
+  task: Pick<MyTask, 'staff' | 'creativeManager'>,
+  userId: string | undefined,
+): boolean => {
+  if (!userId) return false;
+  if (task.creativeManager?.userId === userId) return true;
+  return task.staff.some((member) => member.userId === userId);
+};
+
+export const filterTasksAssignedToEmployee = (
+  tasks: MyTask[],
+  role: Role | undefined,
+  userId: string | undefined,
+): MyTask[] => {
+  if (role !== ROLES.EMPLOYEE) return tasks;
+  return tasks.filter((task) => isEmployeeAssigneeOnTask(task, userId));
+};
+
 /** Hide CM split children from PM / CH / Head / Admin Project Tasks lists. */
 export const shouldHideSplitChildFromTaskList = (task: MyTask, role: Role | undefined): boolean =>
   isOversightTaskListRole(role) && isSplitChildTask(task);

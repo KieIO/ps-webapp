@@ -12,6 +12,10 @@ Trang này ghi lại các thay đổi sản phẩm đã đưa vào hệ thống.
 
 ## 2026-11-30
 
+**Projects (Employee) — cột list:** Ẩn **Khối Lượng / Tính Chất / Thời Gian / Yếu Tố Bổ Sung** (và Level / Đánh giá như trước). Thêm cột **Client notes** (ghi chú Client Knowledge gắn project hoặc chung client).
+
+**Project Tasks (Employee) — chỉ task được assign:** List quản lý tasks và tab Tasks trên chi tiết project chỉ hiện task nhân viên đó nằm trong **Staff** (hoặc là `creativeManager` trên task).
+
 **Creative — CM cập nhật trạng thái task cha:** CM phụ trách đổi status task Creative / cha đã chia qua **Cập nhật trạng thái**. Chi tiết (kèm rule Cancelled chỉ Admin): [Trạng thái Task](/tasks/status).
 
 **Tạo / giao task Project — ẩn Department Head khỏi picker Giao cho:** Khi chọn **Phòng Project**, dropdown **Giao cho** (Tạo task mới, Assign / Edit cùng pool) không còn hiện role **Department Head**. Vẫn hiện Employee / PM (và user project-dept khác không phải Head).

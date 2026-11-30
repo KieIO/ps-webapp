@@ -329,6 +329,31 @@ $placeholder: rgba(1, 1, 1, 0.45);
     background: #fff !important;
   }
 
+  // Skin forces white bg — restore clear locked look (CM SL tổng, read-only fields).
+  :global(.ant-input-number-disabled),
+  :global(.ant-input-affix-wrapper-disabled),
+  :global(.ant-input[disabled]),
+  :global(textarea.ant-input[disabled]) {
+    background: $summary-bg !important;
+    border-color: $panel-border !important;
+    color: $text-muted !important;
+    cursor: not-allowed !important;
+    box-shadow: none !important;
+  }
+
+  :global(.ant-input-number-disabled .ant-input-number-input),
+  :global(.ant-input-affix-wrapper-disabled .ant-input),
+  :global(.ant-input[disabled]),
+  :global(textarea.ant-input[disabled]) {
+    color: $text-muted !important;
+    cursor: not-allowed !important;
+    -webkit-text-fill-color: $text-muted;
+  }
+
+  :global(.ant-input-number-disabled .ant-input-number-handler-wrap) {
+    display: none !important;
+  }
+
   :global(.ant-form-item-control-input-content > .ant-input),
   :global(.ant-input-affix-wrapper),
   :global(.ant-input-number) {
@@ -369,6 +394,17 @@ $placeholder: rgba(1, 1, 1, 0.45);
     box-shadow: none !important;
   }
 
+  :global(.ant-select-disabled .ant-select-selector) {
+    background: $summary-bg !important;
+    border-color: $panel-border !important;
+    color: $text-muted !important;
+    cursor: not-allowed !important;
+  }
+
+  :global(.ant-select-disabled .ant-select-selection-item) {
+    color: $text-muted !important;
+  }
+
   :global(.ant-select-selection-item),
   :global(.ant-select-selection-placeholder) {
     font-size: 14px !important;
@@ -388,6 +424,17 @@ $placeholder: rgba(1, 1, 1, 0.45);
     border-radius: $radius-input !important;
     border-color: $input-border !important;
     background: #fff !important;
+  }
+
+  :global(.ant-picker-disabled) {
+    background: $summary-bg !important;
+    border-color: $panel-border !important;
+    cursor: not-allowed !important;
+  }
+
+  :global(.ant-picker-disabled .ant-picker-input > input) {
+    color: $text-muted !important;
+    cursor: not-allowed !important;
   }
 
   :global(.ant-picker-input > input) {

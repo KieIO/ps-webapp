@@ -12,7 +12,7 @@ import {
   message,
 } from 'antd';
 import dayjs from 'dayjs';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { buildMyTaskDetailPath, DATETIME_SHORT_FORMAT } from '@/config/constants';
 import { openConfirmModal } from '@/shared/ui/ConfirmModal/confirmModal';
@@ -194,6 +194,8 @@ const snapshotEditFormValues = (values: EditFormValues): string => {
 export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerProps) {
   const [form] = Form.useForm<EditFormValues>();
   const baselineSnapshotRef = useRef<string | null>(null);
+  /** Child SL edited by user — not auto-filled when parent SL tổng changes. */
+  const [manualChildQtyIds, setManualChildQtyIds] = useState<Set<string>>(() => new Set());
   const role = useAppSelector((state) => state.auth.user?.role);
   const userId = useAppSelector((state) => state.auth.user?.id);
   const { mutate, isPending } = useUpdateCreativePipeline();
@@ -453,6 +455,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
   useEffect(() => {
     if (!open || !task) {
       baselineSnapshotRef.current = null;
+      setManualChildQtyIds(new Set());
       return;
     }
     // Wait for split family so hydrate + baseline match the fields the user actually sees.
@@ -460,6 +463,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
       baselineSnapshotRef.current = null;
       return;
     }
+    setManualChildQtyIds(new Set());
     const childQuantities = Object.fromEntries(
       quantityFamily.map((child) => [child.id, child.quantity]),
     );
@@ -566,6 +570,17 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
   const handleFormValuesChange = (changed: Partial<EditFormValues>) => {
     if (changed.childQuantities) {
       clearRevertedChildReasons(changed.childQuantities);
+      // Programmatic redistribute uses setFieldValue (no onValuesChange) — only user edits land here.
+      setManualChildQtyIds((prev) => {
+        const next = new Set(prev);
+        for (const [id, qty] of Object.entries(changed.childQuantities ?? {})) {
+          const original = quantityFamily.find((child) => child.id === id);
+          if (!original || !Number.isFinite(Number(qty))) continue;
+          if (Math.abs(Number(qty) - original.quantity) > 1e-6) next.add(id);
+          else next.delete(id);
+        }
+        return next;
+      });
     }
     if ((!splitParent && !splitChild) || !canEditSplitTotal) return;
     if (changed.quantity != null && Number.isFinite(Number(changed.quantity))) {
@@ -676,6 +691,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
         (resolveWholeAssignStaff(task)[0]?.userId ?? task.staff[0]?.userId ?? undefined);
 
     // Same audit gate as BE: SL (tổng / phần), thêm con, hoặc đổi người → bắt lý do.
+    // Parent SL tổng → only global «Lý do thay đổi» (auto-redistributed children do not need a 2nd reason).
     const needsGlobalChangeReason =
       staffChanged ||
       cmChanged ||
@@ -683,7 +699,10 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
       (splitParent && parentQtyChanged) ||
       wholeQtyChanged;
 
-    const missingChildReasons = changedChildQuantities.filter(
+    const manuallyChangedChildQuantities = changedChildQuantities.filter((row) =>
+      manualChildQtyIds.has(row.id),
+    );
+    const missingChildReasons = manuallyChangedChildQuantities.filter(
       (row) => !(values.childChangeReasons?.[row.id] ?? '').trim(),
     );
     if (missingChildReasons.length > 0) {
@@ -697,7 +716,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
       return;
     }
 
-    const childReasonParts = changedChildQuantities
+    const childReasonParts = manuallyChangedChildQuantities
       .map((row) => {
         const child = quantityFamily.find((entry) => entry.id === row.id);
         const label = child?.taskCode ?? row.id;
@@ -715,7 +734,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
     const mergedChangeReason = [(values.changeReason ?? '').trim(), ...childReasonParts]
       .filter(Boolean)
       .join(' · ');
-    const needsChangeReason = needsGlobalChangeReason || changedChildQuantities.length > 0;
+    const needsChangeReason = needsGlobalChangeReason || manuallyChangedChildQuantities.length > 0;
 
     let creativeDeadlinePayload: string | undefined;
     if (canEditCreativeDl) {
@@ -1034,6 +1053,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                       precision={0}
                       step={1}
                       style={{ width: '100%' }}
+                      controls={canEditSplitTotal && canEdit && !isPending}
                       disabled={!canEdit || !canEditSplitTotal || isPending}
                       aria-label="SL tổng"
                     />
@@ -1060,6 +1080,8 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                           const qtyLocked = isSplitChildQuantityLocked(child);
                           const isQaChild = isQaSplitChildTask(child);
                           const qtyDirty = dirtyExistingChildIds.has(child.id);
+                          const showChildReason =
+                            qtyDirty && canEditChildQty && manualChildQtyIds.has(child.id);
                           const staffName = child.staff[0]?.name;
                           return (
                             <div key={child.id}>
@@ -1116,7 +1138,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                                   Chi tiết
                                 </Link>
                               </div>
-                              {qtyDirty && canEditChildQty ? (
+                              {showChildReason ? (
                                 <Form.Item
                                   name={['childChangeReasons', child.id]}
                                   className={pipelineStyles.childChangeReason}
@@ -1386,7 +1408,9 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                       precision={0}
                       step={1}
                       style={{ width: '100%' }}
+                      controls={canEdit && !isPending && !quantityLockedOnAwaiting}
                       disabled={!canEdit || isPending || quantityLockedOnAwaiting}
+                      aria-label="Số lượng"
                     />
                   </Form.Item>
                 </div>
@@ -1484,7 +1508,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                   <Form.Item
                     name="changeReason"
                     label="Lý do thay đổi"
-                    extra="Bắt buộc khi đổi SL tổng, thêm task con, hoặc đổi người. Đổi SL từng phần: nhập lý do ngay dưới ô SL đó."
+                    extra="Bắt buộc khi đổi SL tổng, thêm task con, hoặc đổi người. Chỉ khi sửa tay SL từng phần mới nhập lý do ngay dưới ô SL đó."
                   >
                     <Input.TextArea
                       rows={2}

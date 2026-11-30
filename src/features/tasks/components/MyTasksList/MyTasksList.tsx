@@ -35,6 +35,7 @@ import {
   CM_PROJECT_TASK_SCOPE_PARAM,
   countCmProjectTaskScopes,
   filterTasksForCmProjectScope,
+  filterTasksAssignedToEmployee,
   filterTasksForViewerRole,
   parseCmProjectTaskScope,
   type CmProjectTaskScope,
@@ -244,11 +245,13 @@ export function MyTasksList({ taskCategory, cardClassName }: MyTasksListProps) {
     let items = filterTasksForViewerRole(data?.items ?? [], role, {
       includeSplitChildren: Boolean(filters.projectName),
     });
+    // Employee: only assigned tasks (client safety net; mock/API should already scope).
+    items = filterTasksAssignedToEmployee(items, role, userId);
     if (filters.otOnly) {
       items = items.filter((task) => Boolean(task.overtimeRequestId));
     }
     return items;
-  }, [data?.items, filters.otOnly, filters.projectName, role]);
+  }, [data?.items, filters.otOnly, filters.projectName, role, userId]);
 
   const cmScopeCounts = useMemo(
     () => (showCmScopeToggle ? countCmProjectTaskScopes(roleFilteredItems) : null),

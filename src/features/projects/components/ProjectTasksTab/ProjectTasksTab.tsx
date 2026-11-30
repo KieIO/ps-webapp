@@ -1,6 +1,9 @@
 import { useMemo } from 'react';
 import { ROLES } from '@/config/permissions';
-import { filterTasksForViewerRole } from '@/features/tasks/utils/taskListVisibility';
+import {
+  filterTasksAssignedToEmployee,
+  filterTasksForViewerRole,
+} from '@/features/tasks/utils/taskListVisibility';
 import { useAppSelector } from '@/shared/hooks/useAppSelector';
 import { useProjectTasks } from '../../hooks/useProjectTasks';
 import { ProjectDetailTaskTable } from '../ProjectDetailTaskTable/ProjectDetailTaskTable';
@@ -13,6 +16,7 @@ interface ProjectTasksTabProps {
 
 export function ProjectTasksTab({ project }: ProjectTasksTabProps) {
   const role = useAppSelector((state) => state.auth.user?.role);
+  const userId = useAppSelector((state) => state.auth.user?.id);
   const { data, isLoading } = useProjectTasks(project.name);
 
   const tasks = useMemo(() => {
@@ -21,8 +25,9 @@ export function ProjectTasksTab({ project }: ProjectTasksTabProps) {
     if (role === ROLES.PM) {
       return filterTasksForViewerRole(items, role);
     }
-    return items;
-  }, [data?.items, role]);
+    // Employee: only tasks they are assigned to (safety net if API returns broader set).
+    return filterTasksAssignedToEmployee(items, role, userId);
+  }, [data?.items, role, userId]);
 
   return (
     <div className={styles.wrap}>

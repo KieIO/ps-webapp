@@ -1,0 +1,20 @@
+.truncate {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+  font-size: 13px;
+  line-height: 18px;
+  color: rgba(0, 0, 0, 0.75);
+}
+
+.empty,
+.muted {
+  color: rgba(0, 0, 0, 0.35);
+}
+
+.tooltip {
+  white-space: pre-wrap;
+}

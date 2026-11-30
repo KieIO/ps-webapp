@@ -1,8 +1,12 @@
 import { Table, Tooltip } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
+import { useQueries } from '@tanstack/react-query';
 import dayjs from 'dayjs';
+import { useMemo } from 'react';
 import { DATE_FORMAT } from '@/config/constants';
 import { ROLES } from '@/config/permissions';
+import { clientNoteApi } from '@/features/client-notes/api';
+import { clientNotesQueryKey } from '@/features/client-notes/hooks/useClientNotes';
 import { ProjectNameLink } from '@/shared/ui/ProjectNameLink/ProjectNameLink';
 import { useAppSelector } from '@/shared/hooks/useAppSelector';
 import { usePermission } from '@/shared/hooks/usePermission';
@@ -23,6 +27,7 @@ import { DepartmentBadge } from '../DepartmentBadge/DepartmentBadge';
 import { ProjectUrgencyBadge } from '../ProjectUrgencyBadge/ProjectUrgencyBadge';
 import { ProjectUrgencyColumnTitle } from '../ProjectUrgencyHelpTooltip/ProjectUrgencyHelpTooltip';
 import { ProjectMembersCell } from '../ProjectMembersCell/ProjectMembersCell';
+import { ProjectClientNotesCell } from '../ProjectClientNotesCell/ProjectClientNotesCell';
 import {
   PROJECT_DEPARTMENTS,
   PROJECT_STATUSES,
@@ -135,10 +140,30 @@ export function ProjectTable({
   const canArchive = can('ARCHIVE_PROJECT');
   const canDelete = can('DELETE_PROJECT');
   const canEditMeta = (project: Project) => canEdit && canEditProjectMeta(project, role, userId);
-  /** Employee list: hide Level + Đánh giá (ops roles still see them). */
-  const showLevelAndEvaluation = role !== ROLES.EMPLOYEE;
+  /** Employee list: hide Level / Đánh giá / difficulty; show Client notes instead. */
+  const isEmployeeList = role === ROLES.EMPLOYEE;
+  const showOpsEvaluationColumns = !isEmployeeList;
+  const showClientNotesColumn = isEmployeeList;
+  const uniqueClientIdsForNotes = useMemo(() => {
+    if (!showClientNotesColumn) return [] as string[];
+    return [
+      ...new Set(
+        projects.map((project) => project.client?.id).filter((id): id is string => Boolean(id)),
+      ),
+    ];
+  }, [projects, showClientNotesColumn]);
+  // Warm react-query cache once per unique client (cells share the same keys).
+  useQueries({
+    queries: uniqueClientIdsForNotes.map((clientId) => ({
+      queryKey: clientNotesQueryKey(clientId),
+      queryFn: () => clientNoteApi.getList(clientId),
+      staleTime: 30_000,
+    })),
+  });
   // Base width accounts for merged Dự án + Thời gian cells (drops separate client/endDate cols).
-  const scrollX = (showLevelAndEvaluation ? 3000 : 3000 - 110 - 120) + PROJECT_ROW_ACTIONS_WIDTH;
+  const scrollX =
+    (showOpsEvaluationColumns ? 3000 : 3000 - 110 - 120 - 110 - 110 - 110 - 200 + 200) +
+    PROJECT_ROW_ACTIONS_WIDTH;
   const emptyTitle = archivedView ? 'Không có dự án đã lưu trữ' : 'Không tìm thấy dự án';
   const emptyDescription = archivedView
     ? 'Các dự án đã lưu trữ sẽ hiện ở đây.'
@@ -255,7 +280,7 @@ export function ProjectTable({
       align: 'right',
       sorter: (a, b) => compareNumber(a.taskCount, b.taskCount),
     },
-    ...(showLevelAndEvaluation
+    ...(showOpsEvaluationColumns
       ? [
           {
             title: PROJECT_TABLE_COLUMN_HEADERS.level,
@@ -286,39 +311,57 @@ export function ProjectTable({
       sorter: (a, b) => compareText(a.brief, b.brief),
       render: renderText,
     },
-    {
-      title: PROJECT_EVALUATION_COLUMN_HEADERS.volume,
-      dataIndex: 'volume',
-      key: 'volume',
-      width: 110,
-      sorter: (a, b) => compareNumber(a.volume, b.volume),
-      render: renderLevel,
-    },
-    {
-      title: PROJECT_EVALUATION_COLUMN_HEADERS.nature,
-      dataIndex: 'nature',
-      key: 'nature',
-      width: 110,
-      sorter: (a, b) => compareNumber(a.nature, b.nature),
-      render: renderLevel,
-    },
-    {
-      title: PROJECT_EVALUATION_COLUMN_HEADERS.time,
-      dataIndex: 'time',
-      key: 'time',
-      width: 110,
-      sorter: (a, b) => compareNumber(a.time, b.time),
-      render: renderLevel,
-    },
-    {
-      title: PROJECT_EVALUATION_COLUMN_HEADERS.additionalFactors,
-      dataIndex: 'additionalFactors',
-      key: 'additionalFactors',
-      width: 200,
-      ellipsis: true,
-      sorter: (a, b) => compareText(a.additionalFactors, b.additionalFactors),
-      render: renderText,
-    },
+    ...(showOpsEvaluationColumns
+      ? [
+          {
+            title: PROJECT_EVALUATION_COLUMN_HEADERS.volume,
+            dataIndex: 'volume',
+            key: 'volume',
+            width: 110,
+            sorter: (a: Project, b: Project) => compareNumber(a.volume, b.volume),
+            render: renderLevel,
+          },
+          {
+            title: PROJECT_EVALUATION_COLUMN_HEADERS.nature,
+            dataIndex: 'nature',
+            key: 'nature',
+            width: 110,
+            sorter: (a: Project, b: Project) => compareNumber(a.nature, b.nature),
+            render: renderLevel,
+          },
+          {
+            title: PROJECT_EVALUATION_COLUMN_HEADERS.time,
+            dataIndex: 'time',
+            key: 'time',
+            width: 110,
+            sorter: (a: Project, b: Project) => compareNumber(a.time, b.time),
+            render: renderLevel,
+          },
+          {
+            title: PROJECT_EVALUATION_COLUMN_HEADERS.additionalFactors,
+            dataIndex: 'additionalFactors',
+            key: 'additionalFactors',
+            width: 200,
+            ellipsis: true,
+            sorter: (a: Project, b: Project) =>
+              compareText(a.additionalFactors, b.additionalFactors),
+            render: renderText,
+          },
+        ]
+      : []),
+    ...(showClientNotesColumn
+      ? [
+          {
+            title: PROJECT_TABLE_COLUMN_HEADERS.clientNotes,
+            key: 'clientNotes',
+            width: 200,
+            ellipsis: true,
+            render: (_: unknown, record: Project) => (
+              <ProjectClientNotesCell clientId={record.client?.id} projectId={record.id} />
+            ),
+          },
+        ]
+      : []),
     {
       title: PROJECT_TABLE_COLUMN_HEADERS.slides,
       dataIndex: 'totalSlides',
@@ -327,7 +370,7 @@ export function ProjectTable({
       align: 'right',
       sorter: (a, b) => compareNumber(a.totalSlides, b.totalSlides),
     },
-    ...(showLevelAndEvaluation
+    ...(showOpsEvaluationColumns
       ? [
           {
             title: PROJECT_TABLE_COLUMN_HEADERS.evaluation,

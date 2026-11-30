@@ -17,6 +17,7 @@ import dayjs from 'dayjs';
 import { DATE_FORMAT } from '@/config/constants';
 import { getDepartmentLabel } from '@/features/departments/hooks/useDepartmentOptions';
 import { isSplitChildTask } from '@/features/tasks/utils/creativePipeline';
+import { filterTasksAssignedToEmployee } from '@/features/tasks/utils/taskListVisibility';
 import { useOvertimeList } from '@/features/overtime/hooks/useOvertime';
 import { useAppSelector } from '@/shared/hooks/useAppSelector';
 import { usePermission } from '@/shared/hooks/usePermission';
@@ -108,18 +109,21 @@ export function ProjectSummaryCard({
 
   const { data: taskList } = useProjectTasks(project.name);
   const { data: overtimeRows = [] } = useOvertimeList({ projectId: project.id }, canRequestOt);
+  const visibleTasks = useMemo(
+    () => filterTasksAssignedToEmployee(taskList?.items ?? [], role, userId),
+    [taskList?.items, role, userId],
+  );
 
   const stats = useMemo(
-    () => resolveProjectDetailStats(project, canViewAllTasks ? taskList?.items : undefined),
-    [canViewAllTasks, project, taskList?.items],
+    () => resolveProjectDetailStats(project, canViewAllTasks ? visibleTasks : undefined),
+    [canViewAllTasks, project, visibleTasks],
   );
 
   const taskBreakdown = useMemo(() => {
-    const items = taskList?.items ?? [];
-    const parents = items.filter((task) => !isSplitChildTask(task)).length;
-    const children = items.filter((task) => isSplitChildTask(task)).length;
+    const parents = visibleTasks.filter((task) => !isSplitChildTask(task)).length;
+    const children = visibleTasks.filter((task) => isSplitChildTask(task)).length;
     return { parents, children };
-  }, [taskList?.items]);
+  }, [visibleTasks]);
 
   const otHours = useMemo(
     () => overtimeRows.reduce((sum, row) => sum + (row.estimatedHours ?? 0), 0),

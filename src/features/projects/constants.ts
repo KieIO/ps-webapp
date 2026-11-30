@@ -115,6 +115,8 @@ export const PROJECT_TABLE_COLUMN_HEADERS = {
   completion: 'Tiến độ',
   evaluation: 'Đánh giá',
   note: 'Ghi chú',
+  /** Client Knowledge notes (Employee project list). */
+  clientNotes: 'Client notes',
   status: 'Trạng thái',
   finishedDate: 'Ngày hoàn thành',
 } as const;
