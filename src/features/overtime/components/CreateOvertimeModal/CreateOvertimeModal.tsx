@@ -1,6 +1,6 @@
-import { DatePicker, Form, Input, InputNumber, Modal, Select, TimePicker } from 'antd';
+import { Button, DatePicker, Form, Input, InputNumber, Modal, Select, TimePicker } from 'antd';
 import dayjs, { type Dayjs } from 'dayjs';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { DATE_FORMAT } from '@/config/constants';
 import { ROLES } from '@/config/permissions';
 import { useProjectList } from '@/features/projects/hooks/useProjectList';
@@ -32,11 +32,81 @@ interface CreateOvertimeModalProps {
   defaultProjectId?: string;
 }
 
+type DisabledTime = ReturnType<typeof disabledTimeFromNow>;
+
+/** Figma Từ / Đến pair — still stores Ant `timeRange` tuple for existing OT logic. */
+function OtTimeRangeFields({
+  value,
+  onChange,
+  disabledTime,
+}: {
+  value?: [Dayjs, Dayjs];
+  onChange?: (value: [Dayjs, Dayjs] | undefined) => void;
+  disabledTime: DisabledTime;
+}) {
+  const [draft, setDraft] = useState<[Dayjs | null, Dayjs | null]>([
+    value?.[0] ?? null,
+    value?.[1] ?? null,
+  ]);
+
+  // Sync Form → draft for complete ranges; clear draft when Form wipes a complete range.
+  useEffect(() => {
+    if (value?.[0] && value?.[1]) {
+      setDraft([value[0], value[1]]);
+      return;
+    }
+    if (value == null) {
+      setDraft((prev) => (prev[0] && prev[1] ? [null, null] : prev));
+    }
+  }, [value]);
+
+  const setPart = (index: 0 | 1, next: Dayjs | null) => {
+    const start = index === 0 ? next : draft[0];
+    const end = index === 1 ? next : draft[1];
+    setDraft([start, end]);
+    if (start && end) {
+      onChange?.([start, end]);
+      return;
+    }
+    onChange?.(undefined);
+  };
+
+  return (
+    <div className={styles.row}>
+      <div className={styles.timeField}>
+        <span className={styles.fieldLabel}>Từ</span>
+        <TimePicker
+          format="HH:mm"
+          placeholder="Chọn giờ"
+          style={{ width: '100%' }}
+          value={draft[0]}
+          disabledTime={disabledTime}
+          hideDisabledOptions
+          onChange={(next) => setPart(0, next)}
+        />
+      </div>
+      <div className={styles.timeField}>
+        <span className={styles.fieldLabel}>Đến</span>
+        <TimePicker
+          format="HH:mm"
+          placeholder="Chọn giờ"
+          style={{ width: '100%' }}
+          value={draft[1]}
+          disabledTime={disabledTime}
+          hideDisabledOptions
+          onChange={(next) => setPart(1, next)}
+        />
+      </div>
+    </div>
+  );
+}
+
 export function CreateOvertimeModal({ open, onClose, defaultProjectId }: CreateOvertimeModalProps) {
   const [form] = Form.useForm<CreateOvertimeFormValues>();
   const { mutate, isPending } = useCreateOvertime();
   const { data: projectList } = useProjectList({});
   const otDate = Form.useWatch('otDate', form);
+  const timeRange = Form.useWatch('timeRange', form) as [Dayjs, Dayjs] | undefined;
   // OT assignee = Staff only (employee), not Head/CH/Admin.
   const { data: staffList } = useUserList(
     { role: ROLES.EMPLOYEE, status: 'active' },
@@ -65,15 +135,21 @@ export function CreateOvertimeModal({ open, onClose, defaultProjectId }: CreateO
     }
   }, [open, defaultProjectId, form]);
 
-  const syncEstimatedHours = (timeRange: [Dayjs, Dayjs] | null) => {
-    form.setFieldValue('estimatedHours', hoursFromTimeRange(timeRange));
-  };
+  useEffect(() => {
+    if (!open) return;
+    form.setFieldValue('estimatedHours', hoursFromTimeRange(timeRange ?? null));
+  }, [open, form, timeRange]);
 
   const handleOtDateChange = (value: Dayjs | null) => {
-    const timeRange = form.getFieldValue('timeRange') as [Dayjs, Dayjs] | undefined;
-    if (shouldClearPastTimeRange(value, timeRange)) {
+    const current = form.getFieldValue('timeRange') as [Dayjs, Dayjs] | undefined;
+    if (shouldClearPastTimeRange(value, current)) {
       form.setFieldsValue({ timeRange: undefined, estimatedHours: undefined });
     }
+  };
+
+  const handleClose = () => {
+    form.resetFields();
+    onClose();
   };
 
   const handleFinish = (values: CreateOvertimeFormValues) => {
@@ -90,16 +166,59 @@ export function CreateOvertimeModal({ open, onClose, defaultProjectId }: CreateO
 
   return (
     <Modal
-      title="Tạo OT Request"
+      title={
+        <div className={styles.titleBlock}>
+          <p className={styles.title}>Tạo yêu cầu OT</p>
+          <p className={styles.caption}>
+            Yêu cầu được gửi cho Trưởng phòng duyệt. Giờ OT thực tế cập nhật sau khi làm xong.
+          </p>
+        </div>
+      }
       open={open}
-      onCancel={onClose}
-      onOk={() => form.submit()}
-      okText="Tạo request"
-      confirmLoading={isPending}
+      onCancel={handleClose}
       destroyOnHidden
       width={560}
+      classNames={{ root: styles.root }}
+      footer={
+        <div className={styles.footer}>
+          <Button className={styles.cancelBtn} onClick={handleClose} disabled={isPending}>
+            Huỷ
+          </Button>
+          <Button
+            type="primary"
+            className={styles.submitBtn}
+            loading={isPending}
+            onClick={() => form.submit()}
+          >
+            Gửi yêu cầu
+          </Button>
+        </div>
+      }
     >
-      <Form form={form} layout="vertical" onFinish={handleFinish} requiredMark={false}>
+      <Form
+        form={form}
+        layout="vertical"
+        className={styles.form}
+        onFinish={handleFinish}
+        requiredMark={false}
+      >
+        <Form.Item name="otDate" label="Ngày OT" rules={[{ required: true, message: 'Chọn ngày' }]}>
+          <DatePicker
+            format={DATE_FORMAT}
+            placeholder="dd/mm/yyyy"
+            style={{ width: '100%' }}
+            disabledDate={(current) => current.isBefore(dayjs(), 'day')}
+            onChange={handleOtDateChange}
+          />
+        </Form.Item>
+
+        <Form.Item
+          name="timeRange"
+          rules={[{ required: true, message: 'Chọn khung giờ' }, otTimeRangePastRule(otDate)]}
+        >
+          <OtTimeRangeFields key={String(open)} disabledTime={timeDisabled} />
+        </Form.Item>
+
         <Form.Item
           name="projectId"
           label="Dự án"
@@ -130,46 +249,6 @@ export function CreateOvertimeModal({ open, onClose, defaultProjectId }: CreateO
           />
         </Form.Item>
 
-        <div className={styles.row}>
-          <Form.Item
-            name="otDate"
-            label="Ngày OT"
-            rules={[{ required: true, message: 'Chọn ngày' }]}
-            className={styles.half}
-          >
-            <DatePicker
-              format={DATE_FORMAT}
-              className={styles.fullWidth}
-              disabledDate={(current) => current.isBefore(dayjs(), 'day')}
-              onChange={handleOtDateChange}
-            />
-          </Form.Item>
-
-          <Form.Item
-            name="timeRange"
-            label="Khung giờ"
-            rules={[{ required: true, message: 'Chọn khung giờ' }, otTimeRangePastRule(otDate)]}
-            className={styles.half}
-          >
-            <TimePicker.RangePicker
-              format="HH:mm"
-              className={styles.fullWidth}
-              disabledTime={timeDisabled}
-              hideDisabledOptions
-              onChange={(value) => syncEstimatedHours(value as [Dayjs, Dayjs] | null)}
-            />
-          </Form.Item>
-        </div>
-
-        <Form.Item
-          name="estimatedHours"
-          label="Số giờ ước tính"
-          extra="Tự tính từ khung giờ đã chọn"
-          rules={[{ required: true, message: 'Chọn khung giờ để tính số giờ' }]}
-        >
-          <InputNumber className={styles.fullWidth} addonAfter="giờ" disabled readOnly />
-        </Form.Item>
-
         <Form.Item
           name="reasonCategories"
           label="Lý do OT"
@@ -180,18 +259,34 @@ export function CreateOvertimeModal({ open, onClose, defaultProjectId }: CreateO
             allowClear
             showSearch
             optionFilterProp="label"
-            placeholder="Chọn lý do (có thể chọn nhiều)"
+            placeholder="Chọn lý do"
             options={[...OT_REASON_CATEGORY_OPTIONS]}
             maxTagCount="responsive"
           />
         </Form.Item>
 
         <Form.Item
+          name="estimatedHours"
+          label="Ước tính (giờ)"
+          extra="Tự tính từ khung giờ đã chọn"
+          rules={[{ required: true, message: 'Chọn khung giờ để tính số giờ' }]}
+        >
+          <InputNumber
+            style={{ width: '100%' }}
+            min={0}
+            step={0.01}
+            disabled
+            readOnly
+            placeholder="0"
+          />
+        </Form.Item>
+
+        <Form.Item
           name="reason"
-          label="Mô tả chi tiết"
+          label="Ghi chú"
           rules={[{ required: true, message: 'Nhập mô tả chi tiết lý do OT' }]}
         >
-          <Input.TextArea rows={3} placeholder="Mô tả chi tiết lý do cần OT..." />
+          <Input.TextArea rows={4} placeholder="Việc cần làm trong giờ OT" />
         </Form.Item>
       </Form>
     </Modal>

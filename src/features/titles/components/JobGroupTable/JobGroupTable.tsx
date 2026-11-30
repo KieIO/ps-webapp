@@ -1,4 +1,5 @@
-import { Button, Popconfirm, Table } from 'antd';
+import { Button, Table } from 'antd';
+import { openConfirmModal } from '@/shared/ui/ConfirmModal/confirmModal';
 import { DeleteOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import { PAGINATION } from '@/config/constants';
@@ -32,22 +33,24 @@ export function JobGroupTable({ groups, loading }: JobGroupTableProps) {
       width: 72,
       align: 'center',
       render: (_, group) => (
-        <Popconfirm
-          title={`Delete "${group.label}"?`}
-          description="Only groups with no job titles can be removed."
-          okText="Delete"
-          okButtonProps={{ danger: true }}
-          onConfirm={() => deleteGroup(group.id)}
-        >
-          <Button
-            type="text"
-            size="small"
-            danger
-            icon={<DeleteOutlined />}
-            aria-label={`Delete ${group.label}`}
-            loading={isPending && deletingId === group.id}
-          />
-        </Popconfirm>
+        <Button
+          type="text"
+          size="small"
+          danger
+          icon={<DeleteOutlined />}
+          aria-label={`Delete ${group.label}`}
+          loading={isPending && deletingId === group.id}
+          onClick={() =>
+            openConfirmModal({
+              title: `Delete "${group.label}"?`,
+              content: 'Only groups with no job titles can be removed.',
+              okText: 'Delete',
+              cancelText: 'Cancel',
+              tone: 'danger',
+              onOk: () => deleteGroup(group.id),
+            })
+          }
+        />
       ),
     },
   ];

@@ -8,23 +8,27 @@ import { usePermission } from '@/shared/hooks/usePermission';
 import { GlobalLoadingSpinner } from '@/shared/ui/GlobalLoadingSpinner/GlobalLoadingSpinner';
 import { EditProjectModal } from '../EditProjectModal/EditProjectModal';
 import { ProjectBriefTab } from '../ProjectBriefTab/ProjectBriefTab';
+import { ProjectMembersPanel } from '../ProjectMembersPanel/ProjectMembersPanel';
 import { ProjectSummaryCard } from '../ProjectSummaryCard/ProjectSummaryCard';
 import { ProjectTasksTab } from '../ProjectTasksTab/ProjectTasksTab';
 import { useArchiveProject, useUnarchiveProject } from '../../hooks/useArchiveProject';
 import { useDeleteProject } from '../../hooks/useDeleteProject';
 import { useProject } from '../../hooks/useProjectList';
+import { useProjectTasks } from '../../hooks/useProjectTasks';
 import styles from './ProjectDetailView.module.scss';
 
 interface ProjectDetailViewProps {
   projectId: string;
+  onCreateTask?: () => void;
 }
 
-export function ProjectDetailView({ projectId }: ProjectDetailViewProps) {
+export function ProjectDetailView({ projectId, onCreateTask }: ProjectDetailViewProps) {
   const navigate = useNavigate();
   const { can } = usePermission();
   const canRequestOt = can('REQUEST_OT');
   const [editOpen, setEditOpen] = useState(false);
   const { data: project, isLoading, isError } = useProject(projectId);
+  const { data: taskList } = useProjectTasks(project?.name);
   const { mutate: deleteProject, isPending: isDeleting } = useDeleteProject();
   const { mutate: archiveProject, isPending: isArchiving } = useArchiveProject();
   const { mutate: unarchiveProject, isPending: isUnarchiving } = useUnarchiveProject();
@@ -70,6 +74,8 @@ export function ProjectDetailView({ projectId }: ProjectDetailViewProps) {
     );
   }
 
+  const taskCount = taskList?.items?.length ?? project.taskCount ?? 0;
+
   return (
     <>
       <div className={styles.summary}>
@@ -79,54 +85,59 @@ export function ProjectDetailView({ projectId }: ProjectDetailViewProps) {
           onArchive={handleArchive}
           onUnarchive={handleUnarchive}
           onDelete={handleDelete}
+          onCreateTask={onCreateTask}
           isDeleting={isDeleting}
           isArchiving={isArchiving}
           isUnarchiving={isUnarchiving}
         />
       </div>
 
-      {canRequestOt ? (
-        <div className={styles.otSection}>
-          <ProjectOvertimeSection projectId={project.id} />
+      <div className={styles.body}>
+        <div className={styles.main}>
+          <div className={styles.tabsCard}>
+            <Tabs
+              defaultActiveKey="tasks"
+              destroyOnHidden
+              items={[
+                {
+                  key: 'tasks',
+                  label: `Tasks · ${taskCount}`,
+                  children: <ProjectTasksTab project={project} />,
+                },
+                {
+                  key: 'brief',
+                  label: 'Project Brief',
+                  children: <ProjectBriefTab project={project} />,
+                },
+                {
+                  key: 'knowledge',
+                  label: 'Client Knowledge',
+                  children: project.clientId ? (
+                    <ClientKnowledgePanel
+                      clientId={project.clientId}
+                      clientName={project.client?.name}
+                      defaultRelatedProjectId={project.id}
+                      showOpenClientLink
+                    />
+                  ) : (
+                    <Alert
+                      type="info"
+                      showIcon
+                      message="No client linked"
+                      description="Assign a client to this project to use Client Knowledge."
+                    />
+                  ),
+                },
+              ]}
+            />
+          </div>
         </div>
-      ) : null}
 
-      <Tabs
-        className={styles.tabs}
-        defaultActiveKey="tasks"
-        destroyOnHidden
-        items={[
-          {
-            key: 'tasks',
-            label: 'Tasks',
-            children: <ProjectTasksTab project={project} />,
-          },
-          {
-            key: 'brief',
-            label: 'Project Brief',
-            children: <ProjectBriefTab project={project} />,
-          },
-          {
-            key: 'knowledge',
-            label: 'Client Knowledge',
-            children: project.clientId ? (
-              <ClientKnowledgePanel
-                clientId={project.clientId}
-                clientName={project.client?.name}
-                defaultRelatedProjectId={project.id}
-                showOpenClientLink
-              />
-            ) : (
-              <Alert
-                type="info"
-                showIcon
-                message="No client linked"
-                description="Assign a client to this project to use Client Knowledge."
-              />
-            ),
-          },
-        ]}
-      />
+        <div className={styles.side}>
+          <ProjectMembersPanel members={project.members ?? []} pm={project.pm} />
+          {canRequestOt ? <ProjectOvertimeSection projectId={project.id} /> : null}
+        </div>
+      </div>
 
       <EditProjectModal open={editOpen} project={project} onClose={() => setEditOpen(false)} />
     </>

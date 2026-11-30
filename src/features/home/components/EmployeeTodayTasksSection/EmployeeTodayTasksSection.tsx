@@ -1,6 +1,7 @@
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
-import { Button, Empty, Modal, Tooltip } from 'antd';
+import { Button, Empty, Tooltip } from 'antd';
+import { openConfirmModal } from '@/shared/ui/ConfirmModal/confirmModal';
 import { Link } from 'react-router-dom';
 import classNames from 'classnames';
 import { DATETIME_SHORT_FORMAT, ROUTES, buildMyTaskDetailPath } from '@/config/constants';
@@ -38,13 +39,12 @@ export function EmployeeTodayTasksSection({
   };
 
   const confirmDecline = (task: MyTask) => {
-    Modal.confirm({
+    openConfirmModal({
       title: 'Từ chối task này?',
       content: 'Trạng thái sẽ đổi thành Từ chối. Bạn vẫn có thể mở lại từ chi tiết task nếu cần.',
       okText: 'Từ chối',
-      okButtonProps: { danger: true },
       cancelText: 'Quay lại',
-      centered: true,
+      tone: 'danger',
       onOk: () => runStatus(task, 'decline'),
     });
   };

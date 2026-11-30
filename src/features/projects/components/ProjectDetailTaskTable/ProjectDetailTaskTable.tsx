@@ -1,20 +1,17 @@
 import { Button, Space, Table, Tag, Tooltip } from 'antd';
-import { EditOutlined, EyeOutlined, InfoCircleOutlined } from '@ant-design/icons';
-import dayjs from 'dayjs';
+import { EditOutlined, EyeOutlined } from '@ant-design/icons';
 import { useMemo, useState } from 'react';
 import type { ColumnsType } from 'antd/es/table';
 import { Link } from 'react-router-dom';
 import { TableWrapper } from '@/shared/ui/TableWrapper/TableWrapper';
-import { buildMyTaskDetailPath, DATE_FORMAT, DATETIME_SHORT_FORMAT } from '@/config/constants';
+import { buildMyTaskDetailPath, DATETIME_SHORT_FORMAT } from '@/config/constants';
 import { ROLES } from '@/config/permissions';
-import { canViewCreativeDeadline } from '@/features/tasks/utils/creativeVisibility';
 import { ClassificationLevelBadge } from '@/features/tasks/components/ClassificationLevelBadge/ClassificationLevelBadge';
 import { CreativeEditDrawer } from '@/features/tasks/components/creativePipeline/CreativeEditDrawer';
 import { EditHeadTaskModal } from '@/features/tasks/components/EditHeadTaskModal/EditHeadTaskModal';
 import { EditTaskModal } from '@/features/tasks/components/EditTaskModal/EditTaskModal';
 import { TaskConfirmationBadge } from '@/features/tasks/components/TaskConfirmationBadge/TaskConfirmationBadge';
 import { TaskStaffNameCell } from '@/features/tasks/components/TaskStaffNameCell/TaskStaffNameCell';
-import { MY_TASK_COLUMN_HEADERS } from '@/features/tasks/constants';
 import {
   canOpenCreativePipelineEdit,
   inferParentTaskCodeFromSplit,
@@ -46,68 +43,65 @@ import { getMyTaskColumnSorter } from '@/features/tasks/utils/myTaskColumns';
 import type { ClassificationLevel, MyTask } from '@/features/tasks/schemas/task.schema';
 import styles from './ProjectDetailTaskTable.module.scss';
 
-const COMPLETION_COLUMN_HINT = 'Phần trăm hoàn thành do PM đánh giá khi review';
 const COMPLETION_EMPTY_HINT = 'PM chưa nhập % hoàn thành cho task này.';
-const CREATIVE_DEADLINE_HINT =
-  'Deadline nội bộ của phòng Creative. Để trống nếu task không đi qua Creative.';
 
-function ColumnTitleWithHint({
-  label,
-  hint,
-  ariaLabel,
-  stacked,
-  lines,
-}: {
-  label: string;
-  hint: string;
-  ariaLabel: string;
-  stacked?: boolean;
-  lines?: string[];
-}) {
-  const stackedLines = lines ?? (stacked ? label.split(' ') : null);
+/** Parent rows first, then their split children (Figma nest order). */
+function orderTasksForDetailTable(tasks: MyTask[]): MyTask[] {
+  const childrenByParent = new Map<string, MyTask[]>();
+  const roots: MyTask[] = [];
 
-  return (
-    <span className={stackedLines ? styles.columnHeaderStacked : styles.columnHeader}>
-      {stackedLines ? (
-        <span className={styles.columnLabelStacked}>
-          {stackedLines.map((line) => (
-            <span key={line} className={styles.columnLine}>
-              {line}
-            </span>
-          ))}
-        </span>
-      ) : (
-        label
-      )}
-      <Tooltip title={hint} placement="topLeft">
-        <InfoCircleOutlined className={styles.infoIcon} aria-label={ariaLabel} />
-      </Tooltip>
-    </span>
-  );
-}
-
-function TaskNameCell({ record }: { record: MyTask }) {
-  const name = record.taskName;
-  if (!name) {
-    return <span className={styles.empty}>—</span>;
+  for (const task of tasks) {
+    if (isSplitChildTask(task) && task.parentTaskId) {
+      const list = childrenByParent.get(task.parentTaskId) ?? [];
+      list.push(task);
+      childrenByParent.set(task.parentTaskId, list);
+    } else {
+      roots.push(task);
+    }
   }
 
+  const ordered: MyTask[] = [];
+  const seen = new Set<string>();
+
+  for (const root of roots) {
+    ordered.push(root);
+    seen.add(root.id);
+    for (const child of childrenByParent.get(root.id) ?? []) {
+      ordered.push(child);
+      seen.add(child.id);
+    }
+  }
+
+  for (const task of tasks) {
+    if (!seen.has(task.id)) ordered.push(task);
+  }
+
+  return ordered;
+}
+
+function TaskCell({ record }: { record: MyTask }) {
+  const name = record.taskName?.trim() || '—';
   const isRevision = isRevisionTask(record);
   const splitParent = isSplitParentTask(record);
   const splitChild = isSplitChildTask(record);
   const splitChildParentCode = splitChild ? inferParentTaskCodeFromSplit(record.taskCode) : null;
+  const code = formatTaskCodeShort(record.taskCode);
 
   return (
-    <span className={styles.taskNameCell}>
-      <Link
-        to={buildMyTaskDetailPath(record.id)}
-        state={{ from: record.taskCategory }}
-        className={styles.taskNameLink}
-      >
-        <Tooltip title={name}>
-          <span className={styles.truncate}>{name}</span>
-        </Tooltip>
-      </Link>
+    <div className={styles.taskCell}>
+      <div className={styles.taskNameRow}>
+        {splitChild ? <span className={styles.nestMark}>↳</span> : null}
+        <Link
+          to={buildMyTaskDetailPath(record.id)}
+          state={{ from: record.taskCategory }}
+          className={styles.taskNameLink}
+        >
+          <Tooltip title={name}>
+            <span className={styles.truncate}>{name}</span>
+          </Tooltip>
+        </Link>
+      </div>
+      {code ? <span className={styles.taskCode}>{code}</span> : null}
       <span className={styles.taskNameBadges}>
         {record.overtimeRequestId ? (
           <Tag color="orange" className={styles.shapeBadge}>
@@ -142,7 +136,7 @@ function TaskNameCell({ record }: { record: MyTask }) {
           </Tooltip>
         ) : null}
       </span>
-    </span>
+    </div>
   );
 }
 
@@ -159,14 +153,11 @@ export function ProjectDetailTaskTable({ tasks, loading, total }: ProjectDetailT
   const canEvaluate = can('EVALUATE_TASK');
   const [editingTask, setEditingTask] = useState<MyTask | null>(null);
 
-  const canViewCreativeDeadlineColumn = canViewCreativeDeadline(
-    currentUser?.role,
-    currentUser?.department,
-  );
-
   const editingUsesCreativeDrawer = Boolean(
     editingTask && shouldUseCreativePipelineEditDrawer(editingTask, role, userId),
   );
+
+  const orderedTasks = useMemo(() => orderTasksForDetailTable(tasks), [tasks]);
 
   const columns: ColumnsType<MyTask> = useMemo(() => {
     const canShowEdit = (task: MyTask) =>
@@ -174,47 +165,26 @@ export function ProjectDetailTaskTable({ tasks, loading, total }: ProjectDetailT
 
     return [
       {
-        title: 'Task Code',
-        dataIndex: 'taskCode',
-        key: 'taskCode',
-        width: 200,
-        ellipsis: true,
-        sorter: (a, b) => a.taskCode.localeCompare(b.taskCode, 'vi'),
-        render: (value: string) => {
-          if (!value) {
-            return <span className={styles.empty}>—</span>;
-          }
-
-          const displayCode = formatTaskCodeShort(value);
-          return (
-            <Tooltip title={displayCode}>
-              <span className={styles.truncate}>{displayCode}</span>
-            </Tooltip>
-          );
-        },
-      },
-      {
-        title: MY_TASK_COLUMN_HEADERS.taskName,
-        dataIndex: 'taskName',
-        key: 'taskName',
-        width: 200,
+        title: 'Task',
+        key: 'task',
+        width: 240,
         ellipsis: true,
         sorter: getMyTaskColumnSorter('taskName'),
-        render: (_: string, record) => <TaskNameCell record={record} />,
+        render: (_: unknown, record) => <TaskCell record={record} />,
       },
       {
         title: 'Level',
         dataIndex: 'level',
         key: 'level',
-        width: 90,
+        width: 88,
         align: 'center',
         sorter: getMyTaskColumnSorter('level'),
         render: (level: ClassificationLevel) => <ClassificationLevelBadge level={level} />,
       },
       {
-        title: 'Assignee',
-        key: 'assignee',
-        width: 200,
+        title: 'Nhân sự',
+        key: 'staff',
+        width: 180,
         sorter: getMyTaskColumnSorter('staffName'),
         render: (_, record) => (
           <TaskStaffNameCell
@@ -225,12 +195,11 @@ export function ProjectDetailTaskTable({ tasks, loading, total }: ProjectDetailT
         ),
       },
       {
-        title: MY_TASK_COLUMN_HEADERS.date,
-        dataIndex: 'date',
-        key: 'date',
-        width: 145,
+        title: 'Deadline',
+        key: 'deadline',
+        width: 130,
         sorter: getMyTaskColumnSorter('date'),
-        render: (_: string, record) => (
+        render: (_: unknown, record) => (
           <DateWithRiskIndicator
             date={getTaskDeadline(record)}
             atRisk={isMyTaskDateAtRisk(record, 'date')}
@@ -238,77 +207,35 @@ export function ProjectDetailTaskTable({ tasks, loading, total }: ProjectDetailT
           />
         ),
       },
-      ...(canViewCreativeDeadlineColumn
-        ? [
-            {
-              title: (
-                <ColumnTitleWithHint
-                  label={MY_TASK_COLUMN_HEADERS.creativeDeadline}
-                  hint={CREATIVE_DEADLINE_HINT}
-                  ariaLabel="Giải thích Deadline Creative"
-                  stacked
-                />
-              ),
-              dataIndex: 'creativeDeadline',
-              key: 'creativeDeadline',
-              width: 128,
-              showSorterTooltip: false,
-              onHeaderCell: () => ({ className: styles.stackedHeaderCell }),
-              sorter: (a: MyTask, b: MyTask) => {
-                const aValue = a.creativeDeadline;
-                const bValue = b.creativeDeadline;
-                if (!aValue && !bValue) return 0;
-                if (!aValue) return 1;
-                if (!bValue) return -1;
-                return dayjs(aValue).unix() - dayjs(bValue).unix();
-              },
-              render: (value?: string | null) =>
-                value ? (
-                  dayjs(value).format(DATE_FORMAT)
-                ) : (
-                  <span className={styles.empty}>Chưa có</span>
-                ),
-            },
-          ]
-        : []),
       {
-        title: (
-          <ColumnTitleWithHint
-            label={MY_TASK_COLUMN_HEADERS.completion}
-            hint={COMPLETION_COLUMN_HINT}
-            ariaLabel="Giải thích % hoàn thành"
-            lines={['%', 'Hoàn thành']}
-          />
-        ),
+        title: 'SL',
+        dataIndex: 'quantity',
+        key: 'quantity',
+        width: 64,
+        align: 'right',
+        sorter: getMyTaskColumnSorter('quantity'),
+      },
+      {
+        title: 'Tiến độ',
         dataIndex: 'completionPercent',
         key: 'completionPercent',
-        width: 128,
-        align: 'right' as const,
-        showSorterTooltip: false,
-        onHeaderCell: () => ({ className: styles.stackedHeaderCell }),
+        width: 88,
+        align: 'right',
         sorter: getMyTaskColumnSorter('completion'),
         render: (value?: number | null) =>
           value != null ? (
             formatCompletionPercentDisplay(value)
           ) : (
             <Tooltip title={COMPLETION_EMPTY_HINT} placement="topRight">
-              <span className={styles.emptyHint}>Chưa đánh giá</span>
+              <span className={styles.emptyHint}>—</span>
             </Tooltip>
           ),
       },
       {
-        title: 'Qty',
-        dataIndex: 'quantity',
-        key: 'quantity',
-        width: 70,
-        align: 'right',
-        sorter: getMyTaskColumnSorter('quantity'),
-      },
-      {
-        title: 'Status',
+        title: 'Trạng thái',
         dataIndex: 'staffConfirmation',
         key: 'staffConfirmation',
-        width: 130,
+        width: 140,
         sorter: getMyTaskColumnSorter('confirmation'),
         render: (_status: MyTask['staffConfirmation'], record: MyTask) => (
           <TaskConfirmationBadge
@@ -319,9 +246,9 @@ export function ProjectDetailTaskTable({ tasks, loading, total }: ProjectDetailT
         ),
       },
       {
-        title: 'Action',
+        title: '',
         key: 'action',
-        width: 96,
+        width: 72,
         align: 'center',
         fixed: 'right',
         render: (_, record) => {
@@ -342,13 +269,14 @@ export function ProjectDetailTaskTable({ tasks, loading, total }: ProjectDetailT
                   state={{ from: record.taskCategory }}
                   aria-label={`View task ${record.taskName}`}
                 >
-                  <Button type="text" icon={<EyeOutlined />} />
+                  <Button type="text" size="small" icon={<EyeOutlined />} />
                 </Link>
               </Tooltip>
               {showEdit ? (
                 <Tooltip title={editTooltip}>
                   <Button
                     type="text"
+                    size="small"
                     icon={<EditOutlined />}
                     aria-label={`Edit task ${record.taskName}`}
                     disabled={lockedByActiveRevision}
@@ -363,27 +291,28 @@ export function ProjectDetailTaskTable({ tasks, loading, total }: ProjectDetailT
         },
       },
     ];
-  }, [canViewCreativeDeadlineColumn, role, userId]);
+  }, [role, userId]);
 
   return (
     <>
       <TableWrapper
         loading={loading}
         isEmpty={!loading && tasks.length === 0}
-        emptyTitle="No tasks yet"
-        emptyDescription="Assign a new task to get started on this project."
+        emptyTitle="Chưa có task"
+        emptyDescription="Tạo task mới để bắt đầu dự án này."
       >
         <Table
           rowKey="id"
+          className={styles.table}
           columns={columns}
-          dataSource={tasks}
-          scroll={{ x: canViewCreativeDeadlineColumn ? 1356 : 1224 }}
+          dataSource={orderedTasks}
+          scroll={{ x: 980 }}
           pagination={{
             defaultPageSize: PROJECT_TASKS_PAGE_SIZE,
             total,
             showSizeChanger: { showSearch: false },
             pageSizeOptions: [...PROJECT_TASKS_PAGE_SIZE_OPTIONS],
-            showTotal: (count, range) => `Showing ${range[0]}-${range[1]} / ${count} tasks`,
+            showTotal: (count, range) => `${range[0]}–${range[1]} / ${count} task`,
           }}
         />
       </TableWrapper>

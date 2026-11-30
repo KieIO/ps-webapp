@@ -1,19 +1,9 @@
-import {
-  Alert,
-  Button,
-  DatePicker,
-  Drawer,
-  Form,
-  Input,
-  InputNumber,
-  Modal,
-  Select,
-  Steps,
-} from 'antd';
+import { Alert, Button, DatePicker, Drawer, Form, Input, InputNumber, Select, Steps } from 'antd';
 import dayjs, { type Dayjs } from 'dayjs';
 import { FolderKanban, Palette } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { DATE_FORMAT, DATETIME_SHORT_FORMAT } from '@/config/constants';
+import { openConfirmModal } from '@/shared/ui/ConfirmModal/confirmModal';
 import { ROLES, type Role } from '@/config/permissions';
 import { ProjectNameSelectField } from '@/features/projects/components/ProjectNameSelectField/ProjectNameSelectField';
 import { useProjectList } from '@/features/projects/hooks/useProjectList';
@@ -433,12 +423,12 @@ export function CreateTaskDrawer({ open, onClose, preset, onCreated }: CreateTas
     if (isPending) return;
     const currentDraft = snapshotCreateTaskDraft(form.getFieldsValue(true));
     if (hasCreateTaskDraftChanges(draftBaselineRef.current, currentDraft)) {
-      Modal.confirm({
+      openConfirmModal({
         title: 'Hủy tạo task?',
         content: 'Thông tin đã nhập sẽ không được lưu.',
         okText: 'Hủy tạo',
         cancelText: 'Tiếp tục',
-        okButtonProps: { danger: true },
+        tone: 'danger',
         onOk: resetAndClose,
       });
       return;

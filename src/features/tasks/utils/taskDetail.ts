@@ -38,9 +38,43 @@ export const getTaskListLabel = (taskCategory: TaskCategory): string =>
   taskCategory === 'non_project' ? 'Non-project tasks' : 'Project Tasks';
 
 export const getTaskListBackLabel = (taskCategory: TaskCategory): string =>
-  taskCategory === 'non_project' ? 'Back to non-project tasks' : 'Back to project tasks';
+  taskCategory === 'non_project' ? 'Quay lại task nội bộ' : 'Quay lại task dự án';
 
 export const formatTaskQuantity = (task: Pick<MyTask, 'quantity'>): string => String(task.quantity);
+
+/** Figma task detail — start date as DD/MM/YYYY (UTC wall-clock). */
+export const formatTaskDetailStartDate = (value: string): string =>
+  dayjs.utc(value).format('DD/MM/YYYY');
+
+/** Figma task detail — deadlines as DD/MM, HH:mm (UTC wall-clock). */
+export const formatTaskDetailDeadline = (value: string): string =>
+  dayjs.utc(value).format('DD/MM, HH:mm');
+
+/**
+ * Figma task detail quantity line: `40 slides · 0%`.
+ * Prefer evaluation/finished summary when present; otherwise qty + taskName unit + %.
+ */
+export const formatTaskDetailQuantity = (
+  task: Pick<MyTask, 'quantity' | 'taskName' | 'completionPercent'>,
+  quantitySummary?: string | null,
+): string => {
+  if (quantitySummary?.trim()) return quantitySummary.trim();
+  const unit = task.taskName?.trim().toLowerCase() ?? '';
+  const qty = String(task.quantity);
+  const pct = Math.round(task.completionPercent ?? 0);
+  return unit ? `${qty} ${unit} · ${pct}%` : `${qty} · ${pct}%`;
+};
+
+/** Detail-page urgency pills (VN) — keep list/tracker English labels elsewhere. */
+export const TASK_DETAIL_URGENCY_LABELS: Record<string, string> = {
+  red: 'Ưu tiên cao',
+  orange: 'Ưu tiên trung bình',
+  yellow: 'Chờ feedback',
+  cyan: 'Chờ brief',
+  purple: 'Freelancer',
+  green: 'Ưu tiên thấp',
+  gray: 'Kết thúc',
+};
 
 /** UTC start of the task calendar day (00:00:00). */
 export const getTaskStartDate = (task: MyTask): string => normalizeTaskDateStart(task.date);

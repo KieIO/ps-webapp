@@ -1,4 +1,5 @@
-import { Button, Popconfirm, Table } from 'antd';
+import { Button, Table } from 'antd';
+import { openConfirmModal } from '@/shared/ui/ConfirmModal/confirmModal';
 import { DeleteOutlined, EditOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import { PAGINATION } from '@/config/constants';
@@ -49,22 +50,24 @@ export function DepartmentTable({ departments, loading, onEdit }: DepartmentTabl
             aria-label={`Edit ${department.name}`}
             onClick={() => onEdit(department)}
           />
-          <Popconfirm
-            title={`Delete "${department.name}"?`}
-            description="Only unused departments can be removed."
-            okText="Delete"
-            okButtonProps={{ danger: true }}
-            onConfirm={() => deleteDepartment(department.id)}
-          >
-            <Button
-              type="text"
-              size="small"
-              danger
-              icon={<DeleteOutlined />}
-              aria-label={`Delete ${department.name}`}
-              loading={isPending && deletingId === department.id}
-            />
-          </Popconfirm>
+          <Button
+            type="text"
+            size="small"
+            danger
+            icon={<DeleteOutlined />}
+            aria-label={`Delete ${department.name}`}
+            loading={isPending && deletingId === department.id}
+            onClick={() =>
+              openConfirmModal({
+                title: `Delete "${department.name}"?`,
+                content: 'Only unused departments can be removed.',
+                okText: 'Delete',
+                cancelText: 'Cancel',
+                tone: 'danger',
+                onOk: () => deleteDepartment(department.id),
+              })
+            }
+          />
         </div>
       ),
     },

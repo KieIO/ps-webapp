@@ -366,7 +366,7 @@ export function EditProjectModal({ open, project, onClose }: EditProjectModalPro
             extra={
               lockRegistry
                 ? 'PM sửa Sales inline trên Tracker.'
-                : 'Optional — tên sales person của project (text tự do)'
+                : 'Optional — tên sales person của project'
             }
           >
             <Input

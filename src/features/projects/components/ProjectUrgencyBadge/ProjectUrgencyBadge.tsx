@@ -21,15 +21,18 @@ interface ProjectUrgencyBadgeProps {
   className?: string;
   /** Figma Task board: short Vietnamese priority copy. */
   compact?: boolean;
+  /** Override display label (e.g. project detail VN wording). */
+  label?: string;
 }
 
 export function ProjectUrgencyBadge({
   urgency,
   className,
   compact = false,
+  label: labelOverride,
 }: ProjectUrgencyBadgeProps) {
   const { dot, label } = PROJECT_URGENCY_STYLES[urgency];
-  const displayLabel = compact ? COMPACT_URGENCY_LABELS[urgency] : label;
+  const displayLabel = labelOverride ?? (compact ? COMPACT_URGENCY_LABELS[urgency] : label);
 
   return (
     <span className={classNames(styles.badge, className)}>

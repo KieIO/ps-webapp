@@ -8,15 +8,15 @@ import { UserNameLink } from '@/shared/ui/UserNameLink/UserNameLink';
 import { ClassificationLevelBadge } from '../ClassificationLevelBadge/ClassificationLevelBadge';
 import { TaskConfirmationBadge } from '../TaskConfirmationBadge/TaskConfirmationBadge';
 import { TaskDetailActions } from '../TaskDetailActions/TaskDetailActions';
-import { TaskNameBadge } from '../TaskNameBadge/TaskNameBadge';
 import { TaskStaffNameCell } from '../TaskStaffNameCell/TaskStaffNameCell';
-import { MY_TASK_COLUMN_HEADERS } from '../../constants';
 import { resolveAssigneePlainLabel, resolveAssignedByDisplay } from '../../utils/assigneeDisplay';
-import { formatTaskDateTime } from '../../utils/taskDates';
 import {
   TASK_CATEGORY_DEPARTMENT_LABELS,
+  TASK_DETAIL_URGENCY_LABELS,
+  formatTaskDetailDeadline,
+  formatTaskDetailQuantity,
+  formatTaskDetailStartDate,
   formatTaskDisplayId,
-  formatTaskQuantity,
   getTaskDeadline,
   getTaskStartDate,
 } from '../../utils/taskDetail';
@@ -98,53 +98,19 @@ export function TaskDetailSummaryCard({ task, onOpenRevisionTab }: TaskDetailSum
   const remainderCode = task.evaluationRemainderTaskCode;
   const remainderQty =
     task.evaluationRemainderQuantity != null ? Math.round(task.evaluationRemainderQuantity) : null;
+  const urgencyLabel =
+    task.urgency && task.urgency !== 'auto'
+      ? (TASK_DETAIL_URGENCY_LABELS[task.urgency] ?? null)
+      : null;
+  const subtitle = [task.taskCode, task.projectName, task.taskName].filter(Boolean).join(' · ');
+  const quantityDisplay = formatTaskDetailQuantity(task, quantitySummary);
 
   return (
-    <section className={styles.card}>
-      <div className={styles.topRow}>
+    <section>
+      <div className={styles.hero}>
         <div className={styles.header}>
-          <p className={styles.taskCode} title={task.taskCode}>
-            {task.taskCode}
-          </p>
-          <div className={styles.titleRow}>
-            <h2 className={styles.taskTitle}>{displayName}</h2>
-            {revision ? <Tag color="purple">{formatRevisionLabel(task)}</Tag> : null}
-            {splitParent ? <Tag color="blue">{SPLIT_PARENT_BADGE_LABEL}</Tag> : null}
-            {splitChild ? <Tag color="blue">{SPLIT_CHILD_BADGE_LABEL}</Tag> : null}
-            {evaluated ? (
-              <Tag color="green">
-                {evaluationAcceptedLabel
-                  ? `${EVALUATED_BADGE_LABEL} · ${evaluationAcceptedLabel}`
-                  : formatEvaluationBadgeLabel(task)}
-              </Tag>
-            ) : null}
-            {parentHasRevisions ? (
-              <Tooltip
-                title={
-                  parentHasActiveRevision
-                    ? PARENT_ACTIONS_LOCKED_BY_ACTIVE_REVISION
-                    : 'Mở tab Revision'
-                }
-              >
-                <Tag
-                  color={parentHasActiveRevision ? 'gold' : 'cyan'}
-                  className={onOpenRevisionTab ? styles.clickableTag : undefined}
-                  role={onOpenRevisionTab ? 'button' : undefined}
-                  tabIndex={onOpenRevisionTab ? 0 : undefined}
-                  onClick={onOpenRevisionTab}
-                  onKeyDown={(event) => {
-                    if (!onOpenRevisionTab) return;
-                    if (event.key === 'Enter' || event.key === ' ') {
-                      event.preventDefault();
-                      onOpenRevisionTab();
-                    }
-                  }}
-                >
-                  {hasRevisionLabel}
-                </Tag>
-              </Tooltip>
-            ) : null}
-          </div>
+          <h1 className={styles.taskTitle}>{displayName}</h1>
+          <p className={styles.subtitle}>{subtitle}</p>
           {parentHasActiveRevision ? (
             <Alert
               type="warning"
@@ -167,7 +133,6 @@ export function TaskDetailSummaryCard({ task, onOpenRevisionTab }: TaskDetailSum
               }
             />
           ) : null}
-          {task.description ? <p className={styles.taskDescription}>{task.description}</p> : null}
           {revision && task.parentTaskId ? (
             <p className={styles.parentLink}>
               Revision của{' '}
@@ -198,105 +163,172 @@ export function TaskDetailSummaryCard({ task, onOpenRevisionTab }: TaskDetailSum
         <TaskDetailActions task={task} onOpenRevisionTab={onOpenRevisionTab} />
       </div>
 
-      <div className={styles.grid}>
-        <div className={styles.metaItem}>
-          <p className={styles.metaLabel}>Task type</p>
-          <p className={styles.metaValue}>
-            <TaskNameBadge name={task.taskName} />
-          </p>
-        </div>
-
-        <div className={styles.metaItem}>
-          <p className={styles.metaLabel}>Project</p>
-          <p className={styles.metaValue}>{task.projectName}</p>
-        </div>
-
-        <div className={styles.metaItem}>
-          <p className={styles.metaLabel}>Department</p>
-          <p className={styles.metaValue}>{formatTaskDepartment(task)}</p>
-        </div>
-
-        <div className={styles.metaItem}>
-          <p className={styles.metaLabel}>Level</p>
-          <p className={styles.metaValue}>
-            <ClassificationLevelBadge level={task.level as ClassificationLevel} />
-          </p>
-        </div>
-
-        <div className={styles.metaItem}>
-          <p className={styles.metaLabel}>Assignee</p>
-          <p className={styles.metaValue}>
-            <TaskStaffNameCell
-              staff={task.staff}
-              showAvatarForFirst
-              plainLabel={resolveAssigneePlainLabel(role, task)}
-            />
-          </p>
-        </div>
-
-        {assignedByDisplay ? (
-          <div className={styles.metaItem}>
-            <p className={styles.metaLabel}>Assigned by</p>
-            <p className={styles.metaValue}>
-              <UserNameLink
-                name={assignedByDisplay.name}
-                userId={assignedByDisplay.userId}
-                showAvatar
-              />
-              {assignedByDisplay.roleLabel ? <span> ({assignedByDisplay.roleLabel})</span> : null}
-            </p>
-          </div>
+      <div className={styles.badges}>
+        {revision ? <Tag color="purple">{formatRevisionLabel(task)}</Tag> : null}
+        {splitParent ? <Tag color="blue">{SPLIT_PARENT_BADGE_LABEL}</Tag> : null}
+        {splitChild ? <Tag color="blue">{SPLIT_CHILD_BADGE_LABEL}</Tag> : null}
+        <TaskConfirmationBadge
+          status={task.staffConfirmation}
+          completionPercent={task.completionPercent}
+          pmEvaluation={task.pmEvaluation}
+        />
+        {urgencyLabel && task.urgency && task.urgency !== 'gray' ? (
+          <Tag
+            color={
+              task.urgency === 'red'
+                ? 'red'
+                : task.urgency === 'orange'
+                  ? 'orange'
+                  : task.urgency === 'yellow'
+                    ? 'gold'
+                    : task.urgency === 'green'
+                      ? 'green'
+                      : 'default'
+            }
+          >
+            {urgencyLabel}
+          </Tag>
         ) : null}
-
-        <div className={styles.metaItem}>
-          <p className={styles.metaLabel}>Start date</p>
-          <p className={styles.metaValue}>{formatTaskDateTime(getTaskStartDate(task))}</p>
-        </div>
-
-        <div className={styles.metaItem}>
-          <p className={styles.metaLabel}>Status</p>
-          <p className={styles.metaValue}>
-            <TaskConfirmationBadge
-              status={task.staffConfirmation}
-              completionPercent={task.completionPercent}
-              pmEvaluation={task.pmEvaluation}
-            />
-          </p>
-        </div>
-
-        <div className={styles.metaItem}>
-          {quantityTooltip ? (
-            <Tooltip title={quantityTooltip}>
-              <p className={`${styles.metaLabel} ${styles.quantityHint}`}>Quantity</p>
-            </Tooltip>
-          ) : (
-            <p className={styles.metaLabel}>Quantity</p>
-          )}
-          <p className={styles.metaValue}>{quantitySummary ?? formatTaskQuantity(task)}</p>
-        </div>
-
-        <div className={showCreativeDeadline ? styles.metaStack : styles.metaItem}>
-          <div className={styles.metaItem}>
-            <p className={styles.metaLabel}>{showCreativeDeadline ? 'Deadline PM' : 'Deadline'}</p>
-            <p className={`${styles.metaValue} ${styles.deadline}`}>
-              {formatTaskDateTime(getTaskDeadline(task))}
-            </p>
-          </div>
-          {showCreativeDeadline ? (
-            <div className={styles.metaItem}>
-              <p className={styles.metaLabel}>{MY_TASK_COLUMN_HEADERS.creativeDeadline}</p>
-              <p
-                className={
-                  task.creativeDeadline
-                    ? `${styles.metaValue} ${styles.deadline}`
-                    : `${styles.metaValue} ${styles.metaEmpty}`
+        <ClassificationLevelBadge
+          level={task.level as ClassificationLevel}
+          className={styles.levelMuted}
+        />
+        {evaluated ? (
+          <Tag color="green">
+            {evaluationAcceptedLabel
+              ? `${EVALUATED_BADGE_LABEL} · ${evaluationAcceptedLabel}`
+              : formatEvaluationBadgeLabel(task)}
+          </Tag>
+        ) : null}
+        {parentHasRevisions ? (
+          <Tooltip
+            title={
+              parentHasActiveRevision ? PARENT_ACTIONS_LOCKED_BY_ACTIVE_REVISION : 'Mở tab Revision'
+            }
+          >
+            <Tag
+              color={parentHasActiveRevision ? 'gold' : 'cyan'}
+              className={onOpenRevisionTab ? styles.clickableTag : undefined}
+              role={onOpenRevisionTab ? 'button' : undefined}
+              tabIndex={onOpenRevisionTab ? 0 : undefined}
+              onClick={onOpenRevisionTab}
+              onKeyDown={(event) => {
+                if (!onOpenRevisionTab) return;
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  onOpenRevisionTab();
                 }
-              >
-                {task.creativeDeadline ? formatTaskDateTime(task.creativeDeadline) : 'Chưa có'}
+              }}
+            >
+              {hasRevisionLabel}
+            </Tag>
+          </Tooltip>
+        ) : null}
+      </div>
+
+      <div className={styles.cards}>
+        <article className={styles.infoCard}>
+          <p className={styles.cardTitle}>Phân loại</p>
+          <div className={styles.cardRows}>
+            <div className={styles.metaItem}>
+              <p className={styles.metaLabel}>Dự án</p>
+              <p className={styles.metaValue}>{task.projectName}</p>
+            </div>
+            <div className={styles.metaItem}>
+              <p className={styles.metaLabel}>Phòng ban</p>
+              <p className={styles.metaValue}>{formatTaskDepartment(task)}</p>
+            </div>
+            <div className={styles.metaItem}>
+              {quantityTooltip ? (
+                <Tooltip title={quantityTooltip}>
+                  <p className={`${styles.metaLabel} ${styles.quantityHint}`}>Số lượng</p>
+                </Tooltip>
+              ) : (
+                <p className={styles.metaLabel}>Số lượng</p>
+              )}
+              <p className={styles.metaValue}>{quantityDisplay}</p>
+            </div>
+          </div>
+        </article>
+
+        <article className={styles.infoCard}>
+          <p className={styles.cardTitle}>Nhân sự</p>
+          <div className={styles.cardRows}>
+            <div className={styles.metaItem}>
+              <p className={styles.metaLabel}>Người nhận</p>
+              <p className={styles.metaValue}>
+                <TaskStaffNameCell
+                  staff={task.staff}
+                  showAvatarForFirst
+                  plainLabel={resolveAssigneePlainLabel(role, task)}
+                />
               </p>
             </div>
-          ) : null}
-        </div>
+            {assignedByDisplay ? (
+              <div className={styles.metaItem}>
+                <p className={styles.metaLabel}>Người giao</p>
+                <p className={styles.metaValue}>
+                  <UserNameLink
+                    name={assignedByDisplay.name}
+                    userId={assignedByDisplay.userId}
+                    showAvatar
+                  />
+                  {assignedByDisplay.roleLabel ? (
+                    <span> ({assignedByDisplay.roleLabel})</span>
+                  ) : null}
+                </p>
+              </div>
+            ) : null}
+            {task.creativeManager ? (
+              <div className={styles.metaItem}>
+                <p className={styles.metaLabel}>CM</p>
+                <p className={styles.metaValue}>
+                  <UserNameLink
+                    name={task.creativeManager.name}
+                    userId={task.creativeManager.userId}
+                    showAvatar
+                  />
+                </p>
+              </div>
+            ) : null}
+          </div>
+        </article>
+
+        <article className={styles.infoCard}>
+          <p className={styles.cardTitle}>Thời gian</p>
+          <div className={styles.cardRows}>
+            <div className={styles.metaItem}>
+              <p className={styles.metaLabel}>Bắt đầu</p>
+              <p className={styles.metaValue}>
+                {formatTaskDetailStartDate(getTaskStartDate(task))}
+              </p>
+            </div>
+            <div className={styles.metaItem}>
+              <p className={styles.metaLabel}>
+                {showCreativeDeadline ? 'Deadline PM' : 'Deadline'}
+              </p>
+              <p className={`${styles.metaValue} ${styles.deadline}`}>
+                {formatTaskDetailDeadline(getTaskDeadline(task))}
+              </p>
+            </div>
+            {showCreativeDeadline ? (
+              <div className={styles.metaItem}>
+                <p className={styles.metaLabel}>Deadline Creative</p>
+                <p
+                  className={
+                    task.creativeDeadline
+                      ? `${styles.metaValue} ${styles.deadline}`
+                      : `${styles.metaValue} ${styles.metaEmpty}`
+                  }
+                >
+                  {task.creativeDeadline
+                    ? formatTaskDetailDeadline(task.creativeDeadline)
+                    : 'Chưa có'}
+                </p>
+              </div>
+            ) : null}
+          </div>
+        </article>
       </div>
     </section>
   );

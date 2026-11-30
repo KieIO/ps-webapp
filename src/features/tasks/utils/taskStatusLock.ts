@@ -1,4 +1,4 @@
-import { Modal } from 'antd';
+import { openConfirmModal } from '@/shared/ui/ConfirmModal/confirmModal';
 import { ROLES, type Role } from '@/config/permissions';
 import { TASK_STATUS_OPTIONS } from '../constants';
 import type { MyTask, TaskConfirmationStatus } from '../schemas/task.schema';
@@ -128,13 +128,12 @@ export const TASK_CANCEL_CONFIRM = {
 /** Returns true when the user confirms cancel. */
 export const confirmCancelTask = (): Promise<boolean> =>
   new Promise((resolve) => {
-    Modal.confirm({
+    openConfirmModal({
       title: TASK_CANCEL_CONFIRM.title,
       content: TASK_CANCEL_CONFIRM.content,
       okText: TASK_CANCEL_CONFIRM.okText,
-      okButtonProps: { danger: true },
       cancelText: TASK_CANCEL_CONFIRM.cancelText,
-      centered: true,
+      tone: 'danger',
       onOk: () => resolve(true),
       onCancel: () => resolve(false),
     });

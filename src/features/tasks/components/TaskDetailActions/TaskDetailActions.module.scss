@@ -1,19 +1,55 @@
+@use '@/styles/variables' as *;
+
 .toolbar {
   display: flex;
   flex-direction: column;
+  align-items: flex-end;
   gap: 8px;
-  min-width: 148px;
+  flex-shrink: 0;
 }
 
 .primaryActions {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 8px;
 }
 
+.actionBtn {
+  height: 40px !important;
+  padding-inline: 14px !important;
+  border-radius: $radius-pill !important;
+  font-weight: 600 !important;
+  font-size: 14px !important;
+  line-height: 20px !important;
+  box-shadow: none !important;
+}
+
+.actionBtnSecondary {
+  color: #121212 !important;
+  background: #fff !important;
+  border: 1px solid rgba(1, 1, 1, 0.13) !important;
+
+  &:hover {
+    color: #121212 !important;
+    border-color: rgba(1, 1, 1, 0.22) !important;
+    background: #fff !important;
+  }
+}
+
+.actionBtnPrimary {
+  color: #fdfdfd !important;
+  background: #121212 !important;
+  border: none !important;
+
+  &:hover {
+    color: #fdfdfd !important;
+    background: #000 !important;
+  }
+}
+
 .revisionCtaWrap {
-  display: block;
-  width: 100%;
+  display: inline-flex;
 }
 
 .lockTooltipAction {
@@ -29,10 +65,15 @@
 }
 
 .divider {
-  margin: 4px 0;
+  display: none;
 }
 
 .deleteBtn {
+  height: 40px !important;
+  padding-inline: 14px !important;
+  border-radius: $radius-pill !important;
+  font-weight: 600 !important;
+
   &:not(:disabled):hover {
     border-color: var(--color-danger, #ff4d4f) !important;
     color: var(--color-danger, #ff4d4f) !important;
@@ -41,19 +82,11 @@
 
 @media (max-width: 640px) {
   .toolbar {
-    flex-direction: row;
-    flex-wrap: wrap;
-    min-width: 0;
+    align-items: stretch;
     width: 100%;
   }
 
   .primaryActions {
-    flex-direction: row;
-    flex-wrap: wrap;
-    flex: 1;
-  }
-
-  .divider {
-    display: none;
+    justify-content: flex-start;
   }
 }

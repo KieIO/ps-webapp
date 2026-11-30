@@ -188,136 +188,142 @@ export function TaskDetailView({ taskId }: TaskDetailViewProps) {
       <div className={styles.body}>
         <div className={styles.main}>
           <TaskDetailSplitChildren task={task} />
-          <Tabs
-            activeKey={activeTab}
-            onChange={handleTabChange}
-            items={[
-              {
-                key: 'details',
-                label: 'Details & description',
-                children: (
-                  <div className={styles.detailStack}>
-                    <section>
-                      <p className={styles.sectionTitle}>Task description</p>
-                      <p
-                        className={task.description.trim() ? styles.description : styles.emptyText}
-                      >
-                        {task.description.trim() || 'Không có'}
-                      </p>
-                    </section>
-
-                    {task.additionalFactors.trim() ? (
+          <div className={styles.tabsCard}>
+            <Tabs
+              activeKey={activeTab}
+              onChange={handleTabChange}
+              items={[
+                {
+                  key: 'details',
+                  label: 'Chi tiết & mô tả',
+                  children: (
+                    <div className={styles.detailStack}>
                       <section>
-                        <p className={styles.sectionTitle}>Additional factors</p>
-                        <p className={styles.description}>{task.additionalFactors}</p>
+                        <p className={styles.sectionTitle}>Mô tả</p>
+                        <p
+                          className={
+                            task.description.trim() ? styles.description : styles.emptyText
+                          }
+                        >
+                          {task.description.trim() || 'Không có'}
+                        </p>
                       </section>
-                    ) : null}
 
-                    <section>
-                      <p className={styles.sectionTitle}>Ghi chú</p>
-                      <p className={task.staffNote.trim() ? styles.description : styles.emptyText}>
-                        {task.staffNote.trim() || 'Không có'}
-                      </p>
-                    </section>
+                      {task.additionalFactors.trim() ? (
+                        <section>
+                          <p className={styles.sectionTitle}>Yếu tố bổ sung</p>
+                          <p className={styles.description}>{task.additionalFactors}</p>
+                        </section>
+                      ) : null}
 
-                    <section>
-                      <p className={styles.sectionTitle}>Attachments</p>
-                      <p className={styles.emptyText}>No attachments for this task.</p>
-                    </section>
-                  </div>
-                ),
-              },
-              {
-                key: 'revision',
-                label: showParentRevisionCue ? (
-                  <span className={styles.tabLabelWithBadge}>
-                    Revision
-                    <Badge
-                      count={revisionCount}
-                      overflowCount={99}
-                      color="cyan"
-                      title={formatHasRevisionChildrenLabel(revisionCount)}
-                    />
-                  </span>
-                ) : (
-                  'Revision'
-                ),
-                children: <TaskRevisionHistoryTab task={task} />,
-              },
-              {
-                key: 'evaluation',
-                label: 'Evaluation',
-                children: (() => {
-                  const quantitySummary = formatEvaluationQuantitySummary(task);
-                  const chScoreGrid = (
-                    <EvaluationScoreGrid
-                      title={EVALUATION_LAYER_TITLES.ch}
-                      percent={task.chCompletionPercent}
-                      score={task.chEvaluation}
-                      note={task.chNote}
-                    />
-                  );
-                  if (isSplitParentTask(task)) {
-                    return (
-                      <div className={styles.detailStack}>
-                        {chScoreGrid}
-                        <EvaluationScoreGrid
-                          title={EVALUATION_LAYER_TITLES.handoff}
-                          percent={task.handoffCompletionPercent}
-                          score={task.handoffEvaluation}
-                          note={task.handoffNote}
-                        />
-                      </div>
+                      <section>
+                        <p className={styles.sectionTitle}>Ghi chú</p>
+                        <p
+                          className={task.staffNote.trim() ? styles.description : styles.emptyText}
+                        >
+                          {task.staffNote.trim() || 'Không có'}
+                        </p>
+                      </section>
+
+                      <section>
+                        <p className={styles.sectionTitle}>Tệp đính kèm</p>
+                        <p className={styles.emptyText}>Chưa có tệp đính kèm</p>
+                      </section>
+                    </div>
+                  ),
+                },
+                {
+                  key: 'revision',
+                  label: showParentRevisionCue ? (
+                    <span className={styles.tabLabelWithBadge}>
+                      Revision
+                      <Badge
+                        count={revisionCount}
+                        overflowCount={99}
+                        color="cyan"
+                        title={formatHasRevisionChildrenLabel(revisionCount)}
+                      />
+                    </span>
+                  ) : (
+                    'Revision'
+                  ),
+                  children: <TaskRevisionHistoryTab task={task} />,
+                },
+                {
+                  key: 'evaluation',
+                  label: 'Đánh giá',
+                  children: (() => {
+                    const quantitySummary = formatEvaluationQuantitySummary(task);
+                    const chScoreGrid = (
+                      <EvaluationScoreGrid
+                        title={EVALUATION_LAYER_TITLES.ch}
+                        percent={task.chCompletionPercent}
+                        score={task.chEvaluation}
+                        note={task.chNote}
+                      />
                     );
-                  }
-                  if (isCreativePastChToCmHandoff(task) && hasChEvaluation(task)) {
-                    if (hasCmEvaluation(task)) {
+                    if (isSplitParentTask(task)) {
                       return (
                         <div className={styles.detailStack}>
                           {chScoreGrid}
                           <EvaluationScoreGrid
-                            title={EVALUATION_LAYER_TITLES.staff}
-                            percent={task.completionPercent}
-                            score={task.pmEvaluation}
-                            note={task.pmNote}
-                            quantitySummary={quantitySummary}
+                            title={EVALUATION_LAYER_TITLES.handoff}
+                            percent={task.handoffCompletionPercent}
+                            score={task.handoffEvaluation}
+                            note={task.handoffNote}
                           />
                         </div>
                       );
                     }
-                    return <div className={styles.detailStack}>{chScoreGrid}</div>;
-                  }
-                  if (hasCmEvaluation(task)) {
-                    return (
-                      <div className={styles.evalGrid}>
-                        {quantitySummary ? (
-                          <div className={styles.evalItem}>
-                            <span className={styles.evalLabel}>Số lượng đạt</span>
-                            <span className={styles.evalValue}>{quantitySummary}</span>
+                    if (isCreativePastChToCmHandoff(task) && hasChEvaluation(task)) {
+                      if (hasCmEvaluation(task)) {
+                        return (
+                          <div className={styles.detailStack}>
+                            {chScoreGrid}
+                            <EvaluationScoreGrid
+                              title={EVALUATION_LAYER_TITLES.staff}
+                              percent={task.completionPercent}
+                              score={task.pmEvaluation}
+                              note={task.pmNote}
+                              quantitySummary={quantitySummary}
+                            />
                           </div>
-                        ) : null}
-                        <div className={styles.evalItem}>
-                          <span className={styles.evalLabel}>Completion</span>
-                          <span className={styles.evalValue}>
-                            {formatCompletionPercentDisplay(task.completionPercent)}
-                          </span>
+                        );
+                      }
+                      return <div className={styles.detailStack}>{chScoreGrid}</div>;
+                    }
+                    if (hasCmEvaluation(task)) {
+                      return (
+                        <div className={styles.evalGrid}>
+                          {quantitySummary ? (
+                            <div className={styles.evalItem}>
+                              <span className={styles.evalLabel}>Số lượng đạt</span>
+                              <span className={styles.evalValue}>{quantitySummary}</span>
+                            </div>
+                          ) : null}
+                          <div className={styles.evalItem}>
+                            <span className={styles.evalLabel}>Completion</span>
+                            <span className={styles.evalValue}>
+                              {formatCompletionPercentDisplay(task.completionPercent)}
+                            </span>
+                          </div>
+                          <div className={styles.evalItem}>
+                            <span className={styles.evalLabel}>Evaluation</span>
+                            <span className={styles.evalValue}>{task.pmEvaluation || '—'}</span>
+                          </div>
+                          <div className={styles.evalItem}>
+                            <span className={styles.evalLabel}>Ghi chú</span>
+                            <span className={styles.evalValue}>{task.pmNote || '—'}</span>
+                          </div>
                         </div>
-                        <div className={styles.evalItem}>
-                          <span className={styles.evalLabel}>Evaluation</span>
-                          <span className={styles.evalValue}>{task.pmEvaluation || '—'}</span>
-                        </div>
-                        <div className={styles.evalItem}>
-                          <span className={styles.evalLabel}>Ghi chú</span>
-                          <span className={styles.evalValue}>{task.pmNote || '—'}</span>
-                        </div>
-                      </div>
-                    );
-                  }
-                  return <div className={styles.emptyBlock}>No evaluation recorded yet.</div>;
-                })(),
-              },
-            ]}
-          />
+                      );
+                    }
+                    return <div className={styles.emptyBlock}>Chưa có đánh giá.</div>;
+                  })(),
+                },
+              ]}
+            />
+          </div>
         </div>
 
         <div className={styles.side}>

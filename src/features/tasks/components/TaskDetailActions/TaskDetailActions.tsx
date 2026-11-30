@@ -9,11 +9,12 @@ import {
   SyncOutlined,
   TeamOutlined,
 } from '@ant-design/icons';
-import { Button, Divider, Modal, Popconfirm, Tooltip } from 'antd';
+import { Button, Tooltip } from 'antd';
 import { useNavigate } from 'react-router-dom';
 import { ROLES } from '@/config/permissions';
 import { useAppSelector } from '@/shared/hooks/useAppSelector';
 import { usePermission } from '@/shared/hooks/usePermission';
+import { openConfirmModal } from '@/shared/ui/ConfirmModal/confirmModal';
 import { CreativeEditDrawer } from '../creativePipeline/CreativeEditDrawer';
 import { CreativeHeadAssignDrawer } from '../creativePipeline/CreativeHeadAssignDrawer';
 import { CreativeManagerAssignDrawer } from '../creativePipeline/CreativeManagerAssignDrawer';
@@ -189,13 +190,24 @@ export function TaskDetailActions({ task, onOpenRevisionTab }: TaskDetailActions
   };
 
   const confirmRehandToCH = () => {
-    Modal.confirm({
+    openConfirmModal({
       title: 'Đưa lại hàng chờ CH?',
       content: 'Task sẽ vào lại hàng chờ để các Creative Head nhận và giao CM.',
       okText: 'Đưa lại CH',
       cancelText: 'Quay lại',
-      centered: true,
+      tone: 'default',
       onOk: () => rehandCreative.mutateAsync(task.id),
+    });
+  };
+
+  const confirmDeleteTask = () => {
+    openConfirmModal({
+      title: 'Xoá task này?',
+      content: 'Bạn có chắc chắn muốn xoá dữ liệu này? Thao tác này không thể hoàn tác.',
+      okText: 'Xoá task',
+      cancelText: 'Huỷ',
+      tone: 'danger',
+      onOk: handleDelete,
     });
   };
 
@@ -212,9 +224,18 @@ export function TaskDetailActions({ task, onOpenRevisionTab }: TaskDetailActions
   const handleCloseRevision = () => setRevisionOpen(false);
 
   const useCreativeEditDrawer = shouldUseCreativePipelineEditDrawer(task, role, userId);
+  const isPipelineEdit = pipelineAction?.action === 'edit';
+  /** Assign / rehand stay as leading primary; edit moves after Update / Đánh giá (Figma). */
+  const pipelineLeadingAction = pipelineAction && !isPipelineEdit ? pipelineAction : null;
   /** Hide duplicate Edit when primary CTA already opens CreativeEditDrawer. */
-  const showGenericEditButton = canOpenEdit && pipelineAction?.action !== 'edit';
+  const showGenericEditButton = canOpenEdit && !isPipelineEdit;
   const editReadOnly = canOpenEdit && !canEdit;
+  const figmaEditLabel =
+    isPipelineEdit && pipelineAction.label.startsWith('Sửa')
+      ? 'Sửa / Chia task'
+      : isPipelineEdit
+        ? pipelineAction.label
+        : 'Sửa / Chia task';
 
   const openAssignCm = pipelineOpen && pipelineAction?.action === 'assign_cm';
   const openAssignStaff = pipelineOpen && pipelineAction?.action === 'assign_staff';
@@ -244,7 +265,12 @@ export function TaskDetailActions({ task, onOpenRevisionTab }: TaskDetailActions
   const revisionDisabledReason =
     revisionBlockReason != null ? REQUEST_REVISION_BLOCK_MESSAGES[revisionBlockReason] : undefined;
 
-  const renderLockedAction = (label: string, icon: ReactNode, onClick: () => void) => (
+  const renderLockedAction = (
+    label: string,
+    icon: ReactNode,
+    onClick: () => void,
+    variant: 'secondary' | 'primary' = 'secondary',
+  ) => (
     <Tooltip
       title={
         parentLockReason ? (
@@ -264,7 +290,15 @@ export function TaskDetailActions({ task, onOpenRevisionTab }: TaskDetailActions
       }
     >
       <span className={styles.revisionCtaWrap}>
-        <Button icon={icon} onClick={onClick} disabled={parentLockedByRevision} block>
+        <Button
+          type={variant === 'primary' ? 'primary' : 'default'}
+          icon={icon}
+          onClick={onClick}
+          disabled={parentLockedByRevision}
+          className={`${styles.actionBtn} ${
+            variant === 'primary' ? styles.actionBtnPrimary : styles.actionBtnSecondary
+          }`}
+        >
           {label}
         </Button>
       </span>
@@ -275,16 +309,18 @@ export function TaskDetailActions({ task, onOpenRevisionTab }: TaskDetailActions
     <>
       <div className={styles.toolbar}>
         <div className={styles.primaryActions}>
-          {pipelineAction ? (
+          {pipelineLeadingAction ? (
             <Button
               type="primary"
               icon={<TeamOutlined />}
-              loading={pipelineAction.action === 'rehand_ch' ? rehandPending : false}
-              disabled={pipelineAction.action === 'rehand_ch' ? rehandCreative.isPending : false}
+              loading={pipelineLeadingAction.action === 'rehand_ch' ? rehandPending : false}
+              disabled={
+                pipelineLeadingAction.action === 'rehand_ch' ? rehandCreative.isPending : false
+              }
               onClick={handlePipelineActionClick}
-              block
+              className={`${styles.actionBtn} ${styles.actionBtnPrimary}`}
             >
-              {pipelineAction.label}
+              {pipelineLeadingAction.label}
             </Button>
           ) : null}
           {showStaffConfirmDecline ? (
@@ -295,9 +331,9 @@ export function TaskDetailActions({ task, onOpenRevisionTab }: TaskDetailActions
                 loading={statusPending}
                 disabled={updateStatus.isPending}
                 onClick={() => runStaffStatus('confirmed')}
-                block
+                className={`${styles.actionBtn} ${styles.actionBtnPrimary}`}
               >
-                Confirm
+                Xác nhận
               </Button>
               <Button
                 danger
@@ -305,7 +341,7 @@ export function TaskDetailActions({ task, onOpenRevisionTab }: TaskDetailActions
                 loading={statusPending}
                 disabled={updateStatus.isPending}
                 onClick={confirmStaffDecline}
-                block
+                className={styles.actionBtn}
               >
                 Từ chối
               </Button>
@@ -318,7 +354,7 @@ export function TaskDetailActions({ task, onOpenRevisionTab }: TaskDetailActions
               loading={statusPending}
               disabled={updateStatus.isPending}
               onClick={openFinishModal}
-              block
+              className={`${styles.actionBtn} ${styles.actionBtnPrimary}`}
             >
               Hoàn thành
             </Button>
@@ -330,7 +366,7 @@ export function TaskDetailActions({ task, onOpenRevisionTab }: TaskDetailActions
               loading={statusPending}
               disabled={updateStatus.isPending}
               onClick={confirmCmRefuse}
-              block
+              className={styles.actionBtn}
             >
               Từ chối nhận
             </Button>
@@ -342,25 +378,37 @@ export function TaskDetailActions({ task, onOpenRevisionTab }: TaskDetailActions
               loading={statusPending}
               disabled={updateStatus.isPending}
               onClick={confirmChRefuse}
-              block
+              className={styles.actionBtn}
             >
               Từ chối nhận
             </Button>
           ) : null}
           {showUpdateStatus
-            ? renderLockedAction('Update status', <SyncOutlined />, openUpdateStatusModal)
-            : null}
-          {showGenericEditButton
-            ? renderLockedAction('Edit task', <EditOutlined />, openEditAction)
+            ? renderLockedAction('Cập nhật trạng thái', <SyncOutlined />, openUpdateStatusModal)
             : null}
           {canEvaluate
-            ? renderLockedAction('Evaluate', <StarOutlined />, () => setEvaluateOpen(true))
+            ? renderLockedAction('Đánh giá', <StarOutlined />, () => setEvaluateOpen(true))
+            : null}
+          {isPipelineEdit
+            ? renderLockedAction(
+                figmaEditLabel,
+                <EditOutlined />,
+                handlePipelineActionClick,
+                'primary',
+              )
+            : null}
+          {showGenericEditButton
+            ? renderLockedAction(figmaEditLabel, <EditOutlined />, openEditAction, 'primary')
             : null}
           {hasEvaluatePermission && !canEvaluate ? (
             <Tooltip title={evaluateUnavailableReason ?? undefined}>
               <span className={styles.revisionCtaWrap}>
-                <Button icon={<StarOutlined />} disabled block>
-                  Evaluate
+                <Button
+                  icon={<StarOutlined />}
+                  disabled
+                  className={`${styles.actionBtn} ${styles.actionBtnSecondary}`}
+                >
+                  Đánh giá
                 </Button>
               </span>
             </Tooltip>
@@ -375,40 +423,26 @@ export function TaskDetailActions({ task, onOpenRevisionTab }: TaskDetailActions
                   onClick={() => setRevisionOpen(true)}
                   loading={revisionsPending}
                   disabled={!revisionAllowed}
-                  block
+                  className={`${styles.actionBtn} ${styles.actionBtnSecondary}`}
                 >
                   Yêu cầu revision
                 </Button>
               </span>
             </Tooltip>
           ) : null}
-        </div>
-
-        {canDelete ? (
-          <>
-            <Divider className={styles.divider} />
-
-            <Popconfirm
-              title="Delete this task?"
-              description="This action cannot be undone."
-              okText="Delete"
-              okButtonProps={{ danger: true }}
-              cancelText="Cancel"
-              onConfirm={handleDelete}
+          {canDelete ? (
+            <Button
+              danger
+              icon={<DeleteOutlined />}
+              loading={isDeleting}
+              disabled={isDeleting}
+              className={styles.deleteBtn}
+              onClick={confirmDeleteTask}
             >
-              <Button
-                danger
-                icon={<DeleteOutlined />}
-                loading={isDeleting}
-                disabled={isDeleting}
-                block
-                className={styles.deleteBtn}
-              >
-                Delete task
-              </Button>
-            </Popconfirm>
-          </>
-        ) : null}
+              Xóa task
+            </Button>
+          ) : null}
+        </div>
       </div>
 
       {canOpenEdit && role === ROLES.HEAD ? (

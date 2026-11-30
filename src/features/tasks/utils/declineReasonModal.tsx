@@ -1,4 +1,5 @@
-import { Input, Modal, message } from 'antd';
+import { Input, message } from 'antd';
+import { openConfirmModal } from '@/shared/ui/ConfirmModal/confirmModal';
 
 export type DeclineReasonModalOptions = {
   title: string;
@@ -14,24 +15,21 @@ export const openDeclineReasonModal = ({
 }: DeclineReasonModalOptions): void => {
   let reason = '';
 
-  Modal.confirm({
+  openConfirmModal({
     title,
-    centered: true,
+    content: description,
     okText: 'Từ chối',
-    okButtonProps: { danger: true },
     cancelText: 'Quay lại',
-    content: (
-      <div>
-        <p style={{ marginBottom: 12 }}>{description}</p>
-        <Input.TextArea
-          rows={3}
-          placeholder="Nhập lý do từ chối (bắt buộc)"
-          maxLength={2000}
-          onChange={(event) => {
-            reason = event.target.value;
-          }}
-        />
-      </div>
+    tone: 'danger',
+    extra: (
+      <Input.TextArea
+        rows={3}
+        placeholder="Nhập lý do từ chối (bắt buộc)"
+        maxLength={2000}
+        onChange={(event) => {
+          reason = event.target.value;
+        }}
+      />
     ),
     onOk: () => {
       const trimmed = reason.trim();

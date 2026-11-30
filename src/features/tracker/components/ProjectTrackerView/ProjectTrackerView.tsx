@@ -977,11 +977,11 @@ function TimelineBlock({
   const taskName = isProjectBar
     ? undefined
     : parseTrackerTaskBaseLabel(block.label, block.quantity);
-  const displayLabel = isProjectBar ? formatProjectBarLabel(project) : block.label;
   // Shared Bar-Progress chrome; tasks use elapsed fill (no planned slides).
   const fillPercent = isProjectBar
     ? getProjectBarFillPercent(project, block.start, block.end, TRACKER_TODAY)
     : getBarElapsedFillPercent(block.start, block.end, TRACKER_TODAY);
+  const displayLabel = isProjectBar ? formatProjectBarLabel(project, fillPercent) : block.label;
   /** Child tasks in Figma are orange (pending palette) unless completed. */
   const barToneClass = isProjectBar
     ? styles[block.type]

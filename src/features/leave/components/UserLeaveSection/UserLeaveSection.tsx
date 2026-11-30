@@ -1,4 +1,5 @@
-import { Button, Modal, Spin } from 'antd';
+import { Button, Spin } from 'antd';
+import { openConfirmModal } from '@/shared/ui/ConfirmModal/confirmModal';
 import dayjs from 'dayjs';
 import { DATE_FORMAT } from '@/config/constants';
 import { usePermission } from '@/shared/hooks/usePermission';
@@ -27,12 +28,12 @@ export function UserLeaveSection({ userId, userStatus, onScheduleLeave }: UserLe
   const pastHistory = history.filter((entry) => !isOpenLeave(entry));
 
   const handleCancelLeave = (leaveId: string, label: string) => {
-    Modal.confirm({
+    openConfirmModal({
       title: 'Cancel leave?',
       content: `Cancel ${label}? Task reassignments made for this period will not be automatically reversed.`,
       okText: 'Cancel leave',
-      okType: 'danger',
       cancelText: 'Keep leave',
+      tone: 'danger',
       onOk: () => cancelLeave({ userId, leaveId }),
     });
   };

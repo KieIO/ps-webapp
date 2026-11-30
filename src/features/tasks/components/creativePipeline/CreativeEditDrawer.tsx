@@ -8,7 +8,6 @@ import {
   Form,
   Input,
   InputNumber,
-  Modal,
   Select,
   message,
 } from 'antd';
@@ -16,6 +15,7 @@ import dayjs from 'dayjs';
 import { useEffect, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { buildMyTaskDetailPath, DATETIME_SHORT_FORMAT } from '@/config/constants';
+import { openConfirmModal } from '@/shared/ui/ConfirmModal/confirmModal';
 import { ROLES } from '@/config/permissions';
 import type { ProjectUrgency } from '@/features/projects/schemas/project.schema';
 import { ProjectUrgencyBadge } from '@/features/projects/components/ProjectUrgencyBadge/ProjectUrgencyBadge';
@@ -493,12 +493,12 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
   const handleCloseRequest = () => {
     if (isPending) return;
     if (hasUnsavedEditChanges()) {
-      Modal.confirm({
+      openConfirmModal({
         title: 'Hủy chỉnh sửa?',
         content: 'Thông tin đã nhập sẽ không được lưu.',
         okText: 'Hủy',
         cancelText: 'Tiếp tục',
-        okButtonProps: { danger: true },
+        tone: 'danger',
         onOk: resetAndClose,
       });
       return;

@@ -95,6 +95,45 @@ describe('aggregateQuantityByTaskType', () => {
       ]),
     ).toEqual([{ name: 'Slides', quantity: 10 }]);
   });
+
+  it('rolls split children named Phần up to parent DA type', () => {
+    expect(
+      aggregateQuantityByTaskType([
+        task({
+          id: 'parent-da',
+          taskName: 'DA',
+          quantity: 2,
+          pipelineStage: 'split',
+        }),
+        task({
+          id: 'c1',
+          taskName: 'Phần 1',
+          quantity: 1,
+          parentTaskId: 'parent-da',
+          taskKind: 'split',
+        }),
+        task({
+          id: 'c2',
+          taskName: 'Phần 2',
+          quantity: 1,
+          parentTaskId: 'parent-da',
+          taskKind: 'split',
+        }),
+        task({ id: 's1', taskName: 'Slides', quantity: 25 }),
+        task({
+          id: 'qa',
+          taskName: 'QA',
+          quantity: 3,
+          parentTaskId: 'parent-da',
+          taskKind: 'split',
+        }),
+      ]),
+    ).toEqual([
+      { name: 'DA', quantity: 2 },
+      { name: 'QA', quantity: 3 },
+      { name: 'Slides', quantity: 25 },
+    ]);
+  });
 });
 
 describe('resolveProjectDetailStats', () => {

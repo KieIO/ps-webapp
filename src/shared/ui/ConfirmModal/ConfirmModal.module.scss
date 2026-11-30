@@ -1,0 +1,134 @@
+@use '@/styles/variables' as *;
+
+$modal-bg: #f7f7f7;
+$modal-radius: 36px;
+$danger: #ff5d47;
+
+.root {
+  :global(.ant-modal-content) {
+    padding: 0 !important;
+    background: $modal-bg !important;
+    border: 1px solid rgba(2, 2, 2, 0.07);
+    border-radius: $modal-radius !important;
+    box-shadow:
+      0 12px 16px rgba(0, 0, 0, 0.12),
+      0 8px 12px rgba(0, 0, 0, 0.04) !important;
+    overflow: hidden;
+  }
+
+  :global(.ant-modal-body) {
+    padding: 0 !important;
+  }
+
+  :global(.ant-modal-confirm-body) {
+    display: block !important;
+    padding: 0 !important;
+    align-items: stretch !important;
+  }
+
+  :global(.ant-modal-confirm-paragraph) {
+    max-width: none !important;
+    row-gap: 0 !important;
+  }
+
+  :global(.ant-modal-confirm-title) {
+    display: block !important;
+    width: 100%;
+  }
+
+  :global(.ant-modal-confirm-content:empty) {
+    display: none !important;
+  }
+
+  :global(.ant-modal-confirm-btns) {
+    display: flex !important;
+    justify-content: flex-end !important;
+    gap: 12px !important;
+    margin: 0 !important;
+    padding: 12px 24px 24px !important;
+  }
+
+  :global(.ant-modal-confirm-btns .ant-btn) {
+    height: 40px !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 10px 16px !important;
+    border-radius: $radius-pill !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    line-height: 20px !important;
+    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04) !important;
+  }
+
+  :global(.ant-modal-confirm-btns .ant-btn-default) {
+    color: #121212 !important;
+    background: #fff !important;
+    border: 1px solid rgba(1, 1, 1, 0.13) !important;
+
+    &:hover {
+      color: #121212 !important;
+      background: #fff !important;
+      border-color: rgba(1, 1, 1, 0.22) !important;
+    }
+  }
+
+  :global(.ant-modal-confirm-btns .ant-btn-primary:not(.ant-btn-dangerous)) {
+    color: #fdfdfd !important;
+    background: #121212 !important;
+    border: none !important;
+
+    &:hover {
+      color: #fdfdfd !important;
+      background: #000 !important;
+    }
+  }
+
+  :global(.ant-modal-confirm-btns .ant-btn-dangerous),
+  :global(.ant-modal-confirm-btns .ant-btn-primary.ant-btn-dangerous) {
+    color: #fff !important;
+    background: $danger !important;
+    border: none !important;
+
+    &:hover {
+      color: #fff !important;
+      background: #f04a34 !important;
+    }
+  }
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 24px 24px 0;
+}
+
+.icon {
+  display: block;
+  width: 44px;
+  height: 44px;
+  margin: 0 0 16px;
+}
+
+.title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 28px;
+  letter-spacing: -0.44px;
+  color: #121212;
+}
+
+.description {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  letter-spacing: -0.14px;
+  color: rgba(0, 0, 0, 0.69);
+  white-space: pre-wrap;
+}
+
+.extra {
+  margin-top: 12px;
+}

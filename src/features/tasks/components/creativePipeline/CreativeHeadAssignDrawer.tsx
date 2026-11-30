@@ -1,4 +1,5 @@
-import { Alert, Button, Drawer, Form, Input, Modal, Select } from 'antd';
+import { Alert, Button, Drawer, Form, Input, Select } from 'antd';
+import { openConfirmModal } from '@/shared/ui/ConfirmModal/confirmModal';
 import dayjs from 'dayjs';
 import { useEffect, useMemo } from 'react';
 import { DATETIME_SHORT_FORMAT } from '@/config/constants';
@@ -139,12 +140,12 @@ export function CreativeHeadAssignDrawer({
   const handleCloseRequest = () => {
     if (busy) return;
     if (!readOnly && form.isFieldsTouched()) {
-      Modal.confirm({
+      openConfirmModal({
         title: 'Hủy xử lý task?',
         content: 'Thông tin đã nhập sẽ không được lưu.',
         okText: 'Hủy',
         cancelText: 'Tiếp tục',
-        okButtonProps: { danger: true },
+        tone: 'danger',
         onOk: resetAndClose,
       });
       return;

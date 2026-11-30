@@ -3,7 +3,6 @@ import { useState } from 'react';
 import dayjs from 'dayjs';
 import { DATE_FORMAT } from '@/config/constants';
 import { usePermission } from '@/shared/hooks/usePermission';
-import { CardWrapper } from '@/shared/ui/CardWrapper/CardWrapper';
 import { CreateOvertimeModal } from '../CreateOvertimeModal/CreateOvertimeModal';
 import { OvertimeDetailDrawer } from '../OvertimeDetailDrawer/OvertimeDetailDrawer';
 import { OvertimeStatusBadge } from '../OvertimeStatusBadge/OvertimeStatusBadge';
@@ -28,16 +27,16 @@ export function ProjectOvertimeSection({ projectId }: ProjectOvertimeSectionProp
 
   return (
     <>
-      <CardWrapper
-        title="Overtime"
-        actions={
-          canRequest ? (
-            <Button type="primary" size="small" onClick={() => setCreateOpen(true)}>
+      <aside className={styles.panel}>
+        <div className={styles.header}>
+          <h3 className={styles.title}>Overtime</h3>
+          {canRequest ? (
+            <Button className={styles.createBtn} onClick={() => setCreateOpen(true)}>
               Tạo OT
             </Button>
-          ) : null
-        }
-      >
+          ) : null}
+        </div>
+
         {isError ? (
           <Alert
             type="error"
@@ -59,10 +58,12 @@ export function ProjectOvertimeSection({ projectId }: ProjectOvertimeSectionProp
               <li key={row.id}>
                 <button type="button" className={styles.item} onClick={() => setDetailId(row.id)}>
                   <div className={styles.itemMain}>
-                    <strong>{row.assignee.name || row.assignee.code}</strong>
+                    <strong>
+                      {dayjs(row.otDate).format(DATE_FORMAT)} ·{' '}
+                      {row.assignee.name || row.assignee.code} · {row.estimatedHours}h
+                    </strong>
                     <span className={styles.meta}>
-                      {dayjs(row.otDate).format(DATE_FORMAT)} · {row.startTime}–{row.endTime} ·{' '}
-                      {row.estimatedHours}h
+                      {row.startTime}–{row.endTime}
                     </span>
                   </div>
                   <OvertimeStatusBadge status={row.status} />
@@ -71,16 +72,17 @@ export function ProjectOvertimeSection({ projectId }: ProjectOvertimeSectionProp
             ))}
           </ul>
         )}
-      </CardWrapper>
+      </aside>
 
       <CreateOvertimeModal
         open={createOpen}
         onClose={() => setCreateOpen(false)}
         defaultProjectId={projectId}
       />
+
       <OvertimeDetailDrawer
-        overtimeId={detailId}
         open={Boolean(detailId)}
+        overtimeId={detailId}
         onClose={() => setDetailId(null)}
       />
     </>

@@ -1,5 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
-import { message, Modal } from 'antd';
+import { message } from 'antd';
+import { openConfirmModal } from '@/shared/ui/ConfirmModal/confirmModal';
 import { useAppDispatch } from '@/shared/hooks/useAppDispatch';
 import { useAppSelector } from '@/shared/hooks/useAppSelector';
 import {
@@ -27,12 +28,13 @@ export const useSavePermissionConfig = () => {
 
       const changes = diffPermissionConfigs(savedConfig, draftConfig);
       const confirmed = await new Promise<boolean>((resolve) => {
-        Modal.confirm({
+        openConfirmModal({
           title: 'Save permission changes?',
           content:
             'These changes apply to every user assigned to the affected roles. Permissions are stored in this browser’s localStorage until the backend API is available.',
           okText: 'Save changes',
           cancelText: 'Cancel',
+          tone: 'default',
           onOk: () => resolve(true),
           onCancel: () => resolve(false),
         });
@@ -70,13 +72,13 @@ export const useResetPermissionConfig = () => {
   return useMutation({
     mutationFn: async () => {
       const confirmed = await new Promise<boolean>((resolve) => {
-        Modal.confirm({
+        openConfirmModal({
           title: 'Reset to default permissions?',
           content:
             'This removes local overrides from localStorage and restores the built-in defaults from code.',
           okText: 'Reset defaults',
-          okButtonProps: { danger: true },
           cancelText: 'Cancel',
+          tone: 'danger',
           onOk: () => resolve(true),
           onCancel: () => resolve(false),
         });

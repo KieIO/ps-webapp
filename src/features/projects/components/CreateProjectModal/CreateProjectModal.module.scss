@@ -1,0 +1,319 @@
+@use '@/styles/variables' as *;
+
+// Figma Modal/Forms — Tạo dự án (node 1:29488)
+$modal-bg: #f7f7f7;
+$modal-border: rgba(2, 2, 2, 0.07);
+$modal-radius: 36px;
+$modal-pad: 24px;
+$input-border: rgba(1, 1, 1, 0.13);
+$text-strong: #121212;
+$text-base: rgba(0, 0, 0, 0.69);
+$placeholder: rgba(1, 1, 1, 0.45);
+
+.root {
+  :global(.ant-modal-container) {
+    padding: 0;
+    background: $modal-bg;
+    border: 1px solid $modal-border;
+    border-radius: $modal-radius;
+    box-shadow:
+      0 12px 32px -16px rgba(0, 0, 0, 0.12),
+      0 8px 24px -16px rgba(0, 0, 0, 0.04);
+    overflow: hidden;
+  }
+
+  :global(.ant-modal-close) {
+    top: 16px;
+    inset-inline-end: 16px;
+    width: 32px;
+    height: 32px;
+    border-radius: $radius-pill;
+
+    &:hover {
+      background: rgba(0, 0, 0, 0.04);
+    }
+  }
+
+  :global(.ant-modal-header) {
+    margin: 0;
+    padding: $modal-pad $modal-pad 8px;
+    background: transparent;
+    border-bottom: none;
+  }
+
+  :global(.ant-modal-title) {
+    padding-inline-end: 40px;
+  }
+
+  :global(.ant-modal-body) {
+    padding: $modal-pad;
+    max-height: min(62vh, 640px);
+    overflow-y: auto;
+  }
+
+  :global(.ant-modal-footer) {
+    margin: 0;
+    padding: 12px $modal-pad $modal-pad;
+    background: transparent;
+    border-top: none;
+  }
+}
+
+.titleBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.title {
+  margin: 0;
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 32px;
+  letter-spacing: -0.5px;
+  color: $text-strong;
+}
+
+.caption {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  letter-spacing: -0.14px;
+  color: $text-base;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  :global(.ant-form-item) {
+    margin-bottom: 0;
+  }
+
+  :global(.ant-form-item-label) {
+    padding: 0 0 8px;
+
+    > label {
+      height: auto;
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 16px;
+      color: $text-strong;
+
+      &::after {
+        display: none !important;
+      }
+    }
+  }
+
+  :global(.ant-form-item-explain),
+  :global(.ant-form-item-extra) {
+    font-size: 12px;
+    line-height: 16px;
+    margin-top: 6px;
+  }
+
+  :global(.ant-input),
+  :global(.ant-input-number-input),
+  :global(textarea.ant-input) {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    letter-spacing: -0.14px;
+    color: $text-strong;
+  }
+
+  // Chrome only on the outer control — not the nested input inside allowClear.
+  :global(.ant-form-item-control-input-content > .ant-input),
+  :global(.ant-input-affix-wrapper),
+  :global(.ant-input-number),
+  :global(textarea.ant-input) {
+    border-radius: $radius-input !important;
+    border-color: $input-border !important;
+    background: #fff !important;
+  }
+
+  :global(.ant-form-item-control-input-content > .ant-input),
+  :global(.ant-input-affix-wrapper),
+  :global(.ant-input-number) {
+    height: $control-height;
+    padding-inline: 12px;
+  }
+
+  :global(.ant-input-affix-wrapper .ant-input) {
+    height: auto !important;
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  :global(textarea.ant-input) {
+    height: auto;
+    min-height: 112px;
+    padding: 10px 12px;
+  }
+
+  :global(.ant-input::placeholder),
+  :global(textarea.ant-input::placeholder) {
+    color: $placeholder !important;
+    font-weight: 500;
+  }
+
+  :global(.ant-select-single) {
+    height: $control-height !important;
+  }
+
+  :global(.ant-select-selector) {
+    height: $control-height !important;
+    padding-inline: 12px !important;
+    border-radius: $radius-input !important;
+    border-color: $input-border !important;
+    background: #fff !important;
+    box-shadow: none !important;
+  }
+
+  :global(.ant-select-selection-item),
+  :global(.ant-select-selection-placeholder) {
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    line-height: 20px !important;
+    letter-spacing: -0.14px;
+  }
+
+  :global(.ant-select-selection-placeholder) {
+    color: $placeholder !important;
+  }
+
+  :global(.ant-picker) {
+    width: 100%;
+    height: $control-height;
+    padding-inline: 12px;
+    border-radius: $radius-input !important;
+    border-color: $input-border !important;
+    background: #fff !important;
+  }
+
+  :global(.ant-picker-input > input) {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    letter-spacing: -0.14px;
+  }
+
+  :global(.ant-picker-input > input::placeholder) {
+    color: $placeholder;
+    font-weight: 500;
+  }
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.rowThree {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 8px;
+  border-top: 1px solid $modal-border;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: $text-base;
+}
+
+.levelField {
+  display: flex;
+  align-items: center;
+  height: $control-height;
+  padding-inline: 12px;
+  border: 1px solid $input-border;
+  border-radius: $radius-input;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  letter-spacing: -0.14px;
+  color: $text-strong;
+}
+
+.levelPlaceholder {
+  color: $placeholder;
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  width: 100%;
+}
+
+.cancelBtn {
+  height: 40px !important;
+  padding-inline: 16px !important;
+  border-radius: $radius-pill !important;
+  font-weight: 600 !important;
+  font-size: 14px !important;
+  line-height: 20px !important;
+  color: $text-strong !important;
+  background: #fff !important;
+  border: 1px solid $input-border !important;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04) !important;
+
+  &:hover {
+    color: $text-strong !important;
+    border-color: rgba(1, 1, 1, 0.22) !important;
+    background: #fff !important;
+  }
+}
+
+.submitBtn {
+  height: 40px !important;
+  padding-inline: 16px !important;
+  border-radius: $radius-pill !important;
+  font-weight: 600 !important;
+  font-size: 14px !important;
+  line-height: 20px !important;
+  color: #fdfdfd !important;
+  background: $text-strong !important;
+  border: none !important;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04) !important;
+
+  &:hover {
+    color: #fdfdfd !important;
+    background: #000 !important;
+  }
+
+  &:disabled {
+    opacity: 0.55;
+  }
+}
+
+@media (max-width: 640px) {
+  .row,
+  .rowThree {
+    grid-template-columns: 1fr;
+  }
+
+  .root {
+    :global(.ant-modal-container) {
+      border-radius: 24px;
+    }
+  }
+}

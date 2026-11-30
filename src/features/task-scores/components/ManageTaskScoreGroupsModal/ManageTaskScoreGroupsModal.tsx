@@ -1,4 +1,5 @@
-import { Button, Form, Input, Modal, Popconfirm } from 'antd';
+import { Button, Form, Input, Modal } from 'antd';
+import { openConfirmModal } from '@/shared/ui/ConfirmModal/confirmModal';
 import { CloseOutlined } from '@ant-design/icons';
 import { useCreateTaskScoreGroup } from '../../hooks/useCreateTaskScoreGroup';
 import { useDeleteTaskScoreGroup } from '../../hooks/useDeleteTaskScoreGroup';
@@ -43,8 +44,15 @@ export function ManageTaskScoreGroupsModal({ open, onClose }: ManageTaskScoreGro
     );
   };
 
-  const handleDelete = (group: TaskScoreGroupRecord) => {
-    deleteGroup(group.id);
+  const confirmDelete = (group: TaskScoreGroupRecord) => {
+    openConfirmModal({
+      title: `Delete "${group.label}"?`,
+      content: 'Only groups with no tasks can be removed.',
+      okText: 'Delete',
+      cancelText: 'Cancel',
+      tone: 'danger',
+      onOk: () => deleteGroup(group.id),
+    });
   };
 
   return (
@@ -70,23 +78,16 @@ export function ManageTaskScoreGroupsModal({ open, onClose }: ManageTaskScoreGro
               <div className={styles.groupMeta}>
                 <TaskScoreGroupPill label={group.label} colorKey={group.colorKey} />
               </div>
-              <Popconfirm
-                title={`Delete "${group.label}"?`}
-                description="Only groups with no tasks can be removed."
-                okText="Delete"
-                okButtonProps={{ danger: true }}
-                onConfirm={() => handleDelete(group)}
-              >
-                <Button
-                  type="text"
-                  size="small"
-                  className={styles.removeButton}
-                  icon={<CloseOutlined />}
-                  aria-label={`Delete ${group.label}`}
-                  loading={isDeleting && deletingId === group.id}
-                  disabled={isCreating}
-                />
-              </Popconfirm>
+              <Button
+                type="text"
+                size="small"
+                className={styles.removeButton}
+                icon={<CloseOutlined />}
+                aria-label={`Delete ${group.label}`}
+                loading={isDeleting && deletingId === group.id}
+                disabled={isCreating}
+                onClick={() => confirmDelete(group)}
+              />
             </div>
           ))
         ) : (

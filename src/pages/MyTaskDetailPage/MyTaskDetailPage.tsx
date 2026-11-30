@@ -4,12 +4,8 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { TaskDetailView } from '@/features/tasks/components/TaskDetailView/TaskDetailView';
 import { useMyTask } from '@/features/tasks/hooks/useMyTask';
 import type { TaskCategory } from '@/features/tasks/schemas/task.schema';
-import {
-  formatTaskDisplayId,
-  getTaskListBackLabel,
-  getTaskListPath,
-} from '@/features/tasks/utils/taskDetail';
-import { PageHeader } from '@/shared/ui/PageHeader/PageHeader';
+import { getTaskListBackLabel, getTaskListPath } from '@/features/tasks/utils/taskDetail';
+import styles from './MyTaskDetailPage.module.scss';
 
 interface TaskDetailLocationState {
   from?: TaskCategory;
@@ -28,25 +24,22 @@ export default function MyTaskDetailPage() {
   const listPath = locationState?.backTo || getTaskListPath(listCategory);
   const backLabel = locationState?.backLabel || getTaskListBackLabel(listCategory);
 
-  const title = task
-    ? `Task Detail — ${task.taskCode || formatTaskDisplayId(task)}`
-    : 'Task Detail';
-
   if (!id) {
     return null;
   }
 
   return (
-    <div>
-      <PageHeader
-        title={title}
-        subtitle="Status, description, and history"
-        actions={
-          <Button icon={<ArrowLeftOutlined />} onClick={() => navigate(listPath)}>
-            {backLabel}
-          </Button>
-        }
-      />
+    <div className={styles.page}>
+      <div className={styles.backRow}>
+        <Button
+          type="text"
+          icon={<ArrowLeftOutlined />}
+          className={styles.backBtn}
+          onClick={() => navigate(listPath)}
+        >
+          {backLabel}
+        </Button>
+      </div>
 
       <TaskDetailView taskId={id} />
     </div>

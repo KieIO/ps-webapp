@@ -1,4 +1,4 @@
-import { DatePicker, Form, Input, InputNumber, Modal, Select, message } from 'antd';
+import { Button, DatePicker, Form, Input, InputNumber, Modal, Select, message } from 'antd';
 import dayjs, { type Dayjs } from 'dayjs';
 import { useEffect, useMemo } from 'react';
 import { DATE_FORMAT } from '@/config/constants';
@@ -33,7 +33,7 @@ import {
 import { formRowsToMilestoneInputs } from '../../utils/milestoneForm';
 import { toReplaceMilestonePayload, validateMilestones } from '../../utils/milestoneValidation';
 import { canManageProjectMilestones } from '../../utils/milestoneAuth';
-import styles from '../EditProjectModal/EditProjectModal.module.scss';
+import styles from './CreateProjectModal.module.scss';
 
 /** Roles that pre-fill Dept. head with the signed-in user when the modal opens. */
 const DEPT_HEAD_AUTO_SELECT_ROLES: readonly Role[] = [ROLES.ADMIN, ROLES.HEAD];
@@ -227,126 +227,145 @@ export function CreateProjectModal({
 
   return (
     <Modal
-      title="Create project"
+      title={
+        <div className={styles.titleBlock}>
+          <p className={styles.title}>Tạo dự án</p>
+          <p className={styles.caption}>
+            Dự án mới bắt đầu ở trạng thái Chưa cập nhật. Bạn có thể giao task sau khi tạo.
+          </p>
+        </div>
+      }
       open={open}
       onCancel={handleClose}
-      onOk={() => form.submit()}
-      okText="Create project"
-      confirmLoading={isPending}
       destroyOnHidden
-      width={720}
+      width={560}
       zIndex={zIndex}
-      styles={{ body: { maxHeight: '70vh', overflowY: 'auto' } }}
+      classNames={{ root: styles.root }}
+      footer={
+        <div className={styles.footer}>
+          <Button className={styles.cancelBtn} onClick={handleClose} disabled={isPending}>
+            Huỷ
+          </Button>
+          <Button
+            type="primary"
+            className={styles.submitBtn}
+            loading={isPending}
+            onClick={() => form.submit()}
+          >
+            Tạo dự án
+          </Button>
+        </div>
+      }
     >
-      <Form form={form} layout="vertical" onFinish={handleFinish} requiredMark={false}>
-        <section className={styles.section}>
-          <p className={styles.sectionTitle}>Project</p>
-          <div className={styles.row}>
-            <Form.Item
-              name="name"
-              label="Project name"
-              rules={[{ required: true, message: 'Project name is required' }]}
-            >
-              <Input />
-            </Form.Item>
-            <Form.Item
-              name="clientId"
-              label="Client"
-              rules={[{ required: true, message: 'Client is required' }]}
-            >
-              <ClientSelectField />
-            </Form.Item>
-          </div>
+      <Form
+        form={form}
+        layout="vertical"
+        className={styles.form}
+        onFinish={handleFinish}
+        requiredMark={false}
+      >
+        <Form.Item
+          name="name"
+          label="Tên dự án"
+          rules={[{ required: true, message: 'Project name is required' }]}
+        >
+          <Input placeholder="Ví dụ: ACCOR Q4 Pitch" />
+        </Form.Item>
 
-          <div className={styles.row}>
-            <Form.Item
-              name="startDate"
-              label="Start date"
-              rules={[{ required: true, message: 'Start date is required' }]}
-            >
-              <DatePicker format={DATE_FORMAT} style={{ width: '100%' }} />
-            </Form.Item>
-            <Form.Item
-              name="endDate"
-              label="End date"
-              rules={[{ required: true, message: 'End date is required' }]}
-            >
-              <DatePicker format={DATE_FORMAT} style={{ width: '100%' }} />
-            </Form.Item>
-          </div>
+        <Form.Item
+          name="clientId"
+          label="Khách hàng"
+          rules={[{ required: true, message: 'Client is required' }]}
+        >
+          <ClientSelectField placeholder="Chọn khách hàng" />
+        </Form.Item>
 
+        <div className={styles.row}>
+          <Form.Item
+            name="startDate"
+            label="Ngày bắt đầu"
+            rules={[{ required: true, message: 'Start date is required' }]}
+          >
+            <DatePicker format={DATE_FORMAT} placeholder="dd/mm/yyyy" style={{ width: '100%' }} />
+          </Form.Item>
+          <Form.Item
+            name="endDate"
+            label="Ngày kết thúc"
+            rules={[{ required: true, message: 'End date is required' }]}
+          >
+            <DatePicker format={DATE_FORMAT} placeholder="dd/mm/yyyy" style={{ width: '100%' }} />
+          </Form.Item>
+        </div>
+
+        <div className={styles.row}>
           <Form.Item
             name="urgency"
-            label="Urgency"
+            label="Ưu tiên"
             rules={[{ required: true, message: 'Urgency is required' }]}
           >
             <TaskUrgencySelect />
           </Form.Item>
-
-          <Form.Item name="brief" label="Brief">
-            <Input.TextArea rows={2} />
+          <Form.Item label="Level">
+            <div className={styles.levelField} aria-live="polite">
+              {previewLevel != null ? (
+                EVALUATION_LEVEL_LABELS[previewLevel]
+              ) : (
+                <span className={styles.levelPlaceholder}>Chọn level</span>
+              )}
+            </div>
           </Form.Item>
+        </div>
 
-          <Form.Item
-            name="plannedSlides"
-            label="Planned slides"
-            extra="Optional — Tracker Total shows calculated/planned (e.g. 83/139)"
-          >
-            <InputNumber min={1} precision={0} style={{ width: '100%' }} placeholder="e.g. 139" />
-          </Form.Item>
-        </section>
+        <Form.Item
+          name={['pm', 'userId']}
+          label="PM phụ trách"
+          rules={[{ required: true, message: 'PM is required' }]}
+        >
+          <Select
+            allowClear
+            showSearch
+            optionFilterProp="label"
+            placeholder="Chọn PM"
+            onChange={handlePmSelect}
+            options={toPersonSelectOptions(pmOptions)}
+          />
+        </Form.Item>
+
+        <Form.Item name="brief" label="Brief">
+          <Input.TextArea rows={4} placeholder="Mô tả ngắn yêu cầu của khách hàng" />
+        </Form.Item>
+
+        <Form.Item
+          name="plannedSlides"
+          label="Planned slides"
+          extra="Optional — Tracker Total shows calculated/planned (e.g. 83/139)"
+        >
+          <InputNumber min={1} precision={0} style={{ width: '100%' }} placeholder="e.g. 139" />
+        </Form.Item>
 
         <section className={styles.section}>
           <p className={styles.sectionTitle}>People</p>
-          <div className={styles.row}>
-            <Form.Item
-              name={['departmentHead', 'userId']}
-              label="Dept. head"
-              rules={[{ required: true, message: 'Department head is required' }]}
-            >
-              <Select
-                allowClear
-                showSearch
-                optionFilterProp="label"
-                placeholder="Select department head"
-                onChange={handleDepartmentHeadSelect}
-                options={toPersonSelectOptions(headOptions)}
-              />
-            </Form.Item>
-            <Form.Item
-              name={['pm', 'userId']}
-              label="PM"
-              rules={[{ required: true, message: 'PM is required' }]}
-            >
-              <Select
-                allowClear
-                showSearch
-                optionFilterProp="label"
-                placeholder="Select PM"
-                onChange={handlePmSelect}
-                options={toPersonSelectOptions(pmOptions)}
-              />
-            </Form.Item>
-          </div>
           <Form.Item
-            name="salesName"
-            label="Sales"
-            extra="Optional — tên sales person của project (text tự do)"
+            name={['departmentHead', 'userId']}
+            label="Dept. head"
+            rules={[{ required: true, message: 'Department head is required' }]}
           >
+            <Select
+              allowClear
+              showSearch
+              optionFilterProp="label"
+              placeholder="Select department head"
+              onChange={handleDepartmentHeadSelect}
+              options={toPersonSelectOptions(headOptions)}
+            />
+          </Form.Item>
+          <Form.Item name="salesName" label="Sales" extra="">
             <Input maxLength={255} allowClear placeholder="e.g. Nguyen Van A" />
           </Form.Item>
         </section>
 
         <section className={styles.section}>
           <p className={styles.sectionTitle}>Evaluation</p>
-          {previewLevel != null ? (
-            <div className={styles.contextCard}>
-              <div className={styles.contextItem}>
-                <span className={styles.readOnlyLabel}>Calculated level</span>
-                <span className={styles.contextValue}>{EVALUATION_LEVEL_LABELS[previewLevel]}</span>
-              </div>
-            </div>
-          ) : null}
           <div className={styles.rowThree}>
             <Form.Item
               name="volume"

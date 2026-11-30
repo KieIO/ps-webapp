@@ -1,17 +1,28 @@
 import dayjs from 'dayjs';
 import type { TrackerProject } from '../schemas/tracker.schema';
 
-/** Figma-style project bar copy: `12/83 slides · 14%` or `14 slides`. */
+const clampPercent = (value: number): number => Math.min(100, Math.max(0, Math.round(value)));
+
+/** Figma-style project bar copy: `12/83 slides · 14%` or `14 slides · 50%`. */
 export const formatProjectBarLabel = (
   project: Pick<TrackerProject, 'totalSlides' | 'plannedSlides' | 'name'>,
+  /** Bar fill 0–100 (slides ratio when planned, else elapsed). */
+  fillPercent?: number,
 ): string => {
   const calculated = Math.round(project.totalSlides);
-  if (project.plannedSlides != null && project.plannedSlides > 0) {
-    const pct = Math.min(100, Math.max(0, Math.round((calculated / project.plannedSlides) * 100)));
+  const hasPlanned = project.plannedSlides != null && project.plannedSlides > 0;
+  const pct =
+    fillPercent != null
+      ? clampPercent(fillPercent)
+      : hasPlanned
+        ? clampPercent((calculated / project.plannedSlides!) * 100)
+        : null;
+
+  if (hasPlanned) {
     return `${calculated}/${project.plannedSlides} slides · ${pct}%`;
   }
   if (calculated > 0) {
-    return `${calculated} slides`;
+    return pct != null ? `${calculated} slides · ${pct}%` : `${calculated} slides`;
   }
   return project.name;
 };

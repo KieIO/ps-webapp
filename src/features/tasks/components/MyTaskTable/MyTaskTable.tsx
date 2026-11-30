@@ -6,7 +6,7 @@ import {
   SyncOutlined,
   UserAddOutlined,
 } from '@ant-design/icons';
-import { Modal, Table, Tag, Tooltip } from 'antd';
+import { Table, Tag, Tooltip } from 'antd';
 import type { MyTaskColumnKey } from '../../constants';
 import type { ColumnsType } from 'antd/es/table';
 import dayjs from 'dayjs';
@@ -17,6 +17,7 @@ import { usePermission } from '@/shared/hooks/usePermission';
 import { CompletionProgressCell } from '@/shared/ui/CompletionProgressCell/CompletionProgressCell';
 import { DateWithRiskIndicator } from '@/shared/ui/DateWithRiskIndicator/DateWithRiskIndicator';
 import { ProjectNameLink } from '@/shared/ui/ProjectNameLink/ProjectNameLink';
+import { openConfirmModal } from '@/shared/ui/ConfirmModal/confirmModal';
 import {
   RowOverflowMenu,
   type RowOverflowMenuItem,
@@ -460,12 +461,13 @@ export function MyTaskTable({
               danger: true,
               disabled: deletingTaskId != null && deletingTaskId !== record.id,
               onClick: () => {
-                Modal.confirm({
-                  title: 'Xóa task này?',
-                  content: 'Thao tác không thể hoàn tác.',
-                  okText: 'Xóa',
-                  okButtonProps: { danger: true },
-                  cancelText: 'Hủy',
+                openConfirmModal({
+                  title: 'Xoá task này?',
+                  content:
+                    'Bạn có chắc chắn muốn xoá dữ liệu này? Thao tác này không thể hoàn tác.',
+                  okText: 'Xoá task',
+                  cancelText: 'Huỷ',
+                  tone: 'danger',
                   onOk: () => onDelete(record),
                 });
               },

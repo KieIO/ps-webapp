@@ -5,10 +5,18 @@
 }
 
 .card {
-  padding: 12px 12px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 12px;
   border: 1px solid var(--color-border, #e5e7eb);
   border-radius: 8px;
   background: var(--color-bg-subtle, #fafbfc);
+
+  // Card gap owns vertical rhythm (Create modal also zeroes form-item margins).
+  :global(.ant-form-item) {
+    margin-bottom: 0;
+  }
 }
 
 .removeBtn {

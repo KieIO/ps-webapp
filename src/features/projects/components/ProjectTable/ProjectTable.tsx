@@ -31,6 +31,7 @@ import {
   type Project,
 } from '../../schemas/project.schema';
 import { PROJECT_ROW_ACTIONS_WIDTH } from '../../utils/projectActionsWidth';
+import { deleteProjectConfirmDescription } from '../../utils/projectConfirm';
 import { resolveProjectUrgencyDisplay } from '../../utils/resolveProjectUrgencyDisplay';
 import styles from './ProjectTable.module.scss';
 
@@ -377,6 +378,7 @@ export function ProjectTable({
               showUnarchive={canArchive && archivedView && Boolean(onUnarchive)}
               showDelete={canDelete && Boolean(onDelete)}
               archiveConfirmDescription={archiveConfirmDescription(record)}
+              deleteConfirmDescription={deleteProjectConfirmDescription(record)}
               onEdit={onEdit}
               onEvaluate={onEvaluate}
               onAssign={onAssign}

@@ -1,4 +1,5 @@
 import { Alert, Button, DatePicker, Drawer, Form, Input, InputNumber, Modal, Select } from 'antd';
+import { openConfirmModal } from '@/shared/ui/ConfirmModal/confirmModal';
 import dayjs from 'dayjs';
 import { useEffect, useMemo, useState } from 'react';
 import { DATETIME_SHORT_FORMAT } from '@/config/constants';
@@ -246,12 +247,12 @@ export function CreativeManagerAssignDrawer({
   const handleCloseRequest = () => {
     if (busy) return;
     if (!readOnly && form.isFieldsTouched()) {
-      Modal.confirm({
+      openConfirmModal({
         title: 'Hủy giao task?',
         content: 'Thông tin đã nhập sẽ không được lưu.',
         okText: 'Hủy',
         cancelText: 'Tiếp tục',
-        okButtonProps: { danger: true },
+        tone: 'danger',
         onOk: resetAndClose,
       });
       return;

@@ -1,5 +1,9 @@
 import type { MyTask } from '@/features/tasks/schemas/task.schema';
-import { countsTowardQuantityAggregates } from '@/features/tasks/utils/creativePipeline';
+import {
+  countsTowardQuantityAggregates,
+  isQaSplitChildTask,
+  isSplitChildTask,
+} from '@/features/tasks/utils/creativePipeline';
 import { parseTaskScoreName } from '@/features/tasks/utils/taskScoreName';
 import type { Project } from '../schemas/project.schema';
 import { isTaskForProject } from './projectTaskCount';
@@ -62,13 +66,28 @@ const taskTypeLabel = (taskName: string): string => {
   return base || taskName.trim() || '—';
 };
 
+/**
+ * Catalog type for metric blocks.
+ * Split children often use custom names (`Phần 1`); roll them up to the parent
+ * type (`DA`, `Slides`) so summary cards match the task list. QA support
+ * children keep their own QA bucket.
+ */
+const quantityTypeLabel = (task: MyTask, byId: Map<string, MyTask>): string => {
+  if (isSplitChildTask(task) && !isQaSplitChildTask(task) && task.parentTaskId) {
+    const parent = byId.get(task.parentTaskId);
+    if (parent?.taskName) return taskTypeLabel(parent.taskName);
+  }
+  return taskTypeLabel(task.taskName);
+};
+
 /** Aggregate counting tasks by catalog base name; stable A–Z by name. */
 export const aggregateQuantityByTaskType = (tasks: MyTask[]): ProjectDetailQuantityByType[] => {
+  const byId = new Map(tasks.map((entry) => [entry.id, entry]));
   const byKey = new Map<string, { name: string; quantity: number }>();
 
   for (const task of tasks) {
     if (!countsTowardQuantityAggregates(task)) continue;
-    const name = taskTypeLabel(task.taskName);
+    const name = quantityTypeLabel(task, byId);
     const key = name.toLowerCase();
     const current = byKey.get(key);
     if (current) {

@@ -12,6 +12,12 @@ describe('formatProjectBarLabel', () => {
     );
   });
 
+  it('appends fill percent when planned is missing', () => {
+    expect(
+      formatProjectBarLabel({ name: 'christmas', totalSlides: 14, plannedSlides: null }, 55),
+    ).toBe('14 slides · 55%');
+  });
+
   it('falls back to calculated slides or name', () => {
     expect(formatProjectBarLabel({ name: 'christmas', totalSlides: 14, plannedSlides: null })).toBe(
       '14 slides',

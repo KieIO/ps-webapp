@@ -3,13 +3,12 @@ import { Link } from 'react-router-dom';
 import { buildMyTaskDetailPath } from '@/config/constants';
 import { ROLES } from '@/config/permissions';
 import { usePermission } from '@/shared/hooks/usePermission';
-import { MY_TASK_COLUMN_HEADERS } from '../../constants';
 import { useCreativeSplitChildren } from '../../hooks/useCreativeSplitChildren';
 import type { MyTask } from '../../schemas/task.schema';
-import { isSplitParentTask, SPLIT_CHILD_BADGE_LABEL } from '../../utils/creativePipeline';
+import { isSplitParentTask } from '../../utils/creativePipeline';
 import { canViewCreativeDeadline } from '../../utils/creativeVisibility';
-import { formatTaskDateTime } from '../../utils/taskDates';
 import { formatSplitChildQuantityLabel } from '../../utils/evaluationRemainder';
+import { formatTaskDetailDeadline } from '../../utils/taskDetail';
 import { TaskConfirmationBadge } from '../TaskConfirmationBadge/TaskConfirmationBadge';
 import { TaskStaffNameCell } from '../TaskStaffNameCell/TaskStaffNameCell';
 import styles from './TaskDetailSplitChildren.module.scss';
@@ -32,12 +31,17 @@ export function TaskDetailSplitChildren({ task }: TaskDetailSplitChildrenProps) 
 
   if (!isSplitParent) return null;
 
+  const childQtySum = children.reduce((sum, child) => sum + (child.quantity ?? 0), 0);
+  const splitBadgeLabel =
+    children.length > 0
+      ? `${children.length} phần · ${childQtySum}/${task.quantity}`
+      : `${children.length} phần`;
+
   return (
     <section className={styles.section}>
       <div className={styles.header}>
         <p className={styles.title}>Task nhỏ</p>
-        <Tag color="blue">{SPLIT_CHILD_BADGE_LABEL}</Tag>
-        <span className={styles.count}>{children.length} phần</span>
+        <Tag className={styles.splitBadge}>{splitBadgeLabel}</Tag>
       </div>
 
       {isLoading ? (
@@ -89,17 +93,19 @@ export function TaskDetailSplitChildren({ task }: TaskDetailSplitChildrenProps) 
               title: 'Staff',
               key: 'staff',
               ellipsis: true,
-              render: (_: unknown, row: MyTask) => <TaskStaffNameCell staff={row.staff} />,
+              render: (_: unknown, row: MyTask) => (
+                <TaskStaffNameCell staff={row.staff} showAvatarForFirst />
+              ),
             },
             ...(showCreativeDeadline
               ? [
                   {
-                    title: MY_TASK_COLUMN_HEADERS.creativeDeadline,
+                    title: 'Deadline CR',
                     key: 'creativeDeadline',
-                    width: 150,
+                    width: 120,
                     render: (_: unknown, row: MyTask) =>
                       row.creativeDeadline ? (
-                        formatTaskDateTime(row.creativeDeadline)
+                        formatTaskDetailDeadline(row.creativeDeadline)
                       ) : (
                         <span className={styles.emptyMuted}>Chưa có</span>
                       ),
@@ -107,9 +113,9 @@ export function TaskDetailSplitChildren({ task }: TaskDetailSplitChildrenProps) 
                 ]
               : []),
             {
-              title: 'Status',
+              title: 'Trạng thái',
               key: 'status',
-              width: 130,
+              width: 140,
               render: (_: unknown, row: MyTask) => (
                 <TaskConfirmationBadge
                   status={row.staffConfirmation}

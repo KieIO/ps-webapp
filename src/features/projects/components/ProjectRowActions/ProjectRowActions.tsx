@@ -1,6 +1,5 @@
 import { useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Modal } from 'antd';
 import {
   DeleteOutlined,
   EditOutlined,
@@ -11,6 +10,7 @@ import {
   SyncOutlined,
   UserAddOutlined,
 } from '@ant-design/icons';
+import { openConfirmModal } from '@/shared/ui/ConfirmModal/confirmModal';
 import {
   RowOverflowMenu,
   type RowOverflowMenuItem,
@@ -28,6 +28,7 @@ export type ProjectRowActionsProps = {
   showUnarchive: boolean;
   showDelete: boolean;
   archiveConfirmDescription: string;
+  deleteConfirmDescription: string;
   onEdit?: (project: Project) => void;
   onEvaluate?: (project: Project) => void;
   onAssign?: (project: Project) => void;
@@ -48,6 +49,7 @@ export function ProjectRowActions({
   showUnarchive,
   showDelete,
   archiveConfirmDescription,
+  deleteConfirmDescription,
   onEdit,
   onEvaluate,
   onAssign,
@@ -63,37 +65,39 @@ export function ProjectRowActions({
 
   const confirmArchive = useCallback(() => {
     if (!onArchive) return;
-    Modal.confirm({
-      title: 'Lưu trữ dự án này?',
+    openConfirmModal({
+      title: `Lưu trữ dự án ${project.name}?`,
       content: archiveConfirmDescription,
       okText: 'Lưu trữ',
-      cancelText: 'Hủy',
+      cancelText: 'Huỷ',
+      tone: 'default',
       onOk: () => onArchive(project),
     });
   }, [archiveConfirmDescription, onArchive, project]);
 
   const confirmUnarchive = useCallback(() => {
     if (!onUnarchive) return;
-    Modal.confirm({
-      title: 'Khôi phục dự án này?',
+    openConfirmModal({
+      title: `Khôi phục dự án ${project.name}?`,
       content: 'Dự án sẽ quay lại danh sách đang hoạt động.',
       okText: 'Khôi phục',
-      cancelText: 'Hủy',
+      cancelText: 'Huỷ',
+      tone: 'default',
       onOk: () => onUnarchive(project),
     });
   }, [onUnarchive, project]);
 
   const confirmDelete = useCallback(() => {
     if (!onDelete) return;
-    Modal.confirm({
-      title: 'Xóa dự án này?',
-      content: 'Hành động này không thể hoàn tác.',
-      okText: 'Xóa',
-      okButtonProps: { danger: true },
-      cancelText: 'Hủy',
+    openConfirmModal({
+      title: `Xoá dự án ${project.name}?`,
+      content: deleteConfirmDescription,
+      okText: 'Xoá dự án',
+      cancelText: 'Huỷ',
+      tone: 'danger',
       onOk: () => onDelete(project),
     });
-  }, [onDelete, project]);
+  }, [deleteConfirmDescription, onDelete, project]);
 
   const items: RowOverflowMenuItem[] = [
     {

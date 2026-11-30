@@ -1,4 +1,5 @@
-import { Button, Empty, Popconfirm, Tag } from 'antd';
+import { Button, Empty, Tag } from 'antd';
+import { openConfirmModal } from '@/shared/ui/ConfirmModal/confirmModal';
 import { DeleteOutlined, EditOutlined } from '@ant-design/icons';
 import { Link } from 'react-router-dom';
 import { buildProjectDetailPath } from '@/config/constants';
@@ -79,21 +80,23 @@ export function ClientNoteList({ clientId, notes, canEdit, onEdit }: ClientNoteL
                     aria-label="Edit note"
                     onClick={() => onEdit(note)}
                   />
-                  <Popconfirm
-                    title="Delete this note?"
-                    okText="Delete"
-                    okButtonProps={{ danger: true }}
-                    onConfirm={() => deleteNote(note.id)}
-                  >
-                    <Button
-                      type="text"
-                      size="small"
-                      danger
-                      icon={<DeleteOutlined />}
-                      aria-label="Delete note"
-                      loading={isDeleting && deletingId === note.id}
-                    />
-                  </Popconfirm>
+                  <Button
+                    type="text"
+                    size="small"
+                    danger
+                    icon={<DeleteOutlined />}
+                    aria-label="Delete note"
+                    loading={isDeleting && deletingId === note.id}
+                    onClick={() =>
+                      openConfirmModal({
+                        title: 'Delete this note?',
+                        okText: 'Delete',
+                        cancelText: 'Cancel',
+                        tone: 'danger',
+                        onOk: () => deleteNote(note.id),
+                      })
+                    }
+                  />
                 </div>
               ) : null}
             </div>

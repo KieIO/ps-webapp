@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { message, Modal } from 'antd';
+import { message } from 'antd';
+import { openConfirmModal } from '@/shared/ui/ConfirmModal/confirmModal';
 import { ROUTES } from '@/config/constants';
 import { useAppDispatch } from '@/shared/hooks/useAppDispatch';
 import { logout } from '@/store/slices/authSlice';
@@ -32,13 +33,12 @@ export const useImportDatabase = () => {
       return;
     }
     confirmOpen.current = true;
-    Modal.confirm({
+    openConfirmModal({
       title: 'Import database and replace all data?',
       content: `This permanently deletes the current database and restores "${file.name}". Everyone will be signed out. This cannot be undone.`,
       okText: 'Import and replace',
-      okButtonProps: { danger: true },
       cancelText: 'Cancel',
-      centered: true,
+      tone: 'danger',
       onOk: () => mutation.mutateAsync(file),
       afterClose: () => {
         confirmOpen.current = false;

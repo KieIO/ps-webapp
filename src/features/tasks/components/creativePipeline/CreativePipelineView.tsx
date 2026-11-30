@@ -1,5 +1,5 @@
 import { EditOutlined, EyeOutlined } from '@ant-design/icons';
-import { Button, Modal, Segmented, Table, Tooltip } from 'antd';
+import { Button, Segmented, Table, Tooltip } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import classNames from 'classnames';
 import dayjs from 'dayjs';
@@ -9,6 +9,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { buildCreativeReviewPath, buildMyTaskDetailPath } from '@/config/constants';
 import { ROLES } from '@/config/permissions';
 import { ProjectUrgencyBadge } from '@/features/projects/components/ProjectUrgencyBadge/ProjectUrgencyBadge';
+import { openConfirmModal } from '@/shared/ui/ConfirmModal/confirmModal';
 import { PageHeader } from '@/shared/ui/PageHeader/PageHeader';
 import controlStyles from '@/shared/ui/ControlChrome/ControlChrome.module.scss';
 import { RoleInitialsAvatar } from '@/shared/ui/RoleInitialsAvatar/RoleInitialsAvatar';
@@ -245,12 +246,12 @@ export function CreativePipelineView() {
   const cmEnabled = canProcessCmQueue(role);
 
   const confirmRehandToCH = (task: MyTask) => {
-    Modal.confirm({
+    openConfirmModal({
       title: 'Đưa lại hàng chờ CH?',
       content: 'Task sẽ vào lại hàng chờ để các Creative Head nhận và giao CM.',
       okText: 'Đưa lại CH',
       cancelText: 'Quay lại',
-      centered: true,
+      tone: 'default',
       onOk: () => rehandCreative.mutateAsync(task.id),
     });
   };

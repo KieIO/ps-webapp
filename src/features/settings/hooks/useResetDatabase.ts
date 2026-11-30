@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { message, Modal } from 'antd';
+import { message } from 'antd';
+import { openConfirmModal } from '@/shared/ui/ConfirmModal/confirmModal';
 import { ROUTES } from '@/config/constants';
 import { useAppDispatch } from '@/shared/hooks/useAppDispatch';
 import { logout } from '@/store/slices/authSlice';
@@ -45,13 +46,12 @@ export const useResetDatabase = () => {
     }
     confirmOpen.current = true;
     const copy = CONFIRM_COPY[mode];
-    Modal.confirm({
+    openConfirmModal({
       title: copy.title,
       content: copy.content,
       okText: copy.okText,
-      okButtonProps: { danger: true },
       cancelText: 'Cancel',
-      centered: true,
+      tone: 'danger',
       onOk: () => mutation.mutateAsync(mode),
       afterClose: () => {
         confirmOpen.current = false;

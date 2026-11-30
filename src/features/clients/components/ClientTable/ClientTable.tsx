@@ -1,4 +1,5 @@
-import { Button, Popconfirm, Table } from 'antd';
+import { Button, Table } from 'antd';
+import { openConfirmModal } from '@/shared/ui/ConfirmModal/confirmModal';
 import { DeleteOutlined, EditOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import { Link } from 'react-router-dom';
@@ -39,22 +40,24 @@ export function ClientTable({ clients, loading, onEdit }: ClientTableProps) {
             aria-label={`Edit ${client.name}`}
             onClick={() => onEdit(client)}
           />
-          <Popconfirm
-            title={`Delete "${client.name}"?`}
-            description="Only unused clients can be removed."
-            okText="Delete"
-            okButtonProps={{ danger: true }}
-            onConfirm={() => deleteClient(client.id)}
-          >
-            <Button
-              type="text"
-              size="small"
-              danger
-              icon={<DeleteOutlined />}
-              aria-label={`Delete ${client.name}`}
-              loading={isPending && deletingId === client.id}
-            />
-          </Popconfirm>
+          <Button
+            type="text"
+            size="small"
+            danger
+            icon={<DeleteOutlined />}
+            aria-label={`Delete ${client.name}`}
+            loading={isPending && deletingId === client.id}
+            onClick={() =>
+              openConfirmModal({
+                title: `Delete "${client.name}"?`,
+                content: 'Only unused clients can be removed.',
+                okText: 'Delete',
+                cancelText: 'Cancel',
+                tone: 'danger',
+                onOk: () => deleteClient(client.id),
+              })
+            }
+          />
         </div>
       ),
     },

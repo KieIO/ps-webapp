@@ -118,7 +118,6 @@ function MilestoneRow({
       <Form.Item
         name={[field.name, 'outsideTimeline']}
         valuePropName="checked"
-        style={{ marginBottom: 12 }}
         extra="Cho phép ngày nằm ngoài Start–End của project (feedback, todo, note)."
       >
         <Checkbox disabled={disabled}>Ngoài timeline dự án</Checkbox>

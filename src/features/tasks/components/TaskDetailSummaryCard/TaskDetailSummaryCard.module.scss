@@ -1,19 +1,11 @@
-.card {
-  background: var(--color-bg);
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  padding: 24px;
-  box-shadow:
-    0 1px 4px rgba(0, 0, 0, 0.06),
-    0 4px 16px rgba(0, 0, 0, 0.06);
-}
+@use '@/styles/variables' as *;
 
-.topRow {
+.hero {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 24px;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 }
 
 .header {
@@ -21,44 +13,29 @@
   min-width: 0;
 }
 
-.taskCode {
-  margin: 0 0 6px;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  font-family:
-    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
-    monospace;
-  color: var(--color-text-muted);
-  word-break: break-all;
-}
-
 .taskTitle {
+  margin: 0 0 8px;
   font-size: 28px;
-  font-weight: 700;
-  color: var(--color-text);
-  margin: 0;
-  line-height: 1.2;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: #121212;
 }
 
-.titleRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 8px;
-}
-
-.taskDescription {
-  font-size: 15px;
-  color: var(--color-text-muted);
+.subtitle {
   margin: 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  letter-spacing: -0.14px;
+  color: rgba(0, 0, 0, 0.69);
+  word-break: break-word;
 }
 
 .parentLink {
   margin: 8px 0 0;
   font-size: 13px;
-  color: var(--color-text-muted);
+  color: $color-text-muted;
 }
 
 .clickableTag {
@@ -70,13 +47,13 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary, #1677ff);
+    outline: 2px solid #121212;
     outline-offset: 2px;
   }
 }
 
 .activeRevisionAlert {
-  margin: 10px 0 0;
+  margin: 12px 0 0;
   max-width: 560px;
 }
 
@@ -91,10 +68,49 @@
   cursor: pointer;
 }
 
-.grid {
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.levelMuted {
+  background: #f3f4f6 !important;
+  color: #121212 !important;
+}
+
+.cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px 24px;
+  gap: 16px;
+}
+
+.infoCard {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 24px;
+  background: #fff;
+  border: 1px solid rgba(2, 2, 2, 0.07);
+  border-radius: 24px;
+  min-width: 0;
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(0, 0, 0, 0.49);
+}
+
+.cardRows {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .metaItem {
@@ -104,28 +120,21 @@
   min-width: 0;
 }
 
-/** Keep Deadline PM + Deadline Creative stacked in one grid cell. */
-.metaStack {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  min-width: 0;
-}
-
 .metaLabel {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--color-text-muted);
   margin: 0;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  color: rgba(0, 0, 0, 0.69);
 }
 
 .metaValue {
+  margin: 0;
   font-size: 14px;
   font-weight: 500;
-  color: var(--color-text);
-  margin: 0;
+  line-height: 20px;
+  letter-spacing: -0.14px;
+  color: #121212;
 }
 
 .quantityHint {
@@ -136,27 +145,21 @@
 }
 
 .deadline {
-  color: var(--color-danger, #cf1322);
-  font-weight: 600;
+  color: #121212;
+  font-weight: 500;
 }
 
 .metaEmpty {
-  color: var(--color-text-muted);
+  color: rgba(0, 0, 0, 0.45);
   font-weight: 500;
 }
 
 @media (max-width: 960px) {
-  .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 640px) {
-  .topRow {
-    flex-direction: column;
-  }
-
-  .grid {
+  .cards {
     grid-template-columns: 1fr;
+  }
+
+  .hero {
+    flex-direction: column;
   }
 }

@@ -24,14 +24,8 @@ export function ProjectTasksTab({ project }: ProjectTasksTabProps) {
     return items;
   }, [data?.items, role]);
 
-  const hint =
-    role === ROLES.PM
-      ? 'Danh sách theo dự án gồm task cha (kể cả đã chia nhỏ) và revision. Task nhỏ do CM giao Staff không hiện với PM.'
-      : 'Danh sách theo dự án gồm cả task cha và task con (kể cả QA), khớp các ô trên Project Tracker.';
-
   return (
     <div className={styles.wrap}>
-      <p className={styles.hint}>{hint}</p>
       <ProjectDetailTaskTable tasks={tasks} loading={isLoading} total={tasks.length} />
     </div>
   );
