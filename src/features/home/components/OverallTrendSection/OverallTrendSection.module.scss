@@ -1,11 +1,29 @@
+@use '@/styles/controlChrome' as control;
+
 .grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
 }
 
-.card {
+.card,
+.homeCard {
   min-width: 0;
+  height: 100%;
+}
+
+/* Figma Segmented 40×215 — control chrome track + white thumb */
+.segmented {
+  @include control.ant-segmented;
+
+  &:global(.ant-segmented) {
+    border-radius: 999px;
+  }
+
+  :global(.ant-segmented-item),
+  :global(.ant-segmented-thumb) {
+    border-radius: 999px;
+  }
 }
 
 .chart {

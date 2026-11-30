@@ -12,6 +12,11 @@ import styles from './ManagerRunningProjectsSection.module.scss';
 
 interface ManagerRunningProjectsSectionProps {
   items: ManagerRunningProjectItem[];
+  /** `home` = Figma Home card chrome (badge + footer CTA). */
+  variant?: 'default' | 'home';
+  title?: string;
+  showAllHref?: string;
+  showAllLabel?: string;
 }
 
 const formatDaysUntilLabel = (daysUntil: number | null): string => {
@@ -21,21 +26,41 @@ const formatDaysUntilLabel = (daysUntil: number | null): string => {
   return `Còn ${daysUntil} ngày`;
 };
 
-export function ManagerRunningProjectsSection({ items }: ManagerRunningProjectsSectionProps) {
+export function ManagerRunningProjectsSection({
+  items,
+  variant = 'default',
+  title = variant === 'home' ? 'Dự án đang chạy' : 'Projects đang chạy',
+  showAllHref = variant === 'home' ? ROUTES.PROJECTS : ROUTES.PROJECT_TRACKER,
+  showAllLabel = variant === 'home' ? 'Xem tất cả dự án' : 'Project Tracker',
+}: ManagerRunningProjectsSectionProps) {
+  const isHome = variant === 'home';
   const atRiskCount = items.filter((item) => item.atRisk).length;
 
   return (
     <CardWrapper
-      title="Projects đang chạy"
+      title={
+        isHome ? (
+          <span className={styles.titleWithBadge}>
+            {title}
+            {items.length > 0 ? <span className={styles.countBadge}>{items.length}</span> : null}
+          </span>
+        ) : (
+          title
+        )
+      }
       subtitle={
-        atRiskCount > 0
-          ? `${items.length} dự án · ${atRiskCount} gần deadline (≤ ${DEADLINE_RISK_DAYS} ngày)`
-          : `${items.length} dự án đang chạy`
+        isHome
+          ? undefined
+          : atRiskCount > 0
+            ? `${items.length} dự án · ${atRiskCount} gần deadline (≤ ${DEADLINE_RISK_DAYS} ngày)`
+            : `${items.length} dự án đang chạy`
       }
       actions={
-        <Link to={ROUTES.PROJECT_TRACKER} className={homeStyles.link}>
-          Project Tracker
-        </Link>
+        isHome ? undefined : (
+          <Link to={showAllHref} className={homeStyles.link}>
+            {showAllLabel}
+          </Link>
+        )
       }
       className={styles.card}
     >
@@ -45,39 +70,54 @@ export function ManagerRunningProjectsSection({ items }: ManagerRunningProjectsS
           image={Empty.PRESENTED_IMAGE_SIMPLE}
         />
       ) : (
-        <ul className={classNames(homeStyles.stack, homeStyles.scrollBody)}>
-          {items.map((item) => (
-            <li
-              key={item.id}
-              className={classNames(homeStyles.item, item.atRisk && homeStyles.toneRisk)}
-            >
-              <div className={styles.top}>
-                <div className={styles.titleBlock}>
-                  <Link to={buildProjectDetailPath(item.id)} className={homeStyles.itemTitleLink}>
-                    {item.name}
-                  </Link>
-                  <p className={styles.client}>{item.clientName}</p>
+        <>
+          <ul
+            className={classNames(
+              isHome ? styles.homeStack : homeStyles.stack,
+              homeStyles.scrollBody,
+            )}
+          >
+            {items.map((item) => (
+              <li
+                key={item.id}
+                className={classNames(
+                  isHome ? styles.homeItem : homeStyles.item,
+                  !isHome && item.atRisk && homeStyles.toneRisk,
+                )}
+              >
+                <div className={styles.top}>
+                  <div className={styles.titleBlock}>
+                    <Link to={buildProjectDetailPath(item.id)} className={homeStyles.itemTitleLink}>
+                      {item.name}
+                    </Link>
+                    <p className={styles.client}>{item.clientName}</p>
+                  </div>
+                  <ProjectUrgencyBadge urgency={item.urgency} />
                 </div>
-                <ProjectUrgencyBadge urgency={item.urgency} />
-              </div>
 
-              <div className={homeStyles.metaStrong}>
-                {item.endDate ? dayjs(item.endDate).format(DATE_FORMAT) : '—'}
-                {' · '}
-                {formatDaysUntilLabel(item.daysUntil)}
-              </div>
+                <div className={homeStyles.metaStrong}>
+                  {item.endDate ? dayjs(item.endDate).format(DATE_FORMAT) : '—'}
+                  {' · '}
+                  {formatDaysUntilLabel(item.daysUntil)}
+                </div>
 
-              <div className={styles.progressRow}>
-                <Progress
-                  percent={item.completionPercent}
-                  size="small"
-                  showInfo
-                  strokeColor={item.atRisk ? 'var(--color-error)' : 'var(--color-primary)'}
-                />
-              </div>
-            </li>
-          ))}
-        </ul>
+                <div className={styles.progressRow}>
+                  <Progress
+                    percent={item.completionPercent}
+                    size="small"
+                    showInfo
+                    strokeColor={isHome ? '#121212' : item.atRisk ? '#ff5d47' : '#121212'}
+                  />
+                </div>
+              </li>
+            ))}
+          </ul>
+          {isHome ? (
+            <Link to={showAllHref} className={styles.footerLink}>
+              {showAllLabel}
+            </Link>
+          ) : null}
+        </>
       )}
     </CardWrapper>
   );

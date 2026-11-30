@@ -1,8 +1,109 @@
+@use '@/styles/variables' as *;
+@use '@/styles/controlChrome' as control;
+
 .root {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  padding-bottom: 24px;
+  gap: 16px;
+  padding: 4px 8px 24px;
+  background: transparent;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.headerText {
+  min-width: 0;
+  flex: 1;
+}
+
+.title {
+  margin: 0 0 6px;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: #121212;
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: rgba(0, 0, 0, 0.49);
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.secondaryButton {
+  @include control.button;
+  border-radius: $radius-pill !important;
+  font-weight: 600 !important;
+}
+
+.primaryButton {
+  height: $control-height;
+  border-radius: $radius-pill;
+  font-weight: 600;
+  padding-inline: 16px;
+  background: #121212 !important;
+  border-color: #121212 !important;
+  color: #fdfdfd !important;
+
+  &:hover,
+  &:focus {
+    background: #262626 !important;
+    border-color: #262626 !important;
+    color: #fdfdfd !important;
+  }
+}
+
+/* Figma Control-Bar: month chip + range text, no card chrome */
+.periodBar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 0;
+  background: transparent;
+}
+
+.monthPicker {
+  @include control.ant-picker;
+  min-width: 156px;
+
+  &:global(.ant-picker) {
+    border-radius: $radius-pill !important;
+    box-shadow: 0 1px 0.5px rgba(0, 0, 0, 0.04) !important;
+  }
+
+  :global(.ant-picker-input > input) {
+    font-weight: 600;
+  }
+}
+
+.periodIcon {
+  color: $control-icon;
+  font-size: 14px;
+}
+
+.periodMeta {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 400;
+  color: rgba(0, 0, 0, 0.49);
+  line-height: 20px;
+  letter-spacing: -0.14px;
 }
 
 .alert {
@@ -15,14 +116,25 @@
   gap: 16px;
 }
 
-.loadingCharts {
+.loadingCharts,
+.mainGrid,
+.bottomGrid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.mainGridSolo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 
-@media (max-width: 900px) {
-  .loadingCharts {
+@media (max-width: 1080px) {
+  .loadingCharts,
+  .mainGrid,
+  .bottomGrid {
     grid-template-columns: 1fr;
   }
 }

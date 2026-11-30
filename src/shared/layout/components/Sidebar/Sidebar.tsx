@@ -2,12 +2,11 @@ import { Menu, Tooltip } from 'antd';
 import type { MenuProps } from 'antd';
 import {
   BookOutlined,
-  ExportOutlined,
   MenuFoldOutlined,
   MenuUnfoldOutlined,
   SkinOutlined,
 } from '@ant-design/icons';
-import { Fragment, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { DESIGN_PREVIEW_URL, DOCS_URL } from '@/config/constants';
 import {
@@ -212,39 +211,24 @@ export function Sidebar() {
         }}
       />
 
-      <div className={styles.footer}>
-        {footerLinks.map((link) => {
-          const anchor = (
-            <a
-              className={styles.docsLink}
-              href={link.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={link.ariaLabel}
-            >
-              {link.icon}
-              {!collapsed ? (
-                <>
-                  <span className={styles.docsLabel}>{link.label}</span>
-                  <ExportOutlined className={styles.docsExternal} aria-hidden />
-                </>
-              ) : null}
-            </a>
-          );
-
-          return (
-            <Fragment key={link.href}>
-              {collapsed ? (
-                <Tooltip title={link.tooltip} placement="right">
-                  {anchor}
-                </Tooltip>
-              ) : (
-                anchor
-              )}
-            </Fragment>
-          );
-        })}
-      </div>
+      {/* Figma sidebar has no footer preview/docs links — keep for collapsed shortcut only */}
+      {collapsed ? (
+        <div className={styles.footer}>
+          {footerLinks.map((link) => (
+            <Tooltip key={link.href} title={link.tooltip} placement="right">
+              <a
+                className={styles.docsLink}
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={link.ariaLabel}
+              >
+                {link.icon}
+              </a>
+            </Tooltip>
+          ))}
+        </div>
+      ) : null}
     </aside>
   );
 }

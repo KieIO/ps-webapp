@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import styles from './CardWrapper.module.scss';
 
 interface CardWrapperProps {
-  title?: string;
+  title?: ReactNode;
   subtitle?: ReactNode;
   actions?: ReactNode;
   children: ReactNode;

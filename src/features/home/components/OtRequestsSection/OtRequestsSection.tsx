@@ -1,7 +1,11 @@
 import { Button, Empty, Input, Modal, Spin } from 'antd';
+import { CheckOutlined, CloseOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ROUTES } from '@/config/constants';
 import { CardWrapper } from '@/shared/ui/CardWrapper/CardWrapper';
+import { RoleInitialsAvatar } from '@/shared/ui/RoleInitialsAvatar/RoleInitialsAvatar';
 import {
   useApproveOvertime,
   usePendingOvertime,
@@ -29,9 +33,19 @@ export function OtRequestsSection() {
     );
   };
 
+  const preview = data.slice(0, 4);
+
   return (
     <>
-      <CardWrapper title="OT requests chờ duyệt" className={styles.card}>
+      <CardWrapper
+        title={
+          <span className={styles.titleWithBadge}>
+            Chờ bạn duyệt
+            {data.length > 0 ? <span className={styles.countBadge}>{data.length}</span> : null}
+          </span>
+        }
+        className={styles.card}
+      >
         {isLoading ? (
           <div className={styles.loading}>
             <Spin size="small" />
@@ -43,44 +57,53 @@ export function OtRequestsSection() {
               Thử lại
             </Button>
           </div>
-        ) : data.length === 0 ? (
+        ) : preview.length === 0 ? (
           <Empty description="Không có OT chờ duyệt" image={Empty.PRESENTED_IMAGE_SIMPLE} />
         ) : (
           <div className={styles.list}>
-            {data.map((item) => (
-              <article key={item.id} className={styles.item}>
-                <div className={styles.itemBody}>
-                  <div className={styles.itemTitle}>
-                    <strong>{item.requestedBy.name || item.assignee.name}</strong>
-                    <span className={styles.hours}>+{item.estimatedHours}h OT</span>
+            {preview.map((item) => {
+              const name = item.assignee.name || item.requestedBy.name || '—';
+              return (
+                <article key={item.id} className={styles.item}>
+                  <RoleInitialsAvatar name={name === '—' ? '?' : name} role="member" size={40} />
+                  <div className={styles.itemBody}>
+                    <div className={styles.itemTitle}>
+                      <strong>{name}</strong>
+                      <span className={styles.hours}>+{item.estimatedHours}h</span>
+                    </div>
+                    <p className={styles.project}>
+                      {item.project.name || 'Ngoài dự án'} · {dayjs(item.otDate).format('DD/MM')} ·{' '}
+                      {item.startTime}–{item.endTime}
+                    </p>
                   </div>
-                  <p className={styles.project}>
-                    {item.project.name} · {dayjs(item.otDate).format('DD/MM/YYYY')} ·{' '}
-                    {item.startTime}–{item.endTime}
-                  </p>
-                  <p className={styles.reason}>{item.reason}</p>
-                </div>
-                <div className={styles.actions}>
-                  <Button
-                    type="primary"
-                    className={styles.approve}
-                    loading={approveMutation.isPending}
-                    onClick={() => approveMutation.mutate(item.id)}
-                  >
-                    Duyệt
-                  </Button>
-                  <Button
-                    danger
-                    onClick={() => {
-                      setRejectId(item.id);
-                      setRejectReason('');
-                    }}
-                  >
-                    Từ chối
-                  </Button>
-                </div>
-              </article>
-            ))}
+                  <div className={styles.actions}>
+                    <button
+                      type="button"
+                      className={styles.iconButton}
+                      aria-label="Duyệt OT"
+                      disabled={approveMutation.isPending}
+                      onClick={() => approveMutation.mutate(item.id)}
+                    >
+                      <CheckOutlined />
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.iconButton}
+                      aria-label="Từ chối OT"
+                      onClick={() => {
+                        setRejectId(item.id);
+                        setRejectReason('');
+                      }}
+                    >
+                      <CloseOutlined />
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+            <Link to={ROUTES.OVERTIME} className={styles.footerLink}>
+              Xem tất cả yêu cầu OT
+            </Link>
           </div>
         )}
       </CardWrapper>

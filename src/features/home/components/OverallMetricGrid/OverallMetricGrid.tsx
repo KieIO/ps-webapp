@@ -30,6 +30,8 @@ interface OverallMetricGridProps {
   data: OverallDashboard;
   showCompanyCapacity?: boolean;
   hideStatGrid?: boolean;
+  /** Figma Home: 4 white KPI cards (company capacity + slides + DA + on-time). */
+  homeHero?: boolean;
   projectMix?: CapacityMixItem[];
   creativeMix?: CapacityMixItem[];
 }
@@ -313,11 +315,25 @@ function CapacityCard({
   );
 }
 
+type StatIconTone = 'default' | 'coral' | 'blue' | 'purple' | 'green' | 'asset';
+
+const HOME_METRIC_ICONS = {
+  capacity: '/assets/icons/metrics/capacity.png',
+  slides: '/assets/icons/metrics/slides.png',
+  creativeDa: '/assets/icons/metrics/creative-da.png',
+  onTime: '/assets/icons/metrics/on-time.png',
+} as const;
+
+function MetricAssetIcon({ src }: { src: string }) {
+  return <img src={src} alt="" width={40} height={40} className={styles.metricAsset} aria-hidden />;
+}
+
 function StatCard({
   label,
   value,
   hint,
   icon,
+  iconTone = 'default',
   unavailable,
   explanation,
   onActivate,
@@ -327,6 +343,7 @@ function StatCard({
   value: string;
   hint: string;
   icon: ReactNode;
+  iconTone?: StatIconTone;
   unavailable?: boolean;
   explanation?: ReactNode;
   onActivate?: () => void;
@@ -347,8 +364,8 @@ function StatCard({
       onKeyDown={handleKeyDown}
     >
       <div className={styles.statHeader}>
+        <span className={`${styles.statIcon} ${styles[`iconTone_${iconTone}`]}`}>{icon}</span>
         <MetricLabel label={label} explanation={explanation} />
-        <span className={styles.statIcon}>{icon}</span>
       </div>
       <p className={unavailable ? styles.unavailableValue : styles.statValue}>{value}</p>
       <p className={styles.muted}>{hint}</p>
@@ -361,6 +378,7 @@ export function OverallMetricGrid({
   data,
   showCompanyCapacity = true,
   hideStatGrid = false,
+  homeHero = false,
   projectMix,
   creativeMix,
 }: OverallMetricGridProps) {
@@ -381,6 +399,77 @@ export function OverallMetricGrid({
   const openCreativeDATasks = () =>
     navigate(`${ROUTES.PROJECT_TASKS}?outputMetric=creative_da&outputMonth=${completedMonth}`);
 
+  const companyCapacity = calculateCapacityPercent(
+    data.capacity.details.company.workloadPoints,
+    data.capacity.details.company.availableCapacityPoints,
+  );
+
+  if (homeHero) {
+    return (
+      <section className={styles.section} aria-label="Chỉ số tổng quan">
+        <div className={styles.heroGrid}>
+          <StatCard
+            label="Capacity toàn công ty"
+            value={companyCapacity == null ? 'Chưa có dữ liệu' : formatPercent(companyCapacity)}
+            hint="Trung bình tháng · mục tiêu 80%"
+            unavailable={companyCapacity == null}
+            icon={<MetricAssetIcon src={HOME_METRIC_ICONS.capacity} />}
+            iconTone="asset"
+            explanation={
+              <CapacityExplanation
+                workloadPoints={data.capacity.details.company.workloadPoints}
+                availableCapacityPoints={data.capacity.details.company.availableCapacityPoints}
+                scopeNote="Phạm vi: nhân sự toàn công ty có cấu hình capacity và đang làm việc."
+                onOpenBreakdown={() => setBreakdownScope('company')}
+              />
+            }
+          />
+          <StatCard
+            label="Slides · Project"
+            value={formatNumber.format(data.output.projectSlides)}
+            hint="Output task Project trong tháng"
+            icon={<MetricAssetIcon src={HOME_METRIC_ICONS.slides} />}
+            iconTone="asset"
+            onActivate={openProjectSlidesTasks}
+          />
+          <StatCard
+            label="DA · Creative"
+            value={formatNumber.format(data.output.creativeDa)}
+            hint="DA, Edit DA và Rework DA"
+            icon={<MetricAssetIcon src={HOME_METRIC_ICONS.creativeDa} />}
+            iconTone="asset"
+            onActivate={openCreativeDATasks}
+          />
+          <StatCard
+            label="Tỉ lệ đúng hạn"
+            value={
+              data.onTimeRate.available && data.onTimeRate.percent != null
+                ? `${Math.round(data.onTimeRate.percent)}%`
+                : 'Chưa có dữ liệu'
+            }
+            hint={
+              data.onTimeRate.available
+                ? `${data.onTimeRate.onTimeCount}/${data.onTimeRate.finishedCount} task hoàn thành đúng hạn`
+                : 'Chưa có task hoàn thành trong tháng'
+            }
+            unavailable={!data.onTimeRate.available}
+            icon={<MetricAssetIcon src={HOME_METRIC_ICONS.onTime} />}
+            iconTone="asset"
+            explanation="On-time rate = số Project Task hoàn thành không trễ deadline ÷ tổng Project Task hoàn thành trong tháng × 100. Deadline ưu tiên client deadline, sau đó internal deadline và ngày task."
+            onActivate={openOnTimeTasks}
+          />
+        </div>
+
+        <CapacityBreakdownModal
+          open={breakdownScope != null}
+          scope={breakdownScope}
+          period={{ year: data.period.year, month: data.period.month }}
+          onClose={() => setBreakdownScope(null)}
+        />
+      </section>
+    );
+  }
+
   return (
     <section className={styles.section} aria-label="Chỉ số tổng quan">
       <div
@@ -389,10 +478,7 @@ export function OverallMetricGrid({
         {showCompanyCapacity && (
           <CapacityCard
             label="Capacity toàn công ty"
-            value={calculateCapacityPercent(
-              data.capacity.details.company.workloadPoints,
-              data.capacity.details.company.availableCapacityPoints,
-            )}
+            value={companyCapacity}
             weeks={buildCapacityWeeks(weekly, 'company')}
             tone="company"
             forceCloseHelp={breakdownScope != null}

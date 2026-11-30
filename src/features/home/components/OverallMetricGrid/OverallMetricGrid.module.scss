@@ -22,21 +22,28 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
+.heroGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
 .capacityCard,
 .statCard {
   min-width: 0;
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-  background: var(--color-bg);
-  box-shadow: 0 1px 3px rgb(15 23 42 / 5%);
+  border: none;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow:
+    0 0 2px rgba(0, 0, 0, 0.04),
+    0 1px 4px -2px rgba(0, 0, 0, 0.12),
+    0 4px 8px -4px rgba(0, 0, 0, 0.08);
 }
 
 .capacityCard {
   --card-accent: #2563eb;
   --card-tint: #eff6ff;
-  padding: 20px;
-  border-color: color-mix(in srgb, var(--card-accent) 20%, var(--color-border));
-  background: linear-gradient(135deg, var(--card-tint), #fff 78%);
+  padding: 24px;
 }
 
 .company {
@@ -54,20 +61,26 @@
   --card-tint: #f5f3ff;
 }
 
-.capacityHeader,
-.statHeader {
+.capacityHeader {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
 }
 
+.statHeader {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
 .eyebrow {
   margin: 0;
-  color: var(--color-text-body);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.35;
+  color: rgba(0, 0, 0, 0.49);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
 }
 
 .labelRow {
@@ -156,9 +169,17 @@
   align-items: center;
   justify-content: center;
   flex: 0 0 auto;
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+}
+
+/* Figma Metric-Icon assets already include the solid circle */
+.metricAsset {
+  display: block;
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
 }
 
 .iconBubble {
@@ -285,48 +306,82 @@
 }
 
 .statCard {
-  padding: 18px;
+  padding: 24px;
 }
 
 .clickableStatCard {
   cursor: pointer;
   transition:
-    border-color 160ms ease,
     box-shadow 160ms ease,
     transform 160ms ease;
 
   &:hover {
-    border-color: color-mix(in srgb, var(--color-primary) 35%, var(--color-border));
-    box-shadow: 0 5px 14px rgb(15 23 42 / 8%);
+    box-shadow:
+      0 0 2px rgba(0, 0, 0, 0.06),
+      0 2px 8px -2px rgba(0, 0, 0, 0.14),
+      0 6px 12px -4px rgba(0, 0, 0, 0.1);
     transform: translateY(-1px);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid #121212;
     outline-offset: 2px;
   }
 }
 
 .actionHint {
   margin: 8px 0 0;
-  color: var(--color-primary);
-  font-size: 11px;
+  color: rgba(0, 0, 0, 0.69);
+  font-size: 12px;
   font-weight: 600;
 }
 
 .statIcon {
-  color: var(--color-primary);
-  background: var(--color-primary-subtle);
+  color: #121212;
+  background: rgba(2, 2, 2, 0.07);
+}
+
+.iconTone_coral {
+  color: #ff5d47;
+  background: rgba(255, 93, 71, 0.16);
+}
+
+.iconTone_blue {
+  color: #2563eb;
+  background: rgba(37, 99, 235, 0.16);
+}
+
+.iconTone_purple {
+  color: #7c3aed;
+  background: rgba(124, 58, 237, 0.16);
+}
+
+.iconTone_green {
+  color: #16a34a;
+  background: rgba(22, 163, 74, 0.16);
+}
+
+.iconTone_default {
+  color: #121212;
+  background: rgba(2, 2, 2, 0.07);
+}
+
+.iconTone_asset {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
 }
 
 .statValue,
 .unavailableValue {
-  margin: 16px 0 0;
-  color: var(--color-text);
-  font-size: 27px;
+  margin: 12px 0 0;
+  color: #121212;
+  font-size: 32px;
   font-weight: 700;
-  letter-spacing: -0.6px;
-  line-height: 1.15;
+  letter-spacing: -0.8px;
+  line-height: 1.1;
 }
 
 .unavailableValue {
@@ -336,6 +391,7 @@
 }
 
 @media (max-width: 1180px) {
+  .heroGrid,
   .statGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -348,6 +404,7 @@
 }
 
 @media (max-width: 560px) {
+  .heroGrid,
   .statGrid {
     grid-template-columns: 1fr;
   }

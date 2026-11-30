@@ -1,8 +1,11 @@
+import { useState } from 'react';
 import { InfoCircleOutlined } from '@ant-design/icons';
-import { Tooltip as AntTooltip } from 'antd';
+import { Segmented, Tooltip as AntTooltip } from 'antd';
 import {
   Area,
   AreaChart,
+  Bar,
+  BarChart,
   CartesianGrid,
   Legend,
   Line,
@@ -19,10 +22,12 @@ import styles from './OverallTrendSection.module.scss';
 
 interface OverallTrendSectionProps {
   data: OverallDashboard;
+  /** Figma Home: single weekly capacity card with Capacity / completion toggle. */
+  variant?: 'default' | 'home';
 }
 
 const axisProps = {
-  tick: { fontSize: 11, fill: '#64748b' },
+  tick: { fontSize: 11, fill: 'rgba(0,0,0,0.49)' },
   tickLine: false,
 };
 
@@ -87,7 +92,9 @@ function ProductivityTooltip({ active, label, payload }: ProductivityTooltipProp
   );
 }
 
-export function OverallTrendSection({ data }: OverallTrendSectionProps) {
+export function OverallTrendSection({ data, variant = 'default' }: OverallTrendSectionProps) {
+  const [homeMode, setHomeMode] = useState<'capacity' | 'completion'>('capacity');
+
   const workloadTrend = data.capacity.weekly.map((week) => ({
     ...week,
     project: calculatePercent(
@@ -110,6 +117,117 @@ export function OverallTrendSection({ data }: OverallTrendSectionProps) {
   const hasProductivityTrend = productivityTrend.some(
     (week) => week.projectPercent != null || week.creativePercent != null,
   );
+
+  if (variant === 'home') {
+    const showCapacity = homeMode === 'capacity';
+    const hasData = showCapacity ? hasWorkloadTrend : hasProductivityTrend;
+
+    return (
+      <CardWrapper
+        title="Capacity theo tuần"
+        subtitle="Trung bình theo phòng ban, so với mục tiêu 80%"
+        className={styles.homeCard}
+        actions={
+          <Segmented
+            value={homeMode}
+            onChange={(value) => setHomeMode(value as 'capacity' | 'completion')}
+            options={[
+              { label: 'Capacity', value: 'capacity' },
+              { label: 'Tỉ lệ hoàn thành', value: 'completion' },
+            ]}
+            className={styles.segmented}
+          />
+        }
+      >
+        {hasData ? (
+          <div className={styles.chart} aria-label="Biểu đồ capacity theo tuần">
+            <ResponsiveContainer width="100%" height={280}>
+              {showCapacity ? (
+                <BarChart
+                  data={workloadTrend}
+                  margin={{ top: 12, right: 8, left: 0, bottom: 0 }}
+                  barCategoryGap="28%"
+                  barGap={4}
+                >
+                  <CartesianGrid stroke="rgba(2,2,2,0.07)" strokeDasharray="3 3" vertical={false} />
+                  <XAxis dataKey="label" axisLine={false} {...axisProps} />
+                  <YAxis
+                    domain={[0, 100]}
+                    ticks={[0, 25, 50, 75, 100]}
+                    width={40}
+                    axisLine={false}
+                    tickFormatter={percentTickFormatter}
+                    {...axisProps}
+                  />
+                  <ChartTooltip formatter={percentValueFormatter} />
+                  <ReferenceLine
+                    y={80}
+                    stroke="#ff5d47"
+                    strokeDasharray="5 5"
+                    label={{ value: 'Mục tiêu 80%', fill: '#ff5d47', fontSize: 11 }}
+                  />
+                  <Bar
+                    dataKey="project"
+                    name="Project"
+                    fill="#121212"
+                    barSize={24}
+                    radius={[4, 4, 0, 0]}
+                  />
+                  <Bar
+                    dataKey="creative"
+                    name="Creative"
+                    fill="#ff5d47"
+                    barSize={24}
+                    radius={[4, 4, 0, 0]}
+                  />
+                  <Legend wrapperStyle={{ fontSize: 12, paddingTop: 12 }} />
+                </BarChart>
+              ) : (
+                <LineChart
+                  data={productivityTrend}
+                  margin={{ top: 12, right: 8, left: 0, bottom: 0 }}
+                >
+                  <CartesianGrid stroke="rgba(2,2,2,0.07)" strokeDasharray="3 3" vertical={false} />
+                  <XAxis dataKey="label" axisLine={false} {...axisProps} />
+                  <YAxis
+                    domain={[0, 100]}
+                    width={40}
+                    axisLine={false}
+                    tickFormatter={percentTickFormatter}
+                    {...axisProps}
+                  />
+                  <ChartTooltip content={<ProductivityTooltip />} />
+                  <Line
+                    type="monotone"
+                    dataKey="projectPercent"
+                    name="Project"
+                    stroke="#121212"
+                    strokeWidth={2.5}
+                    dot={{ r: 3, fill: '#121212' }}
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey="creativePercent"
+                    name="Creative"
+                    stroke="#ff5d47"
+                    strokeWidth={2.5}
+                    dot={{ r: 3, fill: '#ff5d47' }}
+                  />
+                  <Legend wrapperStyle={{ fontSize: 12, paddingTop: 12 }} />
+                </LineChart>
+              )}
+            </ResponsiveContainer>
+          </div>
+        ) : (
+          <div className={styles.emptyState}>
+            {showCapacity
+              ? 'Chưa có dữ liệu Capacity cho kỳ này.'
+              : 'Chưa có task được giao để tính tỉ lệ hoàn thành.'}
+          </div>
+        )}
+      </CardWrapper>
+    );
+  }
 
   return (
     <div className={styles.grid}>
