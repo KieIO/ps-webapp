@@ -1,56 +1,63 @@
-import {
-  AlertOutlined,
-  ClockCircleOutlined,
-  InfoCircleOutlined,
-  ThunderboltOutlined,
-  WarningOutlined,
-} from '@ant-design/icons';
 import classNames from 'classnames';
 import { Empty, Spin } from 'antd';
+import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useAppSelector } from '@/shared/hooks/useAppSelector';
+import { getInitials } from '@/shared/utils/person';
 import type { Notification } from '../../schemas/notification.schema';
 import { formatNotificationRelativeTime } from '../../utils/formatRelativeTime';
 import { getNotificationPath } from '../../utils/notificationLinks';
 import styles from './NotificationFeed.module.scss';
 
-type FeedTone = 'reminder' | 'deadline' | 'ot' | 'overload' | 'info';
+/** Figma Side-Panel avatar fills (solid, white initials). */
+const AVATAR_COLORS = ['#bb4abf', '#4752f0', '#e854b2', '#ef4444', '#0ea5e9', '#14b8a6'] as const;
 
-const TYPE_TONE: Record<string, FeedTone> = {
-  task_reminder: 'reminder',
-  task_assigned: 'info',
-  task_creative_handoff: 'info',
-  task_creative_cm: 'info',
-  task_creative_pm: 'info',
-  task_declined: 'info',
-  task_evaluation_cm: 'info',
-  task_evaluation_staff: 'info',
-  project_assigned: 'info',
-  deadline_warning: 'deadline',
-  overload: 'overload',
-  ot_pending: 'ot',
-  ot_approved: 'ot',
-  ot_rejected: 'ot',
-  ot_task_assigned: 'ot',
-  ot_awaiting_review: 'ot',
-  ot_result_rejected: 'ot',
-  ot_summary_ready: 'ot',
-  system: 'info',
+type DayGroupKey = 'today' | 'earlier';
+
+const DAY_GROUP_LABEL: Record<DayGroupKey, string> = {
+  today: 'Hôm nay',
+  earlier: 'Trước đó',
 };
 
-const TONE_ICON: Record<FeedTone, typeof ClockCircleOutlined> = {
-  reminder: ThunderboltOutlined,
-  deadline: AlertOutlined,
-  ot: ClockCircleOutlined,
-  overload: WarningOutlined,
-  info: InfoCircleOutlined,
+const localDayKey = (date: Date): string => {
+  if (Number.isNaN(date.getTime())) return '';
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
 };
+
+const calendarDayKey = (iso: string): string => localDayKey(new Date(iso));
+
+const todayKey = (): string => localDayKey(new Date());
+
+/** Prefer actor name from body ("Anh Kiet đã…", "Dev Admin · …"), else title. */
+function resolveActorLabel(body: string, title: string): string {
+  const trimmed = body.trim();
+  if (!trimmed) return title;
+  const daMatch = trimmed.match(/^(.+?)\s+đã\s+/i);
+  if (daMatch?.[1]) return daMatch[1].trim();
+  if (trimmed.includes(' · ')) {
+    const first = trimmed.split(' · ')[0]?.trim();
+    if (first) return first;
+  }
+  return title;
+}
+
+function avatarColorFor(seed: string): string {
+  let hash = 0;
+  for (let i = 0; i < seed.length; i += 1) {
+    hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
+  }
+  return AVATAR_COLORS[hash % AVATAR_COLORS.length];
+}
 
 interface NotificationFeedProps {
   items: Notification[];
   isLoading?: boolean;
   emptyDescription?: string;
-  dense?: boolean;
+  /** Group list into Hôm nay / Trước đó (Figma notification panel). */
+  groupByDay?: boolean;
   onItemClick?: (item: Notification) => void;
 }
 
@@ -58,10 +65,31 @@ export function NotificationFeed({
   items,
   isLoading,
   emptyDescription = 'Chưa có thông báo',
-  dense,
+  groupByDay = false,
   onItemClick,
 }: NotificationFeedProps) {
   const role = useAppSelector((state) => state.auth.user?.role);
+
+  const groups = useMemo(() => {
+    if (!groupByDay) {
+      return [{ key: 'all' as const, label: null as string | null, items }];
+    }
+    const today = todayKey();
+    const todayItems: Notification[] = [];
+    const earlierItems: Notification[] = [];
+    for (const item of items) {
+      if (calendarDayKey(item.createdAt) === today) todayItems.push(item);
+      else earlierItems.push(item);
+    }
+    const next: { key: DayGroupKey; label: string; items: Notification[] }[] = [];
+    if (todayItems.length > 0) {
+      next.push({ key: 'today', label: DAY_GROUP_LABEL.today, items: todayItems });
+    }
+    if (earlierItems.length > 0) {
+      next.push({ key: 'earlier', label: DAY_GROUP_LABEL.earlier, items: earlierItems });
+    }
+    return next;
+  }, [groupByDay, items]);
 
   if (isLoading) {
     return (
@@ -76,45 +104,57 @@ export function NotificationFeed({
   }
 
   return (
-    <ul className={classNames(styles.list, dense && styles.dense)}>
-      {items.map((item) => {
-        const tone = TYPE_TONE[item.type] ?? 'info';
-        const Icon = TONE_ICON[tone];
-        const path = getNotificationPath(item, role);
-        const content = (
-          <>
-            <span className={styles.icon} data-tone={tone}>
-              <Icon />
-            </span>
-            <div className={styles.body}>
-              <p className={classNames(styles.title, !item.isRead && styles.unread)}>
-                {item.title}
-              </p>
-              {item.body ? <p className={styles.message}>{item.body}</p> : null}
-              <span className={styles.time}>{formatNotificationRelativeTime(item.createdAt)}</span>
-            </div>
-            {!item.isRead ? <span className={styles.dot} aria-hidden /> : null}
-          </>
-        );
+    <div className={styles.feed}>
+      {groups.map((group) => (
+        <section key={group.key === 'all' ? 'all' : group.key} className={styles.group}>
+          {group.label ? <h3 className={styles.groupLabel}>{group.label}</h3> : null}
+          <ul className={styles.list}>
+            {group.items.map((item) => {
+              const path = getNotificationPath(item, role);
+              const timeLabel = formatNotificationRelativeTime(item.createdAt);
+              const bodyText = item.body?.trim() || '';
+              const actor = resolveActorLabel(bodyText, item.title);
+              const initials = getInitials(actor) || '?';
+              const meta = [bodyText || null, timeLabel || null].filter(Boolean).join(' · ');
+              const content = (
+                <>
+                  <span
+                    className={styles.avatar}
+                    style={{ backgroundColor: avatarColorFor(actor) }}
+                    aria-hidden
+                  >
+                    {initials}
+                  </span>
+                  <div className={styles.body}>
+                    <p className={classNames(styles.title, !item.isRead && styles.unread)}>
+                      {item.title}
+                    </p>
+                    {meta ? <p className={styles.meta}>{meta}</p> : null}
+                  </div>
+                </>
+              );
 
-        if (path) {
-          return (
-            <li key={item.id} className={styles.item}>
-              <Link to={path} className={styles.row} onClick={() => onItemClick?.(item)}>
-                {content}
-              </Link>
-            </li>
-          );
-        }
+              if (path) {
+                return (
+                  <li key={item.id} className={styles.item}>
+                    <Link to={path} className={styles.row} onClick={() => onItemClick?.(item)}>
+                      {content}
+                    </Link>
+                  </li>
+                );
+              }
 
-        return (
-          <li key={item.id} className={styles.item}>
-            <button type="button" className={styles.row} onClick={() => onItemClick?.(item)}>
-              {content}
-            </button>
-          </li>
-        );
-      })}
-    </ul>
+              return (
+                <li key={item.id} className={styles.item}>
+                  <button type="button" className={styles.row} onClick={() => onItemClick?.(item)}>
+                    {content}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
+    </div>
   );
 }

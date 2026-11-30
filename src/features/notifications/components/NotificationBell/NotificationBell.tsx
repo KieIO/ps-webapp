@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { Button, Popover } from 'antd';
+import { CloseOutlined } from '@ant-design/icons';
+import { Button, Drawer, Segmented } from 'antd';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ROUTES } from '@/config/constants';
 import {
@@ -12,8 +13,11 @@ import styles from './NotificationBell.module.scss';
 
 const BELL_PREVIEW_LIMIT = 8;
 
+type FeedFilter = 'all' | 'unread';
+
 export function NotificationBell() {
   const [open, setOpen] = useState(false);
+  const [feedFilter, setFeedFilter] = useState<FeedFilter>('all');
   const listQuery = useNotificationList(BELL_PREVIEW_LIMIT);
   const markRead = useMarkNotificationRead();
   const markAll = useMarkAllNotificationsRead();
@@ -22,59 +26,26 @@ export function NotificationBell() {
   const items = listQuery.data?.items ?? [];
   const badgeLabel = unreadCount > 99 ? '99+' : String(unreadCount);
 
-  const content = (
-    <div className={styles.panel}>
-      <div className={styles.header}>
-        <div>
-          <p className={styles.title}>Thông báo</p>
-          <p className={styles.subtitle}>
-            {unreadCount > 0 ? `${unreadCount} chưa đọc` : 'Đã xem hết'}
-          </p>
-        </div>
-        <Button
-          type="link"
-          size="small"
-          disabled={unreadCount === 0 || markAll.isPending}
-          onClick={() => markAll.mutate()}
-        >
-          Đánh dấu đã đọc
-        </Button>
-      </div>
+  const visibleItems = useMemo(() => {
+    if (feedFilter === 'unread') return items.filter((item) => !item.isRead);
+    return items;
+  }, [feedFilter, items]);
 
-      <div className={styles.feed}>
-        <NotificationFeed
-          items={items}
-          isLoading={listQuery.isLoading && items.length === 0}
-          dense
-          onItemClick={(item) => {
-            if (!item.isRead) markRead.mutate(item.id);
-            setOpen(false);
-          }}
-        />
-      </div>
-
-      <div className={styles.footer}>
-        <Link to={ROUTES.NOTIFICATIONS} className={styles.allLink} onClick={() => setOpen(false)}>
-          Xem tất cả
-        </Link>
-      </div>
-    </div>
-  );
+  const close = () => setOpen(false);
 
   return (
-    <Popover
-      content={content}
-      trigger="click"
-      placement="bottomRight"
-      arrow={false}
-      open={open}
-      onOpenChange={(next) => {
-        setOpen(next);
-        if (next) void listQuery.refetch();
-      }}
-      overlayClassName={styles.overlay}
-    >
-      <button type="button" className={styles.iconButton} aria-label="Notifications">
+    <>
+      <button
+        type="button"
+        className={styles.iconButton}
+        aria-label="Notifications"
+        aria-expanded={open}
+        onClick={() => {
+          setOpen(true);
+          setFeedFilter('all');
+          void listQuery.refetch();
+        }}
+      >
         <img
           className={styles.icon}
           src="/assets/icons/bell-01-line.svg"
@@ -89,6 +60,84 @@ export function NotificationBell() {
           </span>
         ) : null}
       </button>
-    </Popover>
+
+      <Drawer
+        open={open}
+        onClose={close}
+        placement="right"
+        width={440}
+        closable={false}
+        destroyOnHidden
+        rootClassName={styles.drawerRoot}
+        classNames={{
+          wrapper: styles.drawerWrapper,
+          section: styles.drawer,
+        }}
+        styles={{
+          body: { padding: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' },
+          header: { display: 'none' },
+          footer: { display: 'none' },
+        }}
+      >
+        <div className={styles.panel}>
+          <div className={styles.header}>
+            <div className={styles.headerText}>
+              <p className={styles.title}>Thông báo</p>
+              <p className={styles.subtitle}>
+                {unreadCount > 0 ? `${unreadCount} thông báo chưa đọc` : 'Đã xem hết'}
+              </p>
+            </div>
+            <button type="button" className={styles.closeBtn} aria-label="Đóng" onClick={close}>
+              <CloseOutlined />
+            </button>
+          </div>
+
+          <div className={styles.filters}>
+            <Segmented
+              className={styles.segmented}
+              value={feedFilter}
+              onChange={(value) => setFeedFilter(value as FeedFilter)}
+              options={[
+                { label: 'Tất cả', value: 'all' },
+                {
+                  label: unreadCount > 0 ? `Chưa đọc · ${unreadCount}` : 'Chưa đọc · 0',
+                  value: 'unread',
+                },
+              ]}
+              block
+            />
+          </div>
+
+          <div className={styles.feed}>
+            <NotificationFeed
+              items={visibleItems}
+              isLoading={listQuery.isLoading && items.length === 0}
+              groupByDay
+              emptyDescription={
+                feedFilter === 'unread' ? 'Không có thông báo chưa đọc' : 'Chưa có thông báo'
+              }
+              onItemClick={(item) => {
+                if (!item.isRead) markRead.mutate(item.id);
+                close();
+              }}
+            />
+          </div>
+
+          <div className={styles.footer}>
+            <Button
+              className={styles.markAllBtn}
+              disabled={unreadCount === 0 || markAll.isPending}
+              loading={markAll.isPending}
+              onClick={() => markAll.mutate()}
+            >
+              Đánh dấu tất cả đã đọc
+            </Button>
+            <Link to={ROUTES.NOTIFICATIONS} className={styles.allLink} onClick={close}>
+              Xem tất cả
+            </Link>
+          </div>
+        </div>
+      </Drawer>
+    </>
   );
 }

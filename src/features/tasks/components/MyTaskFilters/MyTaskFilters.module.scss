@@ -60,10 +60,6 @@
 .datePicker {
   width: 168px;
   @include control.ant-picker;
-
-  :global(.ant-picker-clear) {
-    display: none;
-  }
 }
 
 .datePickerWide {

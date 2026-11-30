@@ -583,20 +583,26 @@ export function CreateTaskDrawer({ open, onClose, preset, onCreated }: CreateTas
 
   return (
     <Drawer
-      title="Tạo task mới"
+      title={<span className={styles.drawerTitle}>Tạo task mới</span>}
       open={open}
       onClose={handleCloseRequest}
       width={480}
       destroyOnHidden
       maskClosable={!isPending}
+      rootClassName={styles.drawerRoot}
+      classNames={{
+        wrapper: styles.drawerWrapper,
+        section: styles.drawer,
+      }}
       footer={
         hasKind ? (
           <div className={styles.footer}>
-            <Button onClick={goBack} disabled={isPending}>
+            <Button className={styles.secondaryBtn} onClick={goBack} disabled={isPending}>
               Quay lại
             </Button>
             <Button
               type="primary"
+              className={styles.primaryBtn}
               loading={isPending}
               onClick={() => void (step < LAST_STEP ? goNext() : handleSubmit())}
             >
@@ -611,7 +617,7 @@ export function CreateTaskDrawer({ open, onClose, preset, onCreated }: CreateTas
           <WorkflowKindCards onSelect={selectKind} />
         </div>
 
-        <div hidden={!hasKind}>
+        <div className={styles.wizard} hidden={!hasKind}>
           <Steps
             className={styles.steps}
             size="small"
@@ -625,12 +631,11 @@ export function CreateTaskDrawer({ open, onClose, preset, onCreated }: CreateTas
           <Form
             form={form}
             layout="vertical"
-            size="small"
-            requiredMark
+            requiredMark={false}
             className={styles.form}
             initialValues={DEFAULT_VALUES}
           >
-            <div hidden={step !== 0}>
+            <div className={styles.stepPanel} hidden={step !== 0}>
               <div className={styles.row}>
                 <Form.Item
                   name="projectName"
@@ -748,35 +753,37 @@ export function CreateTaskDrawer({ open, onClose, preset, onCreated }: CreateTas
                     <Input.TextArea rows={2} placeholder="Mô tả công việc, yêu cầu kỹ thuật..." />
                   </Form.Item>
 
-                  <p className={styles.sectionLabel}>
-                    Phân loại độ khó
-                    {computedLevel != null ? ` · Level ${computedLevel}` : ''}
-                  </p>
-                  <div className={styles.criteria}>
-                    <Form.Item
-                      name="designThinking"
-                      label={MY_TASK_COLUMN_HEADERS.designThinking}
-                      rules={[{ required: true, message: 'Chọn mức' }]}
-                      className={styles.criterionItem}
-                    >
-                      <ClassificationScale />
-                    </Form.Item>
-                    <Form.Item
-                      name="technical"
-                      label={MY_TASK_COLUMN_HEADERS.technical}
-                      rules={[{ required: true, message: 'Chọn mức' }]}
-                      className={styles.criterionItem}
-                    >
-                      <ClassificationScale />
-                    </Form.Item>
-                    <Form.Item
-                      name="contentProcessing"
-                      label={MY_TASK_COLUMN_HEADERS.contentProcessing}
-                      rules={[{ required: true, message: 'Chọn mức' }]}
-                      className={styles.criterionItem}
-                    >
-                      <ClassificationScale />
-                    </Form.Item>
+                  <div className={styles.section}>
+                    <p className={styles.sectionLabel}>
+                      Phân loại độ khó
+                      {computedLevel != null ? ` · Level ${computedLevel}` : ''}
+                    </p>
+                    <div className={styles.criteria}>
+                      <Form.Item
+                        name="designThinking"
+                        label={MY_TASK_COLUMN_HEADERS.designThinking}
+                        rules={[{ required: true, message: 'Chọn mức' }]}
+                        className={styles.criterionItem}
+                      >
+                        <ClassificationScale />
+                      </Form.Item>
+                      <Form.Item
+                        name="technical"
+                        label={MY_TASK_COLUMN_HEADERS.technical}
+                        rules={[{ required: true, message: 'Chọn mức' }]}
+                        className={styles.criterionItem}
+                      >
+                        <ClassificationScale />
+                      </Form.Item>
+                      <Form.Item
+                        name="contentProcessing"
+                        label={MY_TASK_COLUMN_HEADERS.contentProcessing}
+                        rules={[{ required: true, message: 'Chọn mức' }]}
+                        className={styles.criterionItem}
+                      >
+                        <ClassificationScale />
+                      </Form.Item>
+                    </div>
                   </div>
                 </>
               ) : (
@@ -826,23 +833,27 @@ export function CreateTaskDrawer({ open, onClose, preset, onCreated }: CreateTas
               )}
             </div>
 
-            <div hidden={step !== 1}>
+            <div className={styles.stepPanel} hidden={step !== 1}>
               {isProjectWorkflow ? (
                 <>
-                  <div className={styles.summaryBar}>
-                    <span>{derivedTaskType || 'Task'}</span>
-                    <span>Level {computedLevel ?? '—'}</span>
-                    <span>SL {quantity ?? '—'}</span>
-                    <span>{date ? dayjs(date).format('DD/MM') : '—'}</span>
-                    <span>{briefFilled ? 'Có brief' : 'Chưa brief'}</span>
+                  <div className={styles.summaryStrip} aria-label="Tóm tắt brief">
+                    <div className={styles.summaryBar}>
+                      <span>{derivedTaskType || 'Task'}</span>
+                      <span>Level {computedLevel ?? '—'}</span>
+                      <span>SL {quantity ?? '—'}</span>
+                      <span>{date ? dayjs(date).format('DD/MM') : '—'}</span>
+                      <span>{briefFilled ? 'Có brief' : 'Chưa brief'}</span>
+                    </div>
                   </div>
-                  <p className={styles.sectionLabel}>Ai sẽ thực hiện?</p>
-                  <Form.Item
-                    name="assignDirection"
-                    rules={[{ required: true, message: 'Chọn hướng giao' }]}
-                  >
-                    <AssignDirectionCards />
-                  </Form.Item>
+                  <div className={styles.assignBlock}>
+                    <p className={styles.sectionLabel}>Ai sẽ thực hiện?</p>
+                    <Form.Item
+                      name="assignDirection"
+                      rules={[{ required: true, message: 'Chọn hướng giao' }]}
+                    >
+                      <AssignDirectionCards />
+                    </Form.Item>
+                  </div>
 
                   {assignDirection === 'project_staff' ? (
                     <>
@@ -896,7 +907,7 @@ export function CreateTaskDrawer({ open, onClose, preset, onCreated }: CreateTas
               )}
             </div>
 
-            <div hidden={step !== 2}>
+            <div className={styles.stepPanel} hidden={step !== 2}>
               <p className={styles.sectionLabel}>Xác nhận trước khi tạo</p>
               <dl className={styles.summaryList}>
                 <div>

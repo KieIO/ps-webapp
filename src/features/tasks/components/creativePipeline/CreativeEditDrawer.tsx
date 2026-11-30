@@ -838,7 +838,11 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
       width={440}
       destroyOnHidden
       maskClosable={!isPending}
-      className={styles.drawer}
+      rootClassName={styles.drawerRoot}
+      classNames={{
+        wrapper: styles.drawerWrapper,
+        section: styles.drawer,
+      }}
       footer={
         <div className={styles.footer}>
           <Button className={styles.cancelBtn} onClick={handleCloseRequest} disabled={isPending}>

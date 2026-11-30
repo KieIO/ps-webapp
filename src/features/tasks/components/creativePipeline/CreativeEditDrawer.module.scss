@@ -3,7 +3,6 @@
 // Figma Side-Panel/Sửa — Chia task (node 1:36942)
 $panel-bg: #fff;
 $panel-border: rgba(2, 2, 2, 0.07);
-$panel-radius: 28px;
 $panel-pad: 24px;
 $summary-bg: rgba(2, 2, 2, 0.04);
 $input-border: rgba(1, 1, 1, 0.13);
@@ -12,22 +11,28 @@ $text-base: rgba(0, 0, 0, 0.69);
 $text-muted: rgba(0, 0, 0, 0.49);
 $placeholder: rgba(1, 1, 1, 0.45);
 
-.drawer {
-  :global(.ant-drawer-content-wrapper) {
-    box-shadow: none !important;
+// Float inset like NotificationBell / AuthenticatedLayout (8px gutter, 20px radius).
+.drawerRoot {
+  :global(.ant-drawer-mask) {
+    background: rgba(0, 0, 0, 0.28);
   }
+}
 
-  :global(.ant-drawer-content) {
-    margin: 8px;
-    height: calc(100% - 16px) !important;
-    border-radius: $panel-radius;
-    border: 1px solid $panel-border;
-    background: $panel-bg;
-    box-shadow:
-      0 12px 32px -16px rgba(0, 0, 0, 0.12),
-      0 8px 24px -16px rgba(0, 0, 0, 0.04);
-    overflow: hidden;
-  }
+.drawerWrapper {
+  top: 8px !important;
+  right: 8px !important;
+  bottom: 8px !important;
+  height: auto !important;
+  box-shadow: none !important;
+}
+
+.drawer {
+  height: 100% !important;
+  border-radius: 20px;
+  border: 1px solid $panel-border;
+  background: $panel-bg;
+  box-shadow: $shadow-card;
+  overflow: hidden;
 
   :global(.ant-drawer-header) {
     margin: 0;
