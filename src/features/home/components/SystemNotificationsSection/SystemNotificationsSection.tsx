@@ -41,7 +41,6 @@ export function SystemNotificationsSection() {
           <NotificationFeed
             items={items}
             isLoading={listQuery.isLoading}
-            dense
             onItemClick={(item) => {
               if (!item.isRead) markRead.mutate(item.id);
             }}
