@@ -2,12 +2,12 @@ import {
   CheckSquareOutlined,
   FieldTimeOutlined,
   HomeOutlined,
-  ProjectOutlined,
   BarChartOutlined,
-  TrophyOutlined,
+  LineChartOutlined,
   FileTextOutlined,
-  UserOutlined,
   SettingOutlined,
+  FolderOutlined,
+  TeamOutlined,
 } from '@ant-design/icons';
 import type { ComponentType } from 'react';
 import { ROUTES } from './constants';
@@ -33,12 +33,23 @@ export interface SidebarChildItem {
   shortcut?: SidebarShortcut;
 }
 
+/** Figma Sidebar-Nav section order (Vận hành → Phân tích → Quản trị). */
+export const SIDEBAR_SECTIONS = ['operations', 'analytics', 'admin'] as const;
+export type SidebarSection = (typeof SIDEBAR_SECTIONS)[number];
+
+export const SIDEBAR_SECTION_LABELS: Record<SidebarSection, string> = {
+  operations: 'Vận hành',
+  analytics: 'Phân tích',
+  admin: 'Quản trị',
+};
+
 export interface SidebarItem {
   key: string;
   label: string;
   path?: string;
   icon: ComponentType;
   permission: Permission | null;
+  section: SidebarSection;
   /**
    * When set, the item is visible if the user has ANY of these permissions
    * (takes precedence over `permission`).
@@ -54,10 +65,11 @@ const SETTINGS_HEAD_ROLES = [ROLES.HEAD, ROLES.CREATIVE_HEAD, ROLES.ADMIN] as co
 export const SIDEBAR_ITEMS: readonly SidebarItem[] = [
   {
     key: 'home',
-    label: 'Home',
+    label: 'Tổng quan',
     path: ROUTES.HOME,
     icon: HomeOutlined,
     permission: null,
+    section: 'operations',
     shortcut: navShortcut('h'),
   },
   // Hidden temporarily — route kept at ROUTES.DASHBOARD_LEGACY for later use.
@@ -74,21 +86,24 @@ export const SIDEBAR_ITEMS: readonly SidebarItem[] = [
     path: ROUTES.PROJECT_TRACKER,
     icon: BarChartOutlined,
     permission: 'VIEW_CAPACITY_FULL',
+    section: 'operations',
     shortcut: navShortcut('t'),
   },
   {
     key: 'projects',
-    label: 'Projects',
+    label: 'Dự án',
     path: ROUTES.PROJECTS,
-    icon: ProjectOutlined,
+    icon: FolderOutlined,
     permission: 'MANAGE_PROJECTS',
+    section: 'operations',
     shortcut: navShortcut('p'),
   },
   {
     key: 'task-management',
-    label: 'Task management',
+    label: 'Công việc',
     icon: CheckSquareOutlined,
     permission: null,
+    section: 'operations',
     children: [
       { label: 'Project Tasks', path: ROUTES.PROJECT_TASKS, shortcut: navShortcut('k') },
       { label: 'Non-project tasks', path: ROUTES.NON_PROJECT_TASKS, shortcut: navShortcut('n') },
@@ -107,14 +122,16 @@ export const SIDEBAR_ITEMS: readonly SidebarItem[] = [
     path: ROUTES.OVERTIME,
     icon: FieldTimeOutlined,
     permission: null,
+    section: 'operations',
     anyOfPermissions: ['REQUEST_OT', 'APPROVE_OT'],
     shortcut: navShortcut('o'),
   },
   {
-    key: 'performance',
-    label: 'Performance',
-    icon: TrophyOutlined,
+    key: 'capacity',
+    label: 'Capacity',
+    icon: LineChartOutlined,
     permission: null,
+    section: 'analytics',
     children: [
       // {
       //   label: 'Workload',
@@ -129,13 +146,13 @@ export const SIDEBAR_ITEMS: readonly SidebarItem[] = [
       //   shortcut: navShortcut('q'),
       // },
       {
-        label: 'Capacity by month',
+        label: 'Theo tháng',
         path: ROUTES.CAPACITY_MONTHLY,
         permission: 'VIEW_CAPACITY_FULL',
         shortcut: navShortcut('y'),
       },
       {
-        label: 'Capacity by employee',
+        label: 'Theo nhân sự',
         path: ROUTES.CAPACITY,
         permission: 'VIEW_CAPACITY_FULL',
         shortcut: navShortcut('c'),
@@ -144,9 +161,10 @@ export const SIDEBAR_ITEMS: readonly SidebarItem[] = [
   },
   {
     key: 'reports',
-    label: 'Reports',
+    label: 'Báo cáo',
     icon: FileTextOutlined,
     permission: null,
+    section: 'analytics',
     children: [
       {
         label: 'Productivity',
@@ -164,17 +182,19 @@ export const SIDEBAR_ITEMS: readonly SidebarItem[] = [
   },
   {
     key: 'users',
-    label: 'Users',
+    label: 'Người dùng',
     path: ROUTES.USERS,
-    icon: UserOutlined,
+    icon: TeamOutlined,
     permission: 'VIEW_USER',
+    section: 'admin',
     shortcut: navShortcut('u'),
   },
   {
     key: 'settings',
-    label: 'Settings',
+    label: 'Cài đặt',
     icon: SettingOutlined,
     permission: null,
+    section: 'admin',
     children: [
       {
         label: 'General',

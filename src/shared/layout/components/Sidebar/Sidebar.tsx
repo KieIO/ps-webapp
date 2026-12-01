@@ -1,21 +1,21 @@
 import { Menu, Tooltip } from 'antd';
 import type { MenuProps } from 'antd';
-import {
-  BookOutlined,
-  MenuFoldOutlined,
-  MenuUnfoldOutlined,
-  SkinOutlined,
-} from '@ant-design/icons';
+import { BookOutlined, ExportOutlined, SkinOutlined } from '@ant-design/icons';
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { DESIGN_PREVIEW_URL, DOCS_URL } from '@/config/constants';
 import {
   SIDEBAR_ITEMS,
+  SIDEBAR_SECTION_LABELS,
+  SIDEBAR_SECTIONS,
   collectSidebarShortcutTargets,
   resolveClientManagementSelectedPath,
   resolveSidebarChildPath,
   resolveTaskManagementSelectedPath,
+  type SidebarItem,
+  type SidebarSection,
 } from '@/config/sidebar';
+import { usePendingOvertime } from '@/features/overtime/hooks/useOvertime';
 import { roleHasPermission } from '@/features/rbac/utils/permissionDerivation';
 import { canViewProjectTracker } from '@/features/rbac/utils/canViewProjectTracker';
 import { canAccessHomePage } from '@/features/home/utils/homeScope';
@@ -26,6 +26,57 @@ import { formatShortcutLabel } from '@/shared/utils/keyboardShortcut';
 import { toggleSidebar } from '@/store/slices/uiSlice';
 import { SidebarMenuLabel } from './SidebarMenuLabel';
 import styles from './Sidebar.module.scss';
+import './Sidebar.tree.css';
+
+function formatBadgeCount(count: number): string {
+  return count > 99 ? '99+' : String(count);
+}
+
+function toMenuItem(
+  item: SidebarItem,
+  collapsed: boolean,
+  badgeCount?: number,
+): NonNullable<MenuProps['items']>[number] {
+  if (item.children) {
+    return {
+      key: item.key,
+      icon: <item.icon />,
+      label: item.label,
+      title: item.label,
+      children: item.children.map((child) => ({
+        key: child.path,
+        label: <SidebarMenuLabel label={child.label} shortcut={child.shortcut} />,
+        title: collapsed
+          ? child.shortcut
+            ? `${child.label} (${formatShortcutLabel(child.shortcut)})`
+            : child.label
+          : undefined,
+      })),
+    };
+  }
+
+  const showBadge = badgeCount != null && badgeCount > 0 && !collapsed;
+
+  return {
+    key: item.path!,
+    icon: <item.icon />,
+    label: showBadge ? (
+      <span className={styles.itemLabelRow}>
+        <SidebarMenuLabel label={item.label} shortcut={item.shortcut} />
+        <span className={styles.badge} aria-label={`${badgeCount} chờ duyệt`}>
+          {formatBadgeCount(badgeCount)}
+        </span>
+      </span>
+    ) : (
+      <SidebarMenuLabel label={item.label} shortcut={item.shortcut} />
+    ),
+    title: collapsed
+      ? item.shortcut
+        ? `${item.label} (${formatShortcutLabel(item.shortcut)})`
+        : item.label
+      : undefined,
+  };
+}
 
 export function Sidebar() {
   const navigate = useNavigate();
@@ -71,6 +122,12 @@ export function Sidebar() {
       }),
     [role, permissionConfig],
   );
+
+  // Badge = OT chờ duyệt; only approvers need the pending list on every page.
+  const canApproveOt = Boolean(role && roleHasPermission(role, 'APPROVE_OT', permissionConfig));
+  const overtimeVisible = visibleItems.some((item) => item.key === 'overtime');
+  const { data: pendingOvertime = [] } = usePendingOvertime(overtimeVisible && canApproveOt);
+  const overtimeBadgeCount = overtimeVisible && canApproveOt ? pendingOvertime.length : 0;
 
   const aliasedSelectedPath = useMemo(
     () =>
@@ -121,60 +178,38 @@ export function Sidebar() {
 
   useSidebarShortcuts(shortcutTargets);
 
-  const menuItems: MenuProps['items'] = useMemo(
-    () =>
-      visibleItems.map((item) => {
-        if (item.children) {
-          return {
-            key: item.key,
-            icon: <item.icon />,
-            label: item.label,
-            title: item.label,
-            children: item.children.map((child) => ({
-              key: child.path,
-              label: <SidebarMenuLabel label={child.label} shortcut={child.shortcut} />,
-              title: collapsed
-                ? child.shortcut
-                  ? `${child.label} (${formatShortcutLabel(child.shortcut)})`
-                  : child.label
-                : undefined,
-            })),
-          };
-        }
+  const menuItems: MenuProps['items'] = useMemo(() => {
+    const bySection = SIDEBAR_SECTIONS.reduce(
+      (acc, section) => {
+        acc[section] = visibleItems.filter((item) => item.section === section);
+        return acc;
+      },
+      {} as Record<SidebarSection, SidebarItem[]>,
+    );
 
-        return {
-          key: item.path!,
-          icon: <item.icon />,
-          label: <SidebarMenuLabel label={item.label} shortcut={item.shortcut} />,
-          title: collapsed
-            ? item.shortcut
-              ? `${item.label} (${formatShortcutLabel(item.shortcut)})`
-              : item.label
-            : undefined,
-        };
-      }),
-    [collapsed, visibleItems],
-  );
-
-  const footerLinks = [
-    {
-      href: DESIGN_PREVIEW_URL,
-      label: 'Giao diện mới',
-      tooltip: 'Giao diện mới',
-      ariaLabel: 'Open new UI preview in a new tab',
-      icon: <SkinOutlined className={styles.docsIcon} aria-hidden />,
-    },
-    {
-      href: DOCS_URL,
-      label: 'Tài liệu hướng dẫn',
-      tooltip: 'Docs',
-      ariaLabel: 'Open PokeSlide Docs in a new tab',
-      icon: <BookOutlined className={styles.docsIcon} aria-hidden />,
-    },
-  ] as const;
+    return SIDEBAR_SECTIONS.flatMap((section) => {
+      const sectionItems = bySection[section];
+      if (sectionItems.length === 0) return [];
+      // Collapsed Ant menu hides group titles; still keep group structure for order.
+      return [
+        {
+          type: 'group' as const,
+          key: `section-${section}`,
+          label: SIDEBAR_SECTION_LABELS[section],
+          children: sectionItems.map((item) =>
+            toMenuItem(item, collapsed, item.key === 'overtime' ? overtimeBadgeCount : undefined),
+          ),
+        },
+      ];
+    });
+  }, [collapsed, overtimeBadgeCount, visibleItems]);
 
   return (
-    <aside className={[styles.sidebar, collapsed ? styles.collapsed : ''].join(' ')}>
+    <aside
+      data-sidebar
+      data-collapsed={collapsed ? '' : undefined}
+      className={[styles.sidebar, collapsed ? styles.collapsed : ''].filter(Boolean).join(' ')}
+    >
       <div className={styles.logo}>
         <img
           className={styles.logoImage}
@@ -192,7 +227,14 @@ export function Sidebar() {
           onClick={() => dispatch(toggleSidebar())}
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >
-          {collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+          <img
+            className={styles.collapseIcon}
+            src="/assets/icons/icon-layout-left-line.svg"
+            alt=""
+            width={20}
+            height={20}
+            aria-hidden
+          />
         </button>
       </div>
 
@@ -211,24 +253,46 @@ export function Sidebar() {
         }}
       />
 
-      {/* Figma sidebar has no footer preview/docs links — keep for collapsed shortcut only */}
-      {collapsed ? (
-        <div className={styles.footer}>
-          {footerLinks.map((link) => (
-            <Tooltip key={link.href} title={link.tooltip} placement="right">
+      <div className={styles.footer}>
+        {collapsed ? (
+          <>
+            <Tooltip title="Giao diện mới" placement="right">
               <a
                 className={styles.docsLink}
-                href={link.href}
+                href={DESIGN_PREVIEW_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={link.ariaLabel}
+                aria-label="Open new UI preview in a new tab"
               >
-                {link.icon}
+                <SkinOutlined className={styles.docsIcon} aria-hidden />
               </a>
             </Tooltip>
-          ))}
-        </div>
-      ) : null}
+            <Tooltip title="Docs" placement="right">
+              <a
+                className={styles.docsLink}
+                href={DOCS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Open PokeSlide Docs in a new tab"
+              >
+                <BookOutlined className={styles.docsIcon} aria-hidden />
+              </a>
+            </Tooltip>
+          </>
+        ) : (
+          <a
+            className={styles.docsLink}
+            href={DOCS_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Open PokeSlide Docs in a new tab"
+          >
+            <BookOutlined className={styles.docsIcon} aria-hidden />
+            <span className={styles.docsLabel}>Tài liệu hướng dẫn</span>
+            <ExportOutlined className={styles.docsExternal} aria-hidden />
+          </a>
+        )}
+      </div>
     </aside>
   );
 }

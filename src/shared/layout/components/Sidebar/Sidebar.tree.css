@@ -1,0 +1,29 @@
+/* Global (non-CSS-module) so Ant Design CSS-in-JS cannot out-specificity the tree rail. */
+aside[data-sidebar] ul.ant-menu-sub.ant-menu-inline {
+  margin-block: 0 !important;
+  margin-inline: 21px 0 !important;
+  padding-block: 0 !important;
+  padding-inline: 5px 0 !important;
+  border-inline-start: 2px solid rgba(1, 1, 1, 0.13) !important;
+  background-color: transparent !important;
+  overflow: visible !important;
+}
+
+aside[data-sidebar] ul.ant-menu-sub.ant-menu-inline > .ant-menu-item {
+  margin-inline: 0 !important;
+  margin-block: 2px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  padding-inline: 12px !important;
+  height: 44px !important;
+}
+
+aside[data-sidebar] ul.ant-menu-sub.ant-menu-inline .ant-menu-title-content {
+  margin-inline-start: 0 !important;
+}
+
+aside[data-sidebar][data-collapsed] ul.ant-menu-sub.ant-menu-inline {
+  margin-inline-start: 0 !important;
+  padding-inline-start: 0 !important;
+  border-inline-start: none !important;
+}
