@@ -1,49 +1,251 @@
+@use '@/styles/variables' as *;
+@use '@/styles/controlChrome' as control;
+
 .root {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 32px;
 }
 
-.dbAlert {
-  margin-bottom: 24px;
+.section {
+  display: grid;
+  grid-template-columns: minmax(240px, 368px) minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
 }
 
-.dbHint {
-  margin-bottom: 20px;
-}
-
-.dbActions {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.dbGroup {
+.intro {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  padding-top: 4px;
 }
 
-.dbGroupLabel {
-  display: block;
-  font-size: 13px;
-  font-weight: 500;
-  color: rgba(0, 0, 0, 0.65);
+.introTitle {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+  letter-spacing: -0.4px;
+  color: $color-text;
 }
 
-.dbButtonRow {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 220px));
+.introDesc {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  letter-spacing: -0.14px;
+  color: rgba(0, 0, 0, 0.69);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: 24px;
+  background: $color-bg;
+  border-radius: 24px;
+  box-shadow: $shadow-card;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.fieldLabel {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  color: $color-text;
+}
+
+.numberField {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 40px;
+  padding: 0 8px 0 12px;
+  border: 1px solid rgba(1, 1, 1, 0.13);
+  border-radius: 12px;
+  background: $color-bg;
+  transition: border-color 0.15s ease;
+
+  &:focus-within {
+    border-color: $color-text;
+  }
+}
+
+.numberInput {
+  flex: 1;
+  min-width: 0;
+  width: auto !important;
+
+  &:global(.ant-input-number) {
+    width: 100% !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+  }
+
+  :global(.ant-input-number-input) {
+    height: 38px !important;
+    padding-inline: 2px 0 !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    line-height: 20px !important;
+    letter-spacing: -0.14px;
+    color: $color-text !important;
+  }
+}
+
+.steppers {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.stepperBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid rgba(1, 1, 1, 0.13);
+  border-radius: 1000px;
+  background: $color-bg;
+  color: $color-text;
+  box-shadow: 0 1px 0.5px rgba(0, 0, 0, 0.04);
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    border-color: rgba(1, 1, 1, 0.28);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  :global(.anticon) {
+    font-size: 10px;
+  }
+}
+
+.fieldHint {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  margin: 0;
+  font-size: 11px;
+  line-height: 16px;
+  color: rgba(0, 0, 0, 0.49);
+}
+
+.fieldHintIcon {
+  flex-shrink: 0;
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.cardActions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
   gap: 12px;
-  width: 100%;
 }
 
-.dbButton {
-  width: 100%;
+@mixin pill-action {
+  height: 40px !important;
+  border-radius: 1000px !important;
+  font-weight: 600 !important;
 }
 
-@media (max-width: 575px) {
-  .dbButtonRow {
+.outlineButton {
+  @include control.button;
+  @include pill-action;
+}
+
+.primaryButton {
+  @include pill-action;
+  padding-inline: 16px !important;
+}
+
+.cardBodyText {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.14px;
+  color: rgba(0, 0, 0, 0.69);
+}
+
+.actionRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.importButton {
+  @include control.button;
+  @include pill-action;
+  border-color: rgba(255, 44, 1, 0.35) !important;
+  color: #e44230 !important;
+
+  :global(.anticon) {
+    color: #e44230 !important;
+  }
+
+  &:hover:not(:disabled) {
+    border-color: rgba(255, 44, 1, 0.55) !important;
+    color: #cf3a2a !important;
+    background: rgba(255, 44, 1, 0.04) !important;
+  }
+}
+
+.deleteButton {
+  @include pill-action;
+  padding-inline: 12px !important;
+  background: rgba(255, 44, 1, 0.11) !important;
+  border-color: transparent !important;
+  color: #e44230 !important;
+  box-shadow: none !important;
+
+  :global(.anticon) {
+    color: #e44230 !important;
+  }
+
+  &:hover:not(:disabled) {
+    background: rgba(255, 44, 1, 0.16) !important;
+    color: #cf3a2a !important;
+  }
+}
+
+.sectionFooter {
+  margin: 0;
+  font-size: 11px;
+  line-height: 16px;
+  color: rgba(0, 0, 0, 0.49);
+}
+
+.emptyState {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: $color-text-muted;
+}
+
+@media (max-width: 900px) {
+  .section {
     grid-template-columns: 1fr;
+    gap: 12px;
   }
 }

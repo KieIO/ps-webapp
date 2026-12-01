@@ -10,16 +10,16 @@ import { settingsApi, type DatabaseResetMode } from '../api';
 const CONFIRM_COPY: Record<DatabaseResetMode, { title: string; content: string; okText: string }> =
   {
     seed: {
-      title: 'Reset database to demo seed data?',
+      title: 'Reset to seed data?',
       content:
         'This permanently deletes all application data and restores the full demo dataset (sample users, projects, tasks, and more). Other sessions will be signed out. This cannot be undone.',
       okText: 'Reset to seed data',
     },
     empty: {
-      title: 'Reset database to empty bootstrap?',
+      title: 'Delete all data?',
       content:
         'This permanently deletes projects, tasks, clients, leave, and other operational data. It keeps reference catalogs (titles, departments, task scores) and one account per core role so you can sign in again. Other sessions will be signed out. This cannot be undone.',
-      okText: 'Reset to empty',
+      okText: 'Delete all data',
     },
   };
 

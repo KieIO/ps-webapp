@@ -1,5 +1,14 @@
 import { useEffect, useState } from 'react';
-import { Alert, Button, Card, InputNumber, Space, Typography } from 'antd';
+import { Alert, Button, InputNumber } from 'antd';
+import {
+  CloudDownloadOutlined,
+  CloudUploadOutlined,
+  DeleteOutlined,
+  InfoCircleOutlined,
+  MinusOutlined,
+  PlusOutlined,
+  ReloadOutlined,
+} from '@ant-design/icons';
 import { env } from '@/config/env';
 import { ROLES } from '@/config/permissions';
 import { usePermission } from '@/shared/hooks/usePermission';
@@ -11,6 +20,9 @@ import { useExportDatabase } from '../../hooks/useExportDatabase';
 import { useImportDatabase } from '../../hooks/useImportDatabase';
 import { useResetDatabase } from '../../hooks/useResetDatabase';
 import styles from './GeneralSettingsPanel.module.scss';
+
+const THRESHOLD_MIN = 1;
+const THRESHOLD_MAX = 168;
 
 export const GeneralSettingsPanel = () => {
   const { role, can } = usePermission();
@@ -28,93 +40,137 @@ export const GeneralSettingsPanel = () => {
   const updateSettings = useUpdateOvertimeSettings();
   const [threshold, setThreshold] = useState<number | null>(null);
 
+  const savedThreshold = settingsQuery.data?.alertThresholdHoursPerWeek ?? null;
+  const isDirty = threshold != null && savedThreshold != null && threshold !== savedThreshold;
+  const inputDisabled = settingsQuery.isLoading || updateSettings.isPending;
+  const databaseBusy =
+    resetDatabase.isPending || exportDatabase.isPending || importDatabase.isPending;
+
   useEffect(() => {
     if (settingsQuery.data) {
       setThreshold(settingsQuery.data.alertThresholdHoursPerWeek);
     }
   }, [settingsQuery.data]);
 
-  const databaseBusy =
-    resetDatabase.isPending || exportDatabase.isPending || importDatabase.isPending;
+  const bumpThreshold = (delta: number) => {
+    setThreshold((current) => {
+      const base = current ?? savedThreshold ?? THRESHOLD_MIN;
+      return Math.min(THRESHOLD_MAX, Math.max(THRESHOLD_MIN, base + delta));
+    });
+  };
 
   if (!canManageDatabase && !canManageOtSettings) {
-    return (
-      <Card title="General">
-        <Typography.Paragraph type="secondary" style={{ marginBottom: 0 }}>
-          No general settings are available for your role.
-        </Typography.Paragraph>
-      </Card>
-    );
+    return <p className={styles.emptyState}>No general settings are available for your role.</p>;
   }
 
   return (
     <div className={styles.root}>
       {canManageOtSettings ? (
-        <Card title="Overtime alerts">
-          <Typography.Paragraph type="secondary">
-            Cảnh báo khi nhân sự có tổng giờ OT ước tính trong tuần vượt ngưỡng.
-          </Typography.Paragraph>
-          <Space align="end" wrap>
-            <div>
-              <Typography.Text type="secondary">Ngưỡng giờ / tuần</Typography.Text>
-              <div>
+        <section className={styles.section}>
+          <div className={styles.intro}>
+            <h2 className={styles.introTitle}>Overtime alerts</h2>
+            <p className={styles.introDesc}>
+              Alert when someone&apos;s estimated weekly OT hours exceed the threshold.
+            </p>
+          </div>
+
+          <div className={styles.card}>
+            <div className={styles.field}>
+              <p className={styles.fieldLabel}>Hours / week threshold</p>
+              <div className={styles.numberField}>
                 <InputNumber
-                  min={1}
+                  className={styles.numberInput}
+                  min={THRESHOLD_MIN}
+                  max={THRESHOLD_MAX}
                   step={1}
+                  controls={false}
                   value={threshold}
-                  onChange={(value) => setThreshold(value)}
-                  disabled={settingsQuery.isLoading}
-                  style={{ width: 160 }}
+                  onChange={(value) => setThreshold(typeof value === 'number' ? value : null)}
+                  disabled={inputDisabled}
                 />
+                <div className={styles.steppers}>
+                  <button
+                    type="button"
+                    className={styles.stepperBtn}
+                    aria-label="Decrease threshold"
+                    disabled={inputDisabled || threshold == null || threshold <= THRESHOLD_MIN}
+                    onClick={() => bumpThreshold(-1)}
+                  >
+                    <MinusOutlined aria-hidden />
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.stepperBtn}
+                    aria-label="Increase threshold"
+                    disabled={inputDisabled || threshold == null || threshold >= THRESHOLD_MAX}
+                    onClick={() => bumpThreshold(1)}
+                  >
+                    <PlusOutlined aria-hidden />
+                  </button>
+                </div>
               </div>
+              <p className={styles.fieldHint}>
+                <InfoCircleOutlined className={styles.fieldHintIcon} aria-hidden />
+                <span>Applies to all departments. Allowed range is 1–168 hours.</span>
+              </p>
             </div>
-            <Button
-              type="primary"
-              loading={updateSettings.isPending}
-              disabled={threshold == null || threshold <= 0}
-              onClick={() => {
-                if (threshold == null) return;
-                updateSettings.mutate({ alertThresholdHoursPerWeek: threshold });
-              }}
-            >
-              Lưu
-            </Button>
-          </Space>
-          {settingsQuery.isError ? (
-            <Alert
-              type="error"
-              showIcon
-              style={{ marginTop: 16 }}
-              message="Không tải được cài đặt OT"
-            />
-          ) : null}
-        </Card>
+
+            {settingsQuery.isError ? (
+              <Alert type="error" showIcon message="Could not load OT settings" />
+            ) : null}
+
+            <div className={styles.cardActions}>
+              <Button
+                className={styles.outlineButton}
+                disabled={!isDirty || updateSettings.isPending}
+                onClick={() => setThreshold(savedThreshold)}
+              >
+                Cancel
+              </Button>
+              <Button
+                className={styles.primaryButton}
+                type="primary"
+                loading={updateSettings.isPending}
+                disabled={
+                  threshold == null ||
+                  threshold < THRESHOLD_MIN ||
+                  threshold > THRESHOLD_MAX ||
+                  !isDirty ||
+                  settingsQuery.isLoading
+                }
+                onClick={() => {
+                  if (threshold == null) return;
+                  updateSettings.mutate({ alertThresholdHoursPerWeek: threshold });
+                }}
+              >
+                Save changes
+              </Button>
+            </div>
+          </div>
+        </section>
       ) : null}
 
       {canManageDatabase ? (
-        <Card title="Database">
-          <Alert
-            className={styles.dbAlert}
-            type="warning"
-            showIcon
-            message="Destructive actions"
-            description="Import and both reset options wipe current data and sign everyone out. Export downloads a full ZIP backup you can import later on a matching app schema."
-          />
+        <>
+          <section className={styles.section}>
+            <div className={styles.intro}>
+              <h2 className={styles.introTitle}>Backup</h2>
+              <p className={styles.introDesc}>
+                Download a full ZIP backup, or restore one later on a matching app schema.
+              </p>
+            </div>
 
-          <Typography.Paragraph type="secondary" className={styles.dbHint}>
-            After reset or import, sign in again with an account from the restored data (seed
-            password <Typography.Text code>ps123</Typography.Text>
-            ), e.g. <Typography.Text code>admin@pokeslide.com</Typography.Text> or a{' '}
-            <Typography.Text code>@pokeslide.dev</Typography.Text> role account.
-          </Typography.Paragraph>
+            <div className={styles.card}>
+              <p className={styles.cardBodyText}>
+                Export is safe and does not change live data. Import replaces the current database
+                and signs everyone out.
+              </p>
 
-          <div className={styles.dbActions}>
-            <div className={styles.dbGroup}>
-              <Typography.Text className={styles.dbGroupLabel}>Backup</Typography.Text>
-              <div className={styles.dbButtonRow}>
+              <div className={styles.actionRow}>
                 <Button
-                  className={styles.dbButton}
+                  className={styles.primaryButton}
                   type="primary"
+                  icon={<CloudDownloadOutlined />}
                   loading={exportDatabase.isPending}
                   disabled={databaseBusy && !exportDatabase.isPending}
                   onClick={() => exportDatabase.mutate()}
@@ -122,8 +178,8 @@ export const GeneralSettingsPanel = () => {
                   Export database
                 </Button>
                 <Button
-                  className={styles.dbButton}
-                  danger
+                  className={styles.importButton}
+                  icon={<CloudUploadOutlined />}
                   loading={importDatabase.isPending}
                   disabled={databaseBusy && !importDatabase.isPending}
                   onClick={() => importDatabase.openFilePicker()}
@@ -132,33 +188,49 @@ export const GeneralSettingsPanel = () => {
                 </Button>
               </div>
             </div>
+          </section>
 
-            <div className={styles.dbGroup}>
-              <Typography.Text className={styles.dbGroupLabel}>Reset</Typography.Text>
-              <div className={styles.dbButtonRow}>
+          <section className={styles.section}>
+            <div className={styles.intro}>
+              <h2 className={styles.introTitle}>Demo data</h2>
+              <p className={styles.introDesc}>
+                Reset data for testing. Everyone will be signed out and this cannot be undone.
+              </p>
+            </div>
+
+            <div className={styles.card}>
+              <p className={styles.cardBodyText}>
+                &ldquo;Reset to seed data&rdquo; reloads the full demo dataset. &ldquo;Delete all
+                data&rdquo; keeps catalogs and one account per core role.
+              </p>
+
+              <div className={styles.actionRow}>
                 <Button
-                  className={styles.dbButton}
-                  danger
-                  type="primary"
-                  loading={resetDatabase.isPending && resetDatabase.variables === 'empty'}
-                  disabled={databaseBusy && !resetDatabase.isPending}
-                  onClick={() => resetDatabase.confirmAndReset('empty')}
-                >
-                  Reset to empty
-                </Button>
-                <Button
-                  className={styles.dbButton}
-                  danger
+                  className={styles.outlineButton}
+                  icon={<ReloadOutlined />}
                   loading={resetDatabase.isPending && resetDatabase.variables === 'seed'}
                   disabled={databaseBusy && !resetDatabase.isPending}
                   onClick={() => resetDatabase.confirmAndReset('seed')}
                 >
                   Reset to seed data
                 </Button>
+                <Button
+                  className={styles.deleteButton}
+                  icon={<DeleteOutlined />}
+                  loading={resetDatabase.isPending && resetDatabase.variables === 'empty'}
+                  disabled={databaseBusy && !resetDatabase.isPending}
+                  onClick={() => resetDatabase.confirmAndReset('empty')}
+                >
+                  Delete all data
+                </Button>
               </div>
+
+              <p className={styles.sectionFooter}>
+                After reset, sign in again with a sample account, e.g. admin@pokeslide.com.
+              </p>
             </div>
-          </div>
-        </Card>
+          </section>
+        </>
       ) : null}
     </div>
   );
