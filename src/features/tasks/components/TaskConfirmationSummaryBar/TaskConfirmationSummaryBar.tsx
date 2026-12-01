@@ -10,10 +10,10 @@ interface TaskConfirmationSummaryBarProps {
 
 export function TaskConfirmationSummaryBar({ summary }: TaskConfirmationSummaryBarProps) {
   return (
-    <div className={styles.bar} aria-label="Tổng hợp trạng thái task">
+    <div className={styles.bar} aria-label="Task status summary">
       <span className={styles.pillTotal}>
         <span className={styles.dot} aria-hidden />
-        Tổng: {summary.total}
+        Total: {summary.total}
       </span>
       <span className={styles.pillUnconfirmed}>
         <span className={styles.dot} aria-hidden />

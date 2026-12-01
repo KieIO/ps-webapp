@@ -33,6 +33,6 @@ describe('overtime edit access', () => {
         requestedByUserId: 'u1',
         actorUserId: 'u2',
       }),
-    ).toBe('Chỉ người tạo OT request mới chỉnh sửa được');
+    ).toBe('Only the requester can edit this OT request');
   });
 });

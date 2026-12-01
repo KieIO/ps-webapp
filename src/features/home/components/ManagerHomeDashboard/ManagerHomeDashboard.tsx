@@ -17,7 +17,7 @@ export function ManagerHomeDashboard() {
     <div className={styles.root}>
       <PageHeader
         title="Home"
-        subtitle={`${roleLabel} · projects, task cần xử lý và capacity team`}
+        subtitle={`${roleLabel} · projects, action tasks, and team capacity`}
       />
 
       {isError && (
@@ -25,10 +25,10 @@ export function ManagerHomeDashboard() {
           type="error"
           showIcon
           className={styles.alert}
-          message="Không tải được dữ liệu Home"
+          message="Could not load Home data"
           action={
             <Button size="small" onClick={() => refetch()}>
-              Thử lại
+              Retry
             </Button>
           }
         />

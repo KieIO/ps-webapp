@@ -17,10 +17,10 @@ export const useUpdateProjectSalesName = () => {
     onSuccess: (project) => {
       invalidateProjectAndTaskQueries(queryClient);
       queryClient.setQueryData(['projects', project.id], project);
-      message.success('Đã cập nhật Sales');
+      message.success('Sales updated');
     },
     onError: (error: Error) => {
-      message.error(error.message || 'Không thể cập nhật Sales');
+      message.error(error.message || 'Could not update Sales');
     },
   });
 };

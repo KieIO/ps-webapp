@@ -121,7 +121,7 @@ export function EditTaskModal({
     readOnly && task && isTaskMetaEditLockedByStatus(task.staffConfirmation)
       ? TASK_META_EDIT_STATUS_LOCKED_MESSAGE(task.staffConfirmation)
       : readOnly
-        ? 'Bạn chỉ có thể xem task này.'
+        ? 'You can only view this task.'
         : null;
   const editableFields = useMemo(
     () => getEditTaskFieldsForRole(effectiveRole, canEvaluate),
@@ -378,9 +378,9 @@ export function EditTaskModal({
     <Modal
       title={
         task
-          ? `${readOnly ? 'Xem task' : 'Edit task'} — ${task.taskCode}`
+          ? `${readOnly ? 'View task' : 'Edit task'} — ${task.taskCode}`
           : readOnly
-            ? 'Xem task'
+            ? 'View task'
             : 'Edit task'
       }
       open={open}
@@ -388,7 +388,7 @@ export function EditTaskModal({
       onOk={readOnly ? undefined : () => form.submit()}
       okText="Save changes"
       okButtonProps={readOnly ? { style: { display: 'none' } } : undefined}
-      cancelText={readOnly ? 'Đóng' : 'Cancel'}
+      cancelText={readOnly ? 'Close' : 'Cancel'}
       confirmLoading={isTaskPending || isEvaluationPending}
       destroyOnHidden
       width={720}
@@ -414,7 +414,7 @@ export function EditTaskModal({
             </div>
             {task.department ? (
               <div className={styles.contextItem}>
-                <span className={styles.readOnlyLabel}>Phòng ban</span>
+                <span className={styles.readOnlyLabel}>Department</span>
                 <span className={styles.contextValue}>{getDepartmentLabel(task.department)}</span>
               </div>
             ) : null}
@@ -510,7 +510,7 @@ export function EditTaskModal({
                           }}
                           format={DATETIME_SHORT_FORMAT}
                           style={{ width: '100%' }}
-                          placeholder="Chọn ngày và giờ"
+                          placeholder="Select date and time"
                           showNow={false}
                         />
                       </Form.Item>

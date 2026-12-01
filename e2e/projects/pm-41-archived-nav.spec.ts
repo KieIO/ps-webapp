@@ -8,7 +8,7 @@ test.describe('PM-41 Active ↔ Archived navigation', () => {
   test('Admin can open archived list and return; actions swap by view', async ({ page }) => {
     await loginAs(page, 'admin');
     await page.goto('/projects');
-    await expect(page.getByRole('heading', { name: 'Dự án' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Projects' })).toBeVisible();
 
     // Active view: Archive available, Unarchive not (exact — Unarchive would match /^Archive /)
     await openProjectRowMenu(page);
@@ -17,9 +17,9 @@ test.describe('PM-41 Active ↔ Archived navigation', () => {
     });
     await expect(page.getByRole('button', { name: /^Unarchive / })).toHaveCount(0);
 
-    await page.getByRole('link', { name: /Đã lưu trữ/ }).click();
+    await page.getByRole('link', { name: /Archived/ }).click();
     await expect(page).toHaveURL(/\/projects\/archived/);
-    await expect(page.getByRole('heading', { name: /Dự án đã lưu trữ/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Archived projects/ })).toBeVisible();
 
     // Archived view: no Archive-* buttons (Unarchive uses separate aria-label prefix)
     const archivedActions = page.getByRole('button', { name: /^Actions for / });
@@ -30,8 +30,8 @@ test.describe('PM-41 Active ↔ Archived navigation', () => {
       await expect(page.getByRole('button', { name: /^Archive / })).toHaveCount(0);
     }
 
-    await page.getByRole('link', { name: /Quay lại dự án/ }).click();
+    await page.getByRole('link', { name: /Back to projects/ }).click();
     await expect(page).toHaveURL(/\/projects\/?$/);
-    await expect(page.getByRole('heading', { name: 'Dự án' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Projects' })).toBeVisible();
   });
 });

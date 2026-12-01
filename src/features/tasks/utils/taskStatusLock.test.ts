@@ -113,8 +113,8 @@ describe('canOpenTaskMetaEdit', () => {
   });
 
   it('describes status lock for banners', () => {
-    expect(TASK_META_EDIT_STATUS_LOCKED_MESSAGE('finished')).toContain('Hoàn thành');
-    expect(TASK_META_EDIT_STATUS_LOCKED_MESSAGE('cancelled')).toContain('Hủy');
+    expect(TASK_META_EDIT_STATUS_LOCKED_MESSAGE('finished')).toContain('Completed');
+    expect(TASK_META_EDIT_STATUS_LOCKED_MESSAGE('cancelled')).toContain('Cancelled');
   });
 });
 

@@ -90,17 +90,17 @@ test.describe('TASK-65 PM rehand CH-refused task', () => {
     await loginAs(page, 'pm');
     await page.goto('/creative/review');
     await expect(page.getByText(taskName)).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByText('Chờ PM xử lý').first()).toBeVisible();
+    await expect(page.getByText('Awaiting PM').first()).toBeVisible();
 
     await page
-      .getByRole('button', { name: /Đưa lại CH/ })
+      .getByRole('button', { name: /Return to CH/ })
       .first()
       .click();
     const confirm = page.locator('.ant-modal-confirm').last();
-    await expect(confirm.locator('.ant-modal-confirm-title')).toHaveText('Đưa lại hàng chờ CH?');
-    await confirm.getByRole('button', { name: 'Đưa lại CH', exact: true }).click();
+    await expect(confirm.locator('.ant-modal-confirm-title')).toHaveText('Return to CH queue?');
+    await confirm.getByRole('button', { name: 'Return to CH', exact: true }).click();
 
-    await expect(page.getByText('Đã đưa lại hàng chờ CH')).toBeVisible({
+    await expect(page.getByText('Returned to the CH queue')).toBeVisible({
       timeout: 20_000,
     });
 
@@ -108,6 +108,6 @@ test.describe('TASK-65 PM rehand CH-refused task', () => {
     await loginAs(page, 'creative_head');
     await page.goto('/creative/review');
     await expect(page.getByText(taskName)).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByText('Chờ xử lý').first()).toBeVisible();
+    await expect(page.getByText('Awaiting processing').first()).toBeVisible();
   });
 });

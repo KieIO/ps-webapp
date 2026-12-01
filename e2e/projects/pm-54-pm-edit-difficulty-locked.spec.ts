@@ -19,7 +19,9 @@ test.describe('PM-54 PM Edit Project field allowlist', () => {
 
     const dialog = page.getByRole('dialog');
     await expect(
-      dialog.getByText(/Độ khó \(Volume \/ Nature \/ Time → Level\) chỉ Head \/ Admin/),
+      dialog.getByText(
+        /Difficulty \(Volume \/ Nature \/ Time → Level\) can only be edited by Head \/ Admin/,
+      ),
     ).toBeVisible();
 
     for (const label of ['Volume', 'Nature', 'Time']) {

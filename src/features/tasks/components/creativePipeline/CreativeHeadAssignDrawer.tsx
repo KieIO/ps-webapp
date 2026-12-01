@@ -49,9 +49,9 @@ type HeadFormValues = {
 };
 
 const CRITERION_LABELS = {
-  designThinking: 'Tư duy TK',
-  technical: 'Kỹ thuật',
-  contentProcessing: 'Nội dung',
+  designThinking: 'Design thinking',
+  technical: 'Technical',
+  contentProcessing: 'Content',
 } as const;
 
 const resolvePmDeadlineIso = (task: MyTask): string => getTaskDeadline(task);
@@ -141,10 +141,10 @@ export function CreativeHeadAssignDrawer({
     if (busy) return;
     if (!readOnly && form.isFieldsTouched()) {
       openConfirmModal({
-        title: 'Hủy xử lý task?',
-        content: 'Thông tin đã nhập sẽ không được lưu.',
-        okText: 'Hủy',
-        cancelText: 'Tiếp tục',
+        title: 'Discard task processing?',
+        content: 'Entered details will not be saved.',
+        okText: 'Discard',
+        cancelText: 'Keep editing',
         tone: 'danger',
         onOk: resetAndClose,
       });
@@ -156,8 +156,8 @@ export function CreativeHeadAssignDrawer({
   const handleRefuse = () => {
     if (!task) return;
     openDeclineReasonModal({
-      title: 'Từ chối nhận task này?',
-      description: 'Task sẽ trả về PM với trạng thái Đã từ chối và ra khỏi Creative queue.',
+      title: 'Decline this task?',
+      description: 'The task will return to PM as Declined and leave the Creative queue.',
       onConfirm: (reason) =>
         new Promise<void>((resolve, reject) => {
           updateStatus(
@@ -203,7 +203,7 @@ export function CreativeHeadAssignDrawer({
   return (
     <Drawer
       className={styles.assignDrawer}
-      title={fillBrief ? 'Bổ sung brief & giao CM' : 'Giao cho CM'}
+      title={fillBrief ? 'Add brief & assign CM' : 'Assign to CM'}
       open={open}
       onClose={handleCloseRequest}
       width={480}
@@ -212,11 +212,11 @@ export function CreativeHeadAssignDrawer({
       footer={
         <div className={styles.footer}>
           <Button onClick={handleCloseRequest} disabled={busy}>
-            {canSubmit || canRefuse ? 'Hủy' : 'Đóng'}
+            {canSubmit || canRefuse ? 'Cancel' : 'Close'}
           </Button>
           {canRefuse ? (
             <Button danger loading={isRefusing} disabled={busy} onClick={handleRefuse}>
-              Từ chối nhận
+              Decline
             </Button>
           ) : null}
           {canSubmit ? (
@@ -226,7 +226,7 @@ export function CreativeHeadAssignDrawer({
               disabled={busy}
               onClick={() => void handleSubmit()}
             >
-              {fillBrief ? 'Lưu & giao CM' : 'Giao CM'}
+              {fillBrief ? 'Save & assign CM' : 'Assign CM'}
             </Button>
           ) : null}
         </div>
@@ -256,7 +256,7 @@ export function CreativeHeadAssignDrawer({
             requiredMark={fillBrief}
             className={styles.compactForm}
           >
-            <Form.Item label="Deadline gốc" className={styles.deadlineField}>
+            <Form.Item label="Original deadline" className={styles.deadlineField}>
               <div className={styles.deadlineValue}>{pmDeadlineLabel}</div>
             </Form.Item>
 
@@ -265,7 +265,7 @@ export function CreativeHeadAssignDrawer({
                 name="urgency"
                 label="Urgency"
                 className={styles.urgencyField}
-                rules={[{ required: true, message: 'Chọn mức' }]}
+                rules={[{ required: true, message: 'Select a level' }]}
               >
                 <TaskUrgencySelect disabled={readOnly} />
               </Form.Item>
@@ -286,16 +286,16 @@ export function CreativeHeadAssignDrawer({
                 <Form.Item
                   name="description"
                   label="Brief"
-                  rules={[{ required: true, message: 'Vui lòng nhập brief' }]}
+                  rules={[{ required: true, message: 'Please enter a brief' }]}
                 >
                   <Input.TextArea
                     rows={2}
                     disabled={readOnly}
-                    placeholder="Mô tả công việc, yêu cầu kỹ thuật..."
+                    placeholder="Describe the work, technical requirements..."
                   />
                 </Form.Item>
                 <div className={styles.classificationHeader}>
-                  <span>Phân loại độ khó</span>
+                  <span>Difficulty classification</span>
                   {computedLevel != null ? (
                     <span className={styles.levelBadge}>Level {computedLevel}</span>
                   ) : null}
@@ -304,7 +304,7 @@ export function CreativeHeadAssignDrawer({
                   <Form.Item
                     name="designThinking"
                     label={CRITERION_LABELS.designThinking}
-                    rules={[{ required: true, message: 'Chọn mức' }]}
+                    rules={[{ required: true, message: 'Select a level' }]}
                     className={styles.criterionColumn}
                   >
                     <ClassificationScale disabled={readOnly} />
@@ -312,7 +312,7 @@ export function CreativeHeadAssignDrawer({
                   <Form.Item
                     name="technical"
                     label={CRITERION_LABELS.technical}
-                    rules={[{ required: true, message: 'Chọn mức' }]}
+                    rules={[{ required: true, message: 'Select a level' }]}
                     className={styles.criterionColumn}
                   >
                     <ClassificationScale disabled={readOnly} />
@@ -320,7 +320,7 @@ export function CreativeHeadAssignDrawer({
                   <Form.Item
                     name="contentProcessing"
                     label={CRITERION_LABELS.contentProcessing}
-                    rules={[{ required: true, message: 'Chọn mức' }]}
+                    rules={[{ required: true, message: 'Select a level' }]}
                     className={styles.criterionColumn}
                   >
                     <ClassificationScale disabled={readOnly} />
@@ -332,15 +332,15 @@ export function CreativeHeadAssignDrawer({
             <Form.Item
               name="cmUserId"
               label="Creative Manager"
-              rules={[{ required: canSubmit, message: 'Chọn Creative Manager' }]}
+              rules={[{ required: canSubmit, message: 'Select a Creative Manager' }]}
               className={styles.cmField}
               extra={
                 <span className={styles.capacityHint}>
                   {periodNote}
                   <span className={styles.capacityHintSep}>·</span>
-                  Có thể giao khi Overloaded; capacity hiển thị theo thực tế (có thể &gt; 100%).
-                  {capacityLoading ? ' Đang tải…' : null}
-                  {capacityError ? ' Đang dùng số liệu ước tính.' : null}
+                  You can assign while Overloaded; capacity reflects actual load (may exceed 100%).
+                  {capacityLoading ? ' Loading…' : null}
+                  {capacityError ? ' Using estimated figures.' : null}
                 </span>
               }
             >
@@ -348,7 +348,7 @@ export function CreativeHeadAssignDrawer({
                 showSearch
                 optionFilterProp="label"
                 disabled={readOnly}
-                placeholder="Chọn CM theo workload"
+                placeholder="Select CM by workload"
                 options={cmOptions}
                 optionRender={(option) => {
                   const data = option.data as {
@@ -369,11 +369,11 @@ export function CreativeHeadAssignDrawer({
               />
             </Form.Item>
             {cmOptions.length === 0 ? (
-              <Alert type="warning" showIcon message="Chưa có Creative Manager khả dụng." />
+              <Alert type="warning" showIcon message="No Creative Manager available." />
             ) : null}
 
-            <Form.Item name="cmNote" label="Ghi chú CM" className={styles.noteField}>
-              <Input disabled={readOnly} placeholder="Tùy chọn" />
+            <Form.Item name="cmNote" label="CM note" className={styles.noteField}>
+              <Input disabled={readOnly} placeholder="Optional" />
             </Form.Item>
           </Form>
         </div>

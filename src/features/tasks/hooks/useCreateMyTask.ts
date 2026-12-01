@@ -17,9 +17,9 @@ export const useCreateMyTask = () => {
         payload.workflowKind === 'creative' || payload.assignDirection === 'creative_department';
       message.success(
         handedToCreative
-          ? 'Đã chuyển task sang Creative Department.'
+          ? 'Task handed off to Creative Department.'
           : payload.assignDirection === 'project_staff'
-            ? 'Đã giao task. Nhân viên có 15 phút để confirm.'
+            ? 'Task assigned. Staff has 15 minutes to confirm.'
             : 'Task created successfully',
       );
     },

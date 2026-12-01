@@ -3,10 +3,10 @@ import type { MyTask, StaffAvailability, TaskAssignee } from '../schemas/task.sc
 
 export const STAFF_AVAILABILITY_LABELS: Record<StaffAvailability, string> = {
   free: 'Free',
-  normal: 'Bình thường',
+  normal: 'Normal',
   overloaded: 'Overloaded',
   /** Assign picker: leave covering the capacity / creative-deadline day. */
-  on_leave: 'Nghỉ ngày giao',
+  on_leave: 'On leave (assign day)',
 };
 
 /**

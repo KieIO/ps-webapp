@@ -41,13 +41,13 @@ test.describe('TASK-67 decline reason, history, tracker', () => {
     await refuseBtn.click();
 
     const confirm = page.locator('.ant-modal-confirm').last();
-    await expect(confirm.locator('.ant-modal-confirm-title')).toHaveText('Từ chối nhận task này?');
+    await expect(confirm.locator('.ant-modal-confirm-title')).toHaveText('Decline this task?');
     await confirm.getByRole('button', { name: 'Từ chối', exact: true }).click();
-    await expect(page.getByText(/Vui lòng nhập lý do từ chối/)).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText(/Please enter a decline reason/)).toBeVisible({ timeout: 10_000 });
 
     await confirm.locator('textarea').fill(reason);
     await confirm.getByRole('button', { name: 'Từ chối', exact: true }).click();
-    await expect(page.getByText('Đã từ chối task')).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText('Task declined')).toBeVisible({ timeout: 20_000 });
     await expect(page.getByText(taskName)).toHaveCount(0, { timeout: 20_000 });
 
     const tracker = await fetchTracker(chToken);
@@ -57,10 +57,10 @@ test.describe('TASK-67 decline reason, history, tracker', () => {
     await loginAs(page, 'pm');
     await page.goto(`/tasks/detail/${created.id}`);
     await expect(page.getByText(taskName).first()).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByText(/Đã từ chối|Chờ PM xử lý/).first()).toBeVisible();
+    await expect(page.getByText(/Declined|Awaiting PM|Task declined/).first()).toBeVisible();
     await expect(page.getByRole('heading', { name: 'History' })).toBeVisible();
     await expect(page.getByText(reason)).toBeVisible({ timeout: 20_000 });
-    await expect(page.getByRole('button', { name: 'Đưa lại CH' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Return to CH' })).toBeVisible();
   });
 
   test('CM refuse requires reason and returns task to CH queue', async ({ page }) => {
@@ -90,15 +90,15 @@ test.describe('TASK-67 decline reason, history, tracker', () => {
     await refuseBtn.click();
 
     const confirm = page.locator('.ant-modal-confirm').last();
-    await expect(confirm.locator('.ant-modal-confirm-title')).toHaveText('Từ chối nhận task này?');
+    await expect(confirm.locator('.ant-modal-confirm-title')).toHaveText('Decline this task?');
     await confirm.locator('textarea').fill(reason);
     await confirm.getByRole('button', { name: 'Từ chối', exact: true }).click();
-    await expect(page.getByText('Đã từ chối task')).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText('Task declined')).toBeVisible({ timeout: 20_000 });
 
     await logout(page);
     await loginAs(page, 'creative_head');
     await page.goto('/creative/review');
     await expect(page.getByText(taskName)).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByText('Chờ xử lý').first()).toBeVisible();
+    await expect(page.getByText('Awaiting processing').first()).toBeVisible();
   });
 });

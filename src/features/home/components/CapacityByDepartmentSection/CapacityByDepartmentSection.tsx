@@ -32,9 +32,7 @@ function MixStatBlock({ label, metric, hintWhenAvailable, status }: MixStat) {
       <div className={styles.statBlock}>
         <p className={styles.statLabel}>{label}</p>
         <p className={styles.statUnavailable}>—</p>
-        <p className={styles.statHint}>
-          {status === 'error' ? 'Không tải được dữ liệu' : 'Đang tải…'}
-        </p>
+        <p className={styles.statHint}>{status === 'error' ? 'Could not load data' : 'Loading…'}</p>
       </div>
     );
   }
@@ -47,7 +45,7 @@ function MixStatBlock({ label, metric, hintWhenAvailable, status }: MixStat) {
         {available ? formatPercent(metric.percent as number) : '—'}
       </p>
       <p className={styles.statHint}>
-        {available ? hintWhenAvailable(metric) : (metric.message ?? 'Chưa có dữ liệu')}
+        {available ? hintWhenAvailable(metric) : (metric.message ?? 'No data yet')}
       </p>
     </div>
   );
@@ -70,12 +68,12 @@ export function CapacityByDepartmentSection({ data, period }: CapacityByDepartme
     data.capacity.details.creative.workloadPoints,
     data.capacity.details.creative.availableCapacityPoints,
   );
-  const monthLabel = `Tháng ${data.period.month}/${data.period.year}, cập nhật hằng ngày`;
+  const monthLabel = `Month ${data.period.month}/${data.period.year}, updated daily`;
 
   const columns = [
     {
       key: 'project',
-      label: 'Phòng Project',
+      label: 'Project dept',
       value: project,
       stats: [
         {
@@ -90,13 +88,13 @@ export function CapacityByDepartmentSection({ data, period }: CapacityByDepartme
           metric: mix?.projectMix.rework,
           status: mixStatus,
           hintWhenAvailable: (metric: ProductivityMixMetric) =>
-            `${formatCount.format(metric.matched)}/${formatCount.format(metric.total)} task có revision`,
+            `${formatCount.format(metric.matched)}/${formatCount.format(metric.total)} tasks with revision`,
         },
       ] satisfies MixStat[],
     },
     {
       key: 'creative',
-      label: 'Phòng Creative',
+      label: 'Creative dept',
       value: creative,
       stats: [
         {
@@ -111,7 +109,7 @@ export function CapacityByDepartmentSection({ data, period }: CapacityByDepartme
           metric: mix?.creativeMix.rework,
           status: mixStatus,
           hintWhenAvailable: (metric: ProductivityMixMetric) =>
-            `${formatCount.format(metric.matched)}/${formatCount.format(metric.total)} task có revision`,
+            `${formatCount.format(metric.matched)}/${formatCount.format(metric.total)} tasks with revision`,
         },
       ] satisfies MixStat[],
     },
@@ -119,11 +117,11 @@ export function CapacityByDepartmentSection({ data, period }: CapacityByDepartme
 
   return (
     <CardWrapper
-      title="Capacity theo phòng ban"
+      title="Capacity by department"
       subtitle={monthLabel}
       actions={
         <Link to={ROUTES.PRODUCTIVITY} className={styles.actionButton}>
-          Báo cáo năng suất →
+          Productivity report →
         </Link>
       }
       className={styles.card}
@@ -134,7 +132,7 @@ export function CapacityByDepartmentSection({ data, period }: CapacityByDepartme
             <div className={styles.head}>
               <p className={styles.label}>{column.label}</p>
               <p className={column.value == null ? styles.unavailable : styles.value}>
-                {column.value == null ? 'Chưa có dữ liệu' : formatPercent(column.value)}
+                {column.value == null ? 'No data yet' : formatPercent(column.value)}
               </p>
             </div>
             <div className={styles.track} aria-hidden>
@@ -145,7 +143,7 @@ export function CapacityByDepartmentSection({ data, period }: CapacityByDepartme
             </div>
             <div className={styles.scale} aria-hidden>
               <span>0%</span>
-              <span>Mục tiêu 80%</span>
+              <span>Target 80%</span>
             </div>
             <div className={styles.statGrid}>
               {column.stats.map((stat) => (

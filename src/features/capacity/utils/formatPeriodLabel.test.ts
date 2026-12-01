@@ -7,7 +7,7 @@ describe('formatPeriodLabel', () => {
   });
 
   it('formats month mode', () => {
-    expect(formatPeriodLabel({ mode: 'month', year: 2026, month: 6 })).toBe('Tháng 6/2026');
+    expect(formatPeriodLabel({ mode: 'month', year: 2026, month: 6 })).toBe('Jun 2026');
   });
 
   it('formats range mode', () => {

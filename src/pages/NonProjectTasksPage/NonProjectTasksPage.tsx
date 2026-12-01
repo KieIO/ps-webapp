@@ -4,7 +4,7 @@ export default function NonProjectTasksPage() {
   return (
     <TaskManagementView
       title="Non-project tasks"
-      subtitle="Non-project task list and status"
+      subtitle="Track internal tasks by deadline, staff, and evaluation results"
       taskCategory="non_project"
     />
   );

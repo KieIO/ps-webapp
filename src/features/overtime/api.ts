@@ -30,7 +30,7 @@ export const overtimeApi = {
   getList: async (filters: OvertimeListFilters = {}): Promise<OvertimeRecord[]> => {
     const params = OvertimeListFiltersSchema.parse(filters);
     const response = await api.get('/overtime', { params }).catch((error: unknown) => {
-      throw new Error(getApiErrorMessage(error, 'Không tải được danh sách OT'));
+      throw new Error(getApiErrorMessage(error, 'Could not load OT list'));
     });
     return z.array(OvertimeRecordSchema).parse(response.data);
   },
@@ -39,21 +39,21 @@ export const overtimeApi = {
     const response = await api
       .get('/overtime/project-options', { params: { fromDate, toDate } })
       .catch((error: unknown) => {
-        throw new Error(getApiErrorMessage(error, 'Không tải được danh sách dự án OT'));
+        throw new Error(getApiErrorMessage(error, 'Could not load OT project list'));
       });
     return z.array(OvertimeProjectSchema).parse(response.data);
   },
 
   getPending: async (): Promise<OvertimeRecord[]> => {
     const response = await api.get('/overtime/pending').catch((error: unknown) => {
-      throw new Error(getApiErrorMessage(error, 'Không tải được OT chờ duyệt'));
+      throw new Error(getApiErrorMessage(error, 'Could not load pending OT'));
     });
     return z.array(OvertimeRecordSchema).parse(response.data);
   },
 
   getById: async (id: string): Promise<OvertimeRecord> => {
     const response = await api.get(`/overtime/${id}`).catch((error: unknown) => {
-      throw new Error(getApiErrorMessage(error, 'Không tải được chi tiết OT'));
+      throw new Error(getApiErrorMessage(error, 'Could not load OT details'));
     });
     return OvertimeRecordSchema.parse(response.data);
   },
@@ -61,7 +61,7 @@ export const overtimeApi = {
   create: async (payload: CreateOvertimeRequest): Promise<OvertimeRecord> => {
     const data = CreateOvertimeRequestSchema.parse(payload);
     const response = await api.post('/overtime', data).catch((error: unknown) => {
-      throw new Error(getApiErrorMessage(error, 'Không tạo được OT request'));
+      throw new Error(getApiErrorMessage(error, 'Could not create OT request'));
     });
     return OvertimeRecordSchema.parse(response.data);
   },
@@ -69,14 +69,14 @@ export const overtimeApi = {
   update: async (id: string, payload: UpdateOvertimeRequest): Promise<OvertimeRecord> => {
     const data = UpdateOvertimeRequestSchema.parse(payload);
     const response = await api.patch(`/overtime/${id}`, data).catch((error: unknown) => {
-      throw new Error(getApiErrorMessage(error, 'Không cập nhật được OT request'));
+      throw new Error(getApiErrorMessage(error, 'Could not update OT request'));
     });
     return OvertimeRecordSchema.parse(response.data);
   },
 
   approve: async (id: string): Promise<OvertimeRecord> => {
     const response = await api.post(`/overtime/${id}/approve`).catch((error: unknown) => {
-      throw new Error(getApiErrorMessage(error, 'Không duyệt được OT'));
+      throw new Error(getApiErrorMessage(error, 'Could not approve OT'));
     });
     return OvertimeRecordSchema.parse(response.data);
   },
@@ -84,7 +84,7 @@ export const overtimeApi = {
   reject: async (id: string, payload: RejectOvertimeRequest): Promise<OvertimeRecord> => {
     const data = RejectOvertimeRequestSchema.parse(payload);
     const response = await api.post(`/overtime/${id}/reject`, data).catch((error: unknown) => {
-      throw new Error(getApiErrorMessage(error, 'Không từ chối được OT'));
+      throw new Error(getApiErrorMessage(error, 'Could not reject OT'));
     });
     return OvertimeRecordSchema.parse(response.data);
   },
@@ -92,14 +92,14 @@ export const overtimeApi = {
   assignTask: async (id: string, payload: AssignOtTaskRequest): Promise<OvertimeRecord> => {
     const data = AssignOtTaskRequestSchema.parse(payload);
     const response = await api.post(`/overtime/${id}/assign-task`, data).catch((error: unknown) => {
-      throw new Error(getApiErrorMessage(error, 'Không gán được task OT'));
+      throw new Error(getApiErrorMessage(error, 'Could not assign OT task'));
     });
     return OvertimeRecordSchema.parse(response.data);
   },
 
   getAssignableTasks: async (id: string): Promise<AssignableOtTask[]> => {
     const response = await api.get(`/overtime/${id}/assignable-tasks`).catch((error: unknown) => {
-      throw new Error(getApiErrorMessage(error, 'Không tải được danh sách task có thể gán'));
+      throw new Error(getApiErrorMessage(error, 'Could not load assignable tasks'));
     });
     return z.array(AssignableOtTaskSchema).parse(response.data);
   },
@@ -109,7 +109,7 @@ export const overtimeApi = {
     const response = await api
       .post(`/overtime/${id}/review-result`, data)
       .catch((error: unknown) => {
-        throw new Error(getApiErrorMessage(error, 'Không review được kết quả OT'));
+        throw new Error(getApiErrorMessage(error, 'Could not review OT result'));
       });
     return OvertimeRecordSchema.parse(response.data);
   },
@@ -118,14 +118,14 @@ export const overtimeApi = {
     const response = await api
       .get('/overtime/dashboard', { params: { year, month } })
       .catch((error: unknown) => {
-        throw new Error(getApiErrorMessage(error, 'Không tải được dashboard OT'));
+        throw new Error(getApiErrorMessage(error, 'Could not load OT dashboard'));
       });
     return OvertimeDashboardSchema.parse(response.data);
   },
 
   getSettings: async (): Promise<OvertimeSettings> => {
     const response = await api.get('/settings/ot').catch((error: unknown) => {
-      throw new Error(getApiErrorMessage(error, 'Không tải được cài đặt OT'));
+      throw new Error(getApiErrorMessage(error, 'Could not load OT settings'));
     });
     return OvertimeSettingsSchema.parse(response.data);
   },
@@ -133,7 +133,7 @@ export const overtimeApi = {
   updateSettings: async (payload: OvertimeSettings): Promise<OvertimeSettings> => {
     const data = OvertimeSettingsSchema.parse(payload);
     const response = await api.put('/settings/ot', data).catch((error: unknown) => {
-      throw new Error(getApiErrorMessage(error, 'Không lưu được cài đặt OT'));
+      throw new Error(getApiErrorMessage(error, 'Could not save OT settings'));
     });
     return OvertimeSettingsSchema.parse(response.data);
   },

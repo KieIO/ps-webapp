@@ -35,10 +35,10 @@ export function TrackerUrgencyDot({ project }: TrackerUrgencyDotProps) {
         canEdit && styles.interactive,
         isUpdating && styles.updating,
       )}
-      title={canEdit ? 'Đổi mức ưu tiên' : urgencyStyle.label}
+      title={canEdit ? 'Change priority' : urgencyStyle.label}
       role={canEdit ? 'button' : undefined}
       tabIndex={canEdit ? 0 : undefined}
-      aria-label={canEdit ? `Đổi mức ưu tiên (${urgencyStyle.label})` : urgencyStyle.label}
+      aria-label={canEdit ? `Change priority (${urgencyStyle.label})` : urgencyStyle.label}
       onKeyDown={
         canEdit
           ? (event) => {

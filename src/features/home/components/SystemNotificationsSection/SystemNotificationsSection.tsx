@@ -21,11 +21,11 @@ export function SystemNotificationsSection() {
 
   return (
     <CardWrapper
-      title="Thông báo hệ thống"
+      title="System notifications"
       subtitle={
         unreadCount > 0
-          ? `${unreadCount} chưa đọc · cập nhật trong phạm vi của bạn`
-          : 'Cập nhật từ hệ thống trong phạm vi của bạn'
+          ? `${unreadCount} unread · updates in your scope`
+          : 'System updates in your scope'
       }
       actions={
         <Link to={ROUTES.NOTIFICATIONS} className={homeStyles.link}>
@@ -35,7 +35,7 @@ export function SystemNotificationsSection() {
       className={styles.card}
     >
       {listQuery.isError ? (
-        <Empty description="Không tải được thông báo" image={Empty.PRESENTED_IMAGE_SIMPLE} />
+        <Empty description="Could not load notifications" image={Empty.PRESENTED_IMAGE_SIMPLE} />
       ) : (
         <div className={homeStyles.scrollBody}>
           <NotificationFeed

@@ -106,11 +106,11 @@ export function EditOvertimeModal({ open, record, onClose }: EditOvertimeModalPr
 
   return (
     <Modal
-      title="Chỉnh sửa OT Request"
+      title="Edit OT request"
       open={open}
       onCancel={onClose}
       onOk={() => form.submit()}
-      okText="Lưu thay đổi"
+      okText="Save changes"
       confirmLoading={isPending}
       destroyOnHidden
       width={560}
@@ -118,13 +118,13 @@ export function EditOvertimeModal({ open, record, onClose }: EditOvertimeModalPr
       <Form form={form} layout="vertical" onFinish={handleFinish} requiredMark={false}>
         <Form.Item
           name="projectId"
-          label="Dự án"
-          rules={[{ required: true, message: 'Chọn dự án' }]}
+          label="Project"
+          rules={[{ required: true, message: 'Select a project' }]}
         >
           <Select
             showSearch
             optionFilterProp="label"
-            placeholder="Chọn dự án"
+            placeholder="Select project"
             options={(projectList?.items ?? []).map((project) => ({
               value: project.id,
               label: project.name,
@@ -134,13 +134,13 @@ export function EditOvertimeModal({ open, record, onClose }: EditOvertimeModalPr
 
         <Form.Item
           name="assigneeId"
-          label="Người làm OT"
-          rules={[{ required: true, message: 'Chọn nhân sự' }]}
+          label="OT staff"
+          rules={[{ required: true, message: 'Select staff' }]}
         >
           <Select
             showSearch
             optionFilterProp="label"
-            placeholder="Chọn staff"
+            placeholder="Select staff"
             options={staffOptions}
           />
         </Form.Item>
@@ -148,8 +148,8 @@ export function EditOvertimeModal({ open, record, onClose }: EditOvertimeModalPr
         <div className={styles.row}>
           <Form.Item
             name="otDate"
-            label="Ngày OT"
-            rules={[{ required: true, message: 'Chọn ngày' }]}
+            label="OT date"
+            rules={[{ required: true, message: 'Select a date' }]}
             className={styles.half}
           >
             <DatePicker
@@ -165,8 +165,11 @@ export function EditOvertimeModal({ open, record, onClose }: EditOvertimeModalPr
 
           <Form.Item
             name="timeRange"
-            label="Khung giờ"
-            rules={[{ required: true, message: 'Chọn khung giờ' }, otTimeRangePastRule(otDate)]}
+            label="Time window"
+            rules={[
+              { required: true, message: 'Select a time window' },
+              otTimeRangePastRule(otDate),
+            ]}
             className={styles.half}
           >
             <TimePicker.RangePicker
@@ -181,24 +184,24 @@ export function EditOvertimeModal({ open, record, onClose }: EditOvertimeModalPr
 
         <Form.Item
           name="estimatedHours"
-          label="Số giờ ước tính"
-          extra="Tự tính từ khung giờ đã chọn"
-          rules={[{ required: true, message: 'Chọn khung giờ để tính số giờ' }]}
+          label="Estimated hours"
+          extra="Auto-calculated from the selected time window"
+          rules={[{ required: true, message: 'Select a time window to calculate hours' }]}
         >
-          <InputNumber className={styles.fullWidth} addonAfter="giờ" disabled readOnly />
+          <InputNumber className={styles.fullWidth} addonAfter="h" disabled readOnly />
         </Form.Item>
 
         <Form.Item
           name="reasonCategories"
-          label="Lý do OT"
-          rules={[{ required: true, type: 'array', min: 1, message: 'Chọn ít nhất một lý do' }]}
+          label="OT reason"
+          rules={[{ required: true, type: 'array', min: 1, message: 'Select at least one reason' }]}
         >
           <Select
             mode="multiple"
             allowClear
             showSearch
             optionFilterProp="label"
-            placeholder="Chọn lý do (có thể chọn nhiều)"
+            placeholder="Select reasons (multi-select)"
             options={[...OT_REASON_CATEGORY_OPTIONS]}
             maxTagCount="responsive"
           />
@@ -206,10 +209,10 @@ export function EditOvertimeModal({ open, record, onClose }: EditOvertimeModalPr
 
         <Form.Item
           name="reason"
-          label="Mô tả chi tiết"
-          rules={[{ required: true, message: 'Nhập mô tả chi tiết lý do OT' }]}
+          label="Description"
+          rules={[{ required: true, message: 'Enter a detailed OT reason' }]}
         >
-          <Input.TextArea rows={3} placeholder="Mô tả chi tiết lý do cần OT..." />
+          <Input.TextArea rows={3} placeholder="Describe why OT is needed…" />
         </Form.Item>
       </Form>
     </Modal>

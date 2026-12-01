@@ -56,7 +56,7 @@ test.describe('TASK-37/56 project assign + split list visibility', () => {
     await expect(page.getByText(/Dev Department Head|HEAD/i).first()).toBeVisible();
   });
 
-  test('TASK-56 Admin list shows split parent with Đã chia nhỏ; child name not listed', async ({
+  test('TASK-56 Admin list shows split parent with Split; child name not listed', async ({
     page,
   }) => {
     const taskName = `E2E Split Vis ${Date.now()}`;
@@ -68,7 +68,7 @@ test.describe('TASK-37/56 project assign + split list visibility', () => {
     await page.locator('#my-task-search').fill(taskName);
     const parentRow = page.locator('.ant-table-row').filter({ hasText: taskName });
     await expect(parentRow.first()).toBeVisible({ timeout: 30_000 });
-    await expect(parentRow.first().getByText(/Đã chia nhỏ/)).toBeVisible();
+    await expect(parentRow.first().getByText(/^Split$/)).toBeVisible();
 
     await page.locator('#my-task-search').fill(childName);
     await expect(page.locator('.ant-table-row').filter({ hasText: childName })).toHaveCount(0, {

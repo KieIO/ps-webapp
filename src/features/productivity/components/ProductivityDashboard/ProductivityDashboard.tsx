@@ -21,7 +21,7 @@ import {
 } from '../ProductivityRankingTable/ProductivityRankingTable';
 import styles from './ProductivityDashboard.module.scss';
 
-const formatCount = new Intl.NumberFormat('vi-VN');
+const formatCount = new Intl.NumberFormat('en-US');
 
 const selectSuffix = <DownOutlined className={styles.chevron} />;
 
@@ -39,7 +39,7 @@ function mixItem(
     hint:
       metric.available && metric.total > 0
         ? hintWhenAvailable(metric)
-        : (emptyHint ?? metric.message ?? 'Chưa có dữ liệu'),
+        : (emptyHint ?? metric.message ?? 'No data yet'),
   };
 }
 
@@ -60,14 +60,14 @@ export function ProductivityDashboard() {
         : rankingRows.filter((row) => row.displayDepartment === departmentFilter);
 
     if (rows.length === 0) {
-      message.warning('Không có dữ liệu nhân sự để xuất.');
+      message.warning('No staff data to export.');
       return;
     }
 
     setExporting(true);
     try {
       exportProductivityRankingToCsv(rows, period);
-      message.success('Đã tải file xuất.');
+      message.success('Export downloaded.');
     } finally {
       setExporting(false);
     }
@@ -76,49 +76,49 @@ export function ProductivityDashboard() {
   return (
     <div className={styles.root}>
       <PageHeader
-        title="Báo cáo năng suất"
-        subtitle={`Capacity, output và chất lượng theo phòng ban trong tháng ${selectedMonth.format('M/YYYY')}`}
+        title="Productivity report"
+        subtitle={`Capacity, output, and quality by department for ${selectedMonth.format('MMM YYYY')}`}
       />
 
       <div className={styles.controlBar}>
         <FilterSection className={styles.filterSection}>
           <div className={styles.field}>
             <label className={styles.label} htmlFor="productivity-month-filter">
-              Tháng
+              Month
             </label>
             <DatePicker
               id="productivity-month-filter"
               picker="month"
               allowClear={false}
               value={selectedMonth}
-              format="[Tháng] M/YYYY"
+              format="MMM YYYY"
               prefix={<CalendarOutlined className={styles.pickerIcon} aria-hidden />}
               suffixIcon={<DownOutlined className={styles.pickerIcon} />}
               onChange={(value) => {
                 if (value) setSelectedMonth(value.startOf('month'));
               }}
               className={styles.monthChip}
-              aria-label="Chọn tháng báo cáo"
+              aria-label="Select report month"
             />
           </div>
 
           <div className={styles.field}>
             <label className={styles.label} htmlFor="productivity-department-filter">
-              Phòng ban
+              Department
             </label>
             <Select<DepartmentFilter>
               id="productivity-department-filter"
               value={departmentFilter}
               onChange={setDepartmentFilter}
               options={[
-                { value: 'all', label: 'Phòng ban' },
+                { value: 'all', label: 'All departments' },
                 { value: 'Project', label: 'Project' },
                 { value: 'Creative', label: 'Creative' },
               ]}
               suffixIcon={selectSuffix}
               className={styles.departmentSelect}
               popupMatchSelectWidth={false}
-              aria-label="Lọc phòng ban"
+              aria-label="Filter by department"
             />
           </div>
         </FilterSection>
@@ -130,7 +130,7 @@ export function ProductivityDashboard() {
           disabled={rankingQuery.isLoading || rankingQuery.isError}
           className={styles.export}
         >
-          Xuất Excel
+          Export Excel
         </Button>
       </div>
 
@@ -139,11 +139,11 @@ export function ProductivityDashboard() {
           type="error"
           showIcon
           className={styles.alert}
-          message="Không tải được báo cáo năng suất"
-          description="Dữ liệu hiện chưa thể đồng bộ. Vui lòng thử lại."
+          message="Could not load productivity report"
+          description="Data could not be synced. Please try again."
           action={
             <Button size="small" onClick={() => void dashboardQuery.refetch()}>
-              Thử lại
+              Retry
             </Button>
           }
         />
@@ -166,41 +166,41 @@ export function ProductivityDashboard() {
               showCompanyCapacity={false}
               hideStatGrid
               capacityLayout="report"
-              projectCapacityLabel="Phòng Project"
-              creativeCapacityLabel="Phòng Creative"
+              projectCapacityLabel="Project department"
+              creativeCapacityLabel="Creative department"
               afterCapacity={<ProductivityQualityCard data={data} />}
               projectMix={[
                 mixItem(
                   '% Implement',
                   data.projectMix.implement,
-                  'Tỷ lệ task phòng Project có group Implementation trên catalog task score. Công thức: số task Implementation ÷ tổng task Project trong tháng × 100. Task hủy không tính.',
+                  'Share of Project department tasks with the Implementation group in the task-score catalog. Formula: Implementation tasks ÷ all Project tasks in the month × 100. Cancelled tasks are excluded.',
                   (metric) =>
-                    `${formatCount.format(metric.matched)}/${formatCount.format(metric.total)} task Implementation`,
+                    `${formatCount.format(metric.matched)}/${formatCount.format(metric.total)} Implementation tasks`,
                 ),
                 mixItem(
                   '% Rework',
                   data.projectMix.rework,
-                  'Tỷ lệ task phòng Project được quality review và có ít nhất 1 revision trong tháng. Mỗi task lấy review mới nhất. Cùng logic với Revision rate, lọc theo phòng Project.',
+                  'Share of Project department tasks with a quality review that includes at least one revision in the month. Uses the latest review per task. Same logic as Revision rate, scoped to Project.',
                   (metric) =>
-                    `${formatCount.format(metric.matched)}/${formatCount.format(metric.total)} task có revision`,
-                  'Chưa có quality review',
+                    `${formatCount.format(metric.matched)}/${formatCount.format(metric.total)} tasks with revision`,
+                  'No quality reviews yet',
                 ),
               ]}
               creativeMix={[
                 mixItem(
                   '% Quality control',
                   data.creativeMix.qualityControl,
-                  'Tỷ lệ task phòng Creative có group Quality control trên catalog task score. Công thức: số task Quality control ÷ tổng task Creative trong tháng × 100. Task hủy không tính.',
+                  'Share of Creative department tasks with the Quality control group in the task-score catalog. Formula: Quality control tasks ÷ all Creative tasks in the month × 100. Cancelled tasks are excluded.',
                   (metric) =>
-                    `${formatCount.format(metric.matched)}/${formatCount.format(metric.total)} task Quality control`,
+                    `${formatCount.format(metric.matched)}/${formatCount.format(metric.total)} Quality control tasks`,
                 ),
                 mixItem(
                   '% Rework',
                   data.creativeMix.rework,
-                  'Tỷ lệ task phòng Creative được quality review và có ít nhất 1 revision trong tháng. Mỗi task lấy review mới nhất. Cùng logic với Revision rate, lọc theo phòng Creative.',
+                  'Share of Creative department tasks with a quality review that includes at least one revision in the month. Uses the latest review per task. Same logic as Revision rate, scoped to Creative.',
                   (metric) =>
-                    `${formatCount.format(metric.matched)}/${formatCount.format(metric.total)} task có revision`,
-                  'Chưa có quality review',
+                    `${formatCount.format(metric.matched)}/${formatCount.format(metric.total)} tasks with revision`,
+                  'No quality reviews yet',
                 ),
               ]}
             />

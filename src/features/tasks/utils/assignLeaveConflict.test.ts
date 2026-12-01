@@ -64,14 +64,14 @@ describe('assignLeaveConflict', () => {
         endDate: '2026-11-06',
         status: 'scheduled',
       }),
-    ).toBe('Nghỉ 06/11');
+    ).toBe('Leave 06/11');
     expect(
       formatLeaveChipLabel({
         startDate: '2026-11-06',
         endDate: '2026-11-08',
         status: 'scheduled',
       }),
-    ).toBe('Nghỉ 06/11–08/11');
+    ).toBe('Leave 06/11–08/11');
   });
 
   it('builds leave chips by user for today→deadline window', () => {
@@ -93,7 +93,7 @@ describe('assignLeaveConflict', () => {
       '2026-11-04',
       '2026-11-07',
     );
-    expect(map.get('u1')).toBe('Nghỉ 06/11');
+    expect(map.get('u1')).toBe('Leave 06/11');
     expect(map.has('u2')).toBe(false);
   });
 });

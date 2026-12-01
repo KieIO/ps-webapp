@@ -29,22 +29,22 @@ export function CreativeAssignModeSection({ task, allTasks }: CreativeAssignMode
         type="info"
         showIcon
         className={styles.banner}
-        message="Chưa giao Staff"
-        description="Dùng nút Giao cho Staff trên queue để chia task con (ít nhất 1 phần)."
+        message="Staff unassigned"
+        description="Use Assign to Staff on the queue to split into at least one part."
       />
     );
   }
 
   return (
     <>
-      <p className={styles.sectionLabel}>Đã chia nhỏ</p>
+      <p className={styles.sectionLabel}>Split</p>
       {!conserved && subtasks.length > 0 ? (
         <Alert
           type="warning"
           showIcon
           className={styles.banner}
-          message="Tổng SL các phần lệch so với SL tổng"
-          description={`Đã phân ${allocated} / tổng ${task.quantity}. Chỉnh SL từng task nhỏ cho khớp.`}
+          message="Part SL total does not match parent SL"
+          description={`Allocated ${allocated} / total ${task.quantity}. Adjust each subtask SL to match.`}
         />
       ) : null}
       {subtasks.length > 0 ? (
@@ -52,9 +52,9 @@ export function CreativeAssignModeSection({ task, allTasks }: CreativeAssignMode
           <div className={styles.subtaskCard} key={subtask.id}>
             <div className={styles.subtaskHeader}>
               <span>
-                Task nhỏ {index + 1}: {subtask.taskName}
+                Subtask {index + 1}: {subtask.taskName}
               </span>
-              <Link to={buildMyTaskDetailPath(subtask.id)}>Mở</Link>
+              <Link to={buildMyTaskDetailPath(subtask.id)}>Open</Link>
             </div>
             <p className={styles.contextMeta}>
               {subtask.taskCode}
@@ -68,8 +68,8 @@ export function CreativeAssignModeSection({ task, allTasks }: CreativeAssignMode
           type="warning"
           showIcon
           className={styles.banner}
-          message="Chưa tải được danh sách task nhỏ"
-          description={`Staff đã giao: ${childStaff.map((member) => member.name).join(', ') || '—'}. Xem task con trong My Tasks (mã ${task.taskCode}-S…).`}
+          message="Could not load subtasks"
+          description={`Assigned Staff: ${childStaff.map((member) => member.name).join(', ') || '—'}. Open child tasks in My Tasks (code ${task.taskCode}-S…).`}
         />
       )}
     </>

@@ -22,7 +22,7 @@ interface TeamMetricGridProps {
   role: Role;
 }
 
-const formatNumber = new Intl.NumberFormat('vi-VN');
+const formatNumber = new Intl.NumberFormat('en-US');
 
 function MetricCard({
   label,
@@ -46,7 +46,11 @@ function MetricCard({
           <p className={styles.label}>{label}</p>
           {explanation && (
             <Tooltip title={explanation} placement="top">
-              <button type="button" className={styles.help} aria-label={`Cách tính ${label}`}>
+              <button
+                type="button"
+                className={styles.help}
+                aria-label={`How ${label} is calculated`}
+              >
                 <CircleHelp size={14} aria-hidden />
               </button>
             </Tooltip>
@@ -66,46 +70,46 @@ export function TeamMetricGrid({ data, groupLabel, role }: TeamMetricGridProps) 
 
   const revisionValue =
     data.revisionRate.reviewedCount > 0 && data.revisionRate.percent != null
-      ? `${data.revisionRate.percent.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%`
-      : 'Chưa có review';
+      ? `${data.revisionRate.percent.toLocaleString('en-US', { maximumFractionDigits: 1 })}%`
+      : 'No reviews yet';
   const qualityValue =
     data.qualityScore.available && data.qualityScore.average != null
-      ? `${data.qualityScore.average.toLocaleString('vi-VN', { maximumFractionDigits: 1 })} / 100`
-      : 'Chưa có review';
+      ? `${data.qualityScore.average.toLocaleString('en-US', { maximumFractionDigits: 1 })} / 100`
+      : 'No reviews yet';
 
   const capacityHint =
     data.capacityPercent == null
-      ? 'Chưa có capacity trong kỳ'
+      ? 'No capacity in this period'
       : data.overloadedCount === 0
-        ? `${data.teamSize} người · không overload`
-        : `${data.teamSize} người · ${data.overloadedCount} overload`;
+        ? `${data.teamSize} people · no overload`
+        : `${data.teamSize} people · ${data.overloadedCount} overloaded`;
 
   return (
-    <section className={styles.section} aria-label={`Chỉ số ${groupLabel}`}>
+    <section className={styles.section} aria-label={`${groupLabel} metrics`}>
       <div className={styles.grid}>
         <MetricCard
           label="Capacity"
           value={
             data.capacityPercent == null
-              ? 'Chưa có dữ liệu'
+              ? 'No data yet'
               : formatCapacityPercent(data.capacityPercent)
           }
           hint={capacityHint}
           unavailable={data.capacityPercent == null}
           icon={<Gauge size={18} aria-hidden />}
-          explanation="Trung bình capacity của nhân sự đang làm việc trong nhóm."
+          explanation="Average capacity across active staff on the team."
         />
         <MetricCard
           label="On-time"
           value={
             data.onTimeRate.available && data.onTimeRate.percent != null
               ? `${Math.round(data.onTimeRate.percent)}%`
-              : 'Chưa có task'
+              : 'No tasks yet'
           }
           hint={
             data.onTimeRate.available
-              ? `${data.onTimeRate.onTimeCount}/${data.onTimeRate.finishedCount} task đúng hạn`
-              : 'Chưa có task hoàn thành'
+              ? `${data.onTimeRate.onTimeCount}/${data.onTimeRate.finishedCount} tasks on time`
+              : 'No finished tasks'
           }
           unavailable={!data.onTimeRate.available}
           icon={<Clock3 size={18} aria-hidden />}
@@ -113,7 +117,7 @@ export function TeamMetricGrid({ data, groupLabel, role }: TeamMetricGridProps) 
         <MetricCard
           label="Vs target"
           value={data.vsTarget.label}
-          hint={data.vsTarget.message ?? 'Output chính so với target kỳ'}
+          hint={data.vsTarget.message ?? 'Primary output vs period target'}
           unavailable={!data.vsTarget.available}
           icon={<Target size={18} aria-hidden />}
         />
@@ -122,8 +126,8 @@ export function TeamMetricGrid({ data, groupLabel, role }: TeamMetricGridProps) 
           value={qualityValue}
           hint={
             data.qualityScore.reviewCount > 0
-              ? `Từ ${data.qualityScore.reviewCount} review có điểm`
-              : (data.qualityScore.message ?? 'Chưa có điểm chất lượng')
+              ? `From ${data.qualityScore.reviewCount} scored reviews`
+              : (data.qualityScore.message ?? 'No quality scores yet')
           }
           unavailable={!data.qualityScore.available}
           icon={<Star size={18} aria-hidden />}
@@ -136,7 +140,7 @@ export function TeamMetricGrid({ data, groupLabel, role }: TeamMetricGridProps) 
         aria-expanded={showMore}
         onClick={() => setShowMore((prev) => !prev)}
       >
-        <span>{showMore ? 'Thu gọn' : 'Xem thêm'}</span>
+        <span>{showMore ? 'Show less' : 'Show more'}</span>
         <ChevronDown
           size={16}
           aria-hidden
@@ -145,12 +149,12 @@ export function TeamMetricGrid({ data, groupLabel, role }: TeamMetricGridProps) 
       </button>
 
       {showMore ? (
-        <div className={styles.grid} aria-label="Chỉ số phụ">
+        <div className={styles.grid} aria-label="Secondary metrics">
           {isCreativeManager ? (
             <MetricCard
               label="Output · DA"
               value={formatNumber.format(data.output.creativeDa)}
-              hint="DA / Edit DA / Rework DA trong nhóm"
+              hint="DA / Edit DA / Rework DA on the team"
               icon={<Image size={18} aria-hidden />}
             />
           ) : (
@@ -166,8 +170,8 @@ export function TeamMetricGrid({ data, groupLabel, role }: TeamMetricGridProps) 
             value={revisionValue}
             hint={
               data.revisionRate.reviewedCount > 0
-                ? `${data.revisionRate.revisedCount}/${data.revisionRate.reviewedCount} task có revision`
-                : (data.revisionRate.message ?? 'Chưa có quality review')
+                ? `${data.revisionRate.revisedCount}/${data.revisionRate.reviewedCount} tasks with revision`
+                : (data.revisionRate.message ?? 'No quality reviews yet')
             }
             unavailable={data.revisionRate.reviewedCount === 0}
             icon={<RotateCcw size={18} aria-hidden />}
@@ -175,12 +179,12 @@ export function TeamMetricGrid({ data, groupLabel, role }: TeamMetricGridProps) 
           <MetricCard
             label="OT"
             value={
-              data.overtime.available ? `${data.overtime.totalHours.toFixed(1)}h` : 'Chưa có OT'
+              data.overtime.available ? `${data.overtime.totalHours.toFixed(1)}h` : 'No OT yet'
             }
             hint={
               data.overtime.available
-                ? `${data.overtime.requestCount} yêu cầu đã duyệt`
-                : 'Chưa có yêu cầu được duyệt'
+                ? `${data.overtime.requestCount} approved requests`
+                : 'No approved requests'
             }
             unavailable={!data.overtime.available}
             icon={<Clock3 size={18} aria-hidden />}

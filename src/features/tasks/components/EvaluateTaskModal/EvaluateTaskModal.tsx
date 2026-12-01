@@ -99,9 +99,9 @@ export function EvaluateTaskModal({ open, task, onClose }: EvaluateTaskModalProp
     () =>
       [
         { label: 'Creative Head', value: 'ch' as const },
-        { label: 'Gói của CM', value: 'handoff' as const },
+        { label: 'CM package', value: 'handoff' as const },
         // Staff scores live on children for split parents — Admin must open the child.
-        ...(splitParent ? [] : [{ label: 'Kết quả Staff', value: 'staff' as const }]),
+        ...(splitParent ? [] : [{ label: 'Staff result', value: 'staff' as const }]),
       ] as { label: string; value: EvaluationWriteLayer }[],
     [splitParent],
   );
@@ -198,10 +198,10 @@ export function EvaluateTaskModal({ open, task, onClose }: EvaluateTaskModalProp
     if (assignedQuantity <= 0) return null;
     const achieved = Math.min(Math.max(0, completedQuantity), assignedQuantity);
     if (remainderLink) {
-      return `Đạt ${achieved} / ${assignedQuantity} · đã tách ${remainderLink.quantity}`;
+      return `Accepted ${achieved} / ${assignedQuantity} · split ${remainderLink.quantity}`;
     }
-    return `Đạt ${achieved} / ${assignedQuantity}${
-      remainderQuantity > 0 ? ` · Còn ${remainderQuantity}` : ''
+    return `Accepted ${achieved} / ${assignedQuantity}${
+      remainderQuantity > 0 ? ` · Remaining ${remainderQuantity}` : ''
     }`;
   }, [assignedQuantity, completedQuantity, remainderLink, remainderQuantity]);
 
@@ -239,7 +239,7 @@ export function EvaluateTaskModal({ open, task, onClose }: EvaluateTaskModalProp
 
     const changeReason = String(form.getFieldValue('changeReason') ?? '').trim();
     if (!changeReason) {
-      form.setFields([{ name: 'changeReason', errors: ['Nhập lý do thay đổi'] }]);
+      form.setFields([{ name: 'changeReason', errors: ['Enter a change reason'] }]);
       return;
     }
 
@@ -361,7 +361,7 @@ export function EvaluateTaskModal({ open, task, onClose }: EvaluateTaskModalProp
           ) : null}
           {remainderSummary ? (
             <div className={editStyles.contextItem}>
-              <span className={editStyles.readOnlyLabel}>Tóm tắt</span>
+              <span className={editStyles.readOnlyLabel}>Summary</span>
               <span className={editStyles.contextValue}>{remainderSummary}</span>
             </div>
           ) : null}
@@ -377,7 +377,7 @@ export function EvaluateTaskModal({ open, task, onClose }: EvaluateTaskModalProp
         disabled={isPending || isSpawning}
       >
         {lockedLayer == null ? (
-          <Form.Item label="Lớp đánh giá">
+          <Form.Item label="Evaluation layer">
             <Segmented
               block
               value={layer}
@@ -392,16 +392,16 @@ export function EvaluateTaskModal({ open, task, onClose }: EvaluateTaskModalProp
               name="completedQuantity"
               label={EVALUATE_TASK_COMPLETED_QUANTITY_LABEL}
               rules={[
-                { required: true, message: 'Nhập số lượng đạt' },
+                { required: true, message: 'Enter accepted quantity' },
                 {
                   type: 'integer',
-                  message: 'Số lượng phải là số nguyên',
+                  message: 'Quantity must be a whole number',
                 },
               ]}
               extra={
                 remainderLink
-                  ? `Đã tách phần còn lại · giữ ${completedQuantity} / ${assignedQuantity}`
-                  : `Tối đa ${assignedQuantity}`
+                  ? `Remainder split · keep ${completedQuantity} / ${assignedQuantity}`
+                  : `Max ${assignedQuantity}`
               }
             >
               <InputNumber
@@ -416,11 +416,11 @@ export function EvaluateTaskModal({ open, task, onClose }: EvaluateTaskModalProp
             <Form.Item
               name="completionPercent"
               label={MY_TASK_COLUMN_HEADERS.completion}
-              rules={[{ required: true, message: 'Nhập % hoàn thành' }]}
+              rules={[{ required: true, message: 'Enter completion %' }]}
               extra={
                 remainderLink
-                  ? 'Theo SL giao ban đầu (đạt / giao) — phần còn lại đã tách sang task mới.'
-                  : 'Tự tính từ số lượng đạt / số lượng giao'
+                  ? 'Based on original assigned qty (accepted / assigned) — remainder split to a new task.'
+                  : 'Auto-calculated from accepted / assigned quantity'
               }
             >
               <InputNumber
@@ -437,7 +437,7 @@ export function EvaluateTaskModal({ open, task, onClose }: EvaluateTaskModalProp
           <Form.Item
             name="completionPercent"
             label={MY_TASK_COLUMN_HEADERS.completion}
-            rules={[{ required: true, message: 'Nhập % hoàn thành' }]}
+            rules={[{ required: true, message: 'Enter completion %' }]}
           >
             <InputNumber min={0} max={100} precision={0} addonAfter="%" style={{ width: '100%' }} />
           </Form.Item>
@@ -451,10 +451,13 @@ export function EvaluateTaskModal({ open, task, onClose }: EvaluateTaskModalProp
         {showRemainderAction ? (
           <Form.Item
             name="changeReason"
-            label="Lý do thay đổi"
-            extra="Bắt buộc khi tách phần còn lại."
+            label="Change reason"
+            extra="Required when splitting the remainder."
           >
-            <Input.TextArea rows={2} placeholder="Ví dụ: A mới làm được 3, phần còn lại giao sau" />
+            <Input.TextArea
+              rows={2}
+              placeholder="e.g. A completed 3; remainder will be assigned later"
+            />
           </Form.Item>
         ) : null}
       </Form>
@@ -478,16 +481,16 @@ export function EvaluateTaskModal({ open, task, onClose }: EvaluateTaskModalProp
         <div className={styles.remainderPanel}>
           <div className={styles.remainderCard}>
             <div className={styles.remainderCardHeader}>
-              <span className={styles.remainderChip}>Đã tạo task còn lại</span>
+              <span className={styles.remainderChip}>Remainder task created</span>
               <span className={styles.remainderQty}>SL {remainderLink.quantity}</span>
             </div>
             <div className={styles.remainderBody}>
               <p className={styles.remainderCode}>{remainderLink.taskCode}</p>
               <p className={styles.remainderName}>{remainderLink.taskName}</p>
-              <p className={styles.remainderMeta}>Cùng task cha · chưa gán Staff</p>
+              <p className={styles.remainderMeta}>Same parent · Staff unassigned</p>
             </div>
             <Link className={styles.remainderLink} to={buildMyTaskDetailPath(remainderLink.id)}>
-              Mở chi tiết
+              Open details
               <ArrowRightOutlined className={styles.remainderLinkIcon} />
             </Link>
           </div>

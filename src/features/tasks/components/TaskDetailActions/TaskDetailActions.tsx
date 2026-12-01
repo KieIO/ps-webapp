@@ -167,34 +167,34 @@ export function TaskDetailActions({ task, onOpenRevisionTab }: TaskDetailActions
 
   const confirmStaffDecline = () => {
     openDeclineReasonModal({
-      title: 'Từ chối task này?',
-      description: 'Task sẽ trả về Creative Manager để giao lại.',
+      title: 'Decline this task?',
+      description: 'The task will return to the Creative Manager for reassignment.',
       onConfirm: (reason) => runStaffStatus('decline', reason),
     });
   };
 
   const confirmCmRefuse = () => {
     openDeclineReasonModal({
-      title: 'Từ chối nhận task này?',
-      description: 'Task sẽ trả về hàng chờ Creative Head để giao lại CM.',
+      title: 'Decline this task?',
+      description: 'The task will return to the Creative Head queue for CM reassignment.',
       onConfirm: (reason) => runStaffStatus('decline', reason),
     });
   };
 
   const confirmChRefuse = () => {
     openDeclineReasonModal({
-      title: 'Từ chối nhận task này?',
-      description: 'Task sẽ trả về PM với trạng thái Đã từ chối và ra khỏi Creative queue.',
+      title: 'Decline this task?',
+      description: 'The task will return to PM as Declined and leave the Creative queue.',
       onConfirm: (reason) => runStaffStatus('decline', reason),
     });
   };
 
   const confirmRehandToCH = () => {
     openConfirmModal({
-      title: 'Đưa lại hàng chờ CH?',
-      content: 'Task sẽ vào lại hàng chờ để các Creative Head nhận và giao CM.',
-      okText: 'Đưa lại CH',
-      cancelText: 'Quay lại',
+      title: 'Return to CH queue?',
+      content: 'The task will re-enter the queue so Creative Heads can pick it up and assign a CM.',
+      okText: 'Return to CH',
+      cancelText: 'Back',
       tone: 'default',
       onOk: () => rehandCreative.mutateAsync(task.id),
     });
@@ -202,10 +202,10 @@ export function TaskDetailActions({ task, onOpenRevisionTab }: TaskDetailActions
 
   const confirmDeleteTask = () => {
     openConfirmModal({
-      title: 'Xoá task này?',
-      content: 'Bạn có chắc chắn muốn xoá dữ liệu này? Thao tác này không thể hoàn tác.',
-      okText: 'Xoá task',
-      cancelText: 'Huỷ',
+      title: 'Delete this task?',
+      content: 'Are you sure you want to delete this data? This cannot be undone.',
+      okText: 'Delete task',
+      cancelText: 'Cancel',
       tone: 'danger',
       onOk: handleDelete,
     });
@@ -231,11 +231,11 @@ export function TaskDetailActions({ task, onOpenRevisionTab }: TaskDetailActions
   const showGenericEditButton = canOpenEdit && !isPipelineEdit;
   const editReadOnly = canOpenEdit && !canEdit;
   const figmaEditLabel =
-    isPipelineEdit && pipelineAction.label.startsWith('Sửa')
-      ? 'Sửa / Chia task'
+    isPipelineEdit && pipelineAction.label.startsWith('Edit')
+      ? 'Edit / split task'
       : isPipelineEdit
         ? pipelineAction.label
-        : 'Sửa / Chia task';
+        : 'Edit / split task';
 
   const openAssignCm = pipelineOpen && pipelineAction?.action === 'assign_cm';
   const openAssignStaff = pipelineOpen && pipelineAction?.action === 'assign_staff';
@@ -333,7 +333,7 @@ export function TaskDetailActions({ task, onOpenRevisionTab }: TaskDetailActions
                 onClick={() => runStaffStatus('confirmed')}
                 className={`${styles.actionBtn} ${styles.actionBtnPrimary}`}
               >
-                Xác nhận
+                Confirm
               </Button>
               <Button
                 danger
@@ -343,7 +343,7 @@ export function TaskDetailActions({ task, onOpenRevisionTab }: TaskDetailActions
                 onClick={confirmStaffDecline}
                 className={styles.actionBtn}
               >
-                Từ chối
+                Decline
               </Button>
             </>
           ) : null}
@@ -356,7 +356,7 @@ export function TaskDetailActions({ task, onOpenRevisionTab }: TaskDetailActions
               onClick={openFinishModal}
               className={`${styles.actionBtn} ${styles.actionBtnPrimary}`}
             >
-              Hoàn thành
+              Complete
             </Button>
           ) : null}
           {showCmRefuse ? (
@@ -368,7 +368,7 @@ export function TaskDetailActions({ task, onOpenRevisionTab }: TaskDetailActions
               onClick={confirmCmRefuse}
               className={styles.actionBtn}
             >
-              Từ chối nhận
+              Decline receipt
             </Button>
           ) : null}
           {showChRefuse ? (
@@ -380,14 +380,14 @@ export function TaskDetailActions({ task, onOpenRevisionTab }: TaskDetailActions
               onClick={confirmChRefuse}
               className={styles.actionBtn}
             >
-              Từ chối nhận
+              Decline receipt
             </Button>
           ) : null}
           {showUpdateStatus
-            ? renderLockedAction('Cập nhật trạng thái', <SyncOutlined />, openUpdateStatusModal)
+            ? renderLockedAction('Update status', <SyncOutlined />, openUpdateStatusModal)
             : null}
           {canEvaluate
-            ? renderLockedAction('Đánh giá', <StarOutlined />, () => setEvaluateOpen(true))
+            ? renderLockedAction('Evaluate', <StarOutlined />, () => setEvaluateOpen(true))
             : null}
           {isPipelineEdit
             ? renderLockedAction(
@@ -408,7 +408,7 @@ export function TaskDetailActions({ task, onOpenRevisionTab }: TaskDetailActions
                   disabled
                   className={`${styles.actionBtn} ${styles.actionBtnSecondary}`}
                 >
-                  Đánh giá
+                  Evaluate
                 </Button>
               </span>
             </Tooltip>
@@ -425,7 +425,7 @@ export function TaskDetailActions({ task, onOpenRevisionTab }: TaskDetailActions
                   disabled={!revisionAllowed}
                   className={`${styles.actionBtn} ${styles.actionBtnSecondary}`}
                 >
-                  Yêu cầu revision
+                  Request revision
                 </Button>
               </span>
             </Tooltip>
@@ -439,7 +439,7 @@ export function TaskDetailActions({ task, onOpenRevisionTab }: TaskDetailActions
               className={styles.deleteBtn}
               onClick={confirmDeleteTask}
             >
-              Xóa task
+              Delete task
             </Button>
           ) : null}
         </div>

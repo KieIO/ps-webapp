@@ -40,13 +40,13 @@ function groupByIssue(items: ManagerActionTaskItem[]) {
 
 function buildSubtitle(items: ManagerActionTaskItem[]): string {
   if (items.length === 0) {
-    return 'Chưa xác nhận hoặc sắp quá deadline';
+    return 'Unconfirmed or near deadline';
   }
   const deadlineCount = items.filter((item) => item.issue === 'deadline_risk').length;
   const unconfirmedCount = items.filter((item) => item.issue === 'unconfirmed').length;
   const parts = [`${items.length} task`];
-  if (deadlineCount > 0) parts.push(`${deadlineCount} sắp quá deadline`);
-  if (unconfirmedCount > 0) parts.push(`${unconfirmedCount} chưa xác nhận`);
+  if (deadlineCount > 0) parts.push(`${deadlineCount} near deadline`);
+  if (unconfirmedCount > 0) parts.push(`${unconfirmedCount} unconfirmed`);
   return parts.join(' · ');
 }
 
@@ -56,7 +56,7 @@ export function ManagerActionTasksSection({ items }: ManagerActionTasksSectionPr
 
   return (
     <CardWrapper
-      title="Task cần xử lý"
+      title="Action needed"
       subtitle={buildSubtitle(items)}
       actions={
         <Link to={ROUTES.PROJECT_TASKS} className={homeStyles.link}>
@@ -67,7 +67,7 @@ export function ManagerActionTasksSection({ items }: ManagerActionTasksSectionPr
     >
       {items.length === 0 ? (
         <Empty
-          description="Không có task cần xử lý trong phạm vi của bạn"
+          description="No action-needed tasks in your scope"
           image={Empty.PRESENTED_IMAGE_SIMPLE}
         />
       ) : (
@@ -85,7 +85,7 @@ export function ManagerActionTasksSection({ items }: ManagerActionTasksSectionPr
                   const hint = managerActionRemindHint(item.issue, item.assigneeName);
                   const disabledHint = item.canRemind
                     ? hint
-                    : 'Không gửi được: staff chưa liên kết tài khoản';
+                    : 'Could not send: staff account is not linked';
 
                   const showConfirmation =
                     item.issue !== 'unconfirmed' || item.staffConfirmationLabel !== item.issueLabel;

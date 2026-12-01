@@ -73,10 +73,10 @@ describe('buildManagerActionTasks', () => {
   });
 
   it('exposes contextual remind CTA labels', () => {
-    expect(MANAGER_ACTION_REMIND_CTA.unconfirmed).toBe('Nhắc cập nhật');
-    expect(MANAGER_ACTION_REMIND_CTA.deadline_risk).toBe('Nhắc deadline');
-    expect(managerActionRemindHint('unconfirmed', 'Huy')).toContain('cập nhật status');
-    expect(managerActionRemindHint('deadline_risk', 'Huy')).toContain('sắp quá deadline');
+    expect(MANAGER_ACTION_REMIND_CTA.unconfirmed).toBe('Remind to update');
+    expect(MANAGER_ACTION_REMIND_CTA.deadline_risk).toBe('Remind deadline');
+    expect(managerActionRemindHint('unconfirmed', 'Huy')).toContain('status-update reminder');
+    expect(managerActionRemindHint('deadline_risk', 'Huy')).toContain('near-deadline reminder');
   });
 
   it('ignores finished tasks even near deadline', () => {

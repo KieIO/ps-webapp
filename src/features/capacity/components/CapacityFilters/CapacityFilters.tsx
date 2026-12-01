@@ -23,15 +23,10 @@ interface CapacityFiltersProps {
 
 const selectSuffix = <DownOutlined className={styles.chevron} />;
 
-const WORK_STATUS_FILTER_OPTIONS = WORK_STATUS_OPTIONS.map((option) => ({
-  ...option,
-  label: option.value === 'working' ? 'Đang làm' : 'Nghỉ',
-}));
-
 const PERIOD_MODE_OPTIONS = [
-  { value: 'date', label: 'Ngày' },
-  { value: 'month', label: 'Tháng' },
-  { value: 'range', label: 'Khoảng ngày' },
+  { value: 'date', label: 'Day' },
+  { value: 'month', label: 'Month' },
+  { value: 'range', label: 'Date range' },
 ] as const;
 
 export function CapacityFilters({
@@ -81,13 +76,13 @@ export function CapacityFilters({
       <FilterSection className={styles.filterSection}>
         <div className={styles.field}>
           <label className={styles.label} htmlFor="capacity-search">
-            Tìm nhân sự
+            Search staff
           </label>
           <Input
             id="capacity-search"
             allowClear
             value={search}
-            placeholder="Tìm nhân sự…"
+            placeholder="Search staff…"
             prefix={<SearchOutlined className={styles.searchIcon} aria-hidden />}
             onChange={(event) => onSearchChange(event.target.value)}
             className={styles.search}
@@ -96,7 +91,7 @@ export function CapacityFilters({
 
         <div className={styles.field}>
           <label className={styles.label} htmlFor="capacity-period-mode">
-            Kỳ xem
+            View period
           </label>
           <Select
             id="capacity-period-mode"
@@ -120,11 +115,11 @@ export function CapacityFilters({
 
         <div className={styles.field}>
           <label className={styles.label} htmlFor="capacity-department-filter">
-            Phòng ban
+            Department
           </label>
           <Select
             id="capacity-department-filter"
-            placeholder="Phòng ban"
+            placeholder="All departments"
             allowClear
             value={filters.department}
             onChange={(value) => onChange({ ...filters, department: value })}
@@ -137,15 +132,15 @@ export function CapacityFilters({
 
         <div className={styles.field}>
           <label className={styles.label} htmlFor="capacity-work-status-filter">
-            Trạng thái làm việc
+            Work status
           </label>
           <Select
             id="capacity-work-status-filter"
-            placeholder="Trạng thái làm việc"
+            placeholder="All statuses"
             allowClear
             value={filters.workStatus}
             onChange={(value) => onChange({ ...filters, workStatus: value })}
-            options={WORK_STATUS_FILTER_OPTIONS}
+            options={WORK_STATUS_OPTIONS}
             suffixIcon={selectSuffix}
             className={styles.statusSelect}
             popupMatchSelectWidth={false}
@@ -160,7 +155,7 @@ export function CapacityFilters({
         disabled={exportDisabled}
         className={styles.export}
       >
-        Xuất Excel
+        Export Excel
       </Button>
     </div>
   );

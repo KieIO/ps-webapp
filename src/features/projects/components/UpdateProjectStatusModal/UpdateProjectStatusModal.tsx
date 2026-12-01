@@ -62,8 +62,8 @@ export function UpdateProjectStatusModal({
     if (requiresProjectStatusChangeReason(role, project.status, values.status)) {
       const reason = (values.changeReason ?? '').trim();
       if (!reason) {
-        form.setFields([{ name: 'changeReason', errors: ['Nhập lý do thay đổi trạng thái'] }]);
-        message.warning('Nhập lý do thay đổi trạng thái rồi bấm Save.');
+        form.setFields([{ name: 'changeReason', errors: ['Enter a status change reason'] }]);
+        message.warning('Enter a status change reason, then click Save.');
         return;
       }
     }
@@ -126,13 +126,13 @@ export function UpdateProjectStatusModal({
         {needsStatusChangeReason ? (
           <Form.Item
             name="changeReason"
-            label="Lý do thay đổi trạng thái"
-            rules={[{ required: true, message: 'Nhập lý do thay đổi trạng thái' }]}
-            extra="Bắt buộc khi PM đổi status (ghi nhận audit)."
+            label="Status change reason"
+            rules={[{ required: true, message: 'Enter a status change reason' }]}
+            extra="Required when PM changes status (audit trail)."
           >
             <Input.TextArea
               rows={2}
-              placeholder="Ví dụ: reopen project theo yêu cầu client / điều chỉnh sau review"
+              placeholder="e.g. reopen project per client request / adjust after review"
             />
           </Form.Item>
         ) : null}

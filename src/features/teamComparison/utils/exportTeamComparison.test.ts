@@ -10,7 +10,7 @@ describe('buildTeamComparisonExportRows', () => {
     const row = {
       userId: '11111111-1111-1111-1111-111111111111',
       name: 'Nguyễn Văn A',
-      displayName: 'Nhân viên #1',
+      displayName: 'Employee #1',
       rank: 1,
       department: 'project',
       displayDepartment: 'Project',
@@ -40,11 +40,11 @@ describe('buildTeamComparisonExportRows', () => {
 
     const [exportRow] = buildTeamComparisonExportRows([row], 'onTime');
     expect([...TEAM_COMPARISON_EXPORT_HEADERS]).toEqual(
-      expect.arrayContaining(['Hạng', 'Nhân viên', 'Chỉ số xếp hạng']),
+      expect.arrayContaining(['Rank', 'Employee', 'Ranking metric']),
     );
     expect(exportRow).toEqual([
       1,
-      'Nhân viên #1',
+      'Employee #1',
       'Project',
       88.5,
       40,
@@ -58,7 +58,7 @@ describe('buildTeamComparisonExportRows', () => {
       84,
       4,
       3,
-      'Tăng',
+      'Up',
       2.5,
       'On-time',
     ]);

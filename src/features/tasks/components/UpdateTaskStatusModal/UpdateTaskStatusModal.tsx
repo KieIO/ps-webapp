@@ -118,11 +118,11 @@ export function UpdateTaskStatusModal({
 
   return (
     <Modal
-      title={isFinishFlow ? 'Hoàn thành task' : 'Update status'}
+      title={isFinishFlow ? 'Complete task' : 'Update status'}
       open={open}
       onCancel={handleClose}
       onOk={() => form.submit()}
-      okText={isFinishFlow ? 'Hoàn thành' : 'Save'}
+      okText={isFinishFlow ? 'Complete' : 'Save'}
       confirmLoading={isPending}
       okButtonProps={{ disabled: !statusEditable }}
       destroyOnHidden
@@ -147,11 +147,7 @@ export function UpdateTaskStatusModal({
             />
           </span>
           {isOtTask ? (
-            <Alert
-              type="info"
-              showIcon
-              message="Task OT — cần nhập số giờ thực tế khi hoàn thành"
-            />
+            <Alert type="info" showIcon message="OT task — enter actual hours when completing" />
           ) : null}
         </div>
       )}
@@ -185,20 +181,18 @@ export function UpdateTaskStatusModal({
           </>
         )}
         {isFinishFlow ? (
-          <p className={styles.sectionTitle}>
-            Trạng thái mới: {TASK_SUMMARY_BUCKET_LABELS.completed}
-          </p>
+          <p className={styles.sectionTitle}>New status: {TASK_SUMMARY_BUCKET_LABELS.completed}</p>
         ) : null}
         {requiresActualHours ? (
           <Form.Item
             name="actualHours"
-            label="Số giờ thực tế"
+            label="Actual hours"
             rules={[
-              { required: true, message: 'Nhập số giờ thực tế' },
-              { type: 'number', min: 0.5, message: 'Phải lớn hơn 0' },
+              { required: true, message: 'Enter actual hours' },
+              { type: 'number', min: 0.5, message: 'Must be greater than 0' },
             ]}
           >
-            <InputNumber min={0.5} step={0.5} style={{ width: '100%' }} addonAfter="giờ" />
+            <InputNumber min={0.5} step={0.5} style={{ width: '100%' }} addonAfter="h" />
           </Form.Item>
         ) : null}
         <Form.Item
@@ -206,7 +200,7 @@ export function UpdateTaskStatusModal({
           label={TASK_STATUS_CHANGE_NOTE_LABEL}
           rules={
             requiresActualHours
-              ? [{ required: true, message: 'Nhập ghi chú khi hoàn thành task OT' }]
+              ? [{ required: true, message: 'Enter a note when completing an OT task' }]
               : undefined
           }
         >

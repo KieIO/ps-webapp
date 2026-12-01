@@ -151,7 +151,7 @@ export function TaskDetailSummaryCard({ task, onOpenRevisionTab }: TaskDetailSum
           ) : null}
           {remainderId && remainderCode ? (
             <p className={styles.parentLink}>
-              Đã tách phần còn lại →{' '}
+              Remainder split off →{' '}
               <Link to={buildMyTaskDetailPath(remainderId)}>
                 {remainderCode}
                 {remainderQty != null ? ` (SL ${remainderQty})` : ''}

@@ -36,7 +36,7 @@ interface CapacityTableProps {
   workStatusTitle: string;
 }
 
-const formatPoints = (value: number) => value.toLocaleString('vi-VN');
+const formatPoints = (value: number) => value.toLocaleString('en-US');
 
 const DEPARTMENT_DISPLAY: Record<EmployeeCapacity['department'], string> = {
   creative_hcm: 'Creative HCM',
@@ -67,14 +67,14 @@ function EmployeeCell({ record }: { record: EmployeeCapacity }) {
 
 function TodayStatusCell({ record }: { record: EmployeeCapacity }) {
   if (record.workStatus === 'off') {
-    return <StatusPill label="Nghỉ" variant="on-leave" />;
+    return <StatusPill label="Off" variant="on-leave" />;
   }
 
   if (isCapacityOverloaded(record)) {
-    return <StatusPill label="Quá tải" variant="overdue" />;
+    return <StatusPill label="Overloaded" variant="overdue" />;
   }
 
-  return <StatusPill label="Đang làm" variant="completed" />;
+  return <StatusPill label="Working" variant="completed" />;
 }
 
 export function CapacityTable({
@@ -88,7 +88,7 @@ export function CapacityTable({
 
   const columns: ColumnsType<EmployeeCapacity> = [
     {
-      title: 'Nhân sự',
+      title: 'Employee',
       dataIndex: 'name',
       key: 'name',
       sorter: compareEmployeeName,
@@ -96,7 +96,7 @@ export function CapacityTable({
       render: (_name: string, record) => <EmployeeCell record={record} />,
     },
     {
-      title: 'Phòng ban',
+      title: 'Department',
       dataIndex: 'department',
       key: 'department',
       sorter: compareDepartment,
@@ -104,7 +104,7 @@ export function CapacityTable({
       render: (department: EmployeeCapacity['department']) => formatDepartmentLabel(department),
     },
     {
-      title: 'Cấp bậc',
+      title: 'Job level',
       key: 'jobLevel',
       sorter: (a, b) => {
         const byLevel = compareJobLevel(a, b);
@@ -114,7 +114,7 @@ export function CapacityTable({
       render: (_value, record) => formatLevelLabel(record),
     },
     {
-      title: <SpecialistTaskPointsColumnTitle label="Điểm CM" />,
+      title: <SpecialistTaskPointsColumnTitle label="CM points" />,
       dataIndex: 'specialistTaskPoints',
       key: 'specialistTaskPoints',
       width: 110,
@@ -125,7 +125,7 @@ export function CapacityTable({
         formatPoints(specialistTaskPoints),
     },
     {
-      title: 'Đã đạt',
+      title: 'Achieved',
       dataIndex: 'achievedTaskPoints',
       key: 'achievedTaskPoints',
       width: 100,
@@ -176,11 +176,11 @@ export function CapacityTable({
           onKeyDown={(event) => event.stopPropagation()}
         >
           <RowOverflowMenu
-            ariaLabel={`Thao tác ${record.name}`}
+            ariaLabel={`Actions for ${record.name}`}
             items={[
               {
                 key: 'profile',
-                label: 'Xem hồ sơ',
+                label: 'View profile',
                 onClick: () => navigate(buildUserDetailPath(record.id)),
               },
             ]}
@@ -194,8 +194,8 @@ export function CapacityTable({
     <TableWrapper
       loading={loading}
       isEmpty={!loading && items.length === 0}
-      emptyTitle="Không tìm thấy nhân sự"
-      emptyDescription="Thử điều chỉnh bộ lọc hoặc từ khóa tìm kiếm."
+      emptyTitle="No staff found"
+      emptyDescription="Try adjusting the filters or search keywords."
       className={styles.tableShell}
     >
       <Table
@@ -207,7 +207,7 @@ export function CapacityTable({
           defaultPageSize: PAGINATION.DEFAULT_PAGE_SIZE,
           showSizeChanger: { showSearch: false },
           pageSizeOptions: [...PAGINATION.PAGE_SIZE_OPTIONS],
-          showTotal: (total) => `${total} nhân sự`,
+          showTotal: (total) => `${total} people`,
         }}
       />
     </TableWrapper>

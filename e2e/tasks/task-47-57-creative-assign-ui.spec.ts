@@ -33,11 +33,11 @@ test.describe('TASK-47/50/51/57 creative assign UI', () => {
     await page.goto('/creative/review');
     const row = page.locator('.ant-table-row').filter({ hasText: taskName });
     await expect(row).toBeVisible({ timeout: 30_000 });
-    await expect(row.getByText('Chờ xử lý')).toBeVisible();
+    await expect(row.getByText('Awaiting processing')).toBeVisible();
 
-    // Queue row CTA is short label "Giao CM" (drawer title is "Giao cho CM").
-    await row.getByRole('button', { name: /^Giao CM$/ }).click();
-    const cmDrawer = page.getByRole('dialog', { name: /Giao cho CM/ });
+    // Queue row CTA is short label "Assign CM" (drawer title is "Assign to CM").
+    await row.getByRole('button', { name: /^Assign CM$/ }).click();
+    const cmDrawer = page.getByRole('dialog', { name: /Assign to CM/ });
     await expect(cmDrawer).toBeVisible();
     await cmDrawer
       .locator('.ant-form-item')
@@ -45,7 +45,7 @@ test.describe('TASK-47/50/51/57 creative assign UI', () => {
       .locator('.ant-select')
       .click();
     await pickDropdownOptionContaining(page, /Creative Manager|CM|Manager/i);
-    await cmDrawer.getByRole('button', { name: /^Giao CM$/ }).click();
+    await cmDrawer.getByRole('button', { name: /^Assign CM$/ }).click();
     await expect(cmDrawer).toHaveCount(0, { timeout: 20_000 });
 
     const afterCm = await getTask(cm.token, parent.id);
@@ -57,14 +57,14 @@ test.describe('TASK-47/50/51/57 creative assign UI', () => {
     await expect(page.getByText(taskName, { exact: false }).first()).toBeVisible({
       timeout: 30_000,
     });
-    await page.getByRole('button', { name: /Giao cho Staff/ }).click();
-    const staffDrawer = page.getByRole('dialog', { name: /Giao task cho Staff/ });
+    await page.getByRole('button', { name: /Assign to Staff/ }).click();
+    const staffDrawer = page.getByRole('dialog', { name: /Assign task to Staff/ });
     await expect(staffDrawer).toBeVisible();
-    await expect(staffDrawer.getByText('Chia task con')).toBeVisible();
+    await expect(staffDrawer.getByText('Split into subtasks')).toBeVisible();
 
     // Prefer API single-child split for staff pick stability; assert drawer chrome then complete via API.
-    await expect(staffDrawer.getByRole('button', { name: /Giao tất cả task nhỏ/ })).toBeVisible();
-    await staffDrawer.getByRole('button', { name: /^Hủy$/ }).click();
+    await expect(staffDrawer.getByRole('button', { name: /Assign all subtasks/ })).toBeVisible();
+    await staffDrawer.getByRole('button', { name: /^Cancel$/ }).click();
     const child = await wholeAssign(cm.token, parent.id, employee.user.id, parent.quantity);
 
     const afterStaff = await getTask(cm.token, parent.id);
@@ -91,19 +91,20 @@ test.describe('TASK-47/50/51/57 creative assign UI', () => {
     await expect(page.getByText(taskName, { exact: false }).first()).toBeVisible({
       timeout: 30_000,
     });
-    await page.getByRole('button', { name: /Giao cho Staff/ }).click();
-    const drawer = page.getByRole('dialog', { name: /Giao task cho Staff/ });
-    await drawer.getByText('Chia nhỏ', { exact: true }).click();
-    await expect(drawer.getByText(/Task nhỏ 1/)).toBeVisible();
-    await expect(drawer.getByText(/Task nhỏ 2/)).toBeVisible();
-    await expect(drawer.getByRole('button', { name: /Giao tất cả task nhỏ/ })).toBeVisible();
-    await drawer.getByRole('button', { name: /^Hủy$/ }).click();
+    await page.getByRole('button', { name: /Assign to Staff/ }).click();
+    const drawer = page.getByRole('dialog', { name: /Assign task to Staff/ });
+    await expect(drawer.getByText('Split into subtasks', { exact: true })).toBeVisible();
+    await drawer.getByRole('button', { name: /\+ Add subtask/ }).click();
+    await expect(drawer.getByText(/Subtask 1/)).toBeVisible();
+    await expect(drawer.getByText(/Subtask 2/)).toBeVisible();
+    await expect(drawer.getByRole('button', { name: /Assign all subtasks/ })).toBeVisible();
+    await drawer.getByRole('button', { name: /^Cancel$/ }).click();
 
     await splitAssign(cm.token, parent.id, employee.user.id, head.user.id, 3, 2);
     const after = await getTask(cm.token, parent.id);
     expect(after.pipelineStage).toBe('split');
 
     await page.reload();
-    await expect(page.getByText('Đã chia nhỏ').first()).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText('Split').first()).toBeVisible({ timeout: 20_000 });
   });
 });

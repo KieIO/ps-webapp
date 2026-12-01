@@ -15,8 +15,8 @@ interface TopOverloadSectionProps {
 export function TopOverloadSection({ items }: TopOverloadSectionProps) {
   return (
     <CardWrapper
-      title="Top 5 nhân viên overload"
-      subtitle={`Capacity > ${OVERLOAD_CAPACITY_THRESHOLD}% hôm nay`}
+      title="Top 5 overloaded staff"
+      subtitle={`Capacity > ${OVERLOAD_CAPACITY_THRESHOLD}% today`}
       actions={
         <Link to={ROUTES.CAPACITY} className={homeStyles.link}>
           Capacity
@@ -26,7 +26,7 @@ export function TopOverloadSection({ items }: TopOverloadSectionProps) {
     >
       {items.length === 0 ? (
         <Empty
-          description="Không có nhân viên overload trong phạm vi này"
+          description="No overloaded staff in this scope"
           image={Empty.PRESENTED_IMAGE_SIMPLE}
         />
       ) : (

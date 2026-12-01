@@ -64,9 +64,9 @@ const compareMembers = (a: Project, b: Project) =>
 
 const archiveConfirmDescription = (project: Project): string => {
   if (project.status === 'finish' || project.status === 'cancel') {
-    return 'Dự án sẽ chuyển sang danh sách đã lưu trữ. Bạn có thể khôi phục lại sau.';
+    return 'The project will move to the archived list. You can restore it later.';
   }
-  return 'Dự án này chưa hoàn thành hoặc hủy. Vẫn có thể lưu trữ và khôi phục lại sau.';
+  return 'This project is not completed or cancelled yet. You can still archive and restore it later.';
 };
 
 interface ProjectTableProps {
@@ -115,7 +115,7 @@ const formatScheduleDuration = (startDate: string, endDate: string): string | nu
   if (!start.isValid() || !end.isValid()) return null;
   const days = end.diff(start, 'day') + 1;
   if (days < 1) return null;
-  return `${days} ngày`;
+  return `${days} days`;
 };
 
 export function ProjectTable({
@@ -164,10 +164,10 @@ export function ProjectTable({
   const scrollX =
     (showOpsEvaluationColumns ? 3000 : 3000 - 110 - 120 - 110 - 110 - 110 - 200 + 200) +
     PROJECT_ROW_ACTIONS_WIDTH;
-  const emptyTitle = archivedView ? 'Không có dự án đã lưu trữ' : 'Không tìm thấy dự án';
+  const emptyTitle = archivedView ? 'No archived projects' : 'No projects found';
   const emptyDescription = archivedView
-    ? 'Các dự án đã lưu trữ sẽ hiện ở đây.'
-    : 'Thử điều chỉnh tìm kiếm hoặc bộ lọc.';
+    ? 'Archived projects will appear here.'
+    : 'Try adjusting search or filters.';
 
   const columns: ColumnsType<Project> = [
     {
@@ -455,7 +455,7 @@ export function ProjectTable({
           total,
           showSizeChanger: { showSearch: false },
           pageSizeOptions: [...PROJECTS_PAGE_SIZE_OPTIONS],
-          showTotal: (count, range) => `Hiển thị ${range[0]}-${range[1]} / ${count} dự án`,
+          showTotal: (count, range) => `Showing ${range[0]}-${range[1]} of ${count} projects`,
         }}
       />
     </TableWrapper>

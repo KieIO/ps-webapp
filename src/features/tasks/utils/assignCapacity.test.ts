@@ -63,7 +63,7 @@ describe('assignCapacity', () => {
       'deadline',
     );
     expect(formatAssignCapacityPeriodNote({ date: '2026-08-24', source: 'today' })).toContain(
-      'hôm nay',
+      'today',
     );
   });
 

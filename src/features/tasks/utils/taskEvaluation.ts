@@ -12,16 +12,16 @@ export type EvaluationWriteLayer = 'staff' | 'handoff' | 'ch';
 
 /** Tab Evaluation + Evaluate modal — same «Đánh giá [đối tượng] (bởi [người chấm])» pattern. */
 export const EVALUATION_LAYER_TITLES: Record<EvaluationWriteLayer, string> = {
-  ch: 'Đánh giá Creative Head (bởi PM)',
-  handoff: 'Đánh giá gói CM (bởi Creative Head)',
-  staff: 'Đánh giá Staff (bởi Creative Manager)',
+  ch: 'Creative Head evaluation (by PM)',
+  handoff: 'CM package evaluation (by Creative Head)',
+  staff: 'Staff evaluation (by Creative Manager)',
 };
 
 /** Short list badges — đối tượng trước; tooltip dùng `EVALUATION_LAYER_TITLES`. */
 export const EVALUATION_LAYER_BADGE_LABELS: Record<EvaluationWriteLayer, string> = {
-  ch: 'Đã ĐG CH',
-  handoff: 'Đã ĐG gói CM',
-  staff: 'Đã ĐG Staff',
+  ch: 'CH evaluated',
+  handoff: 'CM pkg evaluated',
+  staff: 'Staff evaluated',
 };
 
 /**

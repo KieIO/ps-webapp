@@ -47,8 +47,8 @@ test.describe('TASK-38/48/49/52/58 assign guards', () => {
 
     await loginAs(page, 'employee');
     await page.goto('/creative/review');
-    // Queue CTA is "Giao CM"; drawer title would be "Giao cho CM" — Staff must see neither.
-    await expect(page.getByRole('button', { name: /Giao CM|Giao cho CM/ })).toHaveCount(0);
+    // Queue CTA is "Assign CM"; drawer title would be "Assign to CM" — Staff must see neither.
+    await expect(page.getByRole('button', { name: /Assign CM|Assign to CM/ })).toHaveCount(0);
   });
 
   test('TASK-49 assign-cm rejects non-CM target and non-awaiting_ch task', async () => {
@@ -128,7 +128,7 @@ test.describe('TASK-38/48/49/52/58 assign guards', () => {
 
     await loginAs(page, 'employee');
     await page.goto(`/tasks/detail/${parent.id}`);
-    await expect(page.getByRole('button', { name: /Giao cho Staff/ })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /Assign to Staff/ })).toHaveCount(0);
   });
 
   test('TASK-58 assign-staff validation rejects whole mode / empty split / over SL', async () => {

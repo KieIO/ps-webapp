@@ -59,12 +59,12 @@ export function MilestoneMarkers({
                   <div className={styles.milestonePopoverName}>
                     {quantityLabel ? milestone.name : formatMilestoneNameNote(milestone)}
                     {milestone.outsideTimeline ? (
-                      <span className={styles.milestoneOutsideTag}>Ngoài timeline</span>
+                      <span className={styles.milestoneOutsideTag}>Outside timeline</span>
                     ) : null}
                   </div>
-                  {quantityLabel ? <div>Khối lượng: {quantityLabel}</div> : null}
-                  <div>Hạn nộp: {group.dateKey.split('-').reverse().join('/')}</div>
-                  {quantityLabel && milestone.note ? <div>Ghi chú: {milestone.note}</div> : null}
+                  {quantityLabel ? <div>Volume: {quantityLabel}</div> : null}
+                  <div>Due: {group.dateKey.split('-').reverse().join('/')}</div>
+                  {quantityLabel && milestone.note ? <div>Note: {milestone.note}</div> : null}
                   {canManage ? (
                     <button
                       type="button"
@@ -108,8 +108,8 @@ export function MilestoneMarkers({
               }}
               aria-label={
                 count > 1
-                  ? `${count} mốc bàn giao ngày ${group.dateKey}`
-                  : `Mốc ${group.milestones[0]?.name ?? ''} ngày ${group.dateKey}`
+                  ? `${count} delivery milestones on ${group.dateKey}`
+                  : `Milestone ${group.milestones[0]?.name ?? ''} on ${group.dateKey}`
               }
               onClick={(event) => {
                 event.stopPropagation();

@@ -6,8 +6,8 @@ export default function CapacityMonthlyPage() {
   return (
     <div className={styles.page}>
       <PageHeader
-        title="Capacity theo tháng"
-        subtitle="Mức sử dụng capacity theo ngày và phòng ban, so với mục tiêu 80%"
+        title="Monthly capacity"
+        subtitle="Daily capacity utilization by department, against the 80% target"
       />
       <CapacityMonthlyList />
     </div>

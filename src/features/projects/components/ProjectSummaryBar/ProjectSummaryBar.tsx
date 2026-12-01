@@ -9,7 +9,7 @@ interface ProjectSummaryBarProps {
 export function ProjectSummaryBar({ summary }: ProjectSummaryBarProps) {
   return (
     <div className={styles.bar}>
-      <span className={styles.pillTotal}>Tổng: {summary.total}</span>
+      <span className={styles.pillTotal}>Total: {summary.total}</span>
       <span className={styles.pillNotUpdated}>
         {STATUS_LABELS.not_updated}: {summary.notUpdated}
       </span>

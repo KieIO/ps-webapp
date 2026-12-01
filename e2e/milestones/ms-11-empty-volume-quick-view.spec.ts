@@ -29,8 +29,8 @@ test.describe('MS-11 Empty-volume quick view', () => {
     const popover = page.locator('.ant-popover:not(.ant-popover-hidden)').last();
     const expectedLine = `${name} - ${note}`;
     await expect(popover.getByText(expectedLine, { exact: true })).toBeVisible({ timeout: 10_000 });
-    await expect(popover.getByText(/Hạn nộp:/)).toBeVisible();
+    await expect(popover.getByText(/^Due:/)).toBeVisible();
     // Empty volume must not show the khối lượng row.
-    await expect(popover.getByText(/^Khối lượng:/)).toHaveCount(0);
+    await expect(popover.getByText(/^Volume:/)).toHaveCount(0);
   });
 });

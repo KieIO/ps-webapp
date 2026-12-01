@@ -38,7 +38,7 @@ export const getTaskListLabel = (taskCategory: TaskCategory): string =>
   taskCategory === 'non_project' ? 'Non-project tasks' : 'Project Tasks';
 
 export const getTaskListBackLabel = (taskCategory: TaskCategory): string =>
-  taskCategory === 'non_project' ? 'Quay lại task nội bộ' : 'Quay lại task dự án';
+  taskCategory === 'non_project' ? 'Back to non-project tasks' : 'Back to project tasks';
 
 export const formatTaskQuantity = (task: Pick<MyTask, 'quantity'>): string => String(task.quantity);
 
@@ -65,15 +65,15 @@ export const formatTaskDetailQuantity = (
   return unit ? `${qty} ${unit} · ${pct}%` : `${qty} · ${pct}%`;
 };
 
-/** Detail-page urgency pills (VN) — keep list/tracker English labels elsewhere. */
+/** Detail-page urgency pills. */
 export const TASK_DETAIL_URGENCY_LABELS: Record<string, string> = {
-  red: 'Ưu tiên cao',
-  orange: 'Ưu tiên trung bình',
-  yellow: 'Chờ feedback',
-  cyan: 'Chờ brief',
+  red: 'High priority',
+  orange: 'Medium priority',
+  yellow: 'Pending feedback',
+  cyan: 'Pending brief',
   purple: 'Freelancer',
-  green: 'Ưu tiên thấp',
-  gray: 'Kết thúc',
+  green: 'Low priority',
+  gray: 'Closed',
 };
 
 /** UTC start of the task calendar day (00:00:00). */
@@ -113,10 +113,10 @@ const isCreativeHandoff = (task: MyTask): boolean =>
 const assignmentHistoryLine = (task: MyTask): string | null => {
   const names = task.staff.map((member) => member.name).filter(Boolean);
   if (isCreativeDepartment(task.department)) {
-    return names.length > 0 ? `Giao phòng Creative — ${names.join(', ')}` : 'Gửi phòng Creative';
+    return names.length > 0 ? `Assigned to Creative — ${names.join(', ')}` : 'Sent to Creative';
   }
   if (task.department?.trim().toLowerCase() === 'project' && names.length > 0) {
-    return `Giao phòng Project — ${names.join(', ')}`;
+    return `Assigned to Project — ${names.join(', ')}`;
   }
   if (names.length === 0) return null;
   return `${names.join(', ')} assigned`;

@@ -229,9 +229,9 @@ export function CreateProjectModal({
     <Modal
       title={
         <div className={styles.titleBlock}>
-          <p className={styles.title}>Tạo dự án</p>
+          <p className={styles.title}>Create project</p>
           <p className={styles.caption}>
-            Dự án mới bắt đầu ở trạng thái Chưa cập nhật. Bạn có thể giao task sau khi tạo.
+            New projects start as Not updated. You can assign tasks after creating.
           </p>
         </div>
       }
@@ -244,7 +244,7 @@ export function CreateProjectModal({
       footer={
         <div className={styles.footer}>
           <Button className={styles.cancelBtn} onClick={handleClose} disabled={isPending}>
-            Huỷ
+            Cancel
           </Button>
           <Button
             type="primary"
@@ -252,7 +252,7 @@ export function CreateProjectModal({
             loading={isPending}
             onClick={() => form.submit()}
           >
-            Tạo dự án
+            Create project
           </Button>
         </div>
       }
@@ -266,31 +266,31 @@ export function CreateProjectModal({
       >
         <Form.Item
           name="name"
-          label="Tên dự án"
+          label="Project name"
           rules={[{ required: true, message: 'Project name is required' }]}
         >
-          <Input placeholder="Ví dụ: ACCOR Q4 Pitch" />
+          <Input placeholder="e.g. ACCOR Q4 Pitch" />
         </Form.Item>
 
         <Form.Item
           name="clientId"
-          label="Khách hàng"
+          label="Client"
           rules={[{ required: true, message: 'Client is required' }]}
         >
-          <ClientSelectField placeholder="Chọn khách hàng" />
+          <ClientSelectField placeholder="Select client" />
         </Form.Item>
 
         <div className={styles.row}>
           <Form.Item
             name="startDate"
-            label="Ngày bắt đầu"
+            label="Start date"
             rules={[{ required: true, message: 'Start date is required' }]}
           >
             <DatePicker format={DATE_FORMAT} placeholder="dd/mm/yyyy" style={{ width: '100%' }} />
           </Form.Item>
           <Form.Item
             name="endDate"
-            label="Ngày kết thúc"
+            label="End date"
             rules={[{ required: true, message: 'End date is required' }]}
           >
             <DatePicker format={DATE_FORMAT} placeholder="dd/mm/yyyy" style={{ width: '100%' }} />
@@ -300,7 +300,7 @@ export function CreateProjectModal({
         <div className={styles.row}>
           <Form.Item
             name="urgency"
-            label="Ưu tiên"
+            label="Priority"
             rules={[{ required: true, message: 'Urgency is required' }]}
           >
             <TaskUrgencySelect />
@@ -310,7 +310,7 @@ export function CreateProjectModal({
               {previewLevel != null ? (
                 EVALUATION_LEVEL_LABELS[previewLevel]
               ) : (
-                <span className={styles.levelPlaceholder}>Chọn level</span>
+                <span className={styles.levelPlaceholder}>Select level</span>
               )}
             </div>
           </Form.Item>
@@ -318,21 +318,21 @@ export function CreateProjectModal({
 
         <Form.Item
           name={['pm', 'userId']}
-          label="PM phụ trách"
+          label="Responsible PM"
           rules={[{ required: true, message: 'PM is required' }]}
         >
           <Select
             allowClear
             showSearch
             optionFilterProp="label"
-            placeholder="Chọn PM"
+            placeholder="Select PM"
             onChange={handlePmSelect}
             options={toPersonSelectOptions(pmOptions)}
           />
         </Form.Item>
 
         <Form.Item name="brief" label="Brief">
-          <Input.TextArea rows={4} placeholder="Mô tả ngắn yêu cầu của khách hàng" />
+          <Input.TextArea rows={4} placeholder="Short description of client requirements" />
         </Form.Item>
 
         <Form.Item

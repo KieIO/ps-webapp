@@ -69,14 +69,14 @@ describe('evaluation display helpers', () => {
         remainderTaskCode: 'PO.020-SG-004-S6',
         remainderQuantity: 12,
       }),
-    ).toBe('CM chấp nhận 3/15 · đã tạo PO.020-SG-004-S6 (12)');
+    ).toBe('CM accepted 3/15 · created PO.020-SG-004-S6 (12)');
     expect(formatEvaluationAcceptedLabel({ quantity: 3, originalAssignedQuantity: 15 })).toBe(
-      'Đạt 3/15',
+      'Accepted 3/15',
     );
     expect(formatEvaluationAcceptedLabel({ quantity: 40 })).toBeNull();
-    expect(formatEvaluationBadgeLabel({ quantity: 40 })).toBe('Đã ĐG Staff');
+    expect(formatEvaluationBadgeLabel({ quantity: 40 })).toBe('Staff evaluated');
     expect(formatEvaluationBadgeLabel({ quantity: 3, originalAssignedQuantity: 15 })).toBe(
-      'Đạt 3/15',
+      'Accepted 3/15',
     );
     expect(hasCmEvaluation({ completionPercent: 100, pmEvaluation: '' })).toBe(true);
     expect(hasCmEvaluation({ completionPercent: null, pmEvaluation: 'A' })).toBe(true);
@@ -100,7 +100,9 @@ describe('formatEvaluationQuantitySummary', () => {
     }) as MyTask;
 
   it('shows Đạt / Còn for an evaluated split parent (percent → accepted qty)', () => {
-    expect(formatEvaluationQuantitySummary(evaluatedParent())).toBe('Đạt 16 / 31 · Còn 15');
+    expect(formatEvaluationQuantitySummary(evaluatedParent())).toBe(
+      'Accepted 16 / 31 · Remaining 15',
+    );
   });
 
   it('keeps nearby quantities distinct when percent is precise (17 vs 18 of 117)', () => {
@@ -111,7 +113,7 @@ describe('formatEvaluationQuantitySummary', () => {
           completionPercent: (17 / 117) * 100,
         }),
       ),
-    ).toBe('Đạt 17 / 117 · Còn 100');
+    ).toBe('Accepted 17 / 117 · Remaining 100');
     expect(
       formatEvaluationQuantitySummary(
         evaluatedParent({
@@ -119,7 +121,7 @@ describe('formatEvaluationQuantitySummary', () => {
           completionPercent: (18 / 117) * 100,
         }),
       ),
-    ).toBe('Đạt 18 / 117 · Còn 99');
+    ).toBe('Accepted 18 / 117 · Remaining 99');
   });
 
   it('shows đã tách after remainder spawn', () => {
@@ -134,7 +136,7 @@ describe('formatEvaluationQuantitySummary', () => {
           pmEvaluation: 'B',
         }),
       ),
-    ).toBe('Đạt 3 / 8 · đã tách 5');
+    ).toBe('Accepted 3 / 8 · split 5');
   });
 
   it('returns null when full acceptance or not evaluated', () => {
@@ -162,7 +164,7 @@ describe('formatFinishedQuantitySummary', () => {
     }) as MyTask;
 
   it('shows accepted vs assigned for a finished whole task (Đạt wording)', () => {
-    expect(formatFinishedQuantitySummary(whole())).toBe('Đạt 3 / 23 · Còn 20');
+    expect(formatFinishedQuantitySummary(whole())).toBe('Accepted 3 / 23 · Remaining 20');
   });
 
   it('keeps the plain quantity when acceptance is full, unevaluated, or not finished', () => {

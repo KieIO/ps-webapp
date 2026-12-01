@@ -25,7 +25,7 @@ export function ProjectFilters({ filters, onChange, onReset }: ProjectFiltersPro
     <div className={styles.wrapper}>
       <FilterSection
         onReset={onReset}
-        resetLabel="Bộ lọc"
+        resetLabel="Filters"
         resetIcon={<FilterOutlined />}
         className={styles.filterSection}
         resetClassName={styles.filterButton}

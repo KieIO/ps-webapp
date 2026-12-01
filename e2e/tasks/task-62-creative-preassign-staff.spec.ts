@@ -22,7 +22,7 @@ test.describe('TASK-62 creative create with pre-assigned Staff', () => {
     await page.keyboard.press('Escape');
     const confirm = page.locator('.ant-modal-confirm');
     if (await confirm.isVisible().catch(() => false)) {
-      await confirm.getByRole('button', { name: /Hủy tạo/ }).click();
+      await confirm.getByRole('button', { name: /Discard/ }).click();
     }
     await logout(page);
 
@@ -72,7 +72,7 @@ test.describe('TASK-62 creative create with pre-assigned Staff', () => {
     await expect(page.locator('main').first()).toBeVisible({ timeout: 20_000 });
     const awaitingRow = page.locator('.ant-table-row').filter({ hasText: taskName });
     if ((await awaitingRow.count()) > 0) {
-      await expect(awaitingRow.getByText('Chờ xử lý')).toHaveCount(0);
+      await expect(awaitingRow.getByText('Awaiting processing')).toHaveCount(0);
     } else {
       await expect(page.getByText(taskName)).toHaveCount(0);
     }

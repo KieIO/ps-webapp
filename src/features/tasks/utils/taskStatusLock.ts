@@ -28,8 +28,8 @@ export const isTaskMetaEditLockedByStatus = (status: TaskConfirmationStatus | un
 /** Banner when opening Edit on a finished/cancelled task (read-only). */
 export const TASK_META_EDIT_STATUS_LOCKED_MESSAGE = (status: TaskConfirmationStatus): string =>
   status === 'cancelled'
-    ? 'Task đã Hủy — không thể chỉnh sửa.'
-    : 'Task đã Hoàn thành — không thể chỉnh sửa.';
+    ? 'Task is Cancelled — editing is locked.'
+    : 'Task is Completed — editing is locked.';
 
 /** Employees cannot set a task to cancelled; PM+ (and Head/Admin) can. */
 export const canCancelTask = (role: Role | undefined): boolean =>
@@ -139,15 +139,15 @@ export const TASK_STATUS_LOCKED_MESSAGE =
   'This task is cancelled. Only an admin can change its status.';
 
 export const TASK_STATUS_ASSIGNEE_ONLY_MESSAGE =
-  'Chỉ Staff được giao hoặc CM phụ trách task mới cập nhật được trạng thái.';
+  'Only the assigned Staff or owning CM can update this status.';
 
 /** Confirm copy — destructive-status pattern: consequence first, clear primary CTA. */
 export const TASK_CANCEL_CONFIRM = {
-  title: 'Hủy task này?',
+  title: 'Cancel this task?',
   content:
-    'Task vẫn hiện trong danh sách, nhưng trạng thái sẽ bị khóa. Chỉ Admin mới mở lại được sau này.',
-  okText: 'Hủy task',
-  cancelText: 'Quay lại',
+    'The task stays in the list, but its status will be locked. Only Admin can reopen it later.',
+  okText: 'Cancel task',
+  cancelText: 'Go back',
 } as const;
 
 /** Returns true when the user confirms cancel. */

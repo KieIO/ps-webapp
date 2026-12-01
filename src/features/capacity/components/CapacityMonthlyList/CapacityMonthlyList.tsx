@@ -30,14 +30,14 @@ export function CapacityMonthlyList() {
 
   const handleExport = () => {
     if (!data || data.days.length === 0) {
-      message.warning('Không có dữ liệu capacity để xuất.');
+      message.warning('No capacity data to export.');
       return;
     }
 
     setExporting(true);
     try {
       exportCapacityMonthlyToCsv(data, filters);
-      message.success('Đã tải file xuất.');
+      message.success('Export downloaded.');
     } finally {
       setExporting(false);
     }
@@ -67,21 +67,20 @@ export function CapacityMonthlyList() {
             type="error"
             showIcon
             className={styles.alert}
-            message="Không tải được dữ liệu capacity theo tháng"
-            description={error instanceof Error ? error.message : 'Vui lòng thử lại.'}
+            message="Could not load monthly capacity data"
+            description={error instanceof Error ? error.message : 'Please try again.'}
           />
         ) : null}
 
         <article className={styles.panel}>
           <header className={styles.panelHeader}>
             <div className={styles.panelTitleBlock}>
-              <h2 className={styles.panelTitle}>Capacity sử dụng theo ngày</h2>
+              <h2 className={styles.panelTitle}>Daily capacity utilization</h2>
               <p className={styles.panelSubtitle}>
-                % capacity có trọng số theo phòng ban; trung bình tính trên {workingDays || '—'}{' '}
-                ngày làm việc
+                Department-weighted capacity %; average across {workingDays || '—'} working days
               </p>
             </div>
-            <ul className={styles.legend} aria-label="Chú thích capacity">
+            <ul className={styles.legend} aria-label="Capacity legend">
               {CAPACITY_HEAT_LEGEND.map((item) => (
                 <li key={item.key} className={styles.legendItem}>
                   <span className={`${styles.swatch} ${styles[`swatchCapacity_${item.bucket}`]}`} />
@@ -92,9 +91,9 @@ export function CapacityMonthlyList() {
           </header>
 
           {isLoading ? (
-            <div className={styles.loading}>Đang tải heatmap…</div>
+            <div className={styles.loading}>Loading heatmap…</div>
           ) : (data?.days.length ?? 0) === 0 ? (
-            <div className={styles.empty}>Không có dữ liệu cho kỳ này.</div>
+            <div className={styles.empty}>No data for this period.</div>
           ) : (
             <div className={styles.scrollArea}>
               <MonthlyDepartmentGrid
@@ -109,10 +108,10 @@ export function CapacityMonthlyList() {
         <article className={styles.panel}>
           <header className={styles.panelHeader}>
             <div className={styles.panelTitleBlock}>
-              <h2 className={styles.panelTitle}>Slides giao theo ngày</h2>
-              <p className={styles.panelSubtitle}>Tổng khối lượng task hoàn thành mỗi ngày</p>
+              <h2 className={styles.panelTitle}>Daily slide output</h2>
+              <p className={styles.panelSubtitle}>Total completed task volume per day</p>
             </div>
-            <ul className={styles.legend} aria-label="Chú thích slides">
+            <ul className={styles.legend} aria-label="Slides legend">
               {SLIDES_HEAT_LEGEND.map((item) => (
                 <li key={item.key} className={styles.legendItem}>
                   <span className={`${styles.swatch} ${styles[`swatchSlides_${item.bucket}`]}`} />
@@ -123,9 +122,9 @@ export function CapacityMonthlyList() {
           </header>
 
           {isLoading ? (
-            <div className={styles.loading}>Đang tải heatmap…</div>
+            <div className={styles.loading}>Loading heatmap…</div>
           ) : (data?.days.length ?? 0) === 0 ? (
-            <div className={styles.empty}>Không có dữ liệu cho kỳ này.</div>
+            <div className={styles.empty}>No data for this period.</div>
           ) : (
             <div className={styles.scrollArea}>
               <MonthlyDepartmentGrid

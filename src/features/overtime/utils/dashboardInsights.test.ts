@@ -75,8 +75,8 @@ describe('dashboardInsights', () => {
   });
 
   it('formats weekly chart subtitle', () => {
-    expect(formatWeeklyChartSubtitle(2026, 10, 0, 4)).toContain('chưa có giờ được duyệt');
-    expect(formatWeeklyChartSubtitle(2026, 10, 0, 4)).toContain('4 giờ đang chờ duyệt');
+    expect(formatWeeklyChartSubtitle(2026, 10, 0, 4)).toContain('no approved hours');
+    expect(formatWeeklyChartSubtitle(2026, 10, 0, 4)).toContain('4h pending');
   });
 
   it('ranks top people including pending OT', () => {

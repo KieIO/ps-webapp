@@ -42,12 +42,12 @@ export const resolveAssignCapacityDate = (
 export const formatAssignCapacityPeriodNote = ({ date, source }: AssignCapacityDate): string => {
   const label = dayjs(date).format(DATE_FORMAT);
   if (source === 'creative_deadline') {
-    return `Capacity theo creative deadline: ${label}`;
+    return `Capacity by creative deadline: ${label}`;
   }
   if (source === 'deadline') {
-    return `Capacity theo ngày deadline: ${label}`;
+    return `Capacity by deadline date: ${label}`;
   }
-  return `Capacity theo hôm nay: ${label} (task chưa có deadline)`;
+  return `Capacity as of today: ${label} (task has no deadline yet)`;
 };
 
 export const buildCapacityByUserId = (

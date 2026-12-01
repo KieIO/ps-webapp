@@ -15,17 +15,20 @@ export function EmployeeHomeDashboard() {
 
   return (
     <div className={styles.root}>
-      <PageHeader title="Home" subtitle={`${roleLabel} · task hôm nay, productivity và đánh giá`} />
+      <PageHeader
+        title="Home"
+        subtitle={`${roleLabel} · today's tasks, productivity, and evaluations`}
+      />
 
       {isError && (
         <Alert
           type="error"
           showIcon
           className={styles.alert}
-          message="Không tải được dữ liệu Home"
+          message="Could not load Home data"
           action={
             <Button size="small" onClick={() => refetch()}>
-              Thử lại
+              Retry
             </Button>
           }
         />

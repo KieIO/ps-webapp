@@ -35,7 +35,7 @@ const percentTickFormatter = (value: number | string) => `${Number(value)}%`;
 const percentValueFormatter = (
   value: number | string | Array<number | string> | null | undefined,
 ) => {
-  if (value == null) return 'Chưa có dữ liệu';
+  if (value == null) return 'No data yet';
   const numericValue = Array.isArray(value) ? Number(value[0]) : Number(value);
   return `${new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 }).format(numericValue)}%`;
 };
@@ -73,10 +73,10 @@ function ProductivityTooltip({ active, label, payload }: ProductivityTooltipProp
       </strong>
       {assigned > 0 ? (
         <span>
-          {completed} hoàn thành ÷ {assigned} được giao × 100
+          {completed} completed ÷ {assigned} assigned × 100
         </span>
       ) : (
-        <span>Không có task trong tuần</span>
+        <span>No tasks this week</span>
       )}
     </div>
   );
@@ -125,7 +125,7 @@ export function OverallTrendSection({ data, variant = 'default' }: OverallTrendS
     return (
       <CardWrapper
         title="Capacity theo tuần"
-        subtitle="Trung bình theo phòng ban, so với mục tiêu 80%"
+        subtitle="Department average vs 80% target"
         className={styles.homeCard}
         actions={
           <Segmented
@@ -133,14 +133,14 @@ export function OverallTrendSection({ data, variant = 'default' }: OverallTrendS
             onChange={(value) => setHomeMode(value as 'capacity' | 'completion')}
             options={[
               { label: 'Capacity', value: 'capacity' },
-              { label: 'Tỉ lệ hoàn thành', value: 'completion' },
+              { label: 'Completion rate', value: 'completion' },
             ]}
             className={styles.segmented}
           />
         }
       >
         {hasData ? (
-          <div className={styles.chart} aria-label="Biểu đồ capacity theo tuần">
+          <div className={styles.chart} aria-label="Weekly capacity chart">
             <ResponsiveContainer width="100%" height={280}>
               {showCapacity ? (
                 <BarChart
@@ -164,7 +164,7 @@ export function OverallTrendSection({ data, variant = 'default' }: OverallTrendS
                     y={80}
                     stroke="#ff5d47"
                     strokeDasharray="5 5"
-                    label={{ value: 'Mục tiêu 80%', fill: '#ff5d47', fontSize: 11 }}
+                    label={{ value: 'Target 80%', fill: '#ff5d47', fontSize: 11 }}
                   />
                   <Bar
                     dataKey="project"
@@ -221,8 +221,8 @@ export function OverallTrendSection({ data, variant = 'default' }: OverallTrendS
         ) : (
           <div className={styles.emptyState}>
             {showCapacity
-              ? 'Chưa có dữ liệu Capacity cho kỳ này.'
-              : 'Chưa có task được giao để tính tỉ lệ hoàn thành.'}
+              ? 'No Capacity data for this period.'
+              : 'No assigned tasks to calculate completion rate.'}
           </div>
         )}
       </CardWrapper>
@@ -233,11 +233,11 @@ export function OverallTrendSection({ data, variant = 'default' }: OverallTrendS
     <div className={styles.grid}>
       <CardWrapper
         title="Workload Trend"
-        subtitle="Capacity theo tuần và phòng ban"
+        subtitle="Capacity by week and department"
         className={styles.card}
       >
         {hasWorkloadTrend ? (
-          <div className={styles.chart} aria-label="Biểu đồ workload trend">
+          <div className={styles.chart} aria-label="Workload trend chart">
             <ResponsiveContainer width="100%" height={290}>
               <AreaChart data={workloadTrend} margin={{ top: 12, right: 8, left: -12, bottom: 0 }}>
                 <defs>
@@ -265,7 +265,7 @@ export function OverallTrendSection({ data, variant = 'default' }: OverallTrendS
                   y={90}
                   stroke="#dc2626"
                   strokeDasharray="5 5"
-                  label={{ value: 'Ngưỡng 90%', fill: '#dc2626', fontSize: 10 }}
+                  label={{ value: '90% threshold', fill: '#dc2626', fontSize: 10 }}
                 />
                 <Area
                   type="monotone"
@@ -289,29 +289,29 @@ export function OverallTrendSection({ data, variant = 'default' }: OverallTrendS
             </ResponsiveContainer>
           </div>
         ) : (
-          <div className={styles.emptyState}>Chưa có dữ liệu Capacity cho kỳ này.</div>
+          <div className={styles.emptyState}>No Capacity data for this period.</div>
         )}
       </CardWrapper>
 
       <CardWrapper
         title="Productivity Trend"
-        subtitle="Tỉ lệ task hoàn thành theo tuần"
+        subtitle="Weekly task completion rate"
         className={styles.card}
         actions={
           <AntTooltip
-            title="Được giao: task không bị huỷ và có lịch trong tuần. Hoàn thành: task finished có ngày hoàn thành trong tuần."
+            title="Assigned: non-cancelled tasks scheduled in the week. Completed: finished tasks with completion date in the week."
             placement="topRight"
           >
             <InfoCircleOutlined
               className={styles.infoIcon}
               tabIndex={0}
-              aria-label="Giải thích cách tính Productivity Trend"
+              aria-label="How Productivity Trend is calculated"
             />
           </AntTooltip>
         }
       >
         {hasProductivityTrend ? (
-          <div className={styles.chart} aria-label="Biểu đồ productivity trend">
+          <div className={styles.chart} aria-label="Productivity trend chart">
             <ResponsiveContainer width="100%" height={290}>
               <LineChart
                 data={productivityTrend}
@@ -350,7 +350,7 @@ export function OverallTrendSection({ data, variant = 'default' }: OverallTrendS
             </ResponsiveContainer>
           </div>
         ) : (
-          <div className={styles.emptyState}>Chưa có task được giao để tính Productivity.</div>
+          <div className={styles.emptyState}>No assigned tasks to calculate Productivity.</div>
         )}
       </CardWrapper>
     </div>

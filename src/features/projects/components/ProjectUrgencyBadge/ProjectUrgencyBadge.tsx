@@ -4,22 +4,22 @@ import { PROJECT_URGENCY_STYLES } from '../../constants';
 import type { ProjectUrgencyColor } from '../../schemas/project.schema';
 import styles from './ProjectUrgencyBadge.module.scss';
 
-/** Short VN labels for Figma Task list (Ưu tiên column). */
+/** Short labels for Figma Task list (Priority column). */
 const COMPACT_URGENCY_LABELS: Record<ProjectUrgencyColor, string> = {
-  red: 'Cao',
-  orange: 'TB',
+  red: 'High',
+  orange: 'Med',
   yellow: 'Feedback',
   cyan: 'Brief',
   purple: 'Freelancer',
-  green: 'Thấp',
-  gray: 'Kết thúc',
+  green: 'Low',
+  gray: 'Closed',
 };
 
 interface ProjectUrgencyBadgeProps {
   /** Display color only — resolve `auto` before passing. */
   urgency: ProjectUrgencyColor;
   className?: string;
-  /** Figma Task board: short Vietnamese priority copy. */
+  /** Figma Task board: short priority copy. */
   compact?: boolean;
   /** Override display label (e.g. project detail VN wording). */
   label?: string;

@@ -47,17 +47,17 @@ export function AssignOtTaskModal({ open, overtime, onClose, onAssigned }: Assig
 
   return (
     <Modal
-      title="Gán task OT"
+      title="Assign OT task"
       open={open}
       onCancel={handleClose}
       width={640}
       destroyOnHidden
       footer={
         tasks.length === 0 && !assignableQuery.isLoading && !assignableQuery.isError ? (
-          <Button onClick={handleClose}>Huỷ</Button>
+          <Button onClick={handleClose}>Cancel</Button>
         ) : (
           <Space>
-            <Button onClick={handleClose}>Huỷ</Button>
+            <Button onClick={handleClose}>Cancel</Button>
             <Button
               type="primary"
               disabled={!selectedTaskId}
@@ -66,7 +66,7 @@ export function AssignOtTaskModal({ open, overtime, onClose, onAssigned }: Assig
                 if (selectedTaskId) linkTask(selectedTaskId);
               }}
             >
-              Gán task đã chọn
+              Assign selected task
             </Button>
           </Space>
         )
@@ -78,7 +78,7 @@ export function AssignOtTaskModal({ open, overtime, onClose, onAssigned }: Assig
           showIcon
           className={styles.alert}
           message={`${overtime.project.name} · ${overtime.assignee.name} · ${dayjs(overtime.otDate).format(DATE_FORMAT)} ${overtime.startTime}–${overtime.endTime}`}
-          description="Chọn task cùng project, chưa hoàn thành, và chưa gán người khác. Task trống sẽ được gán cho staff OT."
+          description="Select an unfinished task in the same project that is not assigned to someone else. Unassigned tasks will be given to the OT staff."
         />
 
         {assignableQuery.isLoading ? (
@@ -89,16 +89,16 @@ export function AssignOtTaskModal({ open, overtime, onClose, onAssigned }: Assig
           <Alert
             type="error"
             showIcon
-            message="Không tải được danh sách task"
+            message="Could not load task list"
             action={
               <Button size="small" onClick={() => void assignableQuery.refetch()}>
-                Thử lại
+                Retry
               </Button>
             }
           />
         ) : tasks.length === 0 ? (
           <Empty
-            description="Chưa có task phù hợp trong project. Tạo task ở Task management rồi quay lại gán."
+            description="No matching tasks in this project. Create a task in Task management, then come back to assign."
             image={Empty.PRESENTED_IMAGE_SIMPLE}
           />
         ) : (
@@ -115,7 +115,7 @@ export function AssignOtTaskModal({ open, overtime, onClose, onAssigned }: Assig
                   <Typography.Text type="secondary" className={styles.meta}>
                     {task.taskCode}
                     {task.date ? ` · ${dayjs(task.date).format(DATE_FORMAT)}` : ''}
-                    {` · ${task.staffName || 'Chưa gán'}`}
+                    {` · ${task.staffName || 'Unassigned'}`}
                     {` · ${staffConfirmationLabel(task.staffConfirmation)}`}
                   </Typography.Text>
                 </div>

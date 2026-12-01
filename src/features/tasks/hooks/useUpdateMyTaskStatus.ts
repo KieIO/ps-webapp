@@ -24,7 +24,7 @@ export const useUpdateMyTaskStatus = () => {
       queryClient.invalidateQueries({ queryKey: ['home', 'employee', 'productivity'] });
       queryClient.invalidateQueries({ queryKey: ['overtime'] });
       if (variables.staffConfirmation === 'decline') {
-        message.success('Đã từ chối task');
+        message.success('Task declined');
         return;
       }
       message.success('Task status updated');

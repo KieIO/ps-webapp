@@ -32,7 +32,7 @@ describe('buildOvertimeExportRows', () => {
 
     const [row] = buildOvertimeExportRows([record]);
     expect([...OVERTIME_EXPORT_HEADERS]).toEqual(
-      expect.arrayContaining(['Ngày OT', 'Dự án', 'Người OT', 'Trạng thái']),
+      expect.arrayContaining(['OT date', 'Project', 'OT staff', 'Status']),
     );
     expect(row).toEqual([
       '08/09/2026',
@@ -46,7 +46,7 @@ describe('buildOvertimeExportRows', () => {
       'Need extra time',
       'Slide 12',
       'Done',
-      'Hoàn thành',
+      'Completed',
       'Head',
       '07/09/2026 10:15',
       '',

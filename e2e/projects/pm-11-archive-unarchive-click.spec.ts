@@ -12,7 +12,7 @@ test.describe('PM-11/13 Archive + Unarchive click', () => {
   test('Admin archives from active list then unarchives from archived list', async ({ page }) => {
     await loginAs(page, 'admin');
     await page.goto('/projects');
-    await expect(page.getByRole('heading', { name: 'Dự án' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Projects' })).toBeVisible();
 
     const archiveBtn = await projectRowAction(page, /^Archive /, { exact: false });
     await expect(archiveBtn).toBeVisible({ timeout: 30_000 });
@@ -21,8 +21,8 @@ test.describe('PM-11/13 Archive + Unarchive click', () => {
     const projectName = aria!.replace(/^Archive /, '');
 
     await archiveBtn.click();
-    await page.getByRole('dialog').getByRole('button', { name: 'Lưu trữ' }).click();
-    await expect(page.getByText('Đã lưu trữ dự án')).toBeVisible();
+    await page.getByRole('dialog').getByRole('button', { name: 'Archive' }).click();
+    await expect(page.getByText('Project archived')).toBeVisible();
 
     await page.locator('#project-search').fill(projectName);
     // Row (and its ⋯ menu) leave the active list after archive.
@@ -31,7 +31,7 @@ test.describe('PM-11/13 Archive + Unarchive click', () => {
     ).toHaveCount(0, { timeout: 15_000 });
 
     await page.goto('/projects/archived');
-    await expect(page.getByRole('heading', { name: /Dự án đã lưu trữ/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Archived projects/ })).toBeVisible();
     await page.locator('#project-search').fill(projectName);
 
     const unarchiveBtn = await projectRowAction(page, `Unarchive ${projectName}`, {
@@ -43,8 +43,8 @@ test.describe('PM-11/13 Archive + Unarchive click', () => {
     ).toHaveCount(0);
 
     await unarchiveBtn.click();
-    await page.getByRole('dialog').getByRole('button', { name: 'Khôi phục' }).click();
-    await expect(page.getByText('Đã khôi phục dự án')).toBeVisible();
+    await page.getByRole('dialog').getByRole('button', { name: 'Restore' }).click();
+    await expect(page.getByText('Project restored')).toBeVisible();
 
     await page.goto('/projects');
     await page.locator('#project-search').fill(projectName);
@@ -57,14 +57,14 @@ test.describe('PM-11/13 Archive + Unarchive click', () => {
   test('Head can open Archive confirm on active list', async ({ page }) => {
     await loginAs(page, 'head');
     await page.goto('/projects');
-    await expect(page.getByRole('heading', { name: 'Dự án' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Projects' })).toBeVisible();
 
     const archiveBtn = await projectRowAction(page, /^Archive /, { exact: false });
     await expect(archiveBtn).toBeVisible({ timeout: 30_000 });
     await archiveBtn.click();
-    const confirm = page.getByRole('dialog').getByRole('button', { name: 'Lưu trữ' });
+    const confirm = page.getByRole('dialog').getByRole('button', { name: 'Archive' });
     await expect(confirm).toBeVisible({ timeout: 10_000 });
-    await page.getByRole('dialog').getByRole('button', { name: 'Hủy' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
     await expect(confirm).toHaveCount(0);
     await logout(page);
   });

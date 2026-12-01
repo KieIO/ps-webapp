@@ -49,7 +49,7 @@ export function OvertimeFilters({
     <div className={styles.wrapper}>
       <FilterSection
         onReset={onReset}
-        resetLabel="Bộ lọc"
+        resetLabel="Filters"
         resetIcon={<FilterOutlined />}
         className={styles.filterSection}
         resetClassName={styles.filterButton}
@@ -94,7 +94,7 @@ export function OvertimeFilters({
             id="ot-date-range"
             format={DATE_FORMAT}
             value={rangeValue}
-            placeholder={['Khoảng ngày', '']}
+            placeholder={['Date range', '']}
             prefix={<CalendarOutlined className={styles.rangeIcon} aria-hidden />}
             suffixIcon={<DownOutlined className={styles.chevron} />}
             onChange={(dates) => {
@@ -119,14 +119,14 @@ export function OvertimeFilters({
           <Select
             id="ot-project"
             placeholder={
-              hasDateRange ? 'Dự án có OT trong khoảng ngày' : OT_FILTER_LABELS.projectPlaceholder
+              hasDateRange ? 'Projects with OT in range' : OT_FILTER_LABELS.projectPlaceholder
             }
             allowClear
             value={filters.projectId}
             onChange={(value) => onChange({ ...filters, projectId: value })}
             options={projectOptions}
             loading={projectOptionsLoading}
-            notFoundContent={hasDateRange ? 'Không có dự án OT trong khoảng ngày' : undefined}
+            notFoundContent={hasDateRange ? 'No OT projects in this date range' : undefined}
             suffixIcon={selectSuffix}
             className={styles.select}
             popupMatchSelectWidth={false}

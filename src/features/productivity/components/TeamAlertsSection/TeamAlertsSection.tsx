@@ -16,16 +16,16 @@ const iconForType = (type: string) => {
 
 const alertsHelp = (
   <div className={styles.tooltipContent}>
-    <p className={styles.tooltipLead}>Cảnh báo khi:</p>
+    <p className={styles.tooltipLead}>Alerts trigger when:</p>
     <ul className={styles.tooltipList}>
       <li>
-        <strong>Overload</strong> — capacity trên 90%
+        <strong>Overload</strong> — capacity above 90%
       </li>
       <li>
-        <strong>Trễ hạn</strong> — đúng hạn dưới 80%
+        <strong>Late delivery</strong> — on-time rate below 80%
       </li>
       <li>
-        <strong>Revision cao</strong> — từ 40% trở lên (tối thiểu 2 task đã review)
+        <strong>High revision</strong> — 40% or higher (at least 2 reviewed tasks)
       </li>
     </ul>
   </div>
@@ -36,13 +36,9 @@ export function TeamAlertsSection({ alerts }: TeamAlertsSectionProps) {
     return (
       <div className={styles.emptyBanner} role="status">
         <CheckCircle2 size={16} aria-hidden className={styles.emptyIcon} />
-        <p className={styles.emptyText}>Không có cảnh báo trong tháng này</p>
+        <p className={styles.emptyText}>No alerts this month</p>
         <Tooltip title={alertsHelp} placement="topLeft" mouseEnterDelay={0.15}>
-          <button
-            type="button"
-            className={styles.helpButton}
-            aria-label="Giải thích các loại cảnh báo nhóm"
-          >
+          <button type="button" className={styles.helpButton} aria-label="Explain team alert types">
             <CircleHelp size={16} aria-hidden />
           </button>
         </Tooltip>
@@ -52,16 +48,12 @@ export function TeamAlertsSection({ alerts }: TeamAlertsSectionProps) {
 
   return (
     <CardWrapper
-      title="Cảnh báo nhóm"
-      subtitle="Overload, trễ hạn, revision cao"
+      title="Team alerts"
+      subtitle="Overload, late delivery, high revision"
       className={styles.card}
       actions={
         <Tooltip title={alertsHelp} placement="topLeft" mouseEnterDelay={0.15}>
-          <button
-            type="button"
-            className={styles.helpButton}
-            aria-label="Giải thích các loại cảnh báo nhóm"
-          >
+          <button type="button" className={styles.helpButton} aria-label="Explain team alert types">
             <CircleHelp size={16} aria-hidden />
           </button>
         </Tooltip>

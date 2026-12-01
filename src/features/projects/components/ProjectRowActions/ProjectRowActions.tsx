@@ -66,10 +66,10 @@ export function ProjectRowActions({
   const confirmArchive = useCallback(() => {
     if (!onArchive) return;
     openConfirmModal({
-      title: `Lưu trữ dự án ${project.name}?`,
+      title: `Archive project ${project.name}?`,
       content: archiveConfirmDescription,
-      okText: 'Lưu trữ',
-      cancelText: 'Huỷ',
+      okText: 'Archive',
+      cancelText: 'Cancel',
       tone: 'default',
       onOk: () => onArchive(project),
     });
@@ -78,10 +78,10 @@ export function ProjectRowActions({
   const confirmUnarchive = useCallback(() => {
     if (!onUnarchive) return;
     openConfirmModal({
-      title: `Khôi phục dự án ${project.name}?`,
-      content: 'Dự án sẽ quay lại danh sách đang hoạt động.',
-      okText: 'Khôi phục',
-      cancelText: 'Huỷ',
+      title: `Restore project ${project.name}?`,
+      content: 'The project will return to the active list.',
+      okText: 'Restore',
+      cancelText: 'Cancel',
       tone: 'default',
       onOk: () => onUnarchive(project),
     });
@@ -90,10 +90,10 @@ export function ProjectRowActions({
   const confirmDelete = useCallback(() => {
     if (!onDelete) return;
     openConfirmModal({
-      title: `Xoá dự án ${project.name}?`,
+      title: `Delete project ${project.name}?`,
       content: deleteConfirmDescription,
-      okText: 'Xoá dự án',
-      cancelText: 'Huỷ',
+      okText: 'Delete project',
+      cancelText: 'Cancel',
       tone: 'danger',
       onOk: () => onDelete(project),
     });
@@ -102,7 +102,7 @@ export function ProjectRowActions({
   const items: RowOverflowMenuItem[] = [
     {
       key: 'view',
-      label: 'Xem chi tiết',
+      label: 'View details',
       ariaLabel: `View details ${project.name}`,
       icon: <EyeOutlined />,
       onClick: () => navigate(`/projects/${project.id}`),
@@ -112,7 +112,7 @@ export function ProjectRowActions({
   if (showEdit && onEdit) {
     items.push({
       key: 'edit',
-      label: 'Chỉnh sửa',
+      label: 'Edit',
       ariaLabel: `Edit ${project.name}`,
       icon: <EditOutlined />,
       onClick: () => onEdit(project),
@@ -130,7 +130,7 @@ export function ProjectRowActions({
   if (showEvaluate && onEvaluate) {
     items.push({
       key: 'evaluate',
-      label: 'Đánh giá dự án',
+      label: 'Evaluate project',
       ariaLabel: `Evaluate ${project.name}`,
       icon: <StarOutlined />,
       onClick: () => onEvaluate(project),
@@ -139,7 +139,7 @@ export function ProjectRowActions({
   if (showUpdateStatus && onUpdateStatus) {
     items.push({
       key: 'status',
-      label: 'Cập nhật trạng thái',
+      label: 'Update status',
       ariaLabel: `Update status for ${project.name}`,
       icon: <SyncOutlined />,
       onClick: () => onUpdateStatus(project),
@@ -150,7 +150,7 @@ export function ProjectRowActions({
   if (showArchive && onArchive) {
     destructiveItems.push({
       key: 'archive',
-      label: 'Lưu trữ',
+      label: 'Archive',
       ariaLabel: `Archive ${project.name}`,
       icon: <InboxOutlined />,
       onClick: confirmArchive,
@@ -159,7 +159,7 @@ export function ProjectRowActions({
   if (showUnarchive && onUnarchive) {
     destructiveItems.push({
       key: 'unarchive',
-      label: 'Khôi phục',
+      label: 'Restore',
       ariaLabel: `Unarchive ${project.name}`,
       icon: <RollbackOutlined />,
       onClick: confirmUnarchive,
@@ -168,7 +168,7 @@ export function ProjectRowActions({
   if (showDelete && onDelete) {
     destructiveItems.push({
       key: 'delete',
-      label: 'Xoá dự án',
+      label: 'Delete project',
       ariaLabel: `Delete ${project.name}`,
       icon: <DeleteOutlined />,
       danger: true,

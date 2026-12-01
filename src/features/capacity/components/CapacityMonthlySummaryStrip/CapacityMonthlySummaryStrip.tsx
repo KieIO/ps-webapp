@@ -21,14 +21,14 @@ interface CapacityMonthlySummaryStripProps {
 }
 
 function formatNumber(value: number) {
-  return value.toLocaleString('vi-VN');
+  return value.toLocaleString('en-US');
 }
 
 function formatInPeriodHint(filters: CapacityMonthlyFilters): string {
   if (filters.mode === 'month') {
-    return `Trong tháng ${filters.month}/${filters.year}`;
+    return `In ${filters.month}/${filters.year}`;
   }
-  return 'Trong kỳ đã chọn';
+  return 'In the selected period';
 }
 
 function formatWorkingDaysHint(
@@ -36,9 +36,9 @@ function formatWorkingDaysHint(
   filters: CapacityMonthlyFilters,
 ): string {
   if (filters.mode === 'month') {
-    return `Trên ${summary.dayCount} ngày của tháng ${filters.month}`;
+    return `Across ${summary.dayCount} days in month ${filters.month}`;
   }
-  return `Trên ${summary.dayCount} ngày trong kỳ`;
+  return `Across ${summary.dayCount} days in the period`;
 }
 
 export function CapacityMonthlySummaryStrip({
@@ -47,13 +47,13 @@ export function CapacityMonthlySummaryStrip({
   loading,
 }: CapacityMonthlySummaryStripProps) {
   return (
-    <section className={styles.grid} aria-label="Chỉ số capacity theo tháng" aria-busy={loading}>
+    <section className={styles.grid} aria-label="Monthly capacity metrics" aria-busy={loading}>
       <article className={styles.card}>
         <div className={styles.header}>
           <MetricCircleIcon tone="blue">
             <FolderOutlined />
           </MetricCircleIcon>
-          <p className={styles.label}>Dự án có task</p>
+          <p className={styles.label}>Projects with tasks</p>
         </div>
         <p className={styles.value}>{loading ? '—' : formatNumber(summary.totalProjects)}</p>
         <p className={styles.hint}>{formatInPeriodHint(filters)}</p>
@@ -64,10 +64,10 @@ export function CapacityMonthlySummaryStrip({
           <MetricCircleIcon tone="purple">
             <FundProjectionScreenOutlined />
           </MetricCircleIcon>
-          <p className={styles.label}>Slides đã giao</p>
+          <p className={styles.label}>Slides delivered</p>
         </div>
         <p className={styles.value}>{loading ? '—' : formatNumber(summary.totalSlides)}</p>
-        <p className={styles.hint}>Tổng khối lượng task trong kỳ</p>
+        <p className={styles.hint}>Total task volume in the period</p>
       </article>
 
       <article className={styles.card}>
@@ -75,7 +75,7 @@ export function CapacityMonthlySummaryStrip({
           <MetricCircleIcon tone="ink">
             <CalendarOutlined />
           </MetricCircleIcon>
-          <p className={styles.label}>Ngày làm việc</p>
+          <p className={styles.label}>Working days</p>
         </div>
         <p className={styles.value}>{loading ? '—' : formatNumber(summary.workingDays)}</p>
         <p className={styles.hint}>{formatWorkingDaysHint(summary, filters)}</p>

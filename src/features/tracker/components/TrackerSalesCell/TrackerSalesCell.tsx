@@ -52,8 +52,8 @@ export function TrackerSalesCell({ project, onOpenSales }: TrackerSalesCellProps
         <button
           type="button"
           className={styles.addBtn}
-          title="Thêm Sales"
-          aria-label="Thêm Sales"
+          title="Add Sales"
+          aria-label="Add Sales"
           onClick={openModal}
         >
           + Sales
@@ -80,8 +80,8 @@ export function TrackerSalesCell({ project, onOpenSales }: TrackerSalesCellProps
       <button
         type="button"
         className={styles.clearBtn}
-        title="Xóa Sales"
-        aria-label="Xóa Sales"
+        title="Clear Sales"
+        aria-label="Clear Sales"
         disabled={isUpdating}
         onClick={(event) => {
           stopRowNav(event);

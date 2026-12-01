@@ -60,9 +60,9 @@ export const TRACKER_ADMIN_DAY_ZOOM_OPTIONS: ReadonlyArray<{
   value: TrackerAdminDayZoom;
   label: string;
 }> = [
-  { value: TRACKER_ADMIN_DAY_ZOOM.fit, label: 'Vừa' },
-  { value: TRACKER_ADMIN_DAY_ZOOM.comfortable, label: 'Rộng' },
-  { value: TRACKER_ADMIN_DAY_ZOOM.wide, label: 'Rộng hơn' },
+  { value: TRACKER_ADMIN_DAY_ZOOM.fit, label: 'Fit' },
+  { value: TRACKER_ADMIN_DAY_ZOOM.comfortable, label: 'Comfortable' },
+  { value: TRACKER_ADMIN_DAY_ZOOM.wide, label: 'Wide' },
 ];
 
 /** Default zoom so task labels are readable without manual tuning. */

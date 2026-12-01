@@ -29,7 +29,7 @@ export function CmStaffAssignSummaryBar({
   };
 
   return (
-    <div className={styles.bar} role="group" aria-label="Phân loại Giao Staff">
+    <div className={styles.bar} role="group" aria-label="Staff assignment categories">
       <button
         type="button"
         className={classNames(styles.pillTotal, {
@@ -39,7 +39,7 @@ export function CmStaffAssignSummaryBar({
         onClick={() => onBucketChange(undefined)}
       >
         <span className={styles.dot} aria-hidden />
-        Tổng: {summary.total}
+        Total: {summary.total}
       </button>
       {CM_STAFF_ASSIGN_BUCKET_ORDER.map((bucket) => (
         <button

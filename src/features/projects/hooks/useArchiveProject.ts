@@ -10,10 +10,10 @@ export const useArchiveProject = () => {
     mutationFn: (id: string) => projectApi.archive(id),
     onSuccess: () => {
       invalidateProjectAndTaskQueries(queryClient);
-      message.success('Đã lưu trữ dự án');
+      message.success('Project archived');
     },
     onError: (error: Error) => {
-      message.error(error.message || 'Không thể lưu trữ dự án');
+      message.error(error.message || 'Could not archive project');
     },
   });
 };
@@ -25,10 +25,10 @@ export const useUnarchiveProject = () => {
     mutationFn: (id: string) => projectApi.unarchive(id),
     onSuccess: () => {
       invalidateProjectAndTaskQueries(queryClient);
-      message.success('Đã khôi phục dự án');
+      message.success('Project restored');
     },
     onError: (error: Error) => {
-      message.error(error.message || 'Không thể khôi phục dự án');
+      message.error(error.message || 'Could not restore project');
     },
   });
 };

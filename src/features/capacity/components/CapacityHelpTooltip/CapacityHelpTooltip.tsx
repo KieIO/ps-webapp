@@ -30,25 +30,23 @@ export function AvgCapacityTooltipContent({
 }) {
   return (
     <div className={styles.tooltipContent}>
-      <p className={styles.tooltipTitle}>Cách tính Avg capacity</p>
+      <p className={styles.tooltipTitle}>How average capacity is calculated</p>
       <p className={styles.tooltipFormula}>
         {isPeriodView
-          ? '(Tổng điểm được giao ÷ Tổng capacity ngày làm việc) × 100'
-          : '(Tổng điểm được giao ÷ Tổng capacity/ngày) × 100'}
+          ? '(Total assigned points ÷ Total working-day capacity) × 100'
+          : '(Total assigned points ÷ Total daily capacity) × 100'}
       </p>
       <ul className={styles.tooltipList}>
         <li>
-          <strong>Điểm được giao</strong> - tổng số lượng × điểm task
-          {isPeriodView
-            ? ` trong khoảng ${periodLabel}`
-            : ` của các task trong ngày ${periodLabel}`}
+          <strong>Assigned points</strong> — sum of quantity × task points
+          {isPeriodView ? ` in ${periodLabel}` : ` for tasks on ${periodLabel}`}
         </li>
         <li>
-          <strong>Capacity/ngày</strong> - giới hạn capacity theo job title của từng nhân viên
-          {isPeriodView ? ', nhân với số ngày làm việc trong kỳ' : null}
+          <strong>Daily capacity</strong> — each employee&apos;s capacity limit by job title
+          {isPeriodView ? ', multiplied by working days in the period' : null}
         </li>
-        <li>Chỉ tính nhân viên có trạng thái Working trong danh sách hiện tại</li>
-        <li>Áp dụng theo bộ lọc Period, Phòng ban và Trạng thái phía trên</li>
+        <li>Only includes employees with Working status in the current list</li>
+        <li>Respects the Period, Department, and Status filters above</li>
       </ul>
     </div>
   );
@@ -63,24 +61,22 @@ export function EmployeeCapacityTooltipContent({
 }) {
   return (
     <div className={styles.tooltipContent}>
-      <p className={styles.tooltipTitle}>Cách tính Capacity</p>
+      <p className={styles.tooltipTitle}>How capacity is calculated</p>
       <p className={styles.tooltipFormula}>
         {isPeriodView
-          ? '(Tổng điểm được giao ÷ Capacity ngày làm việc) × 100'
-          : '(Điểm được giao ÷ Capacity/ngày) × 100'}
+          ? '(Total assigned points ÷ Working-day capacity) × 100'
+          : '(Assigned points ÷ Daily capacity) × 100'}
       </p>
       <ul className={styles.tooltipList}>
         <li>
-          <strong>Điểm được giao</strong> - tổng số lượng × điểm task
-          {isPeriodView
-            ? ` trong khoảng ${periodLabel}`
-            : ` của các task được giao trong ngày ${periodLabel}`}
+          <strong>Assigned points</strong> — sum of quantity × task points
+          {isPeriodView ? ` in ${periodLabel}` : ` for tasks assigned on ${periodLabel}`}
         </li>
         <li>
-          <strong>Capacity/ngày</strong> - giới hạn capacity theo job title của nhân viên
-          {isPeriodView ? ', nhân với số ngày làm việc trong kỳ' : null}
+          <strong>Daily capacity</strong> — the employee&apos;s capacity limit by job title
+          {isPeriodView ? ', multiplied by working days in the period' : null}
         </li>
-        <li>Hiển thị - nếu nhân viên Off hoặc đang nghỉ phép</li>
+        <li>Shows — when the employee is Off or on leave</li>
       </ul>
     </div>
   );
@@ -100,7 +96,7 @@ export function CapacityColumnTitle({
         title={
           <EmployeeCapacityTooltipContent periodLabel={periodLabel} isPeriodView={isPeriodView} />
         }
-        ariaLabel="Cách tính Capacity"
+        ariaLabel="How capacity is calculated"
         placement="top"
       />
     </span>
@@ -135,30 +131,33 @@ function TooltipBlock({ title, children }: { title: string; children: ReactNode 
 
 function DailyCapacityTooltipContent() {
   return (
-    <TooltipBlock title="Capacity/ngày">
-      <p className={styles.tooltipBody}>Giới hạn điểm làm việc tối đa mỗi ngày theo chức danh.</p>
-      <p className={styles.tooltipBody}>Dùng làm mẫu số khi tính % capacity trên trang Capacity.</p>
+    <TooltipBlock title="Capacity / day">
+      <p className={styles.tooltipBody}>Maximum daily work-point limit based on job title.</p>
+      <p className={styles.tooltipBody}>
+        Used as the denominator when calculating % capacity on the Capacity page.
+      </p>
     </TooltipBlock>
   );
 }
 
 function ConversionRatioTooltipContent() {
   return (
-    <TooltipBlock title="Tỷ lệ CM/QL">
+    <TooltipBlock title="CM/QL ratio">
       <p className={styles.tooltipBody}>
-        <strong>CM</strong> — Creative Manager (quản lý sáng tạo)
+        <strong>CM</strong> — Creative Manager
         <br />
-        <strong>QL</strong> — Quản lý (PM, trưởng nhóm…)
+        <strong>QL</strong> — Manager (PM, team lead…)
       </p>
       <p className={styles.tooltipBody}>
-        Phần trăm capacity/ngày dành cho công việc task. Phần còn lại là điều phối, họp, review…
+        Share of daily capacity reserved for task work. The remainder covers coordination, meetings,
+        reviews…
       </p>
       <ul className={styles.tooltipList}>
         <li>
-          <strong>Staff</strong> (làm task trực tiếp): thường <strong>100%</strong>
+          <strong>Staff</strong> (hands-on tasks): typically <strong>100%</strong>
         </li>
         <li>
-          <strong>PM / CM</strong>: thường <strong>30–75%</strong>
+          <strong>PM / CM</strong>: typically <strong>30–75%</strong>
         </li>
       </ul>
     </TooltipBlock>
@@ -167,13 +166,13 @@ function ConversionRatioTooltipContent() {
 
 function SpecialistTaskPointsTooltipContent() {
   return (
-    <TooltipBlock title="Điểm task CM">
+    <TooltipBlock title="CM task points">
       <p className={styles.tooltipBody}>
-        <strong>CM</strong> — Creative Manager. Cột này cũng áp dụng cho các chức danh quản lý khác.
+        <strong>CM</strong> — Creative Manager. This column also applies to other management titles.
       </p>
-      <p className={styles.tooltipFormula}>Capacity/ngày × Tỷ lệ CM/QL ÷ 100</p>
+      <p className={styles.tooltipFormula}>Capacity / day × CM/QL ratio ÷ 100</p>
       <p className={styles.tooltipBody}>
-        Tự tính từ cấu hình chức danh (Settings → Employee capacity formula).
+        Auto-calculated from job title settings (Settings → Employee capacity formula).
       </p>
     </TooltipBlock>
   );
@@ -181,7 +180,7 @@ function SpecialistTaskPointsTooltipContent() {
 
 export function DailyCapacityColumnTitle() {
   return (
-    <ColumnTitleWithHelp label="Capacity/ngày" ariaLabel="Giải thích Capacity/ngày">
+    <ColumnTitleWithHelp label="Capacity / day" ariaLabel="About Capacity / day">
       <DailyCapacityTooltipContent />
     </ColumnTitleWithHelp>
   );
@@ -189,19 +188,19 @@ export function DailyCapacityColumnTitle() {
 
 export function ConversionRatioColumnTitle() {
   return (
-    <ColumnTitleWithHelp label="Tỷ lệ CM/QL" ariaLabel="Giải thích Tỷ lệ CM/QL">
+    <ColumnTitleWithHelp label="CM/QL ratio" ariaLabel="About CM/QL ratio">
       <ConversionRatioTooltipContent />
     </ColumnTitleWithHelp>
   );
 }
 
 export function SpecialistTaskPointsColumnTitle({
-  label = 'Điểm task CM',
+  label = 'CM task points',
 }: {
   label?: string;
 } = {}) {
   return (
-    <ColumnTitleWithHelp label={label} ariaLabel="Giải thích Điểm task CM">
+    <ColumnTitleWithHelp label={label} ariaLabel="About CM task points">
       <SpecialistTaskPointsTooltipContent />
     </ColumnTitleWithHelp>
   );

@@ -47,9 +47,9 @@ export function openProjectBar(page: Page, projectName = MILESTONE_PROJECT_NAME)
   return page.getByRole('link', { name: `Open project ${projectName}` });
 }
 
-/** Single-day marker aria: `Mốc {name} ngày YYYY-MM-DD`. */
+/** Single-day marker aria: `Milestone {name} on YYYY-MM-DD`. */
 export function milestoneMarker(page: Page, name: string) {
-  return page.getByRole('button', { name: new RegExp(`^Mốc ${escapeRegExp(name)} ngày `) });
+  return page.getByRole('button', { name: new RegExp(`^Milestone ${escapeRegExp(name)} on `) });
 }
 
 async function apiLogin(email: string, password: string): Promise<string> {
@@ -113,7 +113,7 @@ export async function openCreateMilestoneModal(
   // modal never opens. Enter uses bar.start directly (still in project range).
   await bar.focus();
   await bar.press('Enter');
-  await expect(page.getByRole('dialog').getByText(`Thêm mốc — ${projectName}`)).toBeVisible({
+  await expect(page.getByRole('dialog').getByText(`Add milestone — ${projectName}`)).toBeVisible({
     timeout: 15_000,
   });
 }
@@ -137,22 +137,22 @@ export async function fillAndSubmitCreateMilestone(
   opts: { name: string; note?: string; dayOffset?: number },
 ): Promise<void> {
   const dialog = page.getByRole('dialog');
-  await dialog.getByLabel('Tên mốc').fill(opts.name);
+  await dialog.getByLabel('Milestone name').fill(opts.name);
 
   // Keyboard open uses bar.start (often before visible month). Set deadline to a
   // day in the current tracker month so the marker is rendered (month filter).
   const deadline = formatDeadlineUi(opts.dayOffset ?? 0);
-  const deadlineInput = dialog.getByLabel('Ngày deadline');
+  const deadlineInput = dialog.getByLabel('Deadline date');
   await deadlineInput.click();
   await deadlineInput.fill(deadline);
   await deadlineInput.press('Enter');
 
   if (opts.note != null) {
-    await dialog.getByLabel('Ghi chú').fill(opts.note);
+    await dialog.getByLabel('Note').fill(opts.note);
   }
   // Default unit is Others and quantity stays empty → non-volume milestone (MS-11).
-  await dialog.getByRole('button', { name: 'Thêm mốc' }).click();
-  await expect(page.getByText('Đã thêm mốc bàn giao')).toBeVisible({ timeout: 15_000 });
+  await dialog.getByRole('button', { name: 'Add milestone' }).click();
+  await expect(page.getByText('Delivery milestone added')).toBeVisible({ timeout: 15_000 });
   await expect(dialog).toHaveCount(0);
 }
 
@@ -181,10 +181,10 @@ export async function editMilestoneComplete(page: Page, name: string): Promise<v
   const marker = milestoneMarker(page, name);
   await marker.click();
   const dialog = page.getByRole('dialog');
-  await expect(dialog.getByText(new RegExp(`^Sửa mốc —`))).toBeVisible();
-  await dialog.getByRole('checkbox', { name: 'Hoàn thành' }).check();
-  await dialog.getByRole('button', { name: 'Lưu' }).click();
-  await expect(page.getByText('Đã cập nhật mốc bàn giao')).toBeVisible({ timeout: 15_000 });
+  await expect(dialog.getByText(new RegExp(`^Edit milestone —`))).toBeVisible();
+  await dialog.getByRole('checkbox', { name: 'Completed' }).check();
+  await dialog.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('Delivery milestone updated')).toBeVisible({ timeout: 15_000 });
   await expect(dialog).toHaveCount(0);
 }
 

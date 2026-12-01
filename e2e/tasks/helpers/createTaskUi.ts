@@ -6,7 +6,7 @@ import { expect, type Locator, type Page } from '@playwright/test';
 export const E2E_PROJECT = process.env.E2E_PROJECT_NAME ?? 'SG Multibrand SEP';
 
 export function createDrawer(page: Page): Locator {
-  return page.locator('.ant-drawer').filter({ hasText: 'Tạo task mới' });
+  return page.locator('.ant-drawer').filter({ hasText: 'Create new task' });
 }
 
 export function createModal(page: Page): Locator {
@@ -18,7 +18,7 @@ export async function openProjectCreateDrawer(page: Page): Promise<Locator> {
   await expect(page.getByRole('heading', { name: 'Project Tasks' })).toBeVisible({
     timeout: 30_000,
   });
-  await page.getByRole('button', { name: /Tạo task/ }).click();
+  await page.getByRole('button', { name: /Create task/ }).click();
   const drawer = createDrawer(page);
   await expect(drawer).toBeVisible({ timeout: 15_000 });
   return drawer;

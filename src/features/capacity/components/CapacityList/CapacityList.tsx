@@ -59,14 +59,14 @@ export function CapacityList() {
 
   const handleExport = () => {
     if (visibleItems.length === 0) {
-      message.warning('Không có dữ liệu capacity để xuất.');
+      message.warning('No capacity data to export.');
       return;
     }
 
     setExporting(true);
     try {
       exportCapacityListToCsv(visibleItems, filters);
-      message.success('Đã tải file xuất.');
+      message.success('Export downloaded.');
     } finally {
       setExporting(false);
     }
@@ -90,8 +90,8 @@ export function CapacityList() {
             type="error"
             showIcon
             className={styles.alert}
-            message="Không tải được dữ liệu capacity"
-            description={error instanceof Error ? error.message : 'Vui lòng thử lại.'}
+            message="Could not load capacity data"
+            description={error instanceof Error ? error.message : 'Please try again.'}
           />
         ) : null}
 

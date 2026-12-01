@@ -35,7 +35,7 @@ const formatLateLabel = (iso: string | null | undefined): string | null => {
   if (!iso) return null;
   const days = dayjs().startOf('day').diff(dayjs.utc(iso).startOf('day'), 'day');
   if (days <= 0) return null;
-  return `trễ ${days} ngày`;
+  return `${days}d overdue`;
 };
 
 const resolveDockIcon = (task: MyTask) => {
@@ -47,10 +47,10 @@ const resolveDockIcon = (task: MyTask) => {
 };
 
 const resolveActionIcon = (label: string) => {
-  if (label.includes('brief') || label.includes('Brief') || label.includes('Sửa')) {
+  if (label.includes('brief') || label.includes('Brief') || label.includes('Edit')) {
     return <EditOutlined />;
   }
-  if (label.includes('Giao') || label.includes('Đưa')) {
+  if (label.includes('Assign') || label.includes('Return')) {
     return <UserAddOutlined />;
   }
   return <EditOutlined />;
@@ -112,7 +112,7 @@ export function CreativeQueueActionableList({
                       </span>
                     ) : null}
                     <span className={styles.needsMetaMuted}>
-                      · hạn {formatMetaDeadline(deadline)}
+                      · due {formatMetaDeadline(deadline)}
                       {late ? (
                         <>
                           {' · '}
@@ -130,7 +130,7 @@ export function CreativeQueueActionableList({
                       briefMissing ? styles.briefMissing : styles.briefReady,
                     )}
                   >
-                    {briefMissing ? 'Thiếu brief' : 'Brief đủ'}
+                    {briefMissing ? 'Brief missing' : 'Brief ready'}
                   </span>
                   <Button
                     className={styles.needsActionBtn}

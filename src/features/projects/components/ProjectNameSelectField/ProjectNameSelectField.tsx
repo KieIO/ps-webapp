@@ -33,7 +33,7 @@ export function ProjectNameSelectField({
   catalogProjects,
   archivedNameKeys,
   disabled,
-  placeholder = 'Chọn hoặc thêm project',
+  placeholder = 'Select or add a project',
   id,
 }: ProjectNameSelectFieldProps) {
   const { can } = usePermission();
@@ -133,7 +133,7 @@ export function ProjectNameSelectField({
           ) : canShowAdd ? (
             <div style={{ padding: '4px 0' }}>{addButton}</div>
           ) : (
-            'Không có project phù hợp'
+            'No matching projects'
           )
         }
         dropdownRender={(menu) => (

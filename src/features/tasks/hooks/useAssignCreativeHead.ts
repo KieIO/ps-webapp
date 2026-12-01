@@ -19,10 +19,10 @@ export const useAssignCreativeHead = () => {
       myTaskApi.assignCreativeHead(id, payload, userId),
     onSuccess: () => {
       invalidateProjectAndTaskQueries(queryClient);
-      message.success('Đã giao task cho Creative Manager.');
+      message.success('Task assigned to Creative Manager.');
     },
     onError: (error: Error) => {
-      message.error(error.message || 'Không thể assign Creative Manager');
+      message.error(error.message || 'Could not assign Creative Manager');
     },
   });
 };

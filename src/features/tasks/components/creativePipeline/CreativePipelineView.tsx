@@ -247,10 +247,10 @@ export function CreativePipelineView() {
 
   const confirmRehandToCH = (task: MyTask) => {
     openConfirmModal({
-      title: 'Đưa lại hàng chờ CH?',
-      content: 'Task sẽ vào lại hàng chờ để các Creative Head nhận và giao CM.',
-      okText: 'Đưa lại CH',
-      cancelText: 'Quay lại',
+      title: 'Return to CH queue?',
+      content: 'The task will re-enter the queue so Creative Heads can pick it up and assign a CM.',
+      okText: 'Return to CH',
+      cancelText: 'Back',
       tone: 'default',
       onOk: () => rehandCreative.mutateAsync(task.id),
     });
@@ -282,16 +282,20 @@ export function CreativePipelineView() {
         resolveEffectivePipelineStage(selected) !== 'awaiting_ch'),
   );
 
-  const title = view === 'cm' ? 'Hàng chờ Creative Manager' : 'Hàng chờ Creative Head';
+  const title = view === 'cm' ? 'Creative Manager queue' : 'Creative Head queue';
   const subtitle =
     view === 'cm'
       ? cmFrame === 'intake'
-        ? 'Task nhận từ Creative Head / PM — chia task con (ít nhất 1 phần) rồi giao Staff.'
-        : 'Task chờ giao / đã giao Staff — theo dõi hoàn thành và đánh giá.'
-      : 'Nhận task từ PM, bổ sung brief nếu cần rồi giao cho Creative Manager';
+        ? 'Tasks from Creative Head / PM — split into at least one part, then assign Staff.'
+        : 'Unassigned / assigned Staff tasks — track completion and evaluation.'
+      : 'Receive tasks from PM, add a brief if needed, then assign a Creative Manager';
   const showStaffAssignBoard = view === 'cm' && cmFrame === 'execution';
   const assignedTitle =
-    view === 'ch' ? 'Đã giao cho CM' : cmFrame === 'intake' ? 'Đã giao Staff' : 'Theo dõi Staff';
+    view === 'ch'
+      ? 'Assigned to CM'
+      : cmFrame === 'intake'
+        ? 'Assigned to Staff'
+        : 'Staff tracking';
 
   const columns: ColumnsType<MyTask> = useMemo(
     () => [
@@ -355,7 +359,7 @@ export function CreativePipelineView() {
         },
       },
       {
-        title: 'Ưu tiên',
+        title: 'Priority',
         key: 'urgency',
         width: 88,
         render: (_, record) => (
@@ -370,19 +374,19 @@ export function CreativePipelineView() {
         render: (_, record) => renderPersonCell(record.creativeManager?.name, 'cm'),
       },
       {
-        title: 'Nhân sự',
+        title: 'Assignees',
         key: 'staff',
         width: 120,
         render: (_, record) => {
           const staff = resolveAssignedStaff(record, tasks);
           if (staff.length === 0) {
-            return <span className={styles.unassigned}>Chưa giao</span>;
+            return <span className={styles.unassigned}>Unassigned</span>;
           }
           return <TaskStaffNameCell staff={staff} variant="avatars" />;
         },
       },
       {
-        title: 'Trạng thái',
+        title: 'Status',
         key: 'pipelineStage',
         width: 150,
         render: (_, record) => {
@@ -400,8 +404,8 @@ export function CreativePipelineView() {
         ? ([
             {
               title: (
-                <Tooltip title="Trạng thái hoàn thành theo Staff (xác nhận / đánh giá)">
-                  <span>TT hoàn thành</span>
+                <Tooltip title="Staff completion status (confirmation / evaluation)">
+                  <span>Completion</span>
                 </Tooltip>
               ),
               key: 'completionStatus',
@@ -419,8 +423,8 @@ export function CreativePipelineView() {
             },
             {
               title: (
-                <Tooltip title="Task nguyên: SL đạt / SL giao. Task đã chia: số task con đã hoàn thành / tổng task con.">
-                  <span>SL hoàn thành</span>
+                <Tooltip title="Unsplit task: completed SL / assigned SL. Split task: completed subtasks / total subtasks.">
+                  <span>SL done</span>
                 </Tooltip>
               ),
               key: 'completedQuantity',
@@ -447,14 +451,14 @@ export function CreativePipelineView() {
                 openTask(record);
               }}
             >
-              Sửa
+              Edit
             </Button>
             <RowOverflowMenu
-              ariaLabel={`Thao tác ${record.taskName}`}
+              ariaLabel={`Actions for ${record.taskName}`}
               items={[
                 {
                   key: 'detail',
-                  label: 'Xem chi tiết',
+                  label: 'View details',
                   icon: <EyeOutlined />,
                   onClick: () =>
                     navigate(buildMyTaskDetailPath(record.id), {
@@ -479,8 +483,8 @@ export function CreativePipelineView() {
       value={view}
       onChange={(value) => setView(value as CreativeQueueView)}
       options={[
-        { label: 'Hàng chờ CH', value: 'ch' },
-        { label: 'Hàng chờ CM', value: 'cm' },
+        { label: 'CH queue', value: 'ch' },
+        { label: 'CM queue', value: 'cm' },
       ]}
     />
   ) : null;
@@ -523,7 +527,7 @@ export function CreativePipelineView() {
 
       <div className={styles.body}>
         <CreativeQueueActionableList
-          title="Cần xử lý"
+          title="Needs action"
           tasks={actionableQueue}
           actionLabel={(task) => queueActionLabel(task, view, role, user?.id)}
           onAction={openTask}
@@ -548,19 +552,19 @@ export function CreativePipelineView() {
               className={styles.tableShell}
               loading={isLoading}
               isEmpty={!isLoading && assignedQueue.length === 0 && actionableQueue.length === 0}
-              emptyTitle="Chưa có task trong hàng chờ"
+              emptyTitle="No tasks in this queue"
               emptyDescription={
                 scopedQueue.length > 0 && queue.length === 0
-                  ? 'Không có task khớp bộ lọc hiện tại. Thử Reset filter hoặc bỏ chọn phân loại.'
+                  ? 'No tasks match the current filters. Try Reset filters or clear the category chips.'
                   : view === 'ch'
-                    ? 'Task Creative từ PM sẽ xuất hiện tại đây khi cần bạn xử lý.'
+                    ? 'Creative tasks from PM appear here when they need your action.'
                     : cmFrame === 'intake'
-                      ? 'Task Creative Head giao cho bạn sẽ xuất hiện tại đây.'
-                      : 'Task chờ giao hoặc đã giao Staff sẽ xuất hiện tại đây.'
+                      ? 'Tasks Creative Head assigns to you appear here.'
+                      : 'Unassigned or Staff-assigned tasks appear here.'
               }
             >
               {!isLoading && assignedQueue.length === 0 && actionableQueue.length > 0 ? (
-                <p className={styles.assignedEmpty}>Chưa có task trong mục này.</p>
+                <p className={styles.assignedEmpty}>No tasks in this section.</p>
               ) : assignedQueue.length > 0 ? (
                 <Table
                   className={styles.table}
@@ -572,7 +576,8 @@ export function CreativePipelineView() {
                     total: assignedQueue.length,
                     showSizeChanger: { showSearch: false },
                     pageSizeOptions: [...MY_TASKS_PAGE_SIZE_OPTIONS],
-                    showTotal: (count, range) => `Hiển thị ${range[0]}-${range[1]} / ${count} task`,
+                    showTotal: (count, range) =>
+                      `Showing ${range[0]}-${range[1]} of ${count} tasks`,
                     onChange: (page, pageSize) => {
                       setAssignedCurrentPage(page);
                       setAssignedPageSize(pageSize);

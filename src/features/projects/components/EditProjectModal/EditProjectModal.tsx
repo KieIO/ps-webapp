@@ -160,8 +160,8 @@ export function EditProjectModal({ open, project, onClose }: EditProjectModalPro
     if (requiresProjectStatusChangeReason(role, project.status, values.status)) {
       const reason = (values.changeReason ?? '').trim();
       if (!reason) {
-        form.setFields([{ name: 'changeReason', errors: ['Nhập lý do thay đổi trạng thái'] }]);
-        message.warning('Nhập lý do thay đổi trạng thái rồi bấm Save.');
+        form.setFields([{ name: 'changeReason', errors: ['Enter a status change reason'] }]);
+        message.warning('Enter a status change reason, then click Save.');
         return;
       }
     }
@@ -306,7 +306,7 @@ export function EditProjectModal({ open, project, onClose }: EditProjectModalPro
             rules={[{ required: true, message: 'Urgency is required' }]}
             extra={
               lockRegistry
-                ? 'PM đổi urgency trên Tracker (chấm ưu tiên), không qua form này.'
+                ? 'PM changes urgency on Tracker (priority dots), not in this form.'
                 : undefined
             }
           >
@@ -365,8 +365,8 @@ export function EditProjectModal({ open, project, onClose }: EditProjectModalPro
             label="Sales"
             extra={
               lockRegistry
-                ? 'PM sửa Sales inline trên Tracker.'
-                : 'Optional — tên sales person của project'
+                ? 'PM edits Sales inline on Tracker.'
+                : 'Optional — project sales person name'
             }
           >
             <Input
@@ -382,7 +382,7 @@ export function EditProjectModal({ open, project, onClose }: EditProjectModalPro
           <p className={styles.sectionTitle}>Evaluation</p>
           {lockRegistry ? (
             <p className={styles.readOnlyLabel}>
-              Độ khó (Volume / Nature / Time → Level) chỉ Head / Admin chỉnh được.
+              Difficulty (Volume / Nature / Time → Level) can only be edited by Head / Admin.
             </p>
           ) : null}
           <div className={styles.rowThree}>
@@ -416,7 +416,7 @@ export function EditProjectModal({ open, project, onClose }: EditProjectModalPro
         <section className={styles.section}>
           <p className={styles.sectionTitle}>Status</p>
           <div className={styles.row}>
-            <Form.Item name="evaluation" label="Đánh giá">
+            <Form.Item name="evaluation" label="Evaluation">
               <Select
                 allowClear
                 placeholder="—"
@@ -435,13 +435,13 @@ export function EditProjectModal({ open, project, onClose }: EditProjectModalPro
           {needsStatusChangeReason ? (
             <Form.Item
               name="changeReason"
-              label="Lý do thay đổi trạng thái"
-              rules={[{ required: true, message: 'Nhập lý do thay đổi trạng thái' }]}
-              extra="Bắt buộc khi PM đổi status (ghi nhận audit)."
+              label="Status change reason"
+              rules={[{ required: true, message: 'Enter a status change reason' }]}
+              extra="Required when PM changes status (audit trail)."
             >
               <Input.TextArea
                 rows={2}
-                placeholder="Ví dụ: reopen project theo yêu cầu client / điều chỉnh sau review"
+                placeholder="e.g. reopen project per client request / adjust after review"
               />
             </Form.Item>
           ) : null}

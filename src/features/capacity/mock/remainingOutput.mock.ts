@@ -33,7 +33,7 @@ export const mockGetRemainingOutput = async (
       slidesPointsPerUnit: 45,
       daTaskLevel: 2,
       daPointsPerUnit: 480,
-      note: 'Dòng Còn lại / ngày ước lượng khối lượng còn làm được trong ngày theo Điểm task CM của nhân viên đang active (không dùng Capacity/ngày đầy đủ). Phòng Project: điểm còn lại ÷ 45 = slides (Slides level 3). Phòng Creative: điểm còn lại ÷ 480 = DA (DA level 2).',
+      note: 'The Remaining / day row estimates output still available today from active staff CM task points (not full Capacity/day). Project dept: remaining points ÷ 45 = slides (Slides level 3). Creative dept: remaining points ÷ 480 = DA (DA level 2).',
     },
     days,
   };

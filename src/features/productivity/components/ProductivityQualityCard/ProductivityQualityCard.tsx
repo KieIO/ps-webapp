@@ -25,7 +25,11 @@ function MixItem({
       <div className={styles.labelRow}>
         <p className={styles.label}>{label}</p>
         <Tooltip title={explanation} placement="top" mouseEnterDelay={0.15}>
-          <button type="button" className={styles.helpButton} aria-label={`Cách tính ${label}`}>
+          <button
+            type="button"
+            className={styles.helpButton}
+            aria-label={`How ${label} is calculated`}
+          >
             <CircleHelp size={12} aria-hidden />
           </button>
         </Tooltip>
@@ -42,50 +46,48 @@ export function ProductivityQualityCard({ data }: ProductivityQualityCardProps) 
   const quality = data.qualityScore;
 
   return (
-    <article className={styles.card} aria-label="Chất lượng">
+    <article className={styles.card} aria-label="Quality">
       <div className={styles.header}>
-        <h2 className={styles.title}>Chất lượng</h2>
-        <p className={styles.caption}>Đúng hạn, revision và điểm chất lượng</p>
+        <h2 className={styles.title}>Quality</h2>
+        <p className={styles.caption}>On-time rate, revision rate, and quality score</p>
       </div>
       <div className={styles.grid}>
         <MixItem
-          label="Đúng hạn"
+          label="On-time"
           value={
             onTime.available && onTime.percent != null ? `${Math.round(onTime.percent)}%` : '—'
           }
           hint={
-            onTime.available
-              ? `${onTime.onTimeCount}/${onTime.finishedCount} task`
-              : 'Chưa có dữ liệu'
+            onTime.available ? `${onTime.onTimeCount}/${onTime.finishedCount} tasks` : 'No data yet'
           }
           unavailable={!onTime.available}
-          explanation="On-time rate = số Project Task hoàn thành không trễ deadline ÷ tổng Project Task hoàn thành trong tháng × 100."
+          explanation="On-time rate = Project Tasks finished on or before deadline ÷ all finished Project Tasks in the month × 100."
         />
         <MixItem
           label="Revision"
           value={
             revision.reviewedCount > 0 && revision.percent != null
-              ? `${revision.percent.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%`
+              ? `${revision.percent.toLocaleString('en-US', { maximumFractionDigits: 1 })}%`
               : '—'
           }
           hint={
             revision.reviewedCount > 0
-              ? `${revision.revisedCount}/${revision.reviewedCount} task có revision`
-              : 'Chưa có dữ liệu'
+              ? `${revision.revisedCount}/${revision.reviewedCount} tasks with revision`
+              : 'No data yet'
           }
           unavailable={revision.reviewedCount === 0}
-          explanation="Tỷ lệ task được review có ít nhất 1 revision trong tháng. Mỗi task lấy review mới nhất."
+          explanation="Share of reviewed tasks with at least one revision in the month. Uses the latest review per task."
         />
         <MixItem
-          label="Điểm ch. lượng"
+          label="Quality score"
           value={
             quality.available && quality.average != null
-              ? `${quality.average.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}`
+              ? `${quality.average.toLocaleString('en-US', { maximumFractionDigits: 1 })}`
               : '—'
           }
-          hint={quality.reviewCount > 0 ? `TB từ ${quality.reviewCount} review` : 'Chưa có dữ liệu'}
+          hint={quality.reviewCount > 0 ? `Avg from ${quality.reviewCount} reviews` : 'No data yet'}
           unavailable={!quality.available}
-          explanation="Trung bình quality score từ review mới nhất mỗi task trong tháng (chỉ tính review có điểm > 0)."
+          explanation="Average quality score from the latest review per task in the month (only reviews with score > 0)."
         />
       </div>
     </article>

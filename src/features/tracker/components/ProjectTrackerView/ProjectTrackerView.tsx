@@ -92,7 +92,7 @@ function TrackerLegendContent() {
   return (
     <div className={styles.legendPopover}>
       <div className={styles.legendPopoverGroup}>
-        <p className={styles.legendPopoverTitle}>Độ ưu tiên</p>
+        <p className={styles.legendPopoverTitle}>Priority</p>
         <ul className={styles.legendPopoverList}>
           {TRACKER_URGENCY_LEGEND.map((item) => (
             <li key={item.label} className={styles.legendPopoverItem}>
@@ -104,7 +104,7 @@ function TrackerLegendContent() {
       </div>
 
       <div className={styles.legendPopoverGroup}>
-        <p className={styles.legendPopoverTitle}>Trạng thái project</p>
+        <p className={styles.legendPopoverTitle}>Project status</p>
         <ul className={styles.legendPopoverList}>
           {TRACKER_PROJECT_STATUS_LEGEND.map((item) => (
             <li key={`project-${item.key}`} className={styles.legendPopoverItem}>
@@ -116,7 +116,7 @@ function TrackerLegendContent() {
       </div>
 
       <div className={styles.legendPopoverGroup}>
-        <p className={styles.legendPopoverTitle}>Trạng thái task</p>
+        <p className={styles.legendPopoverTitle}>Task status</p>
         <ul className={styles.legendPopoverList}>
           {TRACKER_BLOCK_LEGEND.map((item) => (
             <li key={`task-${item.key}`} className={styles.legendPopoverItem}>
@@ -128,19 +128,19 @@ function TrackerLegendContent() {
       </div>
 
       <div className={styles.legendPopoverGroup}>
-        <p className={styles.legendPopoverTitle}>Mốc bàn giao</p>
+        <p className={styles.legendPopoverTitle}>Delivery milestones</p>
         <ul className={styles.legendPopoverList}>
           <li className={styles.legendPopoverItem}>
             <span className={styles.legendMilestoneDot} />
-            Trong timeline · chưa xong
+            In timeline · incomplete
           </li>
           <li className={styles.legendPopoverItem}>
             <span className={styles.legendMilestoneDotOutside} />
-            Ngoài timeline · chưa xong
+            Outside timeline · incomplete
           </li>
           <li className={styles.legendPopoverItem}>
             <span className={styles.legendMilestoneDotCompleted} />
-            Đã hoàn thành
+            Completed
           </li>
         </ul>
       </div>
@@ -268,7 +268,7 @@ export function ProjectTrackerView({
   }, [remainingOutput?.days]);
   const remainingAssumptionNote =
     remainingOutput?.assumption.note ??
-    'Dòng Còn lại / ngày ước lượng khối lượng còn làm được trong ngày theo Điểm task CM của nhân viên đang active (không dùng Capacity/ngày đầy đủ). Phòng Project: điểm còn lại ÷ 45 = slides (Slides level 3). Phòng Creative: điểm còn lại ÷ 480 = DA (DA level 2).';
+    'The Remaining / day row estimates output still available today from active staff CM task points (not full Capacity/day). Project dept: remaining points ÷ 45 = slides (Slides level 3). Creative dept: remaining points ÷ 480 = DA (DA level 2).';
 
   useEffect(() => {
     const boardNode = mainBodyRef.current;
@@ -388,7 +388,7 @@ export function ProjectTrackerView({
               inputReadOnly
               value={selectedMonth}
               onChange={handleMonthChange}
-              format={(value) => `Tháng ${value.format('M/YYYY')}`}
+              format={(value) => `Month ${value.format('M/YYYY')}`}
               suffixIcon={<CalendarOutlined className={styles.monthPickerIcon} aria-hidden />}
               className={classNames(controlStyles.picker, styles.monthPicker, {
                 [styles.monthPickerOutOfRange]: isOutOfDataRange,
@@ -397,14 +397,14 @@ export function ProjectTrackerView({
             />
             {isOutOfDataRange ? (
               <span className={styles.monthNavHint}>
-                Không có dữ liệu tracker cho tháng/năm đã chọn
+                No tracker data for the selected month/year
               </span>
             ) : null}
           </div>
 
           <Segmented
             value={dayZoom}
-            aria-label="Zoom độ rộng ngày"
+            aria-label="Day column zoom"
             className={controlStyles.segmented}
             options={TRACKER_ADMIN_DAY_ZOOM_OPTIONS.map((option) => ({
               label: option.label,
@@ -416,7 +416,7 @@ export function ProjectTrackerView({
             <button
               type="button"
               className={styles.salesSortChip}
-              title="Đang sắp xếp theo Sales A→Z — click để tắt"
+              title="Sorted by Sales A→Z — click to turn off"
               aria-pressed
               onClick={() => setSortBySalesName(false)}
             >
@@ -433,9 +433,9 @@ export function ProjectTrackerView({
             <Button
               icon={<InfoCircleOutlined />}
               className={controlStyles.button}
-              aria-label="Chú thích màu"
+              aria-label="Color legend"
             >
-              Chú thích
+              Legend
             </Button>
           </Popover>
 
@@ -444,7 +444,7 @@ export function ProjectTrackerView({
             className={controlStyles.button}
             onClick={handleExport}
           >
-            Xuất Excel
+            Export Excel
           </Button>
         </div>
       </div>
@@ -467,25 +467,25 @@ export function ProjectTrackerView({
                 </div>
                 {canViewRemainingOutput ? (
                   <div className={styles.capacityRowLabel} title={remainingAssumptionNote}>
-                    <span className={styles.capacityRowTitle}>Capacity còn lại · Creative</span>
+                    <span className={styles.capacityRowTitle}>Remaining capacity · Creative</span>
                     <span className={styles.capacityLegend} aria-hidden>
-                      <span className={styles.capacityLegendLead}>slide/ngày</span>
+                      <span className={styles.capacityLegendLead}>slides/day</span>
                       <span className={styles.capacityLegendItem}>
                         <i className={classNames(styles.capacityLegendDot, styles.capDotPlenty)} />
-                        Còn nhiều
+                        Plenty
                       </span>
                       <span className={styles.capacityLegendItem}>
                         <i className={classNames(styles.capacityLegendDot, styles.capDotNear)} />
-                        Gần kín
+                        Near full
                       </span>
                       <span className={styles.capacityLegendItem}>
                         <i className={classNames(styles.capacityLegendDot, styles.capDotOver)} />
-                        Quá tải
+                        Overloaded
                       </span>
                     </span>
                   </div>
                 ) : null}
-                <div className={styles.offRowLabel}>Nghỉ phép</div>
+                <div className={styles.offRowLabel}>Leave</div>
               </div>
 
               <div className={styles.leftRows} style={{ height: canvasHeight }}>
@@ -526,7 +526,7 @@ export function ProjectTrackerView({
                           [styles.slidesUrgent]: project.highlightSlides,
                         })}
                       >
-                        <Tooltip title="Tổng qty task loại Slides (không gồm DA, QA, Animation, …)">
+                        <Tooltip title="Total Slides task qty (excludes DA, QA, Animation, …)">
                           <span className={styles.slidesActual}>{totalParts.calculated}</span>
                         </Tooltip>
                         {totalParts.planned != null ? (
@@ -692,7 +692,7 @@ export function ProjectTrackerView({
 
               <div className={styles.calendarBody} style={{ height: canvasHeight }}>
                 {isOutOfDataRange ? (
-                  <div className={styles.emptyTimelineNotice}>Không có dữ liệu</div>
+                  <div className={styles.emptyTimelineNotice}>No data</div>
                 ) : (
                   <>
                     {todayIndex >= 0 ? (
@@ -1032,7 +1032,7 @@ function TimelineBlock({
     <Tooltip
       title={
         milestoneCreateOnBar
-          ? `${project.name} · ${displayLabel} · Click để thêm mốc`
+          ? `${project.name} · ${displayLabel} · Click to add a milestone`
           : isProjectBar
             ? `${project.name} · ${displayLabel}`
             : block.label

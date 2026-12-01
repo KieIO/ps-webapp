@@ -29,7 +29,7 @@ interface ProductivityRankingTableProps {
   /** Controlled department filter (Figma page control bar). */
   departmentFilter?: DepartmentFilter;
   onDepartmentFilterChange?: (value: DepartmentFilter) => void;
-  /** Hide export when page-level Xuất Excel owns it. */
+  /** Hide export when the page-level Export Excel control owns it. */
   hideExport?: boolean;
 }
 
@@ -73,7 +73,7 @@ function ManagerCell({ row }: { row: ProductivityRankingRow }) {
     return <span className={styles.muted}>—</span>;
   }
 
-  const tooltip = [pm ? `PM: ${pm}` : null, cm ? `CM: ${cm}` : 'CM: chưa gán']
+  const tooltip = [pm ? `PM: ${pm}` : null, cm ? `CM: ${cm}` : 'CM: unassigned']
     .filter(Boolean)
     .join(' · ');
 
@@ -123,14 +123,14 @@ function TrendCell({
   trend: ProductivityRankingRow['trend'];
   delta: number | null;
 }) {
-  const label = trend === 'up' ? 'Tăng' : trend === 'down' ? 'Giảm' : 'Giữ nguyên';
+  const label = trend === 'up' ? 'Up' : trend === 'down' ? 'Down' : 'Flat';
   const Icon = trend === 'up' ? ArrowUp : trend === 'down' ? ArrowDown : Minus;
   const tone =
     trend === 'up' ? styles.trendUp : trend === 'down' ? styles.trendDown : styles.trendFlat;
   const title =
     delta == null
-      ? 'Chưa đủ dữ liệu tháng trước'
-      : `Capacity ${delta > 0 ? '+' : ''}${delta.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}% so với tháng trước`;
+      ? 'Not enough prior-month data'
+      : `Capacity ${delta > 0 ? '+' : ''}${delta.toLocaleString('en-US', { maximumFractionDigits: 1 })}% vs prior month`;
 
   return (
     <Tooltip title={title}>
@@ -167,14 +167,14 @@ export function ProductivityRankingTable({
 
   const handleExport = () => {
     if (filteredRows.length === 0) {
-      message.warning('Không có dữ liệu nhân sự để xuất.');
+      message.warning('No staff data to export.');
       return;
     }
 
     setExporting(true);
     try {
       exportProductivityRankingToCsv(filteredRows, period);
-      message.success('Đã tải file xuất.');
+      message.success('Export downloaded.');
     } finally {
       setExporting(false);
     }
@@ -202,16 +202,16 @@ export function ProductivityRankingTable({
   /** Figma People section: title + filter only (no subtitle). Keep subtitle for team view. */
   const subtitle = teamSummary
     ? teamSummary.avgCapacity == null
-      ? `${rows.length} người trong nhóm`
+      ? `${rows.length} people on the team`
       : teamSummary.overloadedCount === 0
-        ? `TB nhóm ${formatCapacityPercent(teamSummary.avgCapacity)} · không overload`
-        : `TB nhóm ${formatCapacityPercent(teamSummary.avgCapacity)} · ${teamSummary.overloadedCount} người overload`
+        ? `Team avg ${formatCapacityPercent(teamSummary.avgCapacity)} · no overload`
+        : `Team avg ${formatCapacityPercent(teamSummary.avgCapacity)} · ${teamSummary.overloadedCount} overloaded`
     : null;
 
   const columns = useMemo<ColumnsType<ProductivityRankingRow>>(() => {
     const cols: ColumnsType<ProductivityRankingRow> = [
       {
-        title: 'Nhân viên',
+        title: 'Employee',
         dataIndex: 'name',
         key: 'name',
         fixed: 'left',
@@ -277,7 +277,7 @@ export function ProductivityRankingTable({
         ),
       },
       {
-        title: 'So mục tiêu',
+        title: 'vs Target',
         key: 'vsTarget',
         width: 110,
         sorter: (a, b) => (a.vsTarget.percent ?? -1) - (b.vsTarget.percent ?? -1),
@@ -297,7 +297,7 @@ export function ProductivityRankingTable({
         },
       },
       {
-        title: 'Đúng hạn',
+        title: 'On-time',
         dataIndex: 'onTimePercent',
         key: 'onTimePercent',
         width: 100,
@@ -306,7 +306,7 @@ export function ProductivityRankingTable({
           value == null ? (
             <span className={styles.muted}>—</span>
           ) : (
-            <Tooltip title={`${row.onTimeOnTime}/${row.onTimeFinished} task đúng hạn`}>
+            <Tooltip title={`${row.onTimeOnTime}/${row.onTimeFinished} tasks on time`}>
               <span className={styles.metricValue}>{Math.round(value)}%</span>
             </Tooltip>
           ),
@@ -321,13 +321,13 @@ export function ProductivityRankingTable({
           row.revisionReviewed === 0 ? (
             <span className={styles.muted}>—</span>
           ) : (
-            <Tooltip title={`${row.revisionRevised}/${row.revisionReviewed} task có revision`}>
+            <Tooltip title={`${row.revisionRevised}/${row.revisionReviewed} tasks with revision`}>
               <span>{value == null ? '—' : `${Math.round(value)}%`}</span>
             </Tooltip>
           ),
       },
       {
-        title: 'Chất lượng',
+        title: 'Quality',
         dataIndex: 'qualityScore',
         key: 'qualityScore',
         width: 110,
@@ -336,13 +336,22 @@ export function ProductivityRankingTable({
           value == null ? (
             <span className={styles.muted}>—</span>
           ) : (
-            <Tooltip title={`Trung bình từ ${row.qualityReviewed} review`}>
+            <Tooltip title={`Average from ${row.qualityReviewed} reviews`}>
               <span className={styles.metricValue}>{formatNumber.format(value)}/100</span>
             </Tooltip>
           ),
       },
       {
-        title: 'Xu hướng',
+        title: 'OT hours',
+        dataIndex: 'overtimeHours',
+        key: 'overtimeHours',
+        width: 100,
+        sorter: (a, b) => a.overtimeHours - b.overtimeHours,
+        render: (value: number) =>
+          value > 0 ? `${formatNumber.format(value)}h` : <span className={styles.muted}>—</span>,
+      },
+      {
+        title: 'Trend',
         dataIndex: 'trend',
         key: 'trend',
         width: 130,
@@ -357,10 +366,10 @@ export function ProductivityRankingTable({
   }, [managerFilters, overloadThreshold, showManagers, teamSummary]);
 
   return (
-    <section className={styles.panel} aria-label="Nhân sự theo capacity">
+    <section className={styles.panel} aria-label="Staff by capacity">
       <header className={styles.panelHeader}>
         <div className={styles.panelTitleBlock}>
-          <h2 className={styles.panelTitle}>Nhân sự theo capacity</h2>
+          <h2 className={styles.panelTitle}>Staff by capacity</h2>
           {subtitle ? <p className={styles.panelSubtitle}>{subtitle}</p> : null}
         </div>
         <div className={styles.actions}>
@@ -368,14 +377,14 @@ export function ProductivityRankingTable({
             value={departmentFilter}
             onChange={setDepartmentFilter}
             options={[
-              { value: 'all', label: 'Phòng ban' },
+              { value: 'all', label: 'All departments' },
               { value: 'Project', label: 'Project' },
               { value: 'Creative', label: 'Creative' },
             ]}
             suffixIcon={selectSuffix}
             className={styles.filter}
             popupMatchSelectWidth={false}
-            aria-label="Lọc phòng ban"
+            aria-label="Filter by department"
           />
           {!hideExport ? (
             <Button
@@ -385,7 +394,7 @@ export function ProductivityRankingTable({
               disabled={loading || error}
               className={styles.export}
             >
-              Xuất Excel
+              Export Excel
             </Button>
           ) : null}
         </div>
@@ -395,11 +404,11 @@ export function ProductivityRankingTable({
         <Alert
           type="error"
           showIcon
-          message="Không tải được bảng xếp hạng"
+          message="Could not load ranking table"
           action={
             onRetry ? (
               <Button size="small" onClick={onRetry}>
-                Thử lại
+                Retry
               </Button>
             ) : undefined
           }
@@ -413,9 +422,9 @@ export function ProductivityRankingTable({
           columns={columns}
           dataSource={filteredRows}
           pagination={{ pageSize: 10, showSizeChanger: false, hideOnSinglePage: true }}
-          scroll={{ x: showManagers ? 1200 : 1040 }}
+          scroll={{ x: showManagers ? 1300 : 1140 }}
           size="middle"
-          locale={{ emptyText: 'Chưa có dữ liệu nhân sự trong kỳ này' }}
+          locale={{ emptyText: 'No staff data for this period' }}
         />
       )}
     </section>

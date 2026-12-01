@@ -30,9 +30,9 @@ export const CM_STAFF_ASSIGN_BUCKET_ORDER = [
 ] as const satisfies readonly CmStaffAssignBucket[];
 
 export const CM_STAFF_ASSIGN_BUCKET_LABELS: Record<CmStaffAssignBucket, string> = {
-  needsAssign: 'Cần giao',
-  assigned: 'Đã giao',
-  completed: 'Hoàn thành',
+  needsAssign: 'Needs assign',
+  assigned: 'Assigned',
+  completed: 'Completed',
 };
 
 const EMPTY_SUMMARY: CmStaffAssignSummary = {

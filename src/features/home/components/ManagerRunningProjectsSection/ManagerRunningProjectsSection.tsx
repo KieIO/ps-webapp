@@ -20,18 +20,18 @@ interface ManagerRunningProjectsSectionProps {
 }
 
 const formatDaysUntilLabel = (daysUntil: number | null): string => {
-  if (daysUntil == null) return 'Chưa có deadline';
-  if (daysUntil < 0) return `Quá hạn ${Math.abs(daysUntil)} ngày`;
-  if (daysUntil === 0) return 'Đến hạn hôm nay';
-  return `Còn ${daysUntil} ngày`;
+  if (daysUntil == null) return 'No deadline';
+  if (daysUntil < 0) return `${Math.abs(daysUntil)} days overdue`;
+  if (daysUntil === 0) return 'Due today';
+  return `${daysUntil} days left`;
 };
 
 export function ManagerRunningProjectsSection({
   items,
   variant = 'default',
-  title = variant === 'home' ? 'Dự án đang chạy' : 'Projects đang chạy',
+  title = variant === 'home' ? 'Running projects' : 'Running projects',
   showAllHref = variant === 'home' ? ROUTES.PROJECTS : ROUTES.PROJECT_TRACKER,
-  showAllLabel = variant === 'home' ? 'Xem tất cả dự án' : 'Project Tracker',
+  showAllLabel = variant === 'home' ? 'View all projects' : 'Project Tracker',
 }: ManagerRunningProjectsSectionProps) {
   const isHome = variant === 'home';
   const atRiskCount = items.filter((item) => item.atRisk).length;
@@ -52,8 +52,8 @@ export function ManagerRunningProjectsSection({
         isHome
           ? undefined
           : atRiskCount > 0
-            ? `${items.length} dự án · ${atRiskCount} gần deadline (≤ ${DEADLINE_RISK_DAYS} ngày)`
-            : `${items.length} dự án đang chạy`
+            ? `${items.length} projects · ${atRiskCount} near deadline (≤ ${DEADLINE_RISK_DAYS} days)`
+            : `${items.length} running projects`
       }
       actions={
         isHome ? undefined : (
@@ -66,7 +66,7 @@ export function ManagerRunningProjectsSection({
     >
       {items.length === 0 ? (
         <Empty
-          description="Không có project đang chạy trong phạm vi của bạn"
+          description="No running projects in your scope"
           image={Empty.PRESENTED_IMAGE_SIMPLE}
         />
       ) : (

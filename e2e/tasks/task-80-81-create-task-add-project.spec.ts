@@ -47,7 +47,10 @@ test.describe('TASK-80/81 create-task Add project', () => {
 
     await expect(createProjectModal).toHaveCount(0, { timeout: 15_000 });
 
-    const projectItem = drawer.locator('.ant-form-item').filter({ hasText: 'Tên dự án' }).first();
+    const projectItem = drawer
+      .locator('.ant-form-item')
+      .filter({ hasText: 'Project name' })
+      .first();
     await expect(projectItem.locator('input').first()).toHaveValue(projectName);
 
     const pmItem = drawer.locator('.ant-form-item').filter({ hasText: /^PM$/ }).first();
@@ -69,7 +72,10 @@ test.describe('TASK-80/81 create-task Add project', () => {
       page.getByRole('button', { name: new RegExp(`Add ["“]?${projectName}["”]?`) }),
     ).toHaveCount(0);
 
-    const projectItem = drawer.locator('.ant-form-item').filter({ hasText: 'Tên dự án' }).first();
+    const projectItem = drawer
+      .locator('.ant-form-item')
+      .filter({ hasText: 'Project name' })
+      .first();
     await expect(projectItem.locator('input').first()).toHaveValue(projectName);
   });
 });

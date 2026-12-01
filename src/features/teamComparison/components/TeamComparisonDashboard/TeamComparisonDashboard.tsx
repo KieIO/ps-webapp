@@ -47,7 +47,7 @@ export function TeamComparisonDashboard({ role }: TeamComparisonDashboardProps) 
   const rankingQuery = useProductivityRanking(period, {
     department: rankingDepartmentParam(department),
   });
-  const monthLabel = selectedMonth.format('M/YYYY');
+  const monthLabel = selectedMonth.format('MMM YYYY');
   const allowDepartmentFilter = canSelectDepartment(role);
   const year = period.year;
   const month = period.month;
@@ -58,7 +58,7 @@ export function TeamComparisonDashboard({ role }: TeamComparisonDashboardProps) 
     [navigate, year, month],
   );
   const scopeHint =
-    department === 'all' ? 'toàn bộ phòng ban' : department === 'Project' ? 'Project' : 'Creative';
+    department === 'all' ? 'all departments' : department === 'Project' ? 'Project' : 'Creative';
 
   const scopedRows = useMemo(() => {
     const ranking = rankingQuery.data?.ranking ?? [];
@@ -105,14 +105,14 @@ export function TeamComparisonDashboard({ role }: TeamComparisonDashboardProps) 
 
   const handleExport = () => {
     if (rankedRows.length === 0) {
-      message.warning('Không có dữ liệu nhân sự để xuất.');
+      message.warning('No staff data to export.');
       return;
     }
 
     setExporting(true);
     try {
       exportTeamComparisonToCsv(rankedRows, { period, mainMetric });
-      message.success('Đã tải file xuất.');
+      message.success('Export downloaded.');
     } finally {
       setExporting(false);
     }
@@ -121,35 +121,35 @@ export function TeamComparisonDashboard({ role }: TeamComparisonDashboardProps) 
   return (
     <div className={styles.root}>
       <PageHeader
-        title="So sánh nhóm"
-        subtitle="Capacity, tiến độ và chất lượng của từng người so với trung bình nhóm"
+        title="Team comparison"
+        subtitle="Capacity, delivery, and quality for each person versus the team average"
       />
 
       <div className={styles.controlBar}>
         <FilterSection className={styles.filterSection}>
           <div className={styles.field}>
             <label className={styles.label} htmlFor="team-comparison-month-filter">
-              Tháng
+              Month
             </label>
             <DatePicker
               id="team-comparison-month-filter"
               picker="month"
               allowClear={false}
               value={selectedMonth}
-              format="[Tháng] M/YYYY"
+              format="MMM YYYY"
               prefix={<CalendarOutlined className={styles.pickerIcon} aria-hidden />}
               suffixIcon={<DownOutlined className={styles.pickerIcon} />}
               onChange={(value) => {
                 if (value) setSelectedMonth(value.startOf('month'));
               }}
               className={styles.monthChip}
-              aria-label="Chọn tháng báo cáo"
+              aria-label="Select report month"
             />
           </div>
 
           <div className={styles.field}>
             <label className={styles.label} htmlFor="team-comparison-metric-filter">
-              Chỉ số chính
+              Primary metric
             </label>
             <Select<MainMetricKey>
               id="team-comparison-metric-filter"
@@ -158,7 +158,7 @@ export function TeamComparisonDashboard({ role }: TeamComparisonDashboardProps) 
               onChange={setMainMetric}
               options={MAIN_METRIC_OPTIONS}
               suffixIcon={selectSuffix}
-              aria-label="Chỉ số chính để xếp hạng"
+              aria-label="Primary metric for ranking"
               popupMatchSelectWidth={false}
             />
           </div>
@@ -166,7 +166,7 @@ export function TeamComparisonDashboard({ role }: TeamComparisonDashboardProps) 
           {allowDepartmentFilter ? (
             <div className={styles.field}>
               <label className={styles.label} htmlFor="team-comparison-department-filter">
-                Phòng ban
+                Department
               </label>
               <Select<DepartmentScope>
                 id="team-comparison-department-filter"
@@ -174,30 +174,30 @@ export function TeamComparisonDashboard({ role }: TeamComparisonDashboardProps) 
                 value={department}
                 onChange={setDepartment}
                 options={[
-                  { value: 'all', label: 'Phòng ban' },
+                  { value: 'all', label: 'All departments' },
                   { value: 'Project', label: 'Project' },
                   { value: 'Creative', label: 'Creative' },
                 ]}
                 suffixIcon={selectSuffix}
-                aria-label="Lọc phòng ban"
+                aria-label="Filter by department"
                 popupMatchSelectWidth={false}
               />
             </div>
           ) : null}
 
           <label className={styles.hideNames}>
-            <span>Ẩn tên</span>
+            <span>Hide names</span>
             <Switch
               size="small"
               checked={hideNames}
               onChange={setHideNames}
-              aria-label="Ẩn tên nhân viên"
+              aria-label="Hide employee names"
             />
           </label>
 
           {!rankingQuery.isLoading && rankedRows.length > 0 ? (
             <span className={styles.resultCount}>
-              {rankedRows.length} người · {scopeHint}
+              {rankedRows.length} people · {scopeHint}
             </span>
           ) : null}
         </FilterSection>
@@ -209,7 +209,7 @@ export function TeamComparisonDashboard({ role }: TeamComparisonDashboardProps) 
           disabled={rankingQuery.isLoading || rankingQuery.isError}
           className={styles.export}
         >
-          Xuất Excel
+          Export Excel
         </Button>
       </div>
 
@@ -218,11 +218,11 @@ export function TeamComparisonDashboard({ role }: TeamComparisonDashboardProps) 
           type="error"
           showIcon
           className={styles.alert}
-          message="Không tải được dữ liệu"
-          description="Thử lại nhé."
+          message="Could not load data"
+          description="Please try again."
           action={
             <Button size="small" onClick={() => void rankingQuery.refetch()}>
-              Thử lại
+              Retry
             </Button>
           }
         />

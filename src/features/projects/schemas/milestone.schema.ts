@@ -37,7 +37,7 @@ const volumePairRefine = (
     if (value.quantity == null || value.quantity <= 0) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: 'Khối lượng phải lớn hơn 0',
+        message: 'Volume must be greater than 0',
         path: ['quantity'],
       });
       return;
@@ -45,7 +45,7 @@ const volumePairRefine = (
     if (!Number.isInteger(value.quantity)) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: 'Khối lượng phải là số nguyên',
+        message: 'Volume must be an integer',
         path: ['quantity'],
       });
     }
@@ -54,7 +54,7 @@ const volumePairRefine = (
   if (unit !== '' && unit !== 'others') {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
-      message: 'Đơn vị phải là Others, Slides, DA hoặc trống',
+      message: 'Unit must be Others, Slides, DA, or empty',
       path: ['unit'],
     });
   }
@@ -87,8 +87,8 @@ export const ProjectMilestoneSchema = z
 export const ProjectMilestoneInputSchema = z
   .object({
     id: z.string().optional(),
-    name: z.string().min(1, 'Tên mốc là bắt buộc'),
-    deadlineDate: z.string().min(1, 'Ngày deadline là bắt buộc'),
+    name: z.string().min(1, 'Milestone name is required'),
+    deadlineDate: z.string().min(1, 'Deadline date is required'),
     outsideTimeline: z.boolean().optional().default(false),
     quantity: z.preprocess(normalizeQuantity, z.number().positive().nullable()),
     unit: z.preprocess(normalizeUnit, z.enum(MILESTONE_WIRE_UNITS)),

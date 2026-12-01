@@ -10,37 +10,37 @@ export type RemindMyTaskVariables = {
 
 const mapRemindError = (raw: string): string => {
   if (raw.includes('no assignees with linked')) {
-    return 'Không gửi được: staff chưa liên kết tài khoản';
+    return 'Could not send: staff has no linked account';
   }
   if (raw.includes('task has no assignees')) {
-    return 'Không gửi được: task chưa có người được gán';
+    return 'Could not send: task has no assignee';
   }
   if (raw.includes('no active assignees')) {
-    return 'Không gửi được: không có nhân viên active để nhận nhắc nhở';
+    return 'Could not send: no active staff to notify';
   }
   if (raw.includes('cancelled task')) {
-    return 'Không gửi được: task đã bị hủy';
+    return 'Could not send: task is cancelled';
   }
   if (raw.includes('finished task')) {
-    return 'Không gửi được: task đã hoàn thành';
+    return 'Could not send: task is completed';
   }
   if (raw.includes('declined task')) {
-    return 'Không gửi được: task đã bị từ chối';
+    return 'Could not send: task was declined';
   }
-  return raw || 'Không gửi được nhắc nhở';
+  return raw || 'Could not send reminder';
 };
 
 const successCopy = (issue: RemindMyTaskVariables['issue'], count: number): string => {
   const noun =
     issue === 'deadline_risk'
-      ? 'nhắc deadline'
+      ? 'deadline reminder'
       : issue === 'unconfirmed'
-        ? 'nhắc cập nhật'
-        : 'nhắc nhở';
+        ? 'update reminder'
+        : 'reminder';
   if (count > 1) {
-    return `Đã gửi ${noun} tới ${count} người`;
+    return `Sent ${noun} to ${count} people`;
   }
-  return `Đã gửi ${noun}`;
+  return `Sent ${noun}`;
 };
 
 export const useRemindMyTask = () =>

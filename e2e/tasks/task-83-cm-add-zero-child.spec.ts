@@ -54,19 +54,19 @@ test.describe('TASK-83 CM adds an unassigned zero-quantity child after split', (
       timeout: 30_000,
     });
 
-    await page.getByRole('button', { name: /Sửa \/ Task nhỏ/ }).click();
-    const drawer = page.getByRole('dialog', { name: /Sửa \/ Đổi giao task Creative/ });
+    await page.getByRole('button', { name: /Edit \/ subtasks/ }).click();
+    const drawer = page.getByRole('dialog', { name: /Edit \/ split task/ });
     await expect(drawer.getByText('E2E Split A')).toBeVisible({ timeout: 20_000 });
-    await expect(drawer.getByRole('button', { name: /Thêm task con/ })).toBeVisible();
+    await expect(drawer.getByRole('button', { name: /Add subtask/ })).toBeVisible();
 
-    await drawer.getByRole('button', { name: /Thêm task con/ }).click();
+    await drawer.getByRole('button', { name: /Add subtask/ }).click();
     await drawer.getByLabel('Brief', { exact: true }).fill(brief);
     const quantity = drawer.getByRole('spinbutton').last();
     await expect(quantity).toHaveValue('0');
-    await expect(drawer.getByText('Chưa gán Staff')).toBeVisible();
+    await expect(drawer.getByText('Staff unassigned')).toBeVisible();
 
-    await drawer.getByLabel('Lý do thay đổi').fill('bổ sung phần để sau');
-    await drawer.getByRole('button', { name: 'Lưu thay đổi' }).click();
+    await drawer.getByLabel('Change reason').fill('bổ sung phần để sau');
+    await drawer.getByRole('button', { name: 'Save changes' }).click();
     await expect(drawer).toHaveCount(0, { timeout: 20_000 });
 
     const children = await listSplitChildren(cm.token, parent.id);

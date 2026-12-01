@@ -61,13 +61,13 @@ export function MyTaskFilters({
       <FilterSection className={styles.filterSection} resetClassName={styles.filterButton}>
         <div className={styles.field}>
           <label className={styles.label} htmlFor="my-task-search">
-            Tìm kiếm
+            Search
           </label>
           <Input
             id="my-task-search"
             allowClear
             value={filters.search ?? ''}
-            placeholder="Tìm task, dự án, nhân sự..."
+            placeholder="Search tasks, projects, staff…"
             prefix={<SearchOutlined className={styles.searchIcon} aria-hidden />}
             onChange={(event) => onChange({ ...filters, search: event.target.value || undefined })}
             className={styles.search}
@@ -77,16 +77,16 @@ export function MyTaskFilters({
         {isProject ? (
           <div className={styles.field}>
             <label className={styles.label} htmlFor="my-task-work-date-filter">
-              Ngày làm việc
+              Work date
             </label>
             <div className={styles.workDateControls}>
-              <Tooltip title="Task có khoảng date → deadline trùng hôm nay">
+              <Tooltip title="Tasks whose date → deadline range includes today">
                 <Button
                   type={isTodaySelected ? 'primary' : 'default'}
                   className={styles.todayButton}
                   onClick={() => onChange({ ...filters, workDate: today })}
                 >
-                  Hôm nay
+                  Today
                 </Button>
               </Tooltip>
               <DatePicker
@@ -95,8 +95,8 @@ export function MyTaskFilters({
                 allowClear
                 inputReadOnly
                 format={DATE_FORMAT}
-                placeholder="Tất cả ngày"
-                presets={[{ label: 'Hôm nay', value: dayjs() }]}
+                placeholder="All dates"
+                presets={[{ label: 'Today', value: dayjs() }]}
                 value={filters.workDate ? dayjs(filters.workDate, 'YYYY-MM-DD') : null}
                 onChange={(value) =>
                   onChange({
@@ -113,11 +113,11 @@ export function MyTaskFilters({
 
         <div className={styles.field}>
           <label className={styles.label} htmlFor="my-task-status-bucket-filter">
-            Trạng thái
+            Status
           </label>
           <Select
             id="my-task-status-bucket-filter"
-            placeholder="Trạng thái"
+            placeholder="All statuses"
             allowClear
             value={filters.statusBucket}
             onChange={(value) =>
@@ -132,11 +132,11 @@ export function MyTaskFilters({
 
         <div className={styles.field}>
           <label className={styles.label} htmlFor="my-task-project-filter">
-            Dự án
+            Project
           </label>
           <Select
             id="my-task-project-filter"
-            placeholder="Dự án"
+            placeholder="All projects"
             allowClear
             value={filters.projectName}
             onChange={(value) => onChange({ ...filters, projectName: value })}
@@ -150,11 +150,11 @@ export function MyTaskFilters({
         {isProject ? (
           <div className={styles.field}>
             <label className={styles.label} htmlFor="my-task-urgency-filter">
-              Ưu tiên
+              Priority
             </label>
             <Select
               id="my-task-urgency-filter"
-              placeholder="Ưu tiên"
+              placeholder="All priorities"
               allowClear
               value={filters.urgency}
               onChange={(value) => onChange({ ...filters, urgency: value })}
@@ -176,7 +176,7 @@ export function MyTaskFilters({
             onClick={() => setAdvancedOpen((open) => !open)}
             aria-expanded={advancedOpen}
           >
-            Bộ lọc
+            Filters
             {advancedOpen ? (
               <UpOutlined className={styles.chevron} />
             ) : (
@@ -185,20 +185,20 @@ export function MyTaskFilters({
           </Button>
         ) : (
           <Button icon={<FilterOutlined />} onClick={onReset} className={styles.filterButton}>
-            Bộ lọc
+            Filters
           </Button>
         )}
       </FilterSection>
 
       <div className={styles.toolbarMeta}>
-        {taskCount != null ? <span className={styles.taskCount}>{taskCount} task</span> : null}
+        {taskCount != null ? <span className={styles.taskCount}>{taskCount} tasks</span> : null}
         <Button
           icon={<DownloadOutlined />}
           onClick={onExport}
           loading={exporting}
           className={styles.export}
         >
-          Xuất Excel
+          Export Excel
         </Button>
       </div>
 
@@ -206,11 +206,11 @@ export function MyTaskFilters({
         <div className={styles.advancedRow}>
           <div className={styles.field}>
             <label className={styles.label} htmlFor="my-task-staff-filter">
-              Nhân sự
+              Staff
             </label>
             <Select
               id="my-task-staff-filter"
-              placeholder="Nhân sự"
+              placeholder="All staff"
               allowClear
               showSearch
               optionFilterProp="label"
@@ -224,11 +224,11 @@ export function MyTaskFilters({
           </div>
           <div className={styles.field}>
             <label className={styles.label} htmlFor="my-task-timeliness-filter">
-              Kết quả hoàn thành
+              Completion result
             </label>
             <Select
               id="my-task-timeliness-filter"
-              placeholder="Kết quả hoàn thành"
+              placeholder="Completion result"
               allowClear
               value={filters.timeliness}
               onChange={(value) => {
@@ -241,9 +241,9 @@ export function MyTaskFilters({
                 });
               }}
               options={[
-                { value: 'completed', label: 'Tất cả đã hoàn thành' },
-                { value: 'on_time', label: 'Đúng hạn' },
-                { value: 'not_on_time', label: 'Không đúng hạn' },
+                { value: 'completed', label: 'All completed' },
+                { value: 'on_time', label: 'On time' },
+                { value: 'not_on_time', label: 'Not on time' },
               ]}
               suffixIcon={selectSuffix}
               className={styles.select}
@@ -252,15 +252,15 @@ export function MyTaskFilters({
           </div>
           <div className={styles.field}>
             <label className={styles.label} htmlFor="my-task-completed-month-filter">
-              Hoàn thành trong tháng
+              Completed in month
             </label>
             <DatePicker
               id="my-task-completed-month-filter"
               picker="month"
-              format={(value) => `Tháng ${value.format('M/YYYY')}`}
+              format={(value) => value.format('MMM YYYY')}
               allowClear
               inputReadOnly
-              placeholder="Tháng hoàn thành"
+              placeholder="Completion month"
               value={filters.completedMonth ? dayjs(filters.completedMonth, 'YYYY-MM') : null}
               onChange={(value) =>
                 onChange({
@@ -275,11 +275,11 @@ export function MyTaskFilters({
           </div>
           <div className={styles.field}>
             <label className={styles.label} htmlFor="my-task-output-filter">
-              Loại output
+              Output type
             </label>
             <Select
               id="my-task-output-filter"
-              placeholder="Loại output"
+              placeholder="Output type"
               allowClear
               value={filters.outputMetric}
               onChange={(value) =>
@@ -302,15 +302,15 @@ export function MyTaskFilters({
           </div>
           <div className={styles.field}>
             <label className={styles.label} htmlFor="my-task-output-month-filter">
-              Ngày task trong tháng
+              Task date in month
             </label>
             <DatePicker
               id="my-task-output-month-filter"
               picker="month"
-              format={(value) => `Tháng ${value.format('M/YYYY')}`}
+              format={(value) => value.format('MMM YYYY')}
               allowClear
               inputReadOnly
-              placeholder="Tháng task"
+              placeholder="Task month"
               value={filters.outputMonth ? dayjs(filters.outputMonth, 'YYYY-MM') : null}
               onChange={(value) =>
                 onChange({
@@ -335,14 +335,14 @@ export function MyTaskFilters({
               onChange={(value) =>
                 onChange({ ...filters, otOnly: value === 'ot' ? true : undefined })
               }
-              options={[{ value: 'ot', label: 'Chỉ task OT' }]}
+              options={[{ value: 'ot', label: 'OT tasks only' }]}
               suffixIcon={selectSuffix}
               className={styles.select}
               popupMatchSelectWidth={false}
             />
           </div>
           <Button onClick={onReset} className={styles.filterButton}>
-            Xóa bộ lọc
+            Clear filters
           </Button>
         </div>
       ) : null}

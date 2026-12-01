@@ -21,7 +21,7 @@ test.describe('TRK-01 PM urgency on Tracker', () => {
 
     const dot = urgencyDotForProject(page, fixture.projectName);
     await expect(dot).toBeVisible({ timeout: 30_000 });
-    await expect(dot).toHaveAttribute('aria-label', /Đổi mức ưu tiên/);
+    await expect(dot).toHaveAttribute('aria-label', /Change priority/);
 
     const before = (await dot.getAttribute('aria-label')) ?? '';
     const nextLabel = /Medium priority/.test(before) ? 'High priority' : 'Medium priority';
@@ -30,7 +30,7 @@ test.describe('TRK-01 PM urgency on Tracker', () => {
     const menu = page.getByRole('menu').filter({ hasText: 'High priority' });
     await expect(menu).toBeVisible();
     await menu.getByRole('menuitemradio', { name: nextLabel }).click();
-    await expect(page.getByText('Đã cập nhật mức ưu tiên')).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText('Priority updated')).toBeVisible({ timeout: 15_000 });
     await expect(dot).toHaveAttribute('aria-label', new RegExp(nextLabel));
 
     await logout(page);
@@ -38,7 +38,7 @@ test.describe('TRK-01 PM urgency on Tracker', () => {
     // Creative Head can view Tracker but must not get the edit affordance.
     await loginAs(page, 'creative_head');
     await openTrackerProject(page);
-    await expect(page.getByRole('button', { name: /Đổi mức ưu tiên/ })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /Change priority/ })).toHaveCount(0);
 
     // Employee: API 403 (Excel TRK-01).
     const employeeTok = await apiLogin(

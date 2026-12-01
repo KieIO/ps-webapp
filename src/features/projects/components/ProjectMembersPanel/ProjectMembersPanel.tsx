@@ -59,13 +59,13 @@ export function ProjectMembersPanel({ members, pm }: ProjectMembersPanelProps) {
 
   const rows = useMemo((): MemberRow[] => {
     const resolveSubtitle = (person: PersonWithCode, isPm: boolean): string => {
-      if (isPm) return 'PM · Phụ trách dự án';
+      if (isPm) return 'PM · Project owner';
       const user = person.userId ? usersById.get(person.userId) : undefined;
       const title = user?.jobTitleName?.trim();
       const dept = departmentSubtitle(user?.department);
       if (title && dept) return `${title} · ${dept}`;
       if (title) return title;
-      return 'Thành viên dự án';
+      return 'Project member';
     };
 
     const ordered: MemberRow[] = [];
@@ -92,11 +92,11 @@ export function ProjectMembersPanel({ members, pm }: ProjectMembersPanelProps) {
   return (
     <aside className={styles.panel}>
       <div className={styles.header}>
-        <h3 className={styles.title}>Thành viên</h3>
+        <h3 className={styles.title}>Members</h3>
         <span className={styles.count}>{rows.length}</span>
       </div>
       {rows.length === 0 ? (
-        <p className={styles.empty}>Chưa có thành viên.</p>
+        <p className={styles.empty}>No members yet.</p>
       ) : (
         <ul className={styles.list}>
           {rows.map((member) => {

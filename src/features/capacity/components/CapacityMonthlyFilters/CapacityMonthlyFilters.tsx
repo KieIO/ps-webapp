@@ -53,11 +53,11 @@ export function CapacityMonthlyFilters({
 
         <div className={styles.field}>
           <label className={styles.label} htmlFor="capacity-monthly-department">
-            Phòng ban
+            Department
           </label>
           <Select
             id="capacity-monthly-department"
-            placeholder="Phòng ban"
+            placeholder="All departments"
             allowClear
             value={department}
             onChange={(value) => onDepartmentChange(value)}
@@ -76,7 +76,7 @@ export function CapacityMonthlyFilters({
         disabled={exportDisabled}
         className={styles.export}
       >
-        Xuất Excel
+        Export Excel
       </Button>
     </div>
   );

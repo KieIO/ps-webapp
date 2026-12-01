@@ -12,10 +12,10 @@ export const useRehandCreativeToCH = () => {
     mutationFn: (id: string) => myTaskApi.rehandCreativeToCH(id, userId),
     onSuccess: () => {
       invalidateProjectAndTaskQueries(queryClient);
-      message.success('Đã đưa lại hàng chờ CH.');
+      message.success('Returned to the CH queue.');
     },
     onError: (error: Error) => {
-      message.error(error.message || 'Không thể đưa lại hàng chờ CH');
+      message.error(error.message || 'Could not return to the CH queue');
     },
   });
 };

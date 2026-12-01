@@ -35,10 +35,10 @@ test.describe('TASK-77 CM refuse returns to CH queue', () => {
     await refuseBtn.click();
 
     const confirm = page.locator('.ant-modal-confirm').last();
-    await expect(confirm.locator('.ant-modal-confirm-title')).toHaveText('Từ chối nhận task này?');
+    await expect(confirm.locator('.ant-modal-confirm-title')).toHaveText('Decline this task?');
     await confirm.locator('textarea').fill(reason);
     await confirm.getByRole('button', { name: 'Từ chối', exact: true }).click();
-    await expect(page.getByText('Đã từ chối task')).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText('Task declined')).toBeVisible({ timeout: 20_000 });
     await expect(page.getByText(taskName)).toHaveCount(0, { timeout: 20_000 });
 
     const after = await apiJson<TaskDto>('GET', `/tasks/my/${created.id}`, chToken);
@@ -50,6 +50,6 @@ test.describe('TASK-77 CM refuse returns to CH queue', () => {
     await loginAs(page, 'creative_head');
     await page.goto('/creative/review');
     await expect(page.getByText(taskName)).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByText('Chờ xử lý').first()).toBeVisible();
+    await expect(page.getByText('Awaiting processing').first()).toBeVisible();
   });
 });

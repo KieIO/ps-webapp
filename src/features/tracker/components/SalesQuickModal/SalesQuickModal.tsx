@@ -63,11 +63,11 @@ export function SalesQuickModal({
 
   return (
     <Modal
-      title={hasExisting ? 'Sửa Sales' : 'Thêm Sales'}
+      title={hasExisting ? 'Edit Sales' : 'Add Sales'}
       open={Boolean(target)}
       onCancel={handleClose}
       onOk={() => form.submit()}
-      okText="Lưu"
+      okText="Save"
       confirmLoading={isPending}
       destroyOnHidden
       width={440}
@@ -82,7 +82,7 @@ export function SalesQuickModal({
                 onClick={handleClear}
                 disabled={isPending}
               >
-                Xóa Sales
+                Clear Sales
               </button>
             ) : null}
           </div>
@@ -97,7 +97,7 @@ export function SalesQuickModal({
       <Form form={form} layout="vertical" onFinish={handleFinish} requiredMark={false}>
         <Form.Item name="salesName" label="Sales name">
           <Input
-            placeholder="VD: Lan Nguyen"
+            placeholder="e.g. Lan Nguyen"
             maxLength={255}
             allowClear
             autoFocus
@@ -107,18 +107,18 @@ export function SalesQuickModal({
 
         <div className={styles.sortRow}>
           <div className={styles.sortCopy}>
-            <p className={styles.sortTitle}>Sắp xếp Tracker theo Sales</p>
+            <p className={styles.sortTitle}>Sort Tracker by Sales</p>
             <p className={styles.sortHint}>
-              Bật để xếp các hàng project theo tên Sales A→Z. Project chưa có Sales nằm cuối danh
-              sách. Tùy chọn lưu trên trình duyệt này.
+              Turn on to order project rows by Sales name A→Z. Projects without Sales stay at the
+              bottom. Preference is saved in this browser.
             </p>
           </div>
           <Switch
             checked={sortBySalesName}
             onChange={onSortBySalesNameChange}
-            checkedChildren="Bật"
-            unCheckedChildren="Tắt"
-            aria-label="Sắp xếp Tracker theo Sales"
+            checkedChildren="On"
+            unCheckedChildren="Off"
+            aria-label="Sort Tracker by Sales"
           />
         </div>
       </Form>

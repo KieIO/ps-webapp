@@ -24,16 +24,16 @@ export const useUpdateCreativePipeline = () => {
       const added = variables.payload.addSubtasks?.length ?? 0;
       message.success(
         variables.payload.cmUserId
-          ? 'Đã đổi Creative Manager. CM mới sẽ nhận noti trên Creative queue.'
+          ? 'Creative Manager updated. The new CM will be notified on the Creative queue.'
           : variables.payload.staffUserId
-            ? 'Đã cập nhật task và đổi Staff. Nhân viên mới có 15 phút để confirm.'
+            ? 'Task updated and Staff reassigned. New staff has 15 minutes to confirm.'
             : added > 0
-              ? `Đã thêm ${added} task con.`
-              : 'Đã cập nhật task Creative.',
+              ? `Added ${added} subtask(s).`
+              : 'Creative task updated.',
       );
     },
     onError: (error: Error) => {
-      message.error(error.message || 'Không thể cập nhật task Creative');
+      message.error(error.message || 'Could not update Creative task');
     },
   });
 };

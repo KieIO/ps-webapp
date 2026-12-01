@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Alert, Button, DatePicker, Skeleton } from 'antd';
-import { CalendarOutlined, DownloadOutlined, DownOutlined, PlusOutlined } from '@ant-design/icons';
+import { CalendarOutlined, DownloadOutlined, DownOutlined } from '@ant-design/icons';
 import dayjs, { type Dayjs } from 'dayjs';
 import { Link } from 'react-router-dom';
 import { DATE_FORMAT, ROUTES } from '@/config/constants';
@@ -17,9 +17,9 @@ import { OtRequestsSection } from '../OtRequestsSection/OtRequestsSection';
 import styles from './HomeDashboard.module.scss';
 
 function greetingForHour(hour: number): string {
-  if (hour < 12) return 'Chào buổi sáng';
-  if (hour < 18) return 'Chào buổi chiều';
-  return 'Chào buổi tối';
+  if (hour < 12) return 'Good morning';
+  if (hour < 18) return 'Good afternoon';
+  return 'Good evening';
 }
 
 function countWorkingDays(month: Dayjs): number {
@@ -37,7 +37,6 @@ function countWorkingDays(month: Dayjs): number {
 export function HomeDashboard() {
   const { can } = usePermission();
   const canApproveOt = can('APPROVE_OT');
-  const canCreateTask = can('CREATE_TASK');
   const userName = useAppSelector((state) => state.auth.user?.name) ?? '';
   const [selectedMonth, setSelectedMonth] = useState<Dayjs>(() => dayjs().startOf('month'));
   const period = { year: selectedMonth.year(), month: selectedMonth.month() + 1 };
@@ -54,28 +53,21 @@ export function HomeDashboard() {
   const workingDays = useMemo(() => countWorkingDays(selectedMonth), [selectedMonth]);
   const periodRange = `${selectedMonth.startOf('month').format(DATE_FORMAT)} – ${selectedMonth
     .endOf('month')
-    .format(DATE_FORMAT)} · ${workingDays} ngày làm việc`;
+    .format(DATE_FORMAT)} · ${workingDays} working days`;
 
   return (
     <div className={styles.root}>
       <header className={styles.header}>
         <div className={styles.headerText}>
           <h1 className={styles.title}>{greeting}</h1>
-          <p className={styles.subtitle}>Capacity, output và hiệu suất toàn công ty</p>
+          <p className={styles.subtitle}>Company-wide capacity, output, and performance</p>
         </div>
         <div className={styles.headerActions}>
           <Link to={ROUTES.PRODUCTIVITY}>
             <Button icon={<DownloadOutlined />} className={styles.secondaryButton}>
-              Xuất báo cáo
+              Export report
             </Button>
           </Link>
-          {canCreateTask ? (
-            <Link to={ROUTES.TASK_NEW}>
-              <Button type="primary" icon={<PlusOutlined />} className={styles.primaryButton}>
-                Tạo task
-              </Button>
-            </Link>
-          ) : null}
         </div>
       </header>
 
@@ -84,14 +76,14 @@ export function HomeDashboard() {
           picker="month"
           allowClear={false}
           value={selectedMonth}
-          format="[Tháng] M/YYYY"
+          format="[Month] M/YYYY"
           prefix={<CalendarOutlined className={styles.periodIcon} aria-hidden />}
           suffixIcon={<DownOutlined className={styles.periodIcon} />}
           onChange={(value) => {
             if (value) setSelectedMonth(value.startOf('month'));
           }}
           className={styles.monthPicker}
-          aria-label="Chọn tháng báo cáo"
+          aria-label="Select report month"
         />
         <p className={styles.periodMeta}>{periodRange}</p>
       </div>
@@ -101,11 +93,11 @@ export function HomeDashboard() {
           type="error"
           showIcon
           className={styles.alert}
-          message="Không tải được Overall Dashboard"
-          description="Dữ liệu hiện chưa thể đồng bộ. Vui lòng thử lại."
+          message="Could not load Overall Dashboard"
+          description="Data could not be synced right now. Please try again."
           action={
             <Button size="small" onClick={() => void dashboardQuery.refetch()}>
-              Thử lại
+              Retry
             </Button>
           }
         />

@@ -11,7 +11,7 @@ export default function ProjectTrackerPage() {
   const rangeLabel = formatRangeSubtitle(TRACKER_RANGE_START, TRACKER_RANGE_END);
   const projectCount = data?.projects.length;
   const subtitle =
-    projectCount != null ? `${rangeLabel} · ${projectCount} dự án đang chạy` : rangeLabel;
+    projectCount != null ? `${rangeLabel} · ${projectCount} running projects` : rangeLabel;
 
   if (isLoading && !data) {
     return (

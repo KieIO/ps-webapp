@@ -19,10 +19,10 @@ export const useReplaceProjectMilestones = () => {
     onSuccess: (project, variables) => {
       invalidateProjectAndTaskQueries(queryClient);
       queryClient.setQueryData(['projects', project.id], project);
-      message.success(variables.successMessage ?? 'Đã cập nhật mốc bàn giao');
+      message.success(variables.successMessage ?? 'Delivery milestones updated');
     },
     onError: (error: Error) => {
-      message.error(error.message || 'Không thể cập nhật mốc bàn giao');
+      message.error(error.message || 'Could not update delivery milestones');
     },
   });
 };

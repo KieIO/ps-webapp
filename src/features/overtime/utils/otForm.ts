@@ -69,7 +69,7 @@ export const otTimeRangePastError = (
   if (!value?.[0] || !otDate?.isSame(now, 'day')) return null;
   const start = otDate.hour(value[0].hour()).minute(value[0].minute()).second(0);
   if (start.isBefore(now, 'minute')) {
-    return 'Khung giờ phải từ thời điểm hiện tại trở đi';
+    return 'Time window must start from the current time onward';
   }
   return null;
 };

@@ -137,7 +137,7 @@ export function MilestoneQuickModal({ target, onClose }: MilestoneQuickModalProp
         projectId: target.projectId,
         milestones: toReplaceMilestonePayload(nextMilestones),
         successMessage:
-          target.mode === 'create' ? 'Đã thêm mốc bàn giao' : 'Đã cập nhật mốc bàn giao',
+          target.mode === 'create' ? 'Delivery milestone added' : 'Delivery milestone updated',
       },
       {
         onSuccess: () => handleClose(),
@@ -165,7 +165,7 @@ export function MilestoneQuickModal({ target, onClose }: MilestoneQuickModalProp
       {
         projectId: target.projectId,
         milestones: toReplaceMilestonePayload(nextMilestones),
-        successMessage: 'Đã xóa mốc bàn giao',
+        successMessage: 'Delivery milestone deleted',
       },
       {
         onSuccess: () => handleClose(),
@@ -181,13 +181,13 @@ export function MilestoneQuickModal({ target, onClose }: MilestoneQuickModalProp
     <Modal
       title={
         target?.mode === 'edit'
-          ? `Sửa mốc — ${target.projectName}`
-          : `Thêm mốc — ${target?.projectName ?? ''}`
+          ? `Edit milestone — ${target.projectName}`
+          : `Add milestone — ${target?.projectName ?? ''}`
       }
       open={Boolean(target)}
       onCancel={handleClose}
       onOk={() => form.submit()}
-      okText={target?.mode === 'edit' ? 'Lưu' : 'Thêm mốc'}
+      okText={target?.mode === 'edit' ? 'Save' : 'Add milestone'}
       confirmLoading={isPending}
       destroyOnHidden
       width={480}
@@ -207,7 +207,7 @@ export function MilestoneQuickModal({ target, onClose }: MilestoneQuickModalProp
                   padding: 0,
                 }}
               >
-                Xóa mốc
+                Delete milestone
               </button>
             ) : null}
           </div>
@@ -227,23 +227,23 @@ export function MilestoneQuickModal({ target, onClose }: MilestoneQuickModalProp
       >
         <Form.Item
           name="name"
-          label={milestoneFieldLabel('Tên mốc', true)}
-          rules={[{ required: true, message: 'Tên mốc là bắt buộc' }]}
+          label={milestoneFieldLabel('Milestone name', true)}
+          rules={[{ required: true, message: 'Milestone name is required' }]}
         >
-          <Input placeholder="VD: Nộp nháp, Deadline đợt 1" />
+          <Input placeholder="e.g. Draft submission, Round 1 deadline" />
         </Form.Item>
         <Form.Item
           name="outsideTimeline"
           valuePropName="checked"
           style={{ marginBottom: 12 }}
-          extra="Bật khi mốc là feedback, todo hoặc ghi chú ngày nằm ngoài Start–End của project. Chấm trên Tracker sẽ màu cam."
+          extra="Enable when the milestone is feedback, a todo, or a note outside the project Start–End. The Tracker marker turns orange."
         >
-          <Checkbox>Ngoài timeline dự án</Checkbox>
+          <Checkbox>Outside project timeline</Checkbox>
         </Form.Item>
         <Form.Item
           name="deadlineDate"
-          label={milestoneFieldLabel('Ngày deadline', true)}
-          rules={[{ required: true, message: 'Ngày deadline là bắt buộc' }]}
+          label={milestoneFieldLabel('Deadline date', true)}
+          rules={[{ required: true, message: 'Deadline date is required' }]}
         >
           <DatePicker
             format={DATE_FORMAT}
@@ -257,7 +257,7 @@ export function MilestoneQuickModal({ target, onClose }: MilestoneQuickModalProp
           />
         </Form.Item>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-          <Form.Item name="unit" label={milestoneFieldLabel('Đơn vị')}>
+          <Form.Item name="unit" label={milestoneFieldLabel('Unit')}>
             <Select
               options={MILESTONE_UNITS.map((unit) => ({
                 value: unit,
@@ -267,15 +267,15 @@ export function MilestoneQuickModal({ target, onClose }: MilestoneQuickModalProp
           </Form.Item>
           <Form.Item
             name="quantity"
-            label={milestoneFieldLabel('Khối lượng', volumeRequired)}
+            label={milestoneFieldLabel('Volume', volumeRequired)}
             rules={
               volumeRequired
                 ? [
-                    { required: true, message: 'Khối lượng là bắt buộc khi chọn đơn vị' },
+                    { required: true, message: 'Volume is required when a unit is selected' },
                     {
                       type: 'integer',
                       min: 1,
-                      message: 'Khối lượng phải là số nguyên ≥ 1',
+                      message: 'Volume must be an integer ≥ 1',
                     },
                   ]
                 : undefined
@@ -286,16 +286,16 @@ export function MilestoneQuickModal({ target, onClose }: MilestoneQuickModalProp
               step={1}
               precision={0}
               style={{ width: '100%' }}
-              placeholder="Số nguyên"
+              placeholder="Integer"
             />
           </Form.Item>
         </div>
-        <Form.Item name="note" label="Ghi chú">
-          <Input.TextArea rows={2} placeholder="Không bắt buộc" />
+        <Form.Item name="note" label="Note">
+          <Input.TextArea rows={2} placeholder="Optional" />
         </Form.Item>
         {target?.mode === 'edit' ? (
           <Form.Item name="completed" valuePropName="checked">
-            <Checkbox>Hoàn thành</Checkbox>
+            <Checkbox>Completed</Checkbox>
           </Form.Item>
         ) : null}
       </Form>

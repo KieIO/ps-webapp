@@ -9,7 +9,7 @@ test.describe('PM-24 PM Archive action hidden', () => {
   test('Archive and Delete actions absent for PM', async ({ page }) => {
     await loginAs(page, 'admin');
     await page.goto('/projects');
-    await expect(page.getByRole('heading', { name: 'Dự án' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Projects' })).toBeVisible();
     // Sanity: Admin sees Archive (and typically Delete) once ⋯ menu is open
     await openProjectRowMenu(page);
     await expect(page.getByRole('button', { name: /^Archive / }).first()).toBeVisible({
@@ -19,8 +19,8 @@ test.describe('PM-24 PM Archive action hidden', () => {
 
     await loginAs(page, 'pm');
     await page.goto('/projects');
-    await expect(page.getByRole('heading', { name: 'Dự án' })).toBeVisible();
-    await expect(page.getByRole('button', { name: /Tạo dự án/ })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Projects' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Create project/ })).toHaveCount(0);
 
     const pmActions = page.getByRole('button', { name: /^Actions for / });
     if ((await pmActions.count()) > 0) {
@@ -35,7 +35,7 @@ test.describe('PM-24 PM Archive action hidden', () => {
     }
 
     await page.goto('/projects/archived');
-    await expect(page.getByRole('heading', { name: /Dự án đã lưu trữ/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Archived projects/ })).toBeVisible();
     const archivedActions = page.getByRole('button', { name: /^Actions for / });
     if ((await archivedActions.count()) > 0) {
       await openProjectRowMenu(page);

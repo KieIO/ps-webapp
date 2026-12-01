@@ -70,10 +70,10 @@ export const useCreateOvertime = () => {
     mutationFn: (payload: CreateOvertimeRequest) => overtimeApi.create(payload),
     onSuccess: () => {
       invalidateOvertime(queryClient);
-      message.success('Đã tạo OT request');
+      message.success('OT request created');
     },
     onError: (error: Error) => {
-      message.error(error.message || 'Không tạo được OT request');
+      message.error(error.message || 'Could not create OT request');
     },
   });
 };
@@ -86,10 +86,10 @@ export const useUpdateOvertime = () => {
     onSuccess: (_data, variables) => {
       invalidateOvertime(queryClient);
       void queryClient.invalidateQueries({ queryKey: OT_QUERY_KEYS.detail(variables.id) });
-      message.success('Đã cập nhật OT request');
+      message.success('OT request updated');
     },
     onError: (error: Error) => {
-      message.error(error.message || 'Không cập nhật được OT request');
+      message.error(error.message || 'Could not update OT request');
     },
   });
 };
@@ -100,10 +100,10 @@ export const useApproveOvertime = () => {
     mutationFn: (id: string) => overtimeApi.approve(id),
     onSuccess: () => {
       invalidateOvertime(queryClient);
-      message.success('Đã duyệt OT');
+      message.success('OT approved');
     },
     onError: (error: Error) => {
-      message.error(error.message || 'Không duyệt được OT');
+      message.error(error.message || 'Could not approve OT');
     },
   });
 };
@@ -115,10 +115,10 @@ export const useRejectOvertime = () => {
       overtimeApi.reject(id, payload),
     onSuccess: () => {
       invalidateOvertime(queryClient);
-      message.success('Đã từ chối OT');
+      message.success('OT rejected');
     },
     onError: (error: Error) => {
-      message.error(error.message || 'Không từ chối được OT');
+      message.error(error.message || 'Could not reject OT');
     },
   });
 };
@@ -140,10 +140,10 @@ export const useAssignOtTask = () => {
       void queryClient.invalidateQueries({
         queryKey: OT_QUERY_KEYS.assignableTasks(variables.id),
       });
-      message.success('Đã gán task OT');
+      message.success('OT task assigned');
     },
     onError: (error: Error) => {
-      message.error(error.message || 'Không gán được task OT');
+      message.error(error.message || 'Could not assign OT task');
     },
   });
 };
@@ -155,10 +155,10 @@ export const useReviewOtResult = () => {
       overtimeApi.reviewResult(id, payload),
     onSuccess: () => {
       invalidateOvertime(queryClient);
-      message.success('Đã review kết quả OT');
+      message.success('OT result reviewed');
     },
     onError: (error: Error) => {
-      message.error(error.message || 'Không review được kết quả OT');
+      message.error(error.message || 'Could not review OT result');
     },
   });
 };
@@ -170,10 +170,10 @@ export const useUpdateOvertimeSettings = () => {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: OT_QUERY_KEYS.settings });
       void queryClient.invalidateQueries({ queryKey: OT_QUERY_KEYS.all });
-      message.success('Đã lưu cài đặt OT');
+      message.success('OT settings saved');
     },
     onError: (error: Error) => {
-      message.error(error.message || 'Không lưu được cài đặt OT');
+      message.error(error.message || 'Could not save OT settings');
     },
   });
 };

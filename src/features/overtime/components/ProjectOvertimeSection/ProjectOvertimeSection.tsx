@@ -32,7 +32,7 @@ export function ProjectOvertimeSection({ projectId }: ProjectOvertimeSectionProp
           <h3 className={styles.title}>Overtime</h3>
           {canRequest ? (
             <Button className={styles.createBtn} onClick={() => setCreateOpen(true)}>
-              Tạo OT
+              New OT
             </Button>
           ) : null}
         </div>
@@ -41,17 +41,17 @@ export function ProjectOvertimeSection({ projectId }: ProjectOvertimeSectionProp
           <Alert
             type="error"
             showIcon
-            message="Không tải được OT của dự án"
+            message="Could not load project OT"
             action={
               <Button size="small" onClick={() => void refetch()}>
-                Thử lại
+                Retry
               </Button>
             }
           />
         ) : isLoading ? (
-          <p className={styles.muted}>Đang tải...</p>
+          <p className={styles.muted}>Loading…</p>
         ) : data.length === 0 ? (
-          <Empty description="Chưa có OT cho dự án này" image={Empty.PRESENTED_IMAGE_SIMPLE} />
+          <Empty description="No OT for this project yet" image={Empty.PRESENTED_IMAGE_SIMPLE} />
         ) : (
           <ul className={styles.list}>
             {data.slice(0, 8).map((row) => (

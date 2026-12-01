@@ -38,7 +38,7 @@ export const buildEvaluationRemainderAutoNote = (input: {
   remainderTaskCode: string;
   remainderQuantity: number;
 }): string =>
-  `CM chấp nhận ${Math.round(input.acceptedQuantity)}/${Math.round(input.originalAssignedQuantity)} · đã tạo ${input.remainderTaskCode} (${Math.round(input.remainderQuantity)})`;
+  `CM accepted ${Math.round(input.acceptedQuantity)}/${Math.round(input.originalAssignedQuantity)} · created ${input.remainderTaskCode} (${Math.round(input.remainderQuantity)})`;
 
 export const hasCmEvaluation = (
   task: Partial<Pick<MyTask, 'completionPercent' | 'pmEvaluation'>>,
@@ -55,7 +55,7 @@ export const formatEvaluationAcceptedLabel = (
     task.originalAssignedQuantity != null ? Math.round(task.originalAssignedQuantity) : null;
   if (original == null || original <= 0) return null;
   const accepted = Math.round(task.quantity ?? 0);
-  return `Đạt ${accepted}/${original}`;
+  return `Accepted ${accepted}/${original}`;
 };
 
 /** CM→Staff list/detail badge (no remainder spawn). */
@@ -71,10 +71,10 @@ export const isWholeTask = (task: MyTask): boolean =>
   !isSplitChildTask(task) && !isSplitParentTask(task);
 
 export const WHOLE_TASK_QUANTITY_TOOLTIP =
-  'Thông tin này chỉ hiện đối với task nguyên. Task nhỏ và task cha đã chia không hiện thông tin trạng thái này, vì số lượng của chúng được tính theo cách khác.';
+  'This applies only to unsplit tasks. Subtasks and split parents do not show this status because their quantities are calculated differently.';
 
 export const EVALUATION_QUANTITY_TOOLTIP =
-  'Số lượng đạt theo đánh giá so với SL đã giao. Phần còn lại chưa được chấp nhận trong lần đánh giá này (có thể tách thành task mới).';
+  'Accepted quantity from evaluation vs assigned SL. Remaining quantity was not accepted in this evaluation (may be split into a new task).';
 
 /**
  * Same wording as Evaluate modal «Tóm tắt»: `Đạt 16 / 31 · Còn 15`.
@@ -113,10 +113,10 @@ export const formatEvaluationQuantitySummary = (task: MyTask): string | null => 
   achieved = Math.min(Math.max(0, achieved), assigned);
 
   if (remainderSpawned) {
-    return `Đạt ${achieved} / ${assigned} · đã tách ${remaining}`;
+    return `Accepted ${achieved} / ${assigned} · split ${remaining}`;
   }
   if (remaining <= 0) return null;
-  return `Đạt ${achieved} / ${assigned} · Còn ${remaining}`;
+  return `Accepted ${achieved} / ${assigned} · Remaining ${remaining}`;
 };
 
 /**
@@ -136,7 +136,7 @@ export const formatFinishedQuantitySummary = (task: MyTask): string | null => {
   const completed = deriveCompletedQuantityFromPercent(task.completionPercent, total);
   const remaining = total - completed;
   if (remaining <= 0) return null;
-  return `Hoàn thành ${completed}/${total} (còn ${remaining})`;
+  return `Completed ${completed}/${total} (remaining ${remaining})`;
 };
 
 /**

@@ -51,20 +51,20 @@ export function CreativeQueueFilters({
     <div className={styles.wrapper}>
       <FilterSection
         onReset={onReset}
-        resetLabel="Bộ lọc"
+        resetLabel="Filters"
         resetIcon={<FilterOutlined />}
         className={styles.filterSection}
         resetClassName={styles.filterButton}
       >
         <div className={styles.field}>
           <label className={styles.label} htmlFor="creative-queue-search">
-            Tìm kiếm
+            Search
           </label>
           <Input
             id="creative-queue-search"
             allowClear
             value={filters.search ?? ''}
-            placeholder="Tìm kiếm..."
+            placeholder="Search..."
             prefix={<SearchOutlined className={styles.searchIcon} aria-hidden />}
             onChange={(event) => onChange({ ...filters, search: event.target.value || undefined })}
             className={styles.search}
@@ -75,11 +75,11 @@ export function CreativeQueueFilters({
 
         <div className={styles.field}>
           <label className={styles.label} htmlFor="creative-queue-project">
-            Dự án
+            Project
           </label>
           <Select
             id="creative-queue-project"
-            placeholder="Dự án"
+            placeholder="Project"
             allowClear
             value={filters.projectName}
             onChange={(value) => onChange({ ...filters, projectName: value })}
@@ -93,7 +93,7 @@ export function CreativeQueueFilters({
         {visibility.showAssignShape ? (
           <div className={styles.field}>
             <label className={styles.label} htmlFor="creative-queue-assign-shape">
-              Hình thức giao
+              Assignment type
             </label>
             <Select
               id="creative-queue-assign-shape"
@@ -120,7 +120,7 @@ export function CreativeQueueFilters({
         {visibility.showSplitDate ? (
           <div className={styles.field}>
             <label className={styles.label} htmlFor="creative-queue-split-range">
-              Thời gian chia
+              Split period
             </label>
             <DatePicker.RangePicker
               id="creative-queue-split-range"
@@ -150,7 +150,7 @@ export function CreativeQueueFilters({
         {visibility.showEvaluation ? (
           <div className={styles.field}>
             <label className={styles.label} htmlFor="creative-queue-evaluation">
-              Đánh giá
+              Evaluation
             </label>
             <Select
               id="creative-queue-evaluation"
@@ -169,11 +169,11 @@ export function CreativeQueueFilters({
         {visibility.showConfirmation ? (
           <div className={styles.field}>
             <label className={styles.label} htmlFor="creative-queue-status-bucket">
-              Trạng thái
+              Status
             </label>
             <Select
               id="creative-queue-status-bucket"
-              placeholder="Trạng thái"
+              placeholder="Status"
               allowClear
               value={filters.statusBucket}
               onChange={(value: TaskSummaryBucket | undefined) =>

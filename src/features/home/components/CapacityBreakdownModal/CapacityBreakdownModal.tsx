@@ -16,9 +16,9 @@ interface CapacityBreakdownModalProps {
 }
 
 const scopeLabels: Record<CapacityBreakdownScope, string> = {
-  company: 'toàn công ty',
-  project: 'phòng Project',
-  creative: 'phòng Creative',
+  company: 'company-wide',
+  project: 'Project dept',
+  creative: 'Creative dept',
 };
 
 const formatPoints = new Intl.NumberFormat('vi-VN', {
@@ -59,10 +59,10 @@ function StaffTasksContent({
       <Alert
         type="error"
         showIcon
-        message="Không tải được task"
+        message="Could not load tasks"
         action={
           <Button size="small" onClick={() => void refetch()} loading={isFetching}>
-            Thử lại
+            Retry
           </Button>
         }
       />
@@ -84,12 +84,12 @@ function StaffTasksContent({
           <strong>{percent == null ? '—' : formatPercent(percent)}</strong>
         </p>
         <p className={styles.capacityHint}>
-          Năng lực tháng = {formatPoints.format(daily)} × {days} ngày
+          Monthly capacity = {formatPoints.format(daily)} × {days} days
         </p>
       </div>
-      <p className={styles.taskSectionTitle}>Task tạo workload</p>
+      <p className={styles.taskSectionTitle}>Tasks creating workload</p>
       {tasks.length === 0 ? (
-        <p className={styles.emptyTasks}>Không có task trong kỳ.</p>
+        <p className={styles.emptyTasks}>No tasks in this period.</p>
       ) : (
         <div className={styles.taskList}>
           {tasks.map((task) => (
@@ -99,7 +99,7 @@ function StaffTasksContent({
               </span>
               <span>
                 {formatPoints.format(task.quantity)} × {task.score} ={' '}
-                <strong>{formatPoints.format(task.points)} điểm</strong>
+                <strong>{formatPoints.format(task.points)} pts</strong>
               </span>
             </div>
           ))}
@@ -156,17 +156,17 @@ export function CapacityBreakdownModal({
         <Alert
           type="error"
           showIcon
-          message="Không thể tải breakdown"
+          message="Could not load breakdown"
           action={
             <Button size="small" onClick={() => void refetch()} loading={isFetching}>
-              Thử lại
+              Retry
             </Button>
           }
         />
       )}
 
       {!isLoading && !isError && data && !data.available && (
-        <Alert type="info" showIcon message="Breakdown chỉ khả dụng cho tháng hiện tại." />
+        <Alert type="info" showIcon message="Breakdown is only available for the current month." />
       )}
 
       {!isLoading && !isError && data?.available && (
@@ -174,42 +174,42 @@ export function CapacityBreakdownModal({
           <div className={styles.formula}>
             <div>
               <span>1. Workload</span>
-              <strong>{formatPoints.format(data.workloadPoints)} điểm</strong>
-              <small>Tổng điểm task thực tế trong tháng</small>
+              <strong>{formatPoints.format(data.workloadPoints)} pts</strong>
+              <small>Total actual task points this month</small>
             </div>
             <div>
-              <span>2. Năng lực/ngày</span>
-              <strong>{formatPoints.format(data.dailyCapacityPoints)} điểm</strong>
-              <small>Tổng capacity/ngày theo job title</small>
+              <span>2. Daily capacity</span>
+              <strong>{formatPoints.format(data.dailyCapacityPoints)} pts</strong>
+              <small>Total capacity/day by job title</small>
             </div>
             <div>
-              <span>3. Năng lực tháng</span>
-              <strong>{formatPoints.format(data.availableCapacityPoints)} điểm</strong>
-              <small>Bước 2 × {data.workingDays} ngày Thứ 2–6</small>
+              <span>3. Monthly capacity</span>
+              <strong>{formatPoints.format(data.availableCapacityPoints)} pts</strong>
+              <small>Step 2 × {data.workingDays} Mon–Fri days</small>
             </div>
           </div>
 
           <p className={styles.finalFormula}>
-            Capacity = bước 1 ÷ bước 3 × 100 ={' '}
+            Capacity = step 1 ÷ step 3 × 100 ={' '}
             <strong>
               {formatPoints.format(data.workloadPoints)} ÷{' '}
               {formatPoints.format(data.availableCapacityPoints)} × 100 ={' '}
-              {percent == null ? 'Chưa tính được' : formatPercent(percent)}
+              {percent == null ? 'Not calculated' : formatPercent(percent)}
             </strong>
           </p>
 
           <h3 className={styles.sectionTitle}>
-            Chi tiết theo nhân sự
+            Staff detail
             <small>
-              {data.staff.total} người
+              {data.staff.total} people
               {data.staff.total > data.staff.pageSize
-                ? ` · trang ${data.staff.page}/${Math.ceil(data.staff.total / data.staff.pageSize)}`
+                ? ` · page ${data.staff.page}/${Math.ceil(data.staff.total / data.staff.pageSize)}`
                 : null}
             </small>
           </h3>
 
           {data.staff.items.length === 0 ? (
-            <p className={styles.emptyStaff}>Không có nhân sự trong phạm vi này.</p>
+            <p className={styles.emptyStaff}>No staff in this scope.</p>
           ) : (
             <Collapse
               className={styles.staffList}
@@ -239,7 +239,7 @@ export function CapacityBreakdownModal({
                         </strong>
                         <small>
                           {formatPoints.format(person.workloadPoints)} /{' '}
-                          {formatPoints.format(person.monthlyCapacityPoints)} điểm
+                          {formatPoints.format(person.monthlyCapacityPoints)} pts
                         </small>
                       </span>
                     </div>

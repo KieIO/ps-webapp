@@ -18,13 +18,13 @@ export const openDeclineReasonModal = ({
   openConfirmModal({
     title,
     content: description,
-    okText: 'Từ chối',
-    cancelText: 'Quay lại',
+    okText: 'Decline',
+    cancelText: 'Back',
     tone: 'danger',
     extra: (
       <Input.TextArea
         rows={3}
-        placeholder="Nhập lý do từ chối (bắt buộc)"
+        placeholder="Enter decline reason (required)"
         maxLength={2000}
         onChange={(event) => {
           reason = event.target.value;
@@ -34,7 +34,7 @@ export const openDeclineReasonModal = ({
     onOk: () => {
       const trimmed = reason.trim();
       if (!trimmed) {
-        message.error('Vui lòng nhập lý do từ chối');
+        message.error('Please enter a decline reason');
         return Promise.reject(new Error('decline reason required'));
       }
       return Promise.resolve(onConfirm(trimmed));

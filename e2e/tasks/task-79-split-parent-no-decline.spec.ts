@@ -20,13 +20,13 @@ test.describe('TASK-79 decline blocked on split parent', () => {
     await loginAs(page, 'creative_manager');
     await page.goto(`/tasks/detail/${parent.id}`);
     await expect(page.getByText(taskName).first()).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByText(/Đã chia nhỏ/).first()).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText(/^Split$/).first()).toBeVisible({ timeout: 15_000 });
 
     await expect(page.getByRole('button', { name: /Từ chối nhận/ })).toHaveCount(0);
     await expect(
       page.getByRole('button', { name: /Từ chối/ }).filter({ hasNotText: 'nhận' }),
     ).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Sửa / Task nhỏ' })).toBeVisible({
+    await expect(page.getByRole('button', { name: 'Edit / subtasks' })).toBeVisible({
       timeout: 15_000,
     });
 

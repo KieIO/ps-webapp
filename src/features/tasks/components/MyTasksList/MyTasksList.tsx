@@ -57,7 +57,7 @@ interface MyTasksListProps {
   cardClassName?: string;
 }
 
-const formatNumber = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 });
+const formatNumber = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
 
 const parseTimeliness = (value: string | null): MyTaskListFilters['timeliness'] =>
   value === 'completed' || value === 'on_time' || value === 'not_on_time' ? value : undefined;
@@ -348,10 +348,10 @@ export function MyTasksList({ taskCategory, cardClassName }: MyTasksListProps) {
       {filters.workDate ? (
         <p className={styles.outputSummary}>
           <strong>
-            {filters.workDate === todayWorkDate() ? 'Hôm nay' : 'Ngày làm việc'} ·{' '}
+            {filters.workDate === todayWorkDate() ? 'Today' : 'Work date'} ·{' '}
             {dayjs(filters.workDate, 'YYYY-MM-DD').format(DATE_FORMAT)}
           </strong>
-          <span> · task có khoảng date → deadline trùng ngày này</span>
+          <span> · tasks whose date → deadline range includes this day</span>
         </p>
       ) : null}
 
@@ -363,11 +363,11 @@ export function MyTasksList({ taskCategory, cardClassName }: MyTasksListProps) {
           </strong>
           <span>
             {' '}
-            từ{' '}
+            from{' '}
             {filters.otOnly || filters.statusBucket || filters.urgency
               ? displayItems.length
               : data.total}{' '}
-            task · {filters.outputMonth ?? ''}
+            tasks · {filters.outputMonth ?? ''}
           </span>
         </p>
       ) : null}

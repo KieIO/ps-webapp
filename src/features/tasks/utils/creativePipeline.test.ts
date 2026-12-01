@@ -459,7 +459,7 @@ describe('creativePipeline helpers', () => {
           staff: [],
         }),
       ),
-    ).toEqual({ label: 'Chưa giao Staff', color: 'gold' });
+    ).toEqual({ label: 'Staff unassigned', color: 'gold' });
     expect(
       resolveCreativeQueueStatusDisplay(
         task({
@@ -470,9 +470,9 @@ describe('creativePipeline helpers', () => {
           staff: [assignee({ name: 'An', userId: 'staff-1' })],
         }),
       ),
-    ).toEqual({ label: 'Đã giao Staff', color: 'green' });
+    ).toEqual({ label: 'Assigned to Staff', color: 'green' });
     expect(resolveCreativeQueueStatusDisplay(task({ pipelineStage: 'split', staff: [] }))).toEqual({
-      label: 'Đã chia nhỏ',
+      label: 'Split',
       color: 'blue',
     });
   });
@@ -684,15 +684,15 @@ describe('creativePipeline helpers', () => {
     const awaitingCh = task({ pipelineStage: 'awaiting_ch', staff: [], description: '' });
     expect(resolveCreativeDetailPipelineAction(awaitingCh, ROLES.CREATIVE_HEAD, 'ch')).toEqual({
       action: 'assign_cm',
-      label: 'Bổ sung brief & giao CM',
+      label: 'Add brief & assign CM',
     });
     expect(resolveCreativeDetailPipelineAction(awaitingCh, ROLES.ADMIN, 'admin')).toEqual({
       action: 'assign_cm',
-      label: 'Bổ sung brief & giao CM',
+      label: 'Add brief & assign CM',
     });
     expect(resolveCreativeDetailPipelineAction(awaitingCh, ROLES.PM, 'pm')).toBeNull();
-    expect(queueActionLabel(awaitingCh, 'ch', ROLES.PM, 'pm')).toBe('Xem');
-    expect(queueActionLabel(awaitingCh, 'ch', ROLES.CREATIVE_HEAD, 'ch')).toBe('Bổ sung brief');
+    expect(queueActionLabel(awaitingCh, 'ch', ROLES.PM, 'pm')).toBe('View');
+    expect(queueActionLabel(awaitingCh, 'ch', ROLES.CREATIVE_HEAD, 'ch')).toBe('Add brief');
     expect(resolveCreativeDetailPipelineAction(awaitingCh, ROLES.EMPLOYEE, 'e1')).toBeNull();
     expect(
       resolveCreativeDetailPipelineAction(awaitingCh, ROLES.CREATIVE_MANAGER, 'cm'),
@@ -706,7 +706,7 @@ describe('creativePipeline helpers', () => {
     expect(resolveCreativeDetailPipelineAction(awaitingCm, ROLES.CREATIVE_MANAGER, 'cm-1')).toEqual(
       {
         action: 'assign_staff',
-        label: 'Giao cho Staff',
+        label: 'Assign to Staff',
       },
     );
     expect(
@@ -714,11 +714,11 @@ describe('creativePipeline helpers', () => {
     ).toBeNull();
     expect(resolveCreativeDetailPipelineAction(awaitingCm, ROLES.ADMIN, 'admin')).toEqual({
       action: 'assign_staff',
-      label: 'Giao cho Staff',
+      label: 'Assign to Staff',
     });
     expect(resolveCreativeDetailPipelineAction(awaitingCm, ROLES.CREATIVE_HEAD, 'ch')).toEqual({
       action: 'edit',
-      label: 'Sửa / Đổi giao',
+      label: 'Edit / reassign',
     });
 
     const assigned = task({
@@ -758,7 +758,7 @@ describe('creativePipeline helpers', () => {
         ROLES.ADMIN,
         'admin',
       ),
-    ).toEqual({ action: 'edit', label: 'Đổi Staff / SL' });
+    ).toEqual({ action: 'edit', label: 'Change Staff / qty' });
     expect(
       resolveCreativeDetailPipelineAction(
         task({
@@ -772,7 +772,7 @@ describe('creativePipeline helpers', () => {
         ROLES.ADMIN,
         'admin',
       ),
-    ).toEqual({ action: 'edit', label: 'Đổi Staff / SL' });
+    ).toEqual({ action: 'edit', label: 'Change Staff / qty' });
   });
 });
 
@@ -854,7 +854,7 @@ describe('creative decline helpers', () => {
 
     expect(() =>
       applyCreativeDeclineRollback(task({ pipelineStage: 'split', staffConfirmation: 'decline' })),
-    ).toThrow(/chia nhỏ/);
+    ).toThrow(/split Creative parent/);
   });
 
   it('allows CH refuse on awaiting_ch and returns sticky decline to PM', () => {
@@ -891,7 +891,7 @@ describe('creative decline helpers', () => {
     expect(canRehandCreativeToCH(ROLES.CREATIVE_HEAD)).toBe(false);
     expect(resolveCreativeDetailPipelineAction(refused, ROLES.PM, 'pm-1')).toEqual({
       action: 'rehand_ch',
-      label: 'Đưa lại CH',
+      label: 'Return to CH',
     });
     expect(resolveCreativeDetailPipelineAction(refused, ROLES.CREATIVE_HEAD, 'ch-1')).toBeNull();
 

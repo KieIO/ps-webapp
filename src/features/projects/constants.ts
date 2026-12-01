@@ -11,14 +11,14 @@ import {
 import { URGENCY_AUTO_STYLE, URGENCY_STYLES } from '@/shared/constants/urgencyStyles';
 import type { StatusPillVariant } from '@/shared/ui/StatusPill/StatusPill';
 
-export const PROJECT_NAME_COLUMN_LABEL = 'Tên dự án';
+export const PROJECT_NAME_COLUMN_LABEL = 'Project name';
 
 /** Single source of truth — used on /projects summary bar, table badge, filters, export. */
 export const STATUS_LABELS: Record<ProjectStatus, string> = {
-  not_updated: 'Chưa cập nhật',
-  in_progress: 'Đang làm',
-  finish: 'Hoàn thành',
-  cancel: 'Hủy',
+  not_updated: 'Not updated',
+  in_progress: 'In progress',
+  finish: 'Completed',
+  cancel: 'Cancelled',
 };
 
 export const STATUS_VARIANT: Record<ProjectStatus, StatusPillVariant> = {
@@ -89,61 +89,61 @@ export const PROJECT_URGENCY_SETTING_STYLES = {
 export const PROJECT_URGENCY_COLOR_ORDER = PROJECT_URGENCY_COLORS;
 
 export const PROJECT_EVALUATION_COLUMN_HEADERS = {
-  volume: 'Khối Lượng',
-  nature: 'Tính Chất',
-  time: 'Thời Gian',
-  additionalFactors: 'Yếu Tố Bổ Sung',
+  volume: 'Volume',
+  nature: 'Nature',
+  time: 'Time',
+  additionalFactors: 'Additional factors',
 } as const;
 
 export const PROJECT_TABLE_COLUMN_HEADERS = {
   code: 'Project code',
   /** Figma list column: project name + client stacked. */
-  project: 'Dự án',
-  client: 'Khách hàng',
-  department: 'Phòng ban',
+  project: 'Project',
+  client: 'Client',
+  department: 'Department',
   tasks: 'Tasks',
   /** Figma list column: start–end + duration. */
-  schedule: 'Thời gian',
-  startDate: 'Ngày bắt đầu',
-  endDate: 'Ngày kết thúc',
+  schedule: 'Schedule',
+  startDate: 'Start date',
+  endDate: 'End date',
   level: 'Level',
-  headName: 'Trưởng phòng',
+  headName: 'Head',
   brief: 'Brief',
   pmName: 'PM',
-  members: 'Thành viên',
+  members: 'Members',
   slides: 'Slides',
-  completion: 'Tiến độ',
-  evaluation: 'Đánh giá',
-  note: 'Ghi chú',
+  completion: 'Progress',
+  evaluation: 'Evaluation',
+  note: 'Note',
   /** Client Knowledge notes (Employee project list). */
   clientNotes: 'Client notes',
-  status: 'Trạng thái',
-  finishedDate: 'Ngày hoàn thành',
+  status: 'Status',
+  finishedDate: 'Completed date',
 } as const;
 
 /** Project detail summary blocks (Tasks / per-type qty / %). */
 export const PROJECT_DETAIL_STAT_LABELS = {
   tasks: 'Tasks',
-  completion: '% Hoàn thành',
+  completion: '% Complete',
 } as const;
 
 export const PROJECT_DETAIL_TYPE_QUANTITY_HINT =
-  'Tổng qty theo loại task trên trang (không đếm trùng khi đã chia nhỏ; bỏ từ chối / hủy)';
+  'Total qty by task type on this page (no double-count after split; excludes declined / cancelled)';
 
 export const PROJECT_FILTER_LABELS = {
-  search: 'Tìm kiếm',
-  searchPlaceholder: 'Tìm dự án, khách hàng...',
-  client: 'Khách hàng',
-  clientPlaceholder: 'Khách hàng',
-  status: 'Trạng thái',
-  statusPlaceholder: 'Trạng thái',
-  headName: 'Trưởng phòng',
-  headPlaceholder: 'Trưởng phòng',
+  search: 'Search',
+  searchPlaceholder: 'Search projects, clients...',
+  client: 'Client',
+  clientPlaceholder: 'Client',
+  status: 'Status',
+  statusPlaceholder: 'Status',
+  headName: 'Head',
+  headPlaceholder: 'Head',
   pm: 'PM',
   pmPlaceholder: 'PM',
-  level: 'Level dự án',
+  level: 'Project level',
   levelPlaceholder: 'Level',
-  export: 'Xuất Excel',
+  export: 'Export Excel',
 } as const;
 
 export const PROJECTS_PAGE_SIZE = 10;

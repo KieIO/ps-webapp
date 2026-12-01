@@ -20,14 +20,14 @@ import {
 export type ManagerActionIssue = 'unconfirmed' | 'deadline_risk';
 
 export const MANAGER_ACTION_ISSUE_LABELS: Record<ManagerActionIssue, string> = {
-  unconfirmed: 'Chưa xác nhận',
-  deadline_risk: 'Sắp quá deadline',
+  unconfirmed: 'Unconfirmed',
+  deadline_risk: 'Near deadline',
 };
 
 /** CTA copy — mirrors why the task is in this queue. */
 export const MANAGER_ACTION_REMIND_CTA: Record<ManagerActionIssue, string> = {
-  unconfirmed: 'Nhắc cập nhật',
-  deadline_risk: 'Nhắc deadline',
+  unconfirmed: 'Remind to update',
+  deadline_risk: 'Remind deadline',
 };
 
 export const managerActionRemindHint = (
@@ -36,9 +36,9 @@ export const managerActionRemindHint = (
 ): string => {
   const name = assigneeName.trim() || 'assignee';
   if (issue === 'unconfirmed') {
-    return `Gửi nhắc cập nhật status tới ${name}`;
+    return `Send status-update reminder to ${name}`;
   }
-  return `Gửi nhắc sắp quá deadline tới ${name}`;
+  return `Send near-deadline reminder to ${name}`;
 };
 
 export interface ManagerRunningProjectItem {
@@ -94,8 +94,8 @@ const isTaskDeadlineAtRisk = (task: MyTask, today = dayjs()): boolean => {
 };
 
 const assigneeLabel = (task: MyTask): string => {
-  if (task.staff.length === 0) return 'Chưa gán';
-  if (task.staff.length === 1) return task.staff[0]?.name ?? 'Chưa gán';
+  if (task.staff.length === 0) return 'Unassigned';
+  if (task.staff.length === 1) return task.staff[0]?.name ?? 'Unassigned';
   return `${task.staff[0]?.name ?? 'Staff'} +${task.staff.length - 1}`;
 };
 

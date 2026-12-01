@@ -80,14 +80,14 @@ test.describe('TRK-06 Sales inline on Tracker', () => {
 
     const stack = trackerNameStack(page, projectName);
     await stack.hover();
-    await stack.getByRole('button', { name: 'Thêm Sales' }).click();
+    await stack.getByRole('button', { name: 'Add Sales' }).click();
 
     const input = page.getByRole('textbox', { name: 'Sales' });
     await expect(input).toBeVisible();
     await input.fill(SALES_VALUE);
     await input.press('Enter');
 
-    await expect(page.getByText('Đã cập nhật Sales').first()).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText('Sales updated').first()).toBeVisible({ timeout: 15_000 });
     await expect(stack.getByRole('button', { name: `Sales: ${SALES_VALUE}` })).toBeVisible();
 
     await stack.getByRole('button', { name: `Sales: ${SALES_VALUE}` }).click();
@@ -100,11 +100,11 @@ test.describe('TRK-06 Sales inline on Tracker', () => {
     });
 
     await stack.hover();
-    await stack.getByRole('button', { name: 'Xóa Sales' }).click();
+    await stack.getByRole('button', { name: 'Clear Sales' }).click();
     await expect(stack.getByRole('button', { name: /Sales:/ })).toHaveCount(0, { timeout: 15_000 });
 
     await stack.hover();
-    await expect(stack.getByRole('button', { name: 'Thêm Sales' })).toBeVisible();
+    await expect(stack.getByRole('button', { name: 'Add Sales' })).toBeVisible();
   });
 
   test('Creative Head sees Sales text without edit controls', async ({ page }) => {
@@ -119,9 +119,9 @@ test.describe('TRK-06 Sales inline on Tracker', () => {
 
     const stack = trackerNameStack(page, projectName);
     await expect(stack.getByText(`Sales: ${SALES_VALUE}`)).toBeVisible({ timeout: 30_000 });
-    await expect(stack.getByRole('button', { name: 'Thêm Sales' })).toHaveCount(0);
+    await expect(stack.getByRole('button', { name: 'Add Sales' })).toHaveCount(0);
     await expect(stack.getByRole('button', { name: /Sales:/ })).toHaveCount(0);
-    await expect(stack.getByRole('button', { name: 'Xóa Sales' })).toHaveCount(0);
+    await expect(stack.getByRole('button', { name: 'Clear Sales' })).toHaveCount(0);
   });
 
   test('GET /tracker exposes trimmed salesName for the fixture project', async () => {
@@ -143,7 +143,7 @@ test.describe('TRK-06 Sales inline on Tracker', () => {
 
     const stack = trackerNameStack(page, projectName);
     await stack.hover();
-    await stack.getByRole('button', { name: 'Thêm Sales' }).click();
+    await stack.getByRole('button', { name: 'Add Sales' }).click();
 
     const input = page.getByRole('textbox', { name: 'Sales' });
     await expect(input).toBeVisible();
@@ -154,6 +154,6 @@ test.describe('TRK-06 Sales inline on Tracker', () => {
     await expect(stack.getByRole('button', { name: /Sales:/ })).toHaveCount(0);
 
     await stack.hover();
-    await expect(stack.getByRole('button', { name: 'Thêm Sales' })).toBeVisible();
+    await expect(stack.getByRole('button', { name: 'Add Sales' })).toBeVisible();
   });
 });

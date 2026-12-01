@@ -67,7 +67,7 @@ describe('buildFallbackTaskHistory', () => {
     expect(events.map((event) => event.description)).toEqual([
       'Task created',
       'Bui Thi Hoa assigned',
-      'Status: Đang làm',
+      'Status: In progress',
       'Deadline',
     ]);
     expect(events[2]?.occurredAt).toBe('2026-06-12T18:39:00.000Z');
@@ -93,10 +93,10 @@ describe('buildFallbackTaskHistory', () => {
     } as unknown as MyTask;
 
     expect(buildFallbackTaskHistory(project).map((event) => event.description)).toContain(
-      'Giao phòng Project — Huy Hoang',
+      'Assigned to Project — Huy Hoang',
     );
     expect(buildFallbackTaskHistory(creative).map((event) => event.description)).toContain(
-      'Gửi phòng Creative',
+      'Sent to Creative',
     );
   });
 });

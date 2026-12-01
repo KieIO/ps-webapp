@@ -32,9 +32,9 @@ export function EmployeeProductivitySection({ productivity }: EmployeeProductivi
       <CardWrapper className={styles.card}>
         <div className={styles.metricHeader}>
           <span className={styles.label}>
-            On-time rate tháng này
+            On-time rate this month
             <Tooltip title={ON_TIME_RATE_TOOLTIP}>
-              <InfoCircleOutlined className={styles.info} aria-label="Giải thích on-time rate" />
+              <InfoCircleOutlined className={styles.info} aria-label="On-time rate explanation" />
             </Tooltip>
           </span>
         </div>
@@ -57,16 +57,16 @@ export function EmployeeProductivitySection({ productivity }: EmployeeProductivi
         </div>
         <p className={styles.hint}>
           {onTime == null
-            ? 'Không tải được dữ liệu on-time'
+            ? 'Could not load on-time data'
             : onTime.finishedCount
-              ? `So với tháng trước: ${formatPercent(onTime.previousPercent)} · ${onTime.onTimeCount}/${onTime.finishedCount} đúng hạn`
-              : 'Chưa có task finished trong tháng này'}
+              ? `vs last month: ${formatPercent(onTime.previousPercent)} · ${onTime.onTimeCount}/${onTime.finishedCount} on time`
+              : 'No finished tasks this month'}
         </p>
       </CardWrapper>
 
       <CardWrapper className={styles.card}>
         <div className={styles.metricHeader}>
-          <span className={styles.label}>Task hoàn thành tuần này</span>
+          <span className={styles.label}>Tasks completed this week</span>
         </div>
         <div className={styles.valueRow}>
           <span className={styles.value}>
@@ -95,21 +95,21 @@ export function EmployeeProductivitySection({ productivity }: EmployeeProductivi
         ) : null}
         <p className={styles.hint}>
           {weekly == null
-            ? 'Không tải được dữ liệu tuần này'
+            ? "Could not load this week's data"
             : weekly.assignedCount > 0
               ? weekly.remainingCount > 0
-                ? `Còn ${weekly.remainingCount} task trong tuần lịch (T2–CN)`
-                : 'Đã hoàn thành toàn bộ task trong tuần'
-              : 'Chưa có task trong tuần lịch này'}
+                ? `${weekly.remainingCount} tasks left in the calendar week (Mon–Sun)`
+                : 'All tasks in the week are completed'
+              : 'No tasks in this calendar week'}
         </p>
       </CardWrapper>
 
       <CardWrapper className={styles.card}>
         <div className={styles.metricHeader}>
           <span className={styles.label}>
-            Revision rate tháng này
+            Revision rate this month
             <Tooltip title={REVISION_RATE_TOOLTIP}>
-              <InfoCircleOutlined className={styles.info} aria-label="Giải thích revision rate" />
+              <InfoCircleOutlined className={styles.info} aria-label="Revision rate explanation" />
             </Tooltip>
           </span>
         </div>
@@ -132,10 +132,10 @@ export function EmployeeProductivitySection({ productivity }: EmployeeProductivi
         </div>
         <p className={styles.hint}>
           {revision == null
-            ? 'Không tải được dữ liệu revision'
+            ? 'Could not load revision data'
             : revision.reviewedCount
-              ? `So với tháng trước: ${formatPercent(revision.previousPercent)} · ${revision.revisedCount}/${revision.reviewedCount} phải sửa`
-              : revision.message || 'Chưa có quality review trong tháng này'}
+              ? `vs last month: ${formatPercent(revision.previousPercent)} · ${revision.revisedCount}/${revision.reviewedCount} needed edits`
+              : revision.message || 'No quality reviews this month'}
         </p>
       </CardWrapper>
     </section>

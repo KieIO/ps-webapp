@@ -6,36 +6,36 @@ import helpStyles from '@/features/projects/components/ProjectUrgencyHelpTooltip
 const URGENCY_HELP_ITEMS = [
   {
     key: 'green' as const,
-    note: ' — Low priority (Auto: còn > 7 ngày, hoặc chưa có deadline)',
+    note: ' — Low priority (Auto: > 7 days left, or no deadline)',
   },
   {
     key: 'orange' as const,
-    note: ' — Medium priority (Auto: còn 4–7 ngày)',
+    note: ' — Medium priority (Auto: 4–7 days left)',
   },
   {
     key: 'red' as const,
-    note: ' — High priority (Auto: quá hạn, hoặc còn ≤ 3 ngày)',
+    note: ' — High priority (Auto: overdue, or ≤ 3 days left)',
   },
-  { key: 'purple' as const, note: ' — Freelancer (chọn thủ công)' },
-  { key: 'yellow' as const, note: ' — Pending Feedback (chọn thủ công)' },
-  { key: 'cyan' as const, note: ' — Pending brief (chọn thủ công)' },
-  { key: 'gray' as const, note: ' — Kết thúc (task đã finished hoặc chọn thủ công)' },
+  { key: 'purple' as const, note: ' — Freelancer (manual)' },
+  { key: 'yellow' as const, note: ' — Pending Feedback (manual)' },
+  { key: 'cyan' as const, note: ' — Pending brief (manual)' },
+  { key: 'gray' as const, note: ' — Closed (finished task or manual)' },
 ] as const;
 
 function TaskUrgencyTooltipContent() {
   return (
     <div className={helpStyles.tooltipContent}>
-      <p className={helpStyles.tooltipTitle}>Cách tính Urgency</p>
+      <p className={helpStyles.tooltipTitle}>How priority is calculated</p>
       <p>
-        Urgency phản ánh mức độ ưu tiên của task. Chọn <strong>Auto</strong> để tính theo deadline
-        (Low / Medium / High), hoặc khóa một mức thủ công.
+        Priority reflects how urgent the task is. Choose <strong>Auto</strong> to derive Low /
+        Medium / High from the deadline, or lock a level manually.
       </p>
       <ul className={helpStyles.tooltipList}>
         <li>
-          <strong>Deadline</strong> — lấy theo field <strong>Deadline</strong> trên task
+          <strong>Deadline</strong> — uses the task <strong>Deadline</strong> field
         </li>
         <li>
-          <strong>Số ngày còn lại</strong> = deadline − hôm nay
+          <strong>Days remaining</strong> = deadline − today
         </li>
       </ul>
       <ul className={helpStyles.statusList}>
@@ -61,13 +61,16 @@ function TaskUrgencyTooltipContent() {
 export function TaskUrgencyColumnTitle() {
   return (
     <span className={helpStyles.columnHeader}>
-      Ưu tiên
+      Priority
       <Tooltip
         title={<TaskUrgencyTooltipContent />}
         placement="topLeft"
         overlayClassName={helpStyles.tooltipOverlay}
       >
-        <InfoCircleOutlined className={helpStyles.infoIcon} aria-label="Cách tính ưu tiên" />
+        <InfoCircleOutlined
+          className={helpStyles.infoIcon}
+          aria-label="How priority is calculated"
+        />
       </Tooltip>
     </span>
   );

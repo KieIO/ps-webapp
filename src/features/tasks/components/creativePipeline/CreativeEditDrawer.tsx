@@ -100,8 +100,8 @@ const SUMMARY_URGENCY_LABELS: Record<ProjectUrgencyColor, string> = {
   yellow: 'Feedback',
   cyan: 'Brief',
   purple: 'Freelancer',
-  green: 'Thấp',
-  gray: 'Kết thúc',
+  green: 'Low',
+  gray: 'Closed',
 };
 
 const URGENCY_TAG_CLASS: Record<ProjectUrgencyColor, string> = {
@@ -236,7 +236,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
   const readOnlyMessage =
     statusLocked && task
       ? TASK_META_EDIT_STATUS_LOCKED_MESSAGE(task.staffConfirmation)
-      : 'Bạn chỉ có thể xem task này.';
+      : 'You can only view this task.';
   const isCreator = Boolean(userId && task?.createdById && userId === task.createdById);
   const canEditSchedule =
     canEdit && (canEditCreativeScheduleMeta(role) || isCreator || role === ROLES.HEAD);
@@ -521,10 +521,10 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
     if (isPending) return;
     if (hasUnsavedEditChanges()) {
       openConfirmModal({
-        title: 'Hủy chỉnh sửa?',
-        content: 'Thông tin đã nhập sẽ không được lưu.',
-        okText: 'Hủy',
-        cancelText: 'Tiếp tục',
+        title: 'Discard edits?',
+        content: 'Entered details will not be saved.',
+        okText: 'Discard',
+        cancelText: 'Keep editing',
         tone: 'danger',
         onOk: resetAndClose,
       });
@@ -596,7 +596,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
     try {
       values = await form.validateFields();
     } catch {
-      message.warning('Kiểm tra lại các ô còn thiếu hoặc chưa hợp lệ trong form.');
+      message.warning('Please fix missing or invalid fields in the form.');
       return;
     }
 
@@ -631,7 +631,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
     );
     for (const row of newChildren) {
       if (row.asQa && (row.qaLevel == null || row.qaLevel < 1 || row.qaLevel > 5)) {
-        message.warning('Chọn level QA (1–5) cho task con QA.');
+        message.warning('Select a QA level (1–5) for the QA subtask.');
         return;
       }
     }
@@ -645,7 +645,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
       return sum + (Number(row?.quantity ?? child.quantity) || 0);
     }, 0);
     if (quantityFamily.length > 0 && existingSum + newChildSum > projectedParentQty) {
-      const overMsg = `Tổng SL các phần (${existingSum + newChildSum}) không được lớn hơn SL task cha (${projectedParentQty})`;
+      const overMsg = `Part SL total (${existingSum + newChildSum}) cannot exceed parent SL (${projectedParentQty})`;
       form.setFields([{ name: 'newChildren', errors: [overMsg] }]);
       message.warning(overMsg);
       return;
@@ -709,10 +709,10 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
       form.setFields(
         missingChildReasons.map((row) => ({
           name: ['childChangeReasons', row.id],
-          errors: ['Nhập lý do đổi SL'],
+          errors: ['Enter an SL change reason'],
         })),
       );
-      message.warning('Nhập lý do đổi SL cho từng task con đã chỉnh.');
+      message.warning('Enter an SL change reason for each edited subtask.');
       return;
     }
 
@@ -726,8 +726,8 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
       .filter(Boolean);
 
     if (needsGlobalChangeReason && !(values.changeReason ?? '').trim()) {
-      form.setFields([{ name: 'changeReason', errors: ['Nhập lý do thay đổi'] }]);
-      message.warning('Nhập lý do thay đổi rồi bấm Lưu.');
+      form.setFields([{ name: 'changeReason', errors: ['Enter a change reason'] }]);
+      message.warning('Enter a change reason, then click Save.');
       return;
     }
 
@@ -825,7 +825,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
             height={22}
           />
         </span>
-        <h2 className={styles.title}>{canEdit ? 'Sửa / Chia task' : 'Xem task'}</h2>
+        <h2 className={styles.title}>{canEdit ? 'Edit / split task' : 'View task'}</h2>
       </div>
       {task ? (
         <>
@@ -870,7 +870,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
       footer={
         <div className={styles.footer}>
           <Button className={styles.cancelBtn} onClick={handleCloseRequest} disabled={isPending}>
-            {canEdit ? 'Hủy' : 'Đóng'}
+            {canEdit ? 'Cancel' : 'Close'}
           </Button>
           {canEdit ? (
             <Button
@@ -880,7 +880,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
               disabled={!allocationWithinParent}
               onClick={() => void handleSubmit()}
             >
-              Lưu thay đổi
+              Save changes
             </Button>
           ) : null}
         </div>
@@ -892,7 +892,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
             <div className={styles.stats}>
               <div className={styles.stat}>
                 <span className={styles.statLabel}>
-                  {splitChild ? 'SL phần' : splitParent ? 'SL tổng' : 'SL'}
+                  {splitChild ? 'Part SL' : splitParent ? 'Total SL' : 'SL'}
                 </span>
                 <p className={styles.statValue}>
                   {splitParent
@@ -929,7 +929,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                   className={styles.parentLink}
                   to={buildMyTaskDetailPath(task.parentTaskId, { from: task.id })}
                 >
-                  Task cha · {inferParentTaskCodeFromSplit(task.taskCode) ?? 'mở'}
+                  Parent task · {inferParentTaskCodeFromSplit(task.taskCode) ?? 'open'}
                 </Link>
               ) : null}
             </div>
@@ -949,7 +949,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
               {splitChild ? (
                 <div className={styles.splitStack}>
                   <div className={styles.sectionHead}>
-                    <p className={styles.sectionTitle}>Chia task</p>
+                    <p className={styles.sectionTitle}>Split task</p>
                     {parentTotalFromForm != null ? (
                       <span
                         className={`${styles.splitBadge} ${
@@ -957,18 +957,18 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                         }`}
                       >
                         {allocatedFromForm} / {parentTotalFromForm}
-                        {allocationWithinParent ? '' : ' · vượt'}
+                        {allocationWithinParent ? '' : ' · over'}
                       </span>
                     ) : null}
                   </div>
                   <p className={styles.sectionHint}>
-                    Chỉ sửa SL / Staff của phần này. Quản lý toàn bộ task nhỏ trên{' '}
+                    Edit only this part&apos;s SL / Staff. Manage all subtasks on{' '}
                     {task.parentTaskId ? (
                       <Link to={buildMyTaskDetailPath(task.parentTaskId, { from: task.id })}>
-                        task cha
+                        parent task
                       </Link>
                     ) : (
-                      'task cha'
+                      'parent task'
                     )}
                     .
                   </p>
@@ -977,19 +977,19 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                       type="warning"
                       showIcon
                       className={pipelineStyles.banner}
-                      message="Tổng SL các phần lớn hơn SL task cha"
+                      message="Part SL total exceeds parent SL"
                     />
                   ) : null}
                   <Form.Item
                     name={['childQuantities', task.id]}
-                    label="SL phần này"
+                    label="This part SL"
                     rules={
                       openChildQtyLocked
                         ? undefined
-                        : [{ required: true, message: 'Nhập SL' }, nonNegativeWholeQuantityRule]
+                        : [{ required: true, message: 'Enter SL' }, nonNegativeWholeQuantityRule]
                     }
                     extra={
-                      openChildQtyLocked ? 'Task nhỏ đã finish / huỷ — không đổi SL.' : undefined
+                      openChildQtyLocked ? 'Finished / cancelled subtask — SL locked.' : undefined
                     }
                   >
                     <InputNumber
@@ -1004,12 +1004,12 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                   {openChildQtyDirty && canEditChildQty ? (
                     <Form.Item
                       name={['childChangeReasons', task.id]}
-                      rules={[{ required: true, message: 'Nhập lý do đổi SL' }]}
+                      rules={[{ required: true, message: 'Enter an SL change reason' }]}
                     >
                       <Input
-                        placeholder="Lý do đổi SL (bắt buộc)"
+                        placeholder="SL change reason (required)"
                         disabled={isPending}
-                        aria-label={`Lý do đổi SL ${task.taskCode}`}
+                        aria-label={`SL change reason for ${task.taskCode}`}
                       />
                     </Form.Item>
                   ) : null}
@@ -1017,7 +1017,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
               ) : splitParent ? (
                 <div className={styles.splitStack}>
                   <div className={styles.sectionHead}>
-                    <p className={styles.sectionTitle}>Chia task</p>
+                    <p className={styles.sectionTitle}>Split task</p>
                     <span
                       className={`${styles.splitBadge} ${
                         allocationWithinParent ? '' : styles.splitBadgeWarn
@@ -1026,26 +1026,26 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                       {allocatedFromForm} / {parentTotalFromForm}
                       {allocationWithinParent
                         ? allocatedFromForm === parentTotalFromForm
-                          ? ' · Đã chia đủ'
+                          ? ' · Fully allocated'
                           : ''
-                        : ' · vượt'}
+                        : ' · over'}
                     </span>
                   </div>
                   <p className={styles.sectionHint}>
                     {canEditSplitTotal
-                      ? 'Tổng SL các phần (không gồm QA) không vượt SL task cha. Phần đã hoàn thành / huỷ bị khoá.'
+                      ? 'Part SL total (excluding QA) must not exceed parent SL. Finished / cancelled parts are locked.'
                       : canEditChildQty
-                        ? 'SL tổng do người tạo task hoặc Admin sửa. Mọi role (trừ Nhân viên) được sửa SL từng phần còn mở; tổng scope không gồm QA.'
-                        : 'SL tổng do người tạo task hoặc Admin sửa. Chỉ xem số lượng từng phần.'}
+                        ? 'Total SL is edited by the task creator or Admin. Any role except Staff can edit open part SL; scope total excludes QA.'
+                        : 'Total SL is edited by the task creator or Admin. Part quantities are view-only.'}
                   </p>
                   <Form.Item
                     name="quantity"
-                    label="SL tổng"
-                    rules={[{ required: true, message: 'Nhập SL tổng' }, wholeTaskQuantityRule]}
+                    label="Total SL"
+                    rules={[{ required: true, message: 'Enter total SL' }, wholeTaskQuantityRule]}
                     extra={
                       canEditSplitTotal
                         ? undefined
-                        : 'CM không sửa SL tổng. Chỉ người tạo task (PM) hoặc Admin sửa được.'
+                        : 'CM cannot edit total SL. Only the task creator (PM) or Admin can.'
                     }
                   >
                     <InputNumber
@@ -1055,7 +1055,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                       style={{ width: '100%' }}
                       controls={canEditSplitTotal && canEdit && !isPending}
                       disabled={!canEdit || !canEditSplitTotal || isPending}
-                      aria-label="SL tổng"
+                      aria-label="Total SL"
                     />
                   </Form.Item>
                   {!allocationWithinParent ? (
@@ -1063,7 +1063,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                       type="warning"
                       showIcon
                       className={pipelineStyles.banner}
-                      message="Tổng SL các phần lớn hơn SL task cha"
+                      message="Part SL total exceeds parent SL"
                     />
                   ) : null}
                   {splitFamilyLoading ? (
@@ -1071,7 +1071,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                       type="info"
                       showIcon
                       className={pipelineStyles.banner}
-                      message="Đang tải danh sách task nhỏ…"
+                      message="Loading subtasks…"
                     />
                   ) : quantityFamily.length > 0 ? (
                     <>
@@ -1095,7 +1095,10 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                                   <p className={styles.childTitle}>
                                     {index + 1}. {isQaChild ? `QA ${child.level}` : child.taskName}
                                     {isQaChild ? (
-                                      <span className={pipelineStyles.qaChip}> QA · SL riêng</span>
+                                      <span className={pipelineStyles.qaChip}>
+                                        {' '}
+                                        QA · separate SL
+                                      </span>
                                     ) : null}
                                   </p>
                                   <p className={styles.childSub}>
@@ -1116,7 +1119,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                                       qtyLocked
                                         ? undefined
                                         : [
-                                            { required: true, message: 'Nhập SL' },
+                                            { required: true, message: 'Enter SL' },
                                             nonNegativeWholeQuantityRule,
                                           ]
                                     }
@@ -1135,20 +1138,20 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                                   className={styles.childLink}
                                   to={buildMyTaskDetailPath(child.id)}
                                 >
-                                  Chi tiết
+                                  Details
                                 </Link>
                               </div>
                               {showChildReason ? (
                                 <Form.Item
                                   name={['childChangeReasons', child.id]}
                                   className={pipelineStyles.childChangeReason}
-                                  rules={[{ required: true, message: 'Nhập lý do đổi SL' }]}
+                                  rules={[{ required: true, message: 'Enter an SL change reason' }]}
                                 >
                                   <Input
                                     size="small"
-                                    placeholder="Lý do đổi SL (bắt buộc)"
+                                    placeholder="SL change reason (required)"
                                     disabled={isPending}
-                                    aria-label={`Lý do đổi SL ${child.taskCode}`}
+                                    aria-label={`SL change reason for ${child.taskCode}`}
                                   />
                                 </Form.Item>
                               ) : null}
@@ -1170,7 +1173,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                                     >
                                       <div className={pipelineStyles.subtaskHeader}>
                                         <span>
-                                          Task con mới {index + 1}
+                                          New subtask {index + 1}
                                           {asQa ? ' · QA' : ''}
                                         </span>
                                         <Button
@@ -1179,7 +1182,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                                           size="small"
                                           onClick={() => remove(field.name)}
                                         >
-                                          Xóa
+                                          Remove
                                         </Button>
                                       </div>
                                       <Form.Item
@@ -1206,18 +1209,18 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                                             }
                                           }}
                                         >
-                                          Task QA (QA lại slide / phần của người khác)
+                                          QA task (re-QA another person&apos;s slides / parts)
                                         </Checkbox>
                                       </Form.Item>
                                       {asQa ? (
                                         <Form.Item
                                           name={[field.name, 'qaLevel']}
-                                          label="Loại QA"
-                                          rules={[{ required: true, message: 'Chọn QA 1–5' }]}
-                                          extra="Type task con = QA. SL QA không tính vào SL tổng task cha."
+                                          label="QA type"
+                                          rules={[{ required: true, message: 'Select QA 1–5' }]}
+                                          extra="Child task type = QA. QA SL does not count toward parent total SL."
                                         >
                                           <Select
-                                            placeholder="Chọn QA 1 / 2 / …"
+                                            placeholder="Select QA 1 / 2 / …"
                                             options={
                                               qaLevelOptions.length > 0
                                                 ? qaLevelOptions
@@ -1229,10 +1232,10 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                                           />
                                         </Form.Item>
                                       ) : (
-                                        <Form.Item name={[field.name, 'name']} label="Tên">
+                                        <Form.Item name={[field.name, 'name']} label="Name">
                                           <Input
                                             placeholder={
-                                              defaultSplitChildName(task.taskName) || 'Tên task'
+                                              defaultSplitChildName(task.taskName) || 'Task name'
                                             }
                                           />
                                         </Form.Item>
@@ -1240,27 +1243,27 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                                       <Form.Item
                                         name={[field.name, 'description']}
                                         label="Brief"
-                                        rules={[{ required: true, message: 'Nhập brief' }]}
+                                        rules={[{ required: true, message: 'Enter a brief' }]}
                                       >
                                         <Input.TextArea
                                           rows={2}
                                           placeholder={
                                             asQa
-                                              ? 'Brief phần QA (slide / phần cần kiểm)…'
-                                              : 'Brief phần việc của task con này…'
+                                              ? 'QA brief (slides / parts to check)…'
+                                              : 'Brief for this subtask…'
                                           }
                                         />
                                       </Form.Item>
                                       <div className={pipelineStyles.deadlineRow}>
                                         <Form.Item
                                           name={[field.name, 'staffUserId']}
-                                          label="Giao cho"
+                                          label="Assign to"
                                         >
                                           <Select
                                             showSearch
                                             allowClear
                                             optionFilterProp="label"
-                                            placeholder="Chưa gán Staff"
+                                            placeholder="Staff unassigned"
                                             options={staffSelectOptions}
                                             optionRender={(option) => {
                                               const data =
@@ -1278,7 +1281,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                                         </Form.Item>
                                         <Form.Item
                                           name={[field.name, 'quantity']}
-                                          label={asQa ? 'SL QA (riêng)' : 'Số lượng'}
+                                          label={asQa ? 'QA SL (separate)' : 'Quantity'}
                                           rules={[nonNegativeWholeQuantityRule]}
                                         >
                                           <InputNumber
@@ -1302,7 +1305,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                                               watchedNewChildren?.[field.name]?.creativeDeadline,
                                               pmDeadlineLimit,
                                             )}
-                                            base="Bỏ trống = dùng deadline của task cha."
+                                            base="Leave blank to use the parent deadline."
                                           />
                                         }
                                       >
@@ -1340,13 +1343,13 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                                     });
                                   }}
                                 >
-                                  + Thêm task con
+                                  + Add subtask
                                 </Button>
                                 {(watchedNewChildren?.length ?? 0) === 0 ? (
                                   <p className={styles.sectionHint}>
-                                    Còn {Math.max(0, parentTotalFromForm - allocatedFromForm)} SL
-                                    scope. Tick QA trên task con mới nếu SL riêng (không trừ SL
-                                    tổng).
+                                    {Math.max(0, parentTotalFromForm - allocatedFromForm)} SL
+                                    remaining in scope. Tick QA on a new subtask for separate SL
+                                    (does not deduct from total SL).
                                   </p>
                                 ) : null}
                               </div>
@@ -1355,13 +1358,13 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                           {(watchedNewChildren?.length ?? 0) > 0 ? (
                             <Form.Item
                               name="changeReason"
-                              label="Lý do thêm / đổi"
-                              rules={[{ required: true, message: 'Nhập lý do thay đổi' }]}
-                              extra="Bắt buộc khi thêm task con. Sau đó bấm Lưu thay đổi ở cuối drawer."
+                              label="Add / change reason"
+                              rules={[{ required: true, message: 'Enter a change reason' }]}
+                              extra="Required when adding a subtask. Then click Save changes at the bottom of the drawer."
                             >
                               <Input.TextArea
                                 rows={2}
-                                placeholder="Ví dụ: bổ sung phần còn lại cho Staff khác"
+                                placeholder="e.g. add remaining scope for another Staff"
                               />
                             </Form.Item>
                           ) : null}
@@ -1373,10 +1376,8 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                       type="warning"
                       showIcon
                       className={pipelineStyles.banner}
-                      message={
-                        splitFamilyError ? 'Không tải được danh sách task nhỏ' : 'Chưa có task nhỏ'
-                      }
-                      description="Đóng drawer rồi mở lại, hoặc mở từng task nhỏ từ My Tasks."
+                      message={splitFamilyError ? 'Could not load subtasks' : 'No subtasks yet'}
+                      description="Close and reopen the drawer, or open each subtask from My Tasks."
                     />
                   )}
                 </div>
@@ -1385,10 +1386,10 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                   <CreativeAssignModeSection task={task} allTasks={allTasks} />
                   <Form.Item
                     name="quantity"
-                    label="Số lượng"
+                    label="Quantity"
                     rules={
                       quantityRequired
-                        ? [{ required: true, message: 'CM nhập số lượng' }, wholeTaskQuantityRule]
+                        ? [{ required: true, message: 'CM enters quantity' }, wholeTaskQuantityRule]
                         : canEditAwaitingParentQuantity
                           ? [wholeTaskQuantityRule]
                           : undefined
@@ -1396,11 +1397,11 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                     extra={
                       stage === 'awaiting_cm' || stage === 'awaiting_ch'
                         ? canEditAwaitingParentQuantity
-                          ? 'Bạn có thể sửa SL tổng (người tạo task hoặc Admin).'
-                          : 'SL task cha chỉ người tạo task hoặc Admin được sửa.'
+                          ? 'You can edit total SL (task creator or Admin).'
+                          : 'Parent SL can only be edited by the task creator or Admin.'
                         : quantityRequired
-                          ? 'Task Creative: CM điền / chỉnh số lượng.'
-                          : 'CM sẽ nhập số lượng khi giao Staff.'
+                          ? 'Creative task: CM enters / adjusts quantity.'
+                          : 'CM will enter quantity when assigning Staff.'
                     }
                   >
                     <InputNumber
@@ -1410,7 +1411,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                       style={{ width: '100%' }}
                       controls={canEdit && !isPending && !quantityLockedOnAwaiting}
                       disabled={!canEdit || isPending || quantityLockedOnAwaiting}
-                      aria-label="Số lượng"
+                      aria-label="Quantity"
                     />
                   </Form.Item>
                 </div>
@@ -1419,7 +1420,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
 
             {canReassign ? (
               <div className={styles.section}>
-                <p className={styles.sectionTitle}>Đổi Staff nhận task</p>
+                <p className={styles.sectionTitle}>Change assigned Staff</p>
                 <Form.Item
                   name="staffUserId"
                   label="Creative Staff"
@@ -1427,9 +1428,9 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                     <>
                       {periodNote}
                       <br />
-                      Đổi Staff sẽ reset confirm và gửi noti task mới. Có thể giao khi Overloaded;
-                      capacity hiển thị theo thực tế (có thể &gt; 100%).
-                      {capacityLoading ? ' Đang tải capacity…' : null}
+                      Changing Staff resets confirmation and sends a new-task notification. You can
+                      assign while Overloaded; capacity reflects actual load (may exceed 100%).
+                      {capacityLoading ? ' Loading capacity…' : null}
                     </>
                   }
                 >
@@ -1460,12 +1461,12 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
 
             {canReassignCm ? (
               <div className={styles.section}>
-                <p className={styles.sectionTitle}>Đổi Creative Manager</p>
+                <p className={styles.sectionTitle}>Change Creative Manager</p>
                 <Form.Item
                   name="cmUserId"
                   label="Creative Manager"
-                  rules={[{ required: true, message: 'Chọn Creative Manager' }]}
-                  extra="Chỉ đổi được khi task còn chờ CM giao Staff."
+                  rules={[{ required: true, message: 'Select a Creative Manager' }]}
+                  extra="Only available while the task is awaiting CM Staff assignment."
                 >
                   <Select
                     showSearch
@@ -1493,26 +1494,26 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
             ) : null}
 
             <div className={styles.section}>
-              <p className={styles.sectionTitle}>Nội dung</p>
+              <p className={styles.sectionTitle}>Content</p>
               <div className={pipelineStyles.formSectionStack}>
-                <Form.Item name="description" label="Brief / mô tả">
+                <Form.Item name="description" label="Brief / description">
                   <Input.TextArea rows={3} />
                 </Form.Item>
-                <Form.Item name="additionalFactors" label="Yếu tố bổ sung">
+                <Form.Item name="additionalFactors" label="Additional factors">
                   <Input.TextArea rows={2} />
                 </Form.Item>
-                <Form.Item name="staffNote" label="Ghi chú">
+                <Form.Item name="staffNote" label="Note">
                   <Input.TextArea rows={2} />
                 </Form.Item>
                 {(watchedNewChildren?.length ?? 0) === 0 ? (
                   <Form.Item
                     name="changeReason"
-                    label="Lý do thay đổi"
-                    extra="Bắt buộc khi đổi SL tổng, thêm task con, hoặc đổi người. Chỉ khi sửa tay SL từng phần mới nhập lý do ngay dưới ô SL đó."
+                    label="Change reason"
+                    extra="Required when changing total SL, adding a subtask, or changing assignees. Only manual part-SL edits need a reason under that SL field."
                   >
                     <Input.TextArea
                       rows={2}
-                      placeholder="Ví dụ: giảm SL tổng theo brief mới / đổi người nhận việc"
+                      placeholder="e.g. reduce total SL per new brief / change assignee"
                     />
                   </Form.Item>
                 ) : null}
@@ -1520,7 +1521,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
             </div>
 
             <div className={styles.section}>
-              <p className={styles.sectionTitle}>Lịch</p>
+              <p className={styles.sectionTitle}>Schedule</p>
               <div className={pipelineStyles.formSectionStack}>
                 <div className={pipelineStyles.deadlineRow}>
                   <Form.Item
@@ -1529,10 +1530,10 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                     className={pipelineStyles.deadlineField}
                     rules={
                       canEditSchedule
-                        ? [{ required: true, message: 'Chọn deadline PM' }]
+                        ? [{ required: true, message: 'Select PM deadline' }]
                         : undefined
                     }
-                    extra={!canEditSchedule ? 'Chỉ Admin / PM được sửa.' : undefined}
+                    extra={!canEditSchedule ? 'Only Admin / PM can edit.' : undefined}
                   >
                     <DatePicker
                       showTime={{
@@ -1555,7 +1556,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                     extra={
                       !canEditCreativeDl ? (
                         role === ROLES.CREATIVE_MANAGER ? (
-                          'CM chỉ sửa creative deadline sau khi đã giao Staff.'
+                          'CM can edit the creative deadline only after Staff assignment.'
                         ) : (
                           CREATIVE_DEADLINE_META_EDIT_HINT
                         )
@@ -1573,7 +1574,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                       style={{ width: '100%' }}
                       allowClear={canEditCreativeDl}
                       disabled={!canEdit || !canEditCreativeDl}
-                      placeholder="Nội bộ"
+                      placeholder="Internal"
                       showNow={false}
                     />
                   </Form.Item>
@@ -1584,7 +1585,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                     name="urgency"
                     label="Urgency"
                     className={pipelineStyles.urgencyField}
-                    rules={[{ required: true, message: 'Chọn mức urgency' }]}
+                    rules={[{ required: true, message: 'Select urgency' }]}
                   >
                     <TaskUrgencySelect />
                   </Form.Item>
@@ -1601,7 +1602,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                     key: 'level',
                     label: (
                       <span className={styles.sectionTitle} style={{ margin: 0 }}>
-                        Phân loại độ khó / Level · {computedLevel ?? '—'}
+                        Difficulty classification / Level · {computedLevel ?? '—'}
                       </span>
                     ),
                     children: (
@@ -1611,7 +1612,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                             type="info"
                             showIcon
                             className={pipelineStyles.banner}
-                            message="Staff đã confirm. Không đổi Level được."
+                            message="Staff has confirmed. Level cannot be changed."
                           />
                         ) : null}
                         {!canEditLevel && !levelLocked ? (
@@ -1619,7 +1620,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                             type="info"
                             showIcon
                             className={pipelineStyles.banner}
-                            message="Creative Manager không được đổi Level. Admin, Creative Head hoặc Head đổi được."
+                            message="Creative Manager cannot change Level. Admin, Creative Head, or Head can."
                           />
                         ) : null}
                         <Form.Item

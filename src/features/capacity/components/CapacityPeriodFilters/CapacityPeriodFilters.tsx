@@ -13,9 +13,9 @@ export interface CapacityPeriodFiltersProps {
   monthPickerId?: string;
   rangePickerId?: string;
   datePickerId?: string;
-  /** Figma date chip: “Hôm nay · DD/MM/YYYY” when selected day is today. */
+  /** Figma date chip: “Today · DD/MM/YYYY” when selected day is today. */
   todayPrefix?: boolean;
-  /** Figma month chip: calendar + “Tháng M/YYYY” + chevron. */
+  /** Figma month chip: calendar + “MMM YYYY” + chevron. */
   monthChip?: boolean;
 }
 
@@ -53,7 +53,7 @@ export function CapacityPeriodFilters({
   const dateFormat = todayPrefix
     ? (value: Dayjs) =>
         value.isSame(dayjs(), 'day')
-          ? `Hôm nay · ${value.format(DATE_FORMAT)}`
+          ? `Today · ${value.format(DATE_FORMAT)}`
           : value.format(DATE_FORMAT)
     : DATE_FORMAT;
 
@@ -61,7 +61,7 @@ export function CapacityPeriodFilters({
     return (
       <div className={styles.field}>
         <label className={styles.label} htmlFor={datePickerId}>
-          Ngày
+          Date
         </label>
         <DatePicker
           id={datePickerId}
@@ -83,7 +83,7 @@ export function CapacityPeriodFilters({
     return (
       <div className={styles.field}>
         <label className={styles.label} htmlFor={monthPickerId}>
-          Tháng
+          Month
         </label>
         <DatePicker
           id={monthPickerId}
@@ -93,7 +93,7 @@ export function CapacityPeriodFilters({
             .month(filters.month - 1)}
           onChange={handleMonthChange}
           allowClear={false}
-          format="[Tháng] M/YYYY"
+          format="MMM YYYY"
           prefix={
             monthChip ? <CalendarOutlined className={styles.pickerIcon} aria-hidden /> : undefined
           }
@@ -107,7 +107,7 @@ export function CapacityPeriodFilters({
   return (
     <div className={styles.field}>
       <label className={styles.label} htmlFor={rangePickerId}>
-        Khoảng ngày
+        Date range
       </label>
       <RangePicker
         id={rangePickerId}

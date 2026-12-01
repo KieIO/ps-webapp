@@ -6,8 +6,8 @@ export default function CapacityPage() {
   return (
     <div className={styles.page}>
       <PageHeader
-        title="Capacity theo nhân sự"
-        subtitle="Điểm task đã nhận so với capacity của từng người"
+        title="Staff capacity"
+        subtitle="Assigned task points versus each person's capacity"
       />
       <CapacityList />
     </div>

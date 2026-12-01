@@ -24,36 +24,36 @@ export const validateMilestones = (
   const end = toDay(ctx.endDate);
 
   if (!start.isValid() || !end.isValid()) {
-    return { ok: false, message: 'Ngày bắt đầu / kết thúc dự án không hợp lệ' };
+    return { ok: false, message: 'Project start / end dates are invalid' };
   }
 
   for (const milestone of milestones) {
     const name = milestone.name?.trim() ?? '';
     if (!name) {
-      return { ok: false, message: 'Tên mốc là bắt buộc' };
+      return { ok: false, message: 'Milestone name is required' };
     }
 
     const unit = milestone.unit ?? '';
     if (unit !== '' && unit !== 'slides' && unit !== 'da' && unit !== 'others') {
       return {
         ok: false,
-        message: `Mốc "${name}": đơn vị phải là Others, Slides, DA hoặc trống`,
+        message: `Milestone "${name}": unit must be Others, Slides, DA, or empty`,
       };
     }
     if (isSlidesOrDaUnit(unit) || (unit === 'others' && milestone.quantity != null)) {
       if (milestone.quantity == null || milestone.quantity <= 0) {
-        return { ok: false, message: `Mốc "${name}": khối lượng phải lớn hơn 0` };
+        return { ok: false, message: `Milestone "${name}": volume must be greater than 0` };
       }
       if (!Number.isInteger(milestone.quantity)) {
-        return { ok: false, message: `Mốc "${name}": khối lượng phải là số nguyên` };
+        return { ok: false, message: `Milestone "${name}": volume must be an integer` };
       }
     } else if (milestone.quantity != null && milestone.quantity < 0) {
-      return { ok: false, message: `Mốc "${name}": khối lượng không được âm` };
+      return { ok: false, message: `Milestone "${name}": volume cannot be negative` };
     }
 
     const deadline = toDay(milestone.deadlineDate);
     if (!deadline.isValid()) {
-      return { ok: false, message: `Mốc "${name}": ngày deadline không hợp lệ` };
+      return { ok: false, message: `Milestone "${name}": deadline date is invalid` };
     }
     if (
       !milestone.outsideTimeline &&
@@ -61,7 +61,7 @@ export const validateMilestones = (
     ) {
       return {
         ok: false,
-        message: `Mốc "${name}": deadline phải nằm trong thời gian dự án`,
+        message: `Milestone "${name}": deadline must fall within the project schedule`,
       };
     }
   }

@@ -34,7 +34,7 @@ interface CreateOvertimeModalProps {
 
 type DisabledTime = ReturnType<typeof disabledTimeFromNow>;
 
-/** Figma Từ / Đến pair — still stores Ant `timeRange` tuple for existing OT logic. */
+/** Figma From / To pair — still stores Ant `timeRange` tuple for existing OT logic. */
 function OtTimeRangeFields({
   value,
   onChange,
@@ -74,10 +74,10 @@ function OtTimeRangeFields({
   return (
     <div className={styles.row}>
       <div className={styles.timeField}>
-        <span className={styles.fieldLabel}>Từ</span>
+        <span className={styles.fieldLabel}>From</span>
         <TimePicker
           format="HH:mm"
-          placeholder="Chọn giờ"
+          placeholder="Select time"
           style={{ width: '100%' }}
           value={draft[0]}
           disabledTime={disabledTime}
@@ -86,10 +86,10 @@ function OtTimeRangeFields({
         />
       </div>
       <div className={styles.timeField}>
-        <span className={styles.fieldLabel}>Đến</span>
+        <span className={styles.fieldLabel}>To</span>
         <TimePicker
           format="HH:mm"
-          placeholder="Chọn giờ"
+          placeholder="Select time"
           style={{ width: '100%' }}
           value={draft[1]}
           disabledTime={disabledTime}
@@ -168,9 +168,10 @@ export function CreateOvertimeModal({ open, onClose, defaultProjectId }: CreateO
     <Modal
       title={
         <div className={styles.titleBlock}>
-          <p className={styles.title}>Tạo yêu cầu OT</p>
+          <p className={styles.title}>New OT request</p>
           <p className={styles.caption}>
-            Yêu cầu được gửi cho Trưởng phòng duyệt. Giờ OT thực tế cập nhật sau khi làm xong.
+            The request is sent to the department head for approval. Actual OT hours update after
+            completion.
           </p>
         </div>
       }
@@ -182,7 +183,7 @@ export function CreateOvertimeModal({ open, onClose, defaultProjectId }: CreateO
       footer={
         <div className={styles.footer}>
           <Button className={styles.cancelBtn} onClick={handleClose} disabled={isPending}>
-            Huỷ
+            Cancel
           </Button>
           <Button
             type="primary"
@@ -190,7 +191,7 @@ export function CreateOvertimeModal({ open, onClose, defaultProjectId }: CreateO
             loading={isPending}
             onClick={() => form.submit()}
           >
-            Gửi yêu cầu
+            Submit request
           </Button>
         </div>
       }
@@ -202,7 +203,11 @@ export function CreateOvertimeModal({ open, onClose, defaultProjectId }: CreateO
         onFinish={handleFinish}
         requiredMark={false}
       >
-        <Form.Item name="otDate" label="Ngày OT" rules={[{ required: true, message: 'Chọn ngày' }]}>
+        <Form.Item
+          name="otDate"
+          label="OT date"
+          rules={[{ required: true, message: 'Select a date' }]}
+        >
           <DatePicker
             format={DATE_FORMAT}
             placeholder="dd/mm/yyyy"
@@ -214,20 +219,20 @@ export function CreateOvertimeModal({ open, onClose, defaultProjectId }: CreateO
 
         <Form.Item
           name="timeRange"
-          rules={[{ required: true, message: 'Chọn khung giờ' }, otTimeRangePastRule(otDate)]}
+          rules={[{ required: true, message: 'Select a time window' }, otTimeRangePastRule(otDate)]}
         >
           <OtTimeRangeFields key={String(open)} disabledTime={timeDisabled} />
         </Form.Item>
 
         <Form.Item
           name="projectId"
-          label="Dự án"
-          rules={[{ required: true, message: 'Chọn dự án' }]}
+          label="Project"
+          rules={[{ required: true, message: 'Select a project' }]}
         >
           <Select
             showSearch
             optionFilterProp="label"
-            placeholder="Chọn dự án"
+            placeholder="Select project"
             disabled={Boolean(defaultProjectId)}
             options={(projectList?.items ?? []).map((project) => ({
               value: project.id,
@@ -238,28 +243,28 @@ export function CreateOvertimeModal({ open, onClose, defaultProjectId }: CreateO
 
         <Form.Item
           name="assigneeId"
-          label="Người làm OT"
-          rules={[{ required: true, message: 'Chọn nhân sự' }]}
+          label="OT staff"
+          rules={[{ required: true, message: 'Select staff' }]}
         >
           <Select
             showSearch
             optionFilterProp="label"
-            placeholder="Chọn staff"
+            placeholder="Select staff"
             options={staffOptions}
           />
         </Form.Item>
 
         <Form.Item
           name="reasonCategories"
-          label="Lý do OT"
-          rules={[{ required: true, type: 'array', min: 1, message: 'Chọn ít nhất một lý do' }]}
+          label="OT reason"
+          rules={[{ required: true, type: 'array', min: 1, message: 'Select at least one reason' }]}
         >
           <Select
             mode="multiple"
             allowClear
             showSearch
             optionFilterProp="label"
-            placeholder="Chọn lý do"
+            placeholder="Select reasons"
             options={[...OT_REASON_CATEGORY_OPTIONS]}
             maxTagCount="responsive"
           />
@@ -267,9 +272,9 @@ export function CreateOvertimeModal({ open, onClose, defaultProjectId }: CreateO
 
         <Form.Item
           name="estimatedHours"
-          label="Ước tính (giờ)"
-          extra="Tự tính từ khung giờ đã chọn"
-          rules={[{ required: true, message: 'Chọn khung giờ để tính số giờ' }]}
+          label="Estimated (hours)"
+          extra="Auto-calculated from the selected time window"
+          rules={[{ required: true, message: 'Select a time window to calculate hours' }]}
         >
           <InputNumber
             style={{ width: '100%' }}
@@ -283,10 +288,10 @@ export function CreateOvertimeModal({ open, onClose, defaultProjectId }: CreateO
 
         <Form.Item
           name="reason"
-          label="Ghi chú"
-          rules={[{ required: true, message: 'Nhập mô tả chi tiết lý do OT' }]}
+          label="Notes"
+          rules={[{ required: true, message: 'Enter a detailed OT reason' }]}
         >
-          <Input.TextArea rows={4} placeholder="Việc cần làm trong giờ OT" />
+          <Input.TextArea rows={4} placeholder="Work to complete during OT" />
         </Form.Item>
       </Form>
     </Modal>

@@ -70,7 +70,7 @@ export const formatTaskDateTimeCompact = (value: string): string =>
   dayjs.utc(value).format('DD/MM, HH:mm');
 
 /** Soft warning under Creative deadline when it is after Deadline PM (allowed, not blocked). */
-export const CREATIVE_DEADLINE_AFTER_PM_WARNING = 'Đang sau deadline PM.';
+export const CREATIVE_DEADLINE_AFTER_PM_WARNING = 'After the PM deadline.';
 
 /** Info tooltip on the Creative deadline label. */
 export const CREATIVE_DEADLINE_FIELD_TOOLTIP = 'Mốc nội bộ Creative. Có thể sau deadline PM.';

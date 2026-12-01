@@ -40,36 +40,36 @@ export function CapacitySummaryBar({
   const overloadedHint =
     topOverloadedName && topOverloadedPercent != null
       ? `${topOverloadedName} · ${formatCapacityPercent(topOverloadedPercent)} capacity`
-      : 'Không có nhân sự quá tải trong kỳ này';
+      : 'No one overloaded in this period';
 
   return (
-    <section className={styles.grid} aria-label="Chỉ số capacity theo nhân sự">
+    <section className={styles.grid} aria-label="Staff capacity metrics">
       <article className={styles.card}>
         <div className={styles.header}>
           <MetricAssetIcon src={CAPACITY_METRIC_ICONS.average} />
           <div className={styles.labelRow}>
-            <p className={styles.label}>Capacity trung bình</p>
+            <p className={styles.label}>Average capacity</p>
             <CapacityHelpTooltip
               title={
                 <AvgCapacityTooltipContent periodLabel={periodLabel} isPeriodView={isPeriodView} />
               }
-              ariaLabel="Cách tính Capacity trung bình"
+              ariaLabel="How average capacity is calculated"
             />
           </div>
         </div>
         <p className={styles.value}>{formatCapacityPercent(averagePercent)}</p>
         <p className={styles.hint}>
-          {employeeCount} nhân sự · {isPeriodView ? `kỳ ${periodLabel}` : `ngày ${periodLabel}`}
+          {employeeCount} people · {isPeriodView ? `period ${periodLabel}` : `day ${periodLabel}`}
         </p>
       </article>
 
       <article className={styles.card}>
         <div className={styles.header}>
           <MetricAssetIcon src={CAPACITY_METRIC_ICONS.overload} />
-          <p className={styles.label}>Quá tải</p>
+          <p className={styles.label}>Overloaded</p>
         </div>
         <p className={classNames(styles.value, overloadedCount > 0 && styles.valueAlert)}>
-          {overloadedCount} người
+          {overloadedCount} people
         </p>
         <p className={styles.hint}>{overloadedHint}</p>
       </article>
@@ -77,10 +77,10 @@ export function CapacitySummaryBar({
       <article className={styles.card}>
         <div className={styles.header}>
           <MetricAssetIcon src={CAPACITY_METRIC_ICONS.idle} />
-          <p className={styles.label}>Chưa có điểm task</p>
+          <p className={styles.label}>No task points</p>
         </div>
-        <p className={styles.value}>{noTaskPointsCount} người</p>
-        <p className={styles.hint}>Có thể nhận thêm việc</p>
+        <p className={styles.value}>{noTaskPointsCount} people</p>
+        <p className={styles.hint}>Available for more work</p>
       </article>
     </section>
   );

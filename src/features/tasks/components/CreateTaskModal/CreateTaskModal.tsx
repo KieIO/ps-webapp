@@ -542,8 +542,8 @@ export function CreateTaskModal({
             {isProjectTask ? (
               <Form.Item
                 name="department"
-                label="Phòng ban"
-                rules={[{ required: true, message: 'Chọn phòng ban' }]}
+                label="Department"
+                rules={[{ required: true, message: 'Select a department' }]}
               >
                 <Select
                   allowClear
@@ -640,7 +640,7 @@ export function CreateTaskModal({
                 }}
                 format={DATETIME_SHORT_FORMAT}
                 style={{ width: '100%' }}
-                placeholder="Chọn ngày và giờ"
+                placeholder="Select date and time"
                 showNow={false}
               />
             </Form.Item>
@@ -655,7 +655,7 @@ export function CreateTaskModal({
         </section>
 
         <section className={styles.section}>
-          <p className={styles.sectionTitle}>7) Assign nhân viên</p>
+          <p className={styles.sectionTitle}>7) Assign staff</p>
           <Form.Item
             name="staffUserId"
             label={MY_TASK_COLUMN_HEADERS.staffName}

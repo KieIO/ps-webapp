@@ -16,7 +16,7 @@ interface ProductivityExtraMetricsProps {
   data: ProductivityDashboard;
 }
 
-const formatNumber = new Intl.NumberFormat('vi-VN');
+const formatNumber = new Intl.NumberFormat('en-US');
 
 type MetricTone = 'blue' | 'purple' | 'ink' | 'orange';
 
@@ -72,7 +72,7 @@ function StatCard({
               <button
                 type="button"
                 className={styles.helpButton}
-                aria-label={`Cách tính ${label}`}
+                aria-label={`How ${label} is calculated`}
                 onClick={(event) => event.stopPropagation()}
               >
                 <CircleHelp size={14} aria-hidden />
@@ -103,57 +103,57 @@ export function ProductivityExtraMetrics({ data }: ProductivityExtraMetricsProps
     navigate(`${ROUTES.PROJECT_TASKS}?outputMetric=creative_da&outputMonth=${completedMonth}`);
 
   return (
-    <div className={styles.grid} aria-label="Chỉ số output và vận hành">
+    <div className={styles.grid} aria-label="Output and operations metrics">
       <StatCard
         label="Slides · Project"
         value={formatNumber.format(data.output.projectSlides)}
-        hint="Tổng output task Project trong tháng"
+        hint="Total Project task output this month"
         tone="blue"
         icon={<FundProjectionScreenOutlined />}
         onActivate={openProjectSlidesTasks}
         actionHint={
           openProjectSlidesTasks
-            ? `Xem task tạo ${formatNumber.format(data.output.projectSlides)} slides →`
+            ? `View tasks producing ${formatNumber.format(data.output.projectSlides)} slides →`
             : undefined
         }
       />
       <StatCard
         label="DA · Creative"
         value={formatNumber.format(data.output.creativeDa)}
-        hint="DA, Edit DA và Rework DA trong tháng"
+        hint="DA, Edit DA, and Rework DA this month"
         tone="purple"
         icon={<ExperimentOutlined />}
         onActivate={openCreativeDATasks}
         actionHint={
           data.output.creativeDa > 0
-            ? `Xem task tạo ${formatNumber.format(data.output.creativeDa)} DA →`
-            : 'Xem task DA trong tháng →'
+            ? `View tasks producing ${formatNumber.format(data.output.creativeDa)} DA →`
+            : 'View DA tasks this month →'
         }
       />
       <StatCard
-        label="Dự án có task"
+        label="Projects with tasks"
         value={formatNumber.format(data.projectCount)}
-        hint="Số project có task trong tháng"
+        hint="Projects that had tasks this month"
         tone="ink"
         icon={<FolderOutlined />}
-        explanation="Đếm các project khác nhau có ít nhất 1 Project Task chưa hủy, với ngày task nằm trong tháng báo cáo."
+        explanation="Counts distinct projects with at least one non-cancelled Project Task dated in the report month."
       />
       <StatCard
-        label="Giờ OT"
+        label="OT hours"
         value={
           data.overtime.available
-            ? `${data.overtime.totalHours.toLocaleString('vi-VN', { maximumFractionDigits: 1 })} giờ`
-            : 'Chưa có dữ liệu'
+            ? `${data.overtime.totalHours.toLocaleString('en-US', { maximumFractionDigits: 1 })}h`
+            : 'No data yet'
         }
         hint={
           data.overtime.available
-            ? `${data.overtime.requestCount} yêu cầu đã duyệt · giờ ước tính`
-            : 'Chưa có yêu cầu OT được duyệt'
+            ? `${data.overtime.requestCount} approved requests · estimated hours`
+            : 'No approved OT requests'
         }
         unavailable={!data.overtime.available}
         tone="orange"
         icon={<ClockCircleOutlined />}
-        explanation="Tổng số giờ OT ước tính từ các yêu cầu đã được duyệt có ngày OT trong tháng."
+        explanation="Sum of estimated OT hours from approved requests with an OT date in the month."
       />
     </div>
   );

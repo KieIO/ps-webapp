@@ -54,14 +54,15 @@ export type CmProjectTaskScope = 'received' | 'staff';
 export const CM_PROJECT_TASK_SCOPE_PARAM = 'cmScope';
 
 export const CM_PROJECT_TASK_SCOPE_LABELS: Record<CmProjectTaskScope, string> = {
-  received: 'Task nhận',
-  staff: 'Task giao Staff',
+  received: 'Received tasks',
+  staff: 'Staff tasks',
 };
 
 /** Management-oriented hints — distinct from Creative Queue inbox copy. */
 export const CM_PROJECT_TASK_SCOPE_HINTS: Record<CmProjectTaskScope, string> = {
-  received: 'Gói việc CH giao cho bạn (kể cả đã chia). Theo dõi đánh giá từ CH.',
-  staff: 'Task nhỏ đã giao Staff — quản lý và đánh giá nhân viên.',
+  received:
+    'Packages assigned to you by Creative Head (including split parents). Track CH evaluations.',
+  staff: 'Split child tasks assigned to Staff — manage and evaluate employees.',
 };
 
 export const parseCmProjectTaskScope = (value: string | null | undefined): CmProjectTaskScope =>

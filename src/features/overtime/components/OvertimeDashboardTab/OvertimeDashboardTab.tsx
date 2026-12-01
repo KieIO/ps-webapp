@@ -35,22 +35,22 @@ import styles from './OvertimeDashboardTab.module.scss';
 const thresholdAlertsHelp = (
   <div className={styles.tooltipContent}>
     <p className={styles.tooltipLead}>
-      Liệt kê nhân sự có tổng OT ước tính trong 1 tuần vượt ngưỡng (mặc định 20h/tuần, chỉnh ở
-      Settings).
+      Lists staff whose estimated OT in a single week exceeds the threshold (default 20h/week,
+      configurable in Settings).
     </p>
-    <p className={styles.tooltipLead}>Cách tính:</p>
+    <p className={styles.tooltipLead}>How it is calculated:</p>
     <ul className={styles.tooltipList}>
-      <li>Lấy OT request trong tháng đang lọc.</li>
+      <li>Uses OT requests in the selected month.</li>
       <li>
-        Chỉ tính trạng thái {OT_STATUS_LABELS.approved}, {OT_STATUS_LABELS.in_progress},{' '}
-        {OT_STATUS_LABELS.awaiting_review}, {OT_STATUS_LABELS.completed}. Không tính{' '}
-        {OT_STATUS_LABELS.pending} và {OT_STATUS_LABELS.rejected}.
+        Includes statuses {OT_STATUS_LABELS.approved}, {OT_STATUS_LABELS.in_progress},{' '}
+        {OT_STATUS_LABELS.awaiting_review}, {OT_STATUS_LABELS.completed}. Excludes{' '}
+        {OT_STATUS_LABELS.pending} and {OT_STATUS_LABELS.rejected}.
       </li>
-      <li>Gom theo nhân sự và tuần (Thứ 2 đến Chủ nhật), cộng giờ ước tính.</li>
-      <li>Tuần nào vượt ngưỡng thì hiện một dòng.</li>
+      <li>Groups by staff and week (Monday–Sunday), summing estimated hours.</li>
+      <li>Any week over the threshold appears as a row.</li>
     </ul>
     <p className={styles.tooltipNote}>
-      Chỉ mang tính cảnh báo trên dashboard, không chặn tạo hoặc duyệt OT.
+      Dashboard warning only — it does not block creating or approving OT.
     </p>
   </div>
 );
@@ -78,7 +78,7 @@ function exportByPersonCsv(year: number, month: number, rows: OvertimeDashboardP
 
 const hourTick = (value: number) => `${value}h`;
 
-/** Temporarily hidden on Thống kê; flip to true to restore the alerts card. */
+/** Temporarily hidden on Analytics; flip to true to restore the alerts card. */
 const SHOW_THRESHOLD_ALERTS = false;
 
 export function OvertimeDashboardTab() {
@@ -121,24 +121,24 @@ export function OvertimeDashboardTab() {
   const personColumns: ColumnsType<OvertimeDashboardPerson> = useMemo(
     () => [
       {
-        title: 'Nhân sự',
+        title: 'Staff',
         key: 'assignee',
         render: (_, row) => row.assignee.name || row.assignee.code || '—',
       },
       {
-        title: 'Ước tính',
+        title: 'Estimated',
         dataIndex: 'estimatedHours',
         align: 'right',
         render: (v: number) => `${v}h`,
       },
       {
-        title: 'Thực tế',
+        title: 'Actual',
         dataIndex: 'actualHours',
         align: 'right',
         render: (v: number) => `${v}h`,
       },
       {
-        title: 'Số request',
+        title: 'Requests',
         dataIndex: 'requestCount',
         align: 'right',
       },
@@ -149,24 +149,24 @@ export function OvertimeDashboardTab() {
   const projectColumns: ColumnsType<OvertimeDashboardProject> = useMemo(
     () => [
       {
-        title: 'Dự án',
+        title: 'Project',
         key: 'project',
         render: (_, row) => row.project.name || row.project.code || '—',
       },
       {
-        title: 'Ước tính',
+        title: 'Estimated',
         dataIndex: 'estimatedHours',
         align: 'right',
         render: (v: number) => `${v}h`,
       },
       {
-        title: 'Thực tế',
+        title: 'Actual',
         dataIndex: 'actualHours',
         align: 'right',
         render: (v: number) => `${v}h`,
       },
       {
-        title: 'Số request',
+        title: 'Requests',
         dataIndex: 'requestCount',
         align: 'right',
       },
@@ -177,27 +177,27 @@ export function OvertimeDashboardTab() {
   const alertColumns: ColumnsType<OvertimeDashboardAlert> = useMemo(
     () => [
       {
-        title: 'Nhân sự',
+        title: 'Staff',
         key: 'assignee',
         render: (_, row) => row.assignee.name || row.assignee.code || '—',
       },
       {
-        title: 'Tuần',
+        title: 'Week',
         key: 'week',
         render: (_, row) =>
           `${dayjs(row.weekStart).format(DATE_FORMAT)} – ${dayjs(row.weekEnd).format(DATE_FORMAT)}`,
       },
       {
-        title: 'OT ước tính',
+        title: 'Estimated OT',
         dataIndex: 'estimatedHours',
         align: 'right',
         render: (v: number) => `${v}h`,
       },
       {
-        title: 'Ngưỡng',
+        title: 'Threshold',
         dataIndex: 'threshold',
         align: 'right',
-        render: (v: number) => `${v}h/tuần`,
+        render: (v: number) => `${v}h/week`,
       },
     ],
     [],
@@ -224,7 +224,7 @@ export function OvertimeDashboardTab() {
           picker="month"
           allowClear={false}
           value={selectedMonth}
-          format="[Tháng] M/YYYY"
+          format="MMM YYYY"
           prefix={<CalendarOutlined className={styles.monthIcon} aria-hidden />}
           suffixIcon={<DownOutlined className={styles.monthChevron} />}
           onChange={(value) => {
@@ -240,7 +240,7 @@ export function OvertimeDashboardTab() {
             if (data) exportByPersonCsv(year, month, data.byPerson);
           }}
         >
-          Xuất Excel (theo người)
+          Export Excel (by person)
         </Button>
       </div>
 
@@ -248,10 +248,10 @@ export function OvertimeDashboardTab() {
         <Alert
           type="error"
           showIcon
-          message="Không tải được dashboard OT"
+          message="Could not load OT dashboard"
           action={
             <Button size="small" onClick={() => void refetch()}>
-              Thử lại
+              Retry
             </Button>
           }
         />
@@ -262,29 +262,29 @@ export function OvertimeDashboardTab() {
       ) : data ? (
         <>
           <div className={styles.metrics}>
-            <CardWrapper title="Tổng ước tính">
+            <CardWrapper title="Total estimated">
               <p className={styles.metricValue}>{totalEstimated}h</p>
             </CardWrapper>
-            <CardWrapper title="Tổng thực tế">
+            <CardWrapper title="Total actual">
               <p className={styles.metricValue}>{totalActual}h</p>
             </CardWrapper>
-            <CardWrapper title="Số request">
+            <CardWrapper title="Requests">
               <p className={styles.metricValue}>{totalRequests}</p>
             </CardWrapper>
-            <CardWrapper title="Ngưỡng cảnh báo">
-              <p className={styles.metricValue}>{data.threshold}h/tuần</p>
+            <CardWrapper title="Alert threshold">
+              <p className={styles.metricValue}>{data.threshold}h/week</p>
             </CardWrapper>
           </div>
 
           <CardWrapper
-            title="Giờ OT theo tuần"
+            title="OT hours by week"
             subtitle={chartSubtitle}
             className={styles.figmaCard}
           >
             {weeklyBuckets.every((b) => b.approvedHours === 0 && b.pendingHours === 0) ? (
-              <p className={styles.emptyHint}>Chưa có OT trong tháng này.</p>
+              <p className={styles.emptyHint}>No OT in this month yet.</p>
             ) : (
-              <div className={styles.chart} aria-label="Biểu đồ giờ OT theo tuần">
+              <div className={styles.chart} aria-label="Weekly OT hours chart">
                 <ResponsiveContainer width="100%" height={220}>
                   <BarChart
                     data={weeklyBuckets}
@@ -309,7 +309,7 @@ export function OvertimeDashboardTab() {
                     <RechartsTooltip
                       formatter={(value, name) => [
                         `${formatHours(Number(value))}h`,
-                        name === 'approvedHours' ? 'Đã duyệt' : 'Chờ duyệt',
+                        name === 'approvedHours' ? 'Approved' : 'Pending',
                       ]}
                     />
                     <Bar
@@ -332,11 +332,11 @@ export function OvertimeDashboardTab() {
                 <div className={styles.legend}>
                   <span className={styles.legendItem}>
                     <span className={`${styles.legendSwatch} ${styles.legendApproved}`} />
-                    Đã duyệt
+                    Approved
                   </span>
                   <span className={styles.legendItem}>
                     <span className={`${styles.legendSwatch} ${styles.legendPending}`} />
-                    Chờ duyệt
+                    Pending
                   </span>
                 </div>
               </div>
@@ -345,12 +345,12 @@ export function OvertimeDashboardTab() {
 
           <div className={styles.insightsGrid}>
             <CardWrapper
-              title="Theo lý do"
-              subtitle={`${formatHours(reasonBreakdown.totalHours)}h trong tháng ${month}`}
+              title="By reason"
+              subtitle={`${formatHours(reasonBreakdown.totalHours)}h in month ${month}`}
               className={styles.figmaCard}
             >
               {reasonBreakdown.rows.length === 0 ? (
-                <p className={styles.emptyHint}>Chưa có dữ liệu lý do OT.</p>
+                <p className={styles.emptyHint}>No OT reason data yet.</p>
               ) : (
                 <div className={styles.reasonList}>
                   {reasonBreakdown.rows.map((row) => (
@@ -373,9 +373,9 @@ export function OvertimeDashboardTab() {
               )}
             </CardWrapper>
 
-            <CardWrapper title="Nhiều giờ OT nhất" className={styles.figmaCard}>
+            <CardWrapper title="Top OT hours" className={styles.figmaCard}>
               {topPeople.length === 0 ? (
-                <p className={styles.emptyHint}>Chưa có dữ liệu nhân sự.</p>
+                <p className={styles.emptyHint}>No staff data yet.</p>
               ) : (
                 <ul className={styles.topList}>
                   {topPeople.map((row) => (
@@ -387,7 +387,7 @@ export function OvertimeDashboardTab() {
                       />
                       <div className={styles.topText}>
                         <p className={styles.topName}>{row.name}</p>
-                        <p className={styles.topMeta}>{row.requestCount} yêu cầu</p>
+                        <p className={styles.topMeta}>{row.requestCount} requests</p>
                       </div>
                       <p className={styles.topHours}>{formatHours(row.hours)}h</p>
                     </li>
@@ -398,38 +398,38 @@ export function OvertimeDashboardTab() {
           </div>
 
           <div className={styles.grid}>
-            <CardWrapper title="Theo nhân sự">
+            <CardWrapper title="By staff">
               <Table
                 rowKey={(row) => row.assignee.userId}
                 columns={personColumns}
                 dataSource={data.byPerson}
                 pagination={false}
                 size="small"
-                locale={{ emptyText: <Empty description="Không có dữ liệu" /> }}
+                locale={{ emptyText: <Empty description="No data" /> }}
               />
             </CardWrapper>
 
-            <CardWrapper title="Theo dự án">
+            <CardWrapper title="By project">
               <Table
                 rowKey={(row) => row.project.id}
                 columns={projectColumns}
                 dataSource={data.byProject}
                 pagination={false}
                 size="small"
-                locale={{ emptyText: <Empty description="Không có dữ liệu" /> }}
+                locale={{ emptyText: <Empty description="No data" /> }}
               />
             </CardWrapper>
           </div>
 
           {SHOW_THRESHOLD_ALERTS ? (
             <CardWrapper
-              title="Cảnh báo vượt ngưỡng"
+              title="Threshold alerts"
               actions={
                 <Tooltip title={thresholdAlertsHelp} placement="topLeft" mouseEnterDelay={0.15}>
                   <button
                     type="button"
                     className={styles.helpButton}
-                    aria-label="Giải thích cảnh báo vượt ngưỡng"
+                    aria-label="About threshold alerts"
                   >
                     <CircleHelp size={16} aria-hidden />
                   </button>
@@ -442,7 +442,7 @@ export function OvertimeDashboardTab() {
                 dataSource={data.alerts}
                 pagination={false}
                 size="small"
-                locale={{ emptyText: <Empty description="Không có cảnh báo" /> }}
+                locale={{ emptyText: <Empty description="No alerts" /> }}
               />
             </CardWrapper>
           ) : null}

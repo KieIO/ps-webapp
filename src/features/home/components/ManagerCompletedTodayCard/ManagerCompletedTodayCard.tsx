@@ -16,8 +16,8 @@ export function ManagerCompletedTodayCard({ summary, todayLabel }: ManagerComple
 
   return (
     <CardWrapper
-      title="Task hoàn thành hôm nay"
-      subtitle={`${todayLabel} · hoàn thành / active trong ngày`}
+      title="Tasks completed today"
+      subtitle={`${todayLabel} · completed / active today`}
       actions={
         <Link to={ROUTES.PROJECT_TASKS} className={homeStyles.link}>
           Task list
@@ -44,10 +44,10 @@ export function ManagerCompletedTodayCard({ summary, todayLabel }: ManagerComple
 
       <p className={styles.hint}>
         {assignedTodayCount === 0
-          ? 'Chưa có task active hôm nay trong phạm vi của bạn.'
+          ? 'No active tasks today in your scope.'
           : remainingCount > 0
-            ? `Còn ${remainingCount} task chưa hoàn thành trong ngày.`
-            : 'Đã hoàn thành toàn bộ task active hôm nay.'}
+            ? `${remainingCount} tasks still incomplete today.`
+            : 'All active tasks for today are completed.'}
       </p>
     </CardWrapper>
   );

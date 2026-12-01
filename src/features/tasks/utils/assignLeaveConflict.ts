@@ -59,7 +59,7 @@ export function formatLeaveRangeLabel(hit: LeaveWindowHit): string {
   return `${hit.startDate} → ${hit.endDate}`;
 }
 
-/** Compact VN chip: "Nghỉ 06/11" or "Nghỉ 06/11–08/11". */
+/** Compact leave chip: "Leave 06/11" or "Leave 06/11–08/11". */
 export function formatLeaveChipLabel(hit: LeaveWindowHit): string {
   const short = (iso: string): string => {
     const parts = iso.split('-');
@@ -68,9 +68,9 @@ export function formatLeaveChipLabel(hit: LeaveWindowHit): string {
     return `${day}/${month}`;
   };
   if (hit.startDate === hit.endDate) {
-    return `Nghỉ ${short(hit.startDate)}`;
+    return `Leave ${short(hit.startDate)}`;
   }
-  return `Nghỉ ${short(hit.startDate)}–${short(hit.endDate)}`;
+  return `Leave ${short(hit.startDate)}–${short(hit.endDate)}`;
 }
 
 /**
@@ -99,8 +99,7 @@ export function buildLeaveChipByUserId(
   return out;
 }
 
-export const SPLIT_ASSIGN_LEAVE_CONFLICT_TITLE =
-  'Người nhận có ngày nghỉ trong khoảng tới deadline';
+export const SPLIT_ASSIGN_LEAVE_CONFLICT_TITLE = 'Assignee has leave days before the deadline';
 
 export const SPLIT_ASSIGN_LEAVE_CONFLICT_HINT =
-  'Không giao phần này cho người đang nghỉ. Chọn người khác hoặc chia thêm phần.';
+  'Do not assign this part to someone on leave. Pick someone else or add another part.';

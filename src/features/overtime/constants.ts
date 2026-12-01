@@ -14,12 +14,12 @@ export const OT_QUERY_KEYS = {
 };
 
 export const OT_STATUS_LABELS: Record<OvertimeStatus, string> = {
-  pending: 'Chờ duyệt',
-  rejected: 'Từ chối',
-  approved: 'Đã duyệt',
-  in_progress: 'Đang làm',
-  awaiting_review: 'Chờ review',
-  completed: 'Hoàn thành',
+  pending: 'Pending',
+  rejected: 'Rejected',
+  approved: 'Approved',
+  in_progress: 'In progress',
+  awaiting_review: 'Awaiting review',
+  completed: 'Completed',
 };
 
 export const OT_STATUS_VARIANT: Record<OvertimeStatus, StatusPillVariant> = {
@@ -100,36 +100,36 @@ export const overtimeEditDisabledReason = ({
 }: OvertimeEditAccess): string | null => {
   if (status === 'pending') {
     if (requestedByUserId && actorUserId && requestedByUserId !== actorUserId) {
-      return 'Chỉ người tạo OT request mới chỉnh sửa được';
+      return 'Only the requester can edit this OT request';
     }
     return null;
   }
   if (status === 'rejected') {
-    return 'OT request đã bị từ chối nên không chỉnh sửa được';
+    return 'Rejected OT requests cannot be edited';
   }
-  return 'OT request đã được duyệt nên không chỉnh sửa được';
+  return 'Approved OT requests cannot be edited';
 };
 
 export const OT_FILTER_LABELS = {
-  search: 'Tìm kiếm',
-  searchPlaceholder: 'Tìm người OT, dự án…',
-  status: 'Trạng thái',
-  statusPlaceholder: 'Trạng thái',
-  project: 'Dự án',
-  projectPlaceholder: 'Dự án',
-  assignee: 'Người OT',
-  assigneePlaceholder: 'Người OT',
-  dateRange: 'Khoảng ngày',
-  export: 'Xuất Excel',
+  search: 'Search',
+  searchPlaceholder: 'Search OT staff, projects…',
+  status: 'Status',
+  statusPlaceholder: 'All statuses',
+  project: 'Project',
+  projectPlaceholder: 'All projects',
+  assignee: 'OT staff',
+  assigneePlaceholder: 'All OT staff',
+  dateRange: 'Date range',
+  export: 'Export Excel',
 } as const;
 
-/** Vietnamese weekday labels for OT date cells (Figma). */
+/** Weekday labels for OT date cells. */
 export const OT_WEEKDAY_LABELS = [
-  'Chủ Nhật',
-  'Thứ Hai',
-  'Thứ Ba',
-  'Thứ Tư',
-  'Thứ Năm',
-  'Thứ Sáu',
-  'Thứ Bảy',
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
 ] as const;

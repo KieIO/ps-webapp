@@ -51,7 +51,7 @@ describe('shouldClearPastTimeRange / otTimeRangePastError', () => {
   });
 
   it('validates the same past-start rule', () => {
-    expect(otTimeRangePastError(today, pastRange, now)).toMatch(/thời điểm hiện tại/);
+    expect(otTimeRangePastError(today, pastRange, now)).toMatch(/current time onward/);
     expect(otTimeRangePastError(today, futureRange, now)).toBeNull();
   });
 });

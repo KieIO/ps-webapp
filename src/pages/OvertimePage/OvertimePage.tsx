@@ -103,14 +103,14 @@ export default function OvertimePage() {
   const handleExport = () => {
     const records = listQuery.data ?? [];
     if (records.length === 0) {
-      message.warning('Không có OT request để xuất.');
+      message.warning('No OT requests to export.');
       return;
     }
 
     setExporting(true);
     try {
       exportOvertimeToCsv(records);
-      message.success('Đã tải file xuất.');
+      message.success('Export downloaded.');
     } finally {
       setExporting(false);
     }
@@ -136,10 +136,10 @@ export default function OvertimePage() {
           type="error"
           showIcon
           className={styles.alert}
-          message="Không tải được danh sách OT"
+          message="Could not load OT list"
           action={
             <Button size="small" onClick={() => void listQuery.refetch()}>
-              Thử lại
+              Retry
             </Button>
           }
         />
@@ -158,7 +158,7 @@ export default function OvertimePage() {
     <div className={styles.root}>
       <PageHeader
         title="Overtime"
-        subtitle="Đăng ký, duyệt và theo dõi giờ làm thêm của đội"
+        subtitle="Request, approve, and track team overtime hours"
         actions={
           canRequest ? (
             <Button
@@ -167,7 +167,7 @@ export default function OvertimePage() {
               className={styles.createButton}
               onClick={() => setCreateOpen(true)}
             >
-              Tạo yêu cầu OT
+              New OT request
             </Button>
           ) : null
         }
@@ -181,7 +181,7 @@ export default function OvertimePage() {
             key: 'requests',
             label: (
               <span className={styles.tabLabel}>
-                Yêu cầu
+                Requests
                 {!listQuery.isLoading ? (
                   <span className={styles.tabCount}>{requestCount}</span>
                 ) : null}
@@ -189,7 +189,7 @@ export default function OvertimePage() {
             ),
             children: requestsTab,
           },
-          { key: 'dashboard', label: 'Thống kê', children: <OvertimeDashboardTab /> },
+          { key: 'dashboard', label: 'Analytics', children: <OvertimeDashboardTab /> },
         ]}
       />
 

@@ -54,15 +54,15 @@ test.describe('TASK-85 CM adds a QA child outside parent quantity', () => {
       timeout: 30_000,
     });
 
-    await page.getByRole('button', { name: /Sửa \/ Task nhỏ/ }).click();
-    const drawer = page.getByRole('dialog', { name: /Sửa \/ Đổi giao task Creative/ });
+    await page.getByRole('button', { name: /Edit \/ subtasks/ }).click();
+    const drawer = page.getByRole('dialog', { name: /Edit \/ split task/ });
     await expect(drawer.getByText('E2E Split A')).toBeVisible({ timeout: 20_000 });
 
-    await drawer.getByRole('button', { name: /Thêm task con/ }).click();
+    await drawer.getByRole('button', { name: /Add subtask/ }).click();
     await drawer.getByRole('checkbox', { name: /Task QA/ }).check();
     await expect(drawer.getByText('· QA')).toBeVisible();
 
-    await drawer.getByLabel('Loại QA').click();
+    await drawer.getByLabel('QA type').click();
     await page
       .locator('.ant-select-dropdown:not(.ant-select-dropdown-hidden) .ant-select-item-option')
       .filter({ hasText: /^QA 3$/ })
@@ -72,8 +72,8 @@ test.describe('TASK-85 CM adds a QA child outside parent quantity', () => {
     const quantity = drawer.getByRole('spinbutton').last();
     await quantity.fill('15');
 
-    await drawer.getByLabel('Lý do thay đổi').fill('thêm QA kiểm lại');
-    await drawer.getByRole('button', { name: 'Lưu thay đổi' }).click();
+    await drawer.getByLabel('Change reason').fill('thêm QA kiểm lại');
+    await drawer.getByRole('button', { name: 'Save changes' }).click();
     await expect(drawer).toHaveCount(0, { timeout: 20_000 });
 
     const children = await listSplitChildren(cm.token, parent.id);

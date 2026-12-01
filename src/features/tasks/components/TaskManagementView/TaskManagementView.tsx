@@ -38,7 +38,7 @@ export function TaskManagementView({ title, subtitle, taskCategory }: TaskManage
               className={styles.createButton}
               onClick={() => setCreateOpen(true)}
             >
-              {isProjectList ? 'Tạo task' : 'Create task'}
+              Create task
             </Button>
           ) : undefined
         }

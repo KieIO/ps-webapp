@@ -27,4 +27,4 @@ export function filterOutArchivedProjectNames(
   return names.filter((name) => !isArchivedProjectName(name, archivedKeys));
 }
 
-export const ARCHIVED_PROJECT_CREATE_TASK_MESSAGE = 'Không chọn được dự án đã lưu trữ';
+export const ARCHIVED_PROJECT_CREATE_TASK_MESSAGE = 'Archived projects cannot be selected';

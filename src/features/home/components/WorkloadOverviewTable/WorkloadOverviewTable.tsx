@@ -35,9 +35,9 @@ const CAPACITY_VARIANT: Record<HomeWorkloadStatus, StatusPillVariant> = {
 
 const subtitleForColumn = (personColumnLabel: string): string => {
   if (personColumnLabel === 'CM') {
-    return 'Capacity hôm nay · nhóm theo Creative Manager (CM)';
+    return 'Capacity today · grouped by Creative Manager (CM)';
   }
-  return 'Capacity hôm nay · nhóm theo Project Manager (PM)';
+  return 'Capacity today · grouped by Project Manager (PM)';
 };
 
 export function WorkloadOverviewTable({
@@ -72,7 +72,7 @@ export function WorkloadOverviewTable({
       align: 'right',
     },
     {
-      title: 'Tasks hôm nay',
+      title: 'Tasks today',
       dataIndex: 'runningTaskCount',
       key: 'runningTaskCount',
       width: 120,
@@ -123,7 +123,7 @@ export function WorkloadOverviewTable({
         loading={loading}
         pagination={false}
         size="middle"
-        locale={{ emptyText: 'Chưa có dữ liệu workload trong phạm vi này' }}
+        locale={{ emptyText: 'No workload data in this scope' }}
       />
     </CardWrapper>
   );

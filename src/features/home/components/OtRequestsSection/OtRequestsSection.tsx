@@ -40,7 +40,7 @@ export function OtRequestsSection() {
       <CardWrapper
         title={
           <span className={styles.titleWithBadge}>
-            Chờ bạn duyệt
+            Awaiting your approval
             {data.length > 0 ? <span className={styles.countBadge}>{data.length}</span> : null}
           </span>
         }
@@ -52,13 +52,16 @@ export function OtRequestsSection() {
           </div>
         ) : isError ? (
           <div className={styles.error}>
-            <span>Không tải được danh sách OT chờ duyệt.</span>
+            <span>Could not load pending OT requests.</span>
             <Button size="small" onClick={() => void refetch()}>
-              Thử lại
+              Retry
             </Button>
           </div>
         ) : preview.length === 0 ? (
-          <Empty description="Không có OT chờ duyệt" image={Empty.PRESENTED_IMAGE_SIMPLE} />
+          <Empty
+            description="No OT requests awaiting approval"
+            image={Empty.PRESENTED_IMAGE_SIMPLE}
+          />
         ) : (
           <div className={styles.list}>
             {preview.map((item) => {
@@ -72,7 +75,7 @@ export function OtRequestsSection() {
                       <span className={styles.hours}>+{item.estimatedHours}h</span>
                     </div>
                     <p className={styles.project}>
-                      {item.project.name || 'Ngoài dự án'} · {dayjs(item.otDate).format('DD/MM')} ·{' '}
+                      {item.project.name || 'Non-project'} · {dayjs(item.otDate).format('DD/MM')} ·{' '}
                       {item.startTime}–{item.endTime}
                     </p>
                   </div>
@@ -80,7 +83,7 @@ export function OtRequestsSection() {
                     <button
                       type="button"
                       className={styles.iconButton}
-                      aria-label="Duyệt OT"
+                      aria-label="Approve OT"
                       disabled={approveMutation.isPending}
                       onClick={() => approveMutation.mutate(item.id)}
                     >
@@ -89,7 +92,7 @@ export function OtRequestsSection() {
                     <button
                       type="button"
                       className={styles.iconButton}
-                      aria-label="Từ chối OT"
+                      aria-label="Decline OT"
                       onClick={() => {
                         setRejectId(item.id);
                         setRejectReason('');
@@ -102,18 +105,18 @@ export function OtRequestsSection() {
               );
             })}
             <Link to={ROUTES.OVERTIME} className={styles.footerLink}>
-              Xem tất cả yêu cầu OT
+              View all OT requests
             </Link>
           </div>
         )}
       </CardWrapper>
 
       <Modal
-        title="Từ chối OT"
+        title="Decline OT"
         open={Boolean(rejectId)}
         onCancel={() => setRejectId(null)}
         onOk={handleReject}
-        okText="Từ chối"
+        okText="Decline"
         okButtonProps={{ danger: true, disabled: !rejectReason.trim() }}
         confirmLoading={rejectMutation.isPending}
         destroyOnHidden
@@ -122,7 +125,7 @@ export function OtRequestsSection() {
           rows={3}
           value={rejectReason}
           onChange={(event) => setRejectReason(event.target.value)}
-          placeholder="Nhập lý do từ chối..."
+          placeholder="Enter decline reason..."
         />
       </Modal>
     </>

@@ -27,7 +27,7 @@ describe('validateMilestones', () => {
     const result = validateMilestones([{ ...base, deadlineDate: '2026-10-01' }], ctx);
     expect(result.ok).toBe(false);
     if (!result.ok) {
-      expect(result.message).toMatch(/thời gian dự án/);
+      expect(result.message).toMatch(/within the project schedule/);
     }
   });
 
@@ -130,7 +130,7 @@ describe('validateMilestones', () => {
     );
     expect(result.ok).toBe(false);
     if (!result.ok) {
-      expect(result.message).toMatch(/khối lượng phải lớn hơn 0/i);
+      expect(result.message).toMatch(/volume must be greater than 0/i);
     }
   });
 
@@ -138,7 +138,7 @@ describe('validateMilestones', () => {
     const result = validateMilestones([{ ...base, quantity: 3.1, unit: 'da' }], ctx);
     expect(result.ok).toBe(false);
     if (!result.ok) {
-      expect(result.message).toMatch(/số nguyên/i);
+      expect(result.message).toMatch(/integer/i);
     }
   });
 });

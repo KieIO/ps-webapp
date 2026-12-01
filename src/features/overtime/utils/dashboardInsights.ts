@@ -29,7 +29,7 @@ function reasonLabel(key: string): string {
     : key;
 }
 
-/** Calendar weeks (Mon–Sun) that intersect the month, labeled Tuần 1…N. */
+/** Calendar weeks (Mon–Sun) that intersect the month, labeled Week 1…N. */
 export function buildMonthWeekBuckets(year: number, month: number): OtWeekBucket[] {
   const monthStart = dayjs(`${year}-${String(month).padStart(2, '0')}-01`);
   const monthEnd = monthStart.endOf('month');
@@ -43,7 +43,7 @@ export function buildMonthWeekBuckets(year: number, month: number): OtWeekBucket
     if (!weekEnd.isBefore(monthStart, 'day') && !cursor.isAfter(monthEnd, 'day')) {
       buckets.push({
         key: cursor.format('YYYY-MM-DD'),
-        label: `Tuần ${index}`,
+        label: `Week ${index}`,
         approvedHours: 0,
         pendingHours: 0,
       });
@@ -119,11 +119,14 @@ export function formatWeeklyChartSubtitle(
   approvedHours: number,
   pendingHours: number,
 ): string {
-  const monthLabel = `Tháng ${month}/${year}`;
+  const monthLabel = dayjs()
+    .year(year)
+    .month(month - 1)
+    .format('MMM YYYY');
   const approvedPart =
-    approvedHours > 0 ? `${formatHours(approvedHours)} giờ đã duyệt` : 'chưa có giờ được duyệt';
+    approvedHours > 0 ? `${formatHours(approvedHours)}h approved` : 'no approved hours';
   const pendingPart =
-    pendingHours > 0 ? `${formatHours(pendingHours)} giờ đang chờ duyệt` : 'không có giờ chờ duyệt';
+    pendingHours > 0 ? `${formatHours(pendingHours)}h pending` : 'no pending hours';
   return `${monthLabel} · ${approvedPart}, ${pendingPart}`;
 }
 

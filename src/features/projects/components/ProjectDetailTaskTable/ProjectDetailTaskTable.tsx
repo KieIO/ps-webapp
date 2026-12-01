@@ -43,7 +43,7 @@ import { getMyTaskColumnSorter } from '@/features/tasks/utils/myTaskColumns';
 import type { ClassificationLevel, MyTask } from '@/features/tasks/schemas/task.schema';
 import styles from './ProjectDetailTaskTable.module.scss';
 
-const COMPLETION_EMPTY_HINT = 'PM chưa nhập % hoàn thành cho task này.';
+const COMPLETION_EMPTY_HINT = 'PM has not entered % complete for this task.';
 
 /** Parent rows first, then their split children (Figma nest order). */
 function orderTasksForDetailTable(tasks: MyTask[]): MyTask[] {
@@ -109,7 +109,7 @@ function TaskCell({ record }: { record: MyTask }) {
           </Tag>
         ) : null}
         {isRevision ? (
-          <Tooltip title={`Đây là revision subtask · ${record.taskCode}`}>
+          <Tooltip title={`This is a revision subtask · ${record.taskCode}`}>
             <Tag color="purple" className={styles.shapeBadge}>
               {formatRevisionLabel(record)}
             </Tag>
@@ -182,7 +182,7 @@ export function ProjectDetailTaskTable({ tasks, loading, total }: ProjectDetailT
         render: (level: ClassificationLevel) => <ClassificationLevelBadge level={level} />,
       },
       {
-        title: 'Nhân sự',
+        title: 'Assignees',
         key: 'staff',
         width: 180,
         sorter: getMyTaskColumnSorter('staffName'),
@@ -216,7 +216,7 @@ export function ProjectDetailTaskTable({ tasks, loading, total }: ProjectDetailT
         sorter: getMyTaskColumnSorter('quantity'),
       },
       {
-        title: 'Tiến độ',
+        title: 'Progress',
         dataIndex: 'completionPercent',
         key: 'completionPercent',
         width: 88,
@@ -232,7 +232,7 @@ export function ProjectDetailTaskTable({ tasks, loading, total }: ProjectDetailT
           ),
       },
       {
-        title: 'Trạng thái',
+        title: 'Status',
         dataIndex: 'staffConfirmation',
         key: 'staffConfirmation',
         width: 140,
@@ -258,12 +258,12 @@ export function ProjectDetailTaskTable({ tasks, loading, total }: ProjectDetailT
             ? PARENT_ACTIONS_LOCKED_BY_ACTIVE_REVISION
             : canEditTaskMeta(record, role, userId) ||
                 canOpenCreativePipelineEdit(record, role, userId)
-              ? 'Sửa task'
-              : 'Xem / sửa task';
+              ? 'Edit task'
+              : 'View / edit task';
 
           return (
             <Space size={0} className={styles.actions}>
-              <Tooltip title="Xem chi tiết task">
+              <Tooltip title="View task details">
                 <Link
                   to={buildMyTaskDetailPath(record.id)}
                   state={{ from: record.taskCategory }}
@@ -298,8 +298,8 @@ export function ProjectDetailTaskTable({ tasks, loading, total }: ProjectDetailT
       <TableWrapper
         loading={loading}
         isEmpty={!loading && tasks.length === 0}
-        emptyTitle="Chưa có task"
-        emptyDescription="Tạo task mới để bắt đầu dự án này."
+        emptyTitle="No tasks yet"
+        emptyDescription="Create a new task to get this project started."
       >
         <Table
           rowKey="id"

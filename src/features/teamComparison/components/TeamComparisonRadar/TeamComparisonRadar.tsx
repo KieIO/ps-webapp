@@ -21,11 +21,13 @@ interface TeamComparisonRadarProps {
 
 const selectSuffix = <DownOutlined className={styles.chevron} />;
 
+const TEAM_AVG_LABEL = 'At team avg';
+
 const METRIC_UI: Record<RadarMetricKey, { title: string }> = {
-  onTime: { title: 'Đúng hạn' },
-  outputVsTarget: { title: 'So mục tiêu' },
+  onTime: { title: 'On-time' },
+  outputVsTarget: { title: 'vs Target' },
   capacity: { title: 'Capacity' },
-  quality: { title: 'Chất lượng' },
+  quality: { title: 'Quality' },
   revisionInv: { title: 'Revision' },
 };
 
@@ -41,9 +43,9 @@ function ringPercent(key: RadarMetricKey, values: RadarAxisValues): number | nul
 function formatDelta(person: number | null, team: number | null): string | null {
   if (person == null || team == null) return null;
   const diff = person - team;
-  if (Math.abs(diff) < 0.05) return 'Bằng nhóm';
-  const formatted = Math.abs(diff).toLocaleString('vi-VN', { maximumFractionDigits: 1 });
-  return `${diff > 0 ? '+' : '−'}${formatted} điểm`;
+  if (Math.abs(diff) < 0.05) return TEAM_AVG_LABEL;
+  const formatted = Math.abs(diff).toLocaleString('en-US', { maximumFractionDigits: 1 });
+  return `${diff > 0 ? '+' : '−'}${formatted} pts`;
 }
 
 function DualRingGauge({
@@ -101,7 +103,7 @@ function DualRingGauge({
       {delta ? (
         <span
           className={`${styles.delta} ${
-            delta === 'Bằng nhóm'
+            delta === TEAM_AVG_LABEL
               ? styles.deltaFlat
               : delta.startsWith('+')
                 ? styles.deltaUp
@@ -124,7 +126,7 @@ export function TeamComparisonRadar({
   const selected = rows.find((row) => row.userId === selectedUserId) ?? rows[0] ?? null;
   const teamAvg = computeTeamRadarAverage(rows);
   const individual = selected ? rowToRadarValues(selected) : null;
-  const personName = selected ? displayName(selected) : 'Cá nhân';
+  const personName = selected ? displayName(selected) : 'Individual';
 
   const missingLabels = RADAR_METRICS.filter((metric) => {
     if (!individual) return true;
@@ -137,9 +139,9 @@ export function TeamComparisonRadar({
     <article className={styles.panel}>
       <header className={styles.panelHeader}>
         <div className={styles.panelTitleBlock}>
-          <h2 className={styles.panelTitle}>Nhóm và cá nhân</h2>
+          <h2 className={styles.panelTitle}>Team vs individual</h2>
           <p className={styles.panelSubtitle}>
-            Trung bình {rows.length} người so với người được chọn
+            Average of {rows.length} people versus the selected person
           </p>
         </div>
         <Select
@@ -150,11 +152,11 @@ export function TeamComparisonRadar({
             value: row.userId,
             label: displayName(row),
           }))}
-          placeholder="Chọn nhân viên"
+          placeholder="Select employee"
           showSearch
           optionFilterProp="label"
           suffixIcon={selectSuffix}
-          aria-label="Chọn nhân viên để so sánh"
+          aria-label="Select employee to compare"
           disabled={rows.length === 0}
           popupMatchSelectWidth={false}
           prefix={
@@ -166,13 +168,13 @@ export function TeamComparisonRadar({
       </header>
 
       {rows.length === 0 || !individual ? (
-        <div className={styles.empty}>Chưa có dữ liệu để so sánh</div>
+        <div className={styles.empty}>No data to compare yet</div>
       ) : (
         <>
-          <div className={styles.legend} aria-label="Chú thích">
+          <div className={styles.legend} aria-label="Legend">
             <span className={styles.legendItem}>
               <i className={styles.swatchTeam} aria-hidden />
-              Trung bình nhóm
+              Team average
             </span>
             <span className={styles.legendItem}>
               <i className={styles.swatchPerson} aria-hidden />
@@ -192,8 +194,8 @@ export function TeamComparisonRadar({
                   personLabel={formatRadarLegendValue(metric.key, individual)}
                   teamLabel={
                     team == null
-                      ? 'Chưa có dữ liệu'
-                      : `Nhóm ${formatRadarLegendValue(metric.key, teamAvg)}`
+                      ? 'No data yet'
+                      : `Team ${formatRadarLegendValue(metric.key, teamAvg)}`
                   }
                   personValue={person}
                   teamValue={team}
@@ -210,8 +212,8 @@ export function TeamComparisonRadar({
                 i
               </span>
               <p>
-                Thiếu dữ liệu {missingLabels.join(' và ')}. Cần dữ liệu của cả nhóm và {personName}{' '}
-                để so sánh đủ 5 chỉ số.
+                Missing data for {missingLabels.join(' and ')}. Both team and {personName} data are
+                needed to compare all 5 metrics.
               </p>
             </div>
           ) : null}

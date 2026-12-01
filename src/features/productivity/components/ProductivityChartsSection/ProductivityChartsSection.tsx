@@ -22,7 +22,7 @@ const axisProps = {
 };
 
 const numberFormatter = (value: number | string) =>
-  new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 }).format(Number(value));
+  new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(Number(value));
 
 const percentFormatter = (value: number | string) => `${Number(value)}%`;
 
@@ -49,6 +49,11 @@ function weekHasOutput(week: Record<string, unknown>): boolean {
   return OUTPUT_SERIES.some((series) => Number(week[series.key] ?? 0) > 0);
 }
 
+function toWeekLabel(label: string): string {
+  if (label.startsWith('W')) return label;
+  return label.replace(/^Tuần\s*/i, 'W');
+}
+
 export function ProductivityChartsSection({ data }: ProductivityChartsSectionProps) {
   const [visibleSeries, setVisibleSeries] =
     useState<Record<OutputSeriesKey, boolean>>(ALL_SERIES_VISIBLE);
@@ -59,13 +64,13 @@ export function ProductivityChartsSection({ data }: ProductivityChartsSectionPro
 
   const outputData = data.weeklyOutput.map((week) => ({
     ...week,
-    label: week.label.startsWith('Tuần') ? week.label : week.label.replace(/^W/, 'Tuần '),
+    label: toWeekLabel(week.label),
   }));
   const onTimeData = data.weeklyOnTime.map((week) => {
     const hasData = week.finishedCount > 0;
     return {
       ...week,
-      label: week.label.startsWith('Tuần') ? week.label : week.label.replace(/^W/, 'Tuần '),
+      label: toWeekLabel(week.label),
       percent: hasData ? (week.percent ?? 0) : null,
       hasData,
     };
@@ -95,11 +100,11 @@ export function ProductivityChartsSection({ data }: ProductivityChartsSectionPro
     <div className={styles.grid}>
       <article className={styles.panel}>
         <header className={styles.panelHeader}>
-          <h2 className={styles.panelTitle}>Output theo tuần</h2>
-          <p className={styles.panelSubtitle}>Slide, slide master và DA theo phòng ban</p>
+          <h2 className={styles.panelTitle}>Weekly output</h2>
+          <p className={styles.panelSubtitle}>Slides, slide masters, and DA by department</p>
         </header>
         {hasOutput ? (
-          <div className={styles.chart} aria-label="Biểu đồ output theo tuần">
+          <div className={styles.chart} aria-label="Weekly output chart">
             <ResponsiveContainer width="100%" height={236}>
               <BarChart
                 data={outputData}
@@ -113,7 +118,7 @@ export function ProductivityChartsSection({ data }: ProductivityChartsSectionPro
                   formatter={(value, name) => [numberFormatter(value as number), name]}
                   labelFormatter={(label, payload) => {
                     const point = payload?.[0]?.payload as (typeof outputData)[number] | undefined;
-                    if (point && !weekHasOutput(point)) return `${label} · Chưa có dữ liệu`;
+                    if (point && !weekHasOutput(point)) return `${label} · No data yet`;
                     return String(label);
                   }}
                 />
@@ -132,7 +137,7 @@ export function ProductivityChartsSection({ data }: ProductivityChartsSectionPro
                 )}
               </BarChart>
             </ResponsiveContainer>
-            <div className={styles.legend} role="group" aria-label="Ẩn hiện chuỗi output">
+            <div className={styles.legend} role="group" aria-label="Toggle output series">
               {OUTPUT_SERIES.map((series) => {
                 const active = visibleSeries[series.key];
                 return (
@@ -141,7 +146,7 @@ export function ProductivityChartsSection({ data }: ProductivityChartsSectionPro
                     type="button"
                     className={`${styles.legendItem} ${active ? '' : styles.legendItemOff}`}
                     aria-pressed={active}
-                    aria-label={active ? `Ẩn ${series.name}` : `Hiện ${series.name}`}
+                    aria-label={active ? `Hide ${series.name}` : `Show ${series.name}`}
                     disabled={active && visibleCount <= 1}
                     onClick={() => toggleSeries(series.key)}
                   >
@@ -153,19 +158,19 @@ export function ProductivityChartsSection({ data }: ProductivityChartsSectionPro
             </div>
           </div>
         ) : (
-          <div className={styles.emptyState}>Chưa có output trong kỳ này.</div>
+          <div className={styles.emptyState}>No output in this period.</div>
         )}
       </article>
 
       <article className={styles.panel}>
         <header className={styles.panelHeader}>
-          <h2 className={styles.panelTitle}>Đúng hạn theo tuần</h2>
+          <h2 className={styles.panelTitle}>Weekly on-time rate</h2>
           <p className={styles.panelSubtitle}>
-            Task Project hoàn thành đúng hạn; tuần chưa có task hoàn thành để trống
+            Finished Project Tasks on time; weeks with no finished tasks stay empty
           </p>
         </header>
         {hasOnTime ? (
-          <div className={styles.chart} aria-label="Biểu đồ đúng hạn theo tuần">
+          <div className={styles.chart} aria-label="Weekly on-time chart">
             <ResponsiveContainer width="100%" height={236}>
               <BarChart
                 data={onTimeData}
@@ -184,13 +189,13 @@ export function ProductivityChartsSection({ data }: ProductivityChartsSectionPro
                 <ChartTooltip
                   formatter={(value, _name, item) => {
                     const point = item?.payload as (typeof onTimeData)[number] | undefined;
-                    if (!point?.hasData) return 'Chưa có task hoàn thành';
+                    if (!point?.hasData) return 'No finished tasks';
                     return percentFormatter(value as number);
                   }}
                   labelFormatter={(label, payload) => {
                     const point = payload?.[0]?.payload as (typeof onTimeData)[number] | undefined;
                     if (!point) return label;
-                    return `${label} · ${point.onTimeCount}/${point.finishedCount} đúng hạn`;
+                    return `${label} · ${point.onTimeCount}/${point.finishedCount} on time`;
                   }}
                 />
                 <ReferenceLine
@@ -198,7 +203,7 @@ export function ProductivityChartsSection({ data }: ProductivityChartsSectionPro
                   stroke="#121212"
                   strokeDasharray="4 4"
                   label={{
-                    value: 'Mục tiêu 80%',
+                    value: 'Target 80%',
                     position: 'insideTopRight',
                     fill: 'rgba(0,0,0,0.49)',
                     fontSize: 11,
@@ -207,7 +212,7 @@ export function ProductivityChartsSection({ data }: ProductivityChartsSectionPro
                 />
                 <Bar
                   dataKey="percent"
-                  name="Tỉ lệ đúng hạn"
+                  name="On-time rate"
                   fill={ON_TIME_COLOR}
                   radius={[4, 4, 0, 0]}
                   maxBarSize={20}
@@ -217,12 +222,12 @@ export function ProductivityChartsSection({ data }: ProductivityChartsSectionPro
             <div className={styles.legend} aria-hidden>
               <span className={styles.legendItemStatic}>
                 <span className={styles.legendSwatch} style={{ background: ON_TIME_COLOR }} />
-                Tỉ lệ đúng hạn
+                On-time rate
               </span>
             </div>
           </div>
         ) : (
-          <div className={styles.emptyState}>Chưa có task hoàn thành trong kỳ này.</div>
+          <div className={styles.emptyState}>No finished tasks in this period.</div>
         )}
       </article>
     </div>

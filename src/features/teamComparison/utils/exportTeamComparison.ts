@@ -4,9 +4,9 @@ import { downloadCsv } from '@/shared/utils/exportCsv';
 import { mainMetricShortLabel, type MainMetricKey } from './sortRanking';
 
 const TREND_LABELS: Record<ProductivityRankingRow['trend'], string> = {
-  up: 'Tăng',
-  down: 'Giảm',
-  flat: 'Ổn định',
+  up: 'Up',
+  down: 'Down',
+  flat: 'Flat',
 };
 
 export interface TeamComparisonExportRow extends ProductivityRankingRow {
@@ -15,24 +15,24 @@ export interface TeamComparisonExportRow extends ProductivityRankingRow {
 }
 
 export const TEAM_COMPARISON_EXPORT_HEADERS = [
-  'Hạng',
-  'Nhân viên',
-  'Phòng',
+  'Rank',
+  'Employee',
+  'Department',
   'Capacity (%)',
   'Output',
-  'Đơn vị output',
+  'Output unit',
   'vs Target',
   'vs Target (%)',
   'On-time (%)',
-  'On-time (đúng hạn/tổng)',
+  'On-time (on time/total)',
   'Revision (%)',
-  'Revision (có revision/đã review)',
+  'Revision (with revision/reviewed)',
   'Quality',
-  'Quality (số review)',
+  'Quality (review count)',
   'OT hours',
   'Trend',
   'Capacity delta (%)',
-  'Chỉ số xếp hạng',
+  'Ranking metric',
 ] as const;
 
 const formatPercent = (value: number | null | undefined): string | number =>

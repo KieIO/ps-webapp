@@ -101,11 +101,11 @@ export function ProjectsList({
       exportToCsv: () => {
         const items = itemsRef.current;
         if (items.length === 0) {
-          message.warning('Không có dự án để xuất.');
+          message.warning('No projects to export.');
           return;
         }
         exportProjectsToCsv(items);
-        message.success('Đã tải file xuất.');
+        message.success('Export downloaded.');
       },
     };
     return () => {

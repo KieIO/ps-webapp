@@ -23,11 +23,11 @@ import {
 import { staffOptionKey } from './staff';
 
 export const PIPELINE_STAGE_LABELS: Record<CreativePipelineStage, string> = {
-  awaiting_ch: 'Chờ xử lý',
-  awaiting_cm: 'Chờ giao Staff',
-  assigned_staff: 'Đã giao Staff',
-  split: 'Đã chia nhỏ',
-  returned_to_pm: 'Chờ PM xử lý',
+  awaiting_ch: 'Awaiting processing',
+  awaiting_cm: 'Awaiting Staff assignment',
+  assigned_staff: 'Assigned to Staff',
+  split: 'Split',
+  returned_to_pm: 'Awaiting PM',
 };
 
 const PIPELINE_STAGE_TAG_COLOR: Record<CreativePipelineStage, string> = {
@@ -39,8 +39,8 @@ const PIPELINE_STAGE_TAG_COLOR: Record<CreativePipelineStage, string> = {
 };
 
 /** List/detail badges — keep in sync with Creative edit drawer chips. */
-export const SPLIT_PARENT_BADGE_LABEL = 'Đã chia nhỏ';
-export const SPLIT_CHILD_BADGE_LABEL = 'Task nhỏ';
+export const SPLIT_PARENT_BADGE_LABEL = 'Split';
+export const SPLIT_CHILD_BADGE_LABEL = 'Subtask';
 
 /**
  * After a split, SL tổng stays locked for CM. Only Admin, or the user who
@@ -58,8 +58,8 @@ export const canEditSplitParentTotal = (
   return role === ROLES.PM && !task.createdById;
 };
 
-export const SPLIT_PARENT_BADGE_HINT = 'CM đã chia task này thành các task nhỏ';
-export const SPLIT_CHILD_BADGE_HINT = 'Đây là một phần của task cha (sau khi CM chia nhỏ)';
+export const SPLIT_PARENT_BADGE_HINT = 'CM split this task into subtasks';
+export const SPLIT_CHILD_BADGE_HINT = 'Part of a parent task after CM split';
 
 export type CreativeQueueView = 'ch' | 'cm';
 
@@ -67,8 +67,8 @@ export type CreativeQueueView = 'ch' | 'cm';
 export type CreativeCmQueueFrame = 'intake' | 'execution';
 
 export const CREATIVE_CM_QUEUE_FRAME_LABELS: Record<CreativeCmQueueFrame, string> = {
-  intake: 'Nhận từ CH / PM',
-  execution: 'Giao Staff',
+  intake: 'From CH / PM',
+  execution: 'Assign Staff',
 };
 
 export const canViewCreativeQueue = (role: Role | undefined): boolean =>
@@ -264,7 +264,7 @@ export const resolveCreativeQueueStatusDisplay = (
   task: MyTask,
 ): { label: string; color: string } | null => {
   if (isSplitChildTask(task) && resolveWholeAssignStaff(task).length === 0) {
-    return { label: 'Chưa giao Staff', color: 'gold' };
+    return { label: 'Staff unassigned', color: 'gold' };
   }
   const stage = resolveEffectivePipelineStage(task);
   if (!stage) return null;
@@ -499,7 +499,7 @@ export const resolveCreativeDetailPipelineAction = (
   // Split children: edit Staff + SL (confirmed allowed; finished/cancelled blocked above).
   if (isSplitChildTask(task)) {
     if (!canEditCreativePipelineTask(task, role, userId)) return null;
-    return { action: 'edit', label: 'Đổi Staff / SL' };
+    return { action: 'edit', label: 'Change Staff / qty' };
   }
 
   if (!isCreativePipelineParent(task)) return null;
@@ -507,7 +507,7 @@ export const resolveCreativeDetailPipelineAction = (
   const stage = resolveEffectivePipelineStage(task);
   if (stage === 'returned_to_pm') {
     if (!canRehandCreativeToCH(role)) return null;
-    return { action: 'rehand_ch', label: 'Đưa lại CH' };
+    return { action: 'rehand_ch', label: 'Return to CH' };
   }
   if (!isPipelineBoardStage(stage)) return null;
 
@@ -515,7 +515,7 @@ export const resolveCreativeDetailPipelineAction = (
     if (!canProcessChQueue(role)) return null;
     return {
       action: 'assign_cm',
-      label: needsChBrief(task) ? 'Bổ sung brief & giao CM' : 'Giao cho CM',
+      label: needsChBrief(task) ? 'Add brief & assign CM' : 'Assign to CM',
     };
   }
 
@@ -524,16 +524,16 @@ export const resolveCreativeDetailPipelineAction = (
       if (role === ROLES.CREATIVE_MANAGER) {
         if (!userId || !isAssignedToUser(task, userId)) return null;
       }
-      return { action: 'assign_staff', label: 'Giao cho Staff' };
+      return { action: 'assign_staff', label: 'Assign to Staff' };
     }
     if (canEditCreativePipelineTask(task, role, userId)) {
-      return { action: 'edit', label: 'Sửa / Đổi giao' };
+      return { action: 'edit', label: 'Edit / reassign' };
     }
     return null;
   }
 
   if (canEditCreativePipelineTask(task, role, userId)) {
-    return { action: 'edit', label: stage === 'split' ? 'Sửa / Task nhỏ' : 'Sửa / Đổi giao' };
+    return { action: 'edit', label: stage === 'split' ? 'Edit / subtasks' : 'Edit / reassign' };
   }
   return null;
 };
@@ -806,18 +806,18 @@ export const queueActionLabel = (
 ): string => {
   if (view === 'ch') {
     if (isReturnedToPm(task) && canRehandCreativeToCH(role)) {
-      return 'Đưa lại CH';
+      return 'Return to CH';
     }
     if (isAwaitingCh(task)) {
-      if (!canProcessChQueue(role)) return 'Xem';
-      return needsChBrief(task) ? 'Bổ sung brief' : 'Giao CM';
+      if (!canProcessChQueue(role)) return 'View';
+      return needsChBrief(task) ? 'Add brief' : 'Assign CM';
     }
-    if (canEditCreativePipelineTask(task, role, userId)) return 'Sửa';
-    return 'Xem';
+    if (canEditCreativePipelineTask(task, role, userId)) return 'Edit';
+    return 'View';
   }
-  if (isAwaitingCm(task)) return 'Giao Staff';
-  if (canEditCreativePipelineTask(task, role, userId)) return 'Sửa';
-  return 'Xem';
+  if (isAwaitingCm(task)) return 'Assign Staff';
+  if (canEditCreativePipelineTask(task, role, userId)) return 'Edit';
+  return 'View';
 };
 
 /**
@@ -869,7 +869,9 @@ export const canChRefuseCreativeHandoff = (task: MyTask, role: Role | undefined)
 /** Mirror BE RehandCreativeToCH for mock mode. */
 export const applyCreativeRehandToCH = (task: MyTask): MyTask => {
   if (!isReturnedToPm(task) || !isCreativePipelineParent(task)) {
-    throw new Error('Chỉ đưa lại hàng chờ CH khi task đã bị CH từ chối (returned_to_pm).');
+    throw new Error(
+      'Only return to the CH queue when the task was refused by CH (returned_to_pm).',
+    );
   }
   return {
     ...task,
@@ -893,9 +895,7 @@ export const applyCreativeDeclineRollback = (task: MyTask): MyTask => {
   const stage = resolveEffectivePipelineStage(task);
 
   if (stage === 'split') {
-    throw new Error(
-      'Không từ chối task Creative đã chia nhỏ (split parent). Hãy xử lý từng task nhỏ.',
-    );
+    throw new Error('Cannot decline a split Creative parent. Handle each subtask instead.');
   }
 
   if (stage === 'awaiting_ch') {
@@ -934,7 +934,7 @@ export const applyCreativeDeclineRollback = (task: MyTask): MyTask => {
     };
   }
 
-  throw new Error('Không từ chối được task Creative ở giai đoạn hiện tại.');
+  throw new Error('Cannot decline this Creative task at the current stage.');
 };
 
 export const staffOptionKeyOf = staffOptionKey;

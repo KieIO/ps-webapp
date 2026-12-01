@@ -72,24 +72,24 @@ test.describe('TRK-03 PM milestone chrome on Tracker', () => {
     const name = `E2E TRK-03 ${Date.now()}`;
     await openCreateMilestoneModal(page, projectName);
     const dialog = page.getByRole('dialog');
-    await dialog.getByLabel('Tên mốc').fill(name);
+    await dialog.getByLabel('Milestone name').fill(name);
 
     const deadline = formatDeadlineUi(0);
-    const deadlineInput = dialog.getByLabel('Ngày deadline');
+    const deadlineInput = dialog.getByLabel('Deadline date');
     await deadlineInput.click();
     await deadlineInput.fill(deadline);
     await deadlineInput.press('Enter');
 
     // Slides makes khối lượng required. Others is the default and does not require it.
-    await dialog.getByLabel('Đơn vị').click();
+    await dialog.getByLabel('Unit').click();
     await page
       .locator('.ant-select-dropdown:not(.ant-select-dropdown-hidden) .ant-select-item-option')
       .filter({ hasText: /^Slides$/ })
       .click();
-    await dialog.getByLabel('Khối lượng').fill('1');
+    await dialog.getByLabel('Volume').fill('1');
 
-    await dialog.getByRole('button', { name: 'Thêm mốc' }).click();
-    await expect(page.getByText('Đã thêm mốc bàn giao')).toBeVisible({ timeout: 15_000 });
+    await dialog.getByRole('button', { name: 'Add milestone' }).click();
+    await expect(page.getByText('Delivery milestone added')).toBeVisible({ timeout: 15_000 });
     await expect(dialog).toHaveCount(0);
   });
 });

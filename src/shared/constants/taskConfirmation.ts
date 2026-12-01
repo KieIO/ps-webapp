@@ -12,12 +12,12 @@ export type TaskConfirmationStatus = (typeof TASK_CONFIRMATION_STATUSES)[number]
 
 /** Single source of truth — used on /tasks/project and Project Tracker timeline legend. */
 export const CONFIRMATION_LABELS: Record<TaskConfirmationStatus, string> = {
-  not_updated: 'Chưa xác nhận',
-  finished: 'Hoàn thành',
-  /** Staff đã Confirm nhận việc — đang thực hiện. */
-  confirmed: 'Đang làm',
-  decline: 'Đã từ chối',
-  cancelled: 'Hủy',
+  not_updated: 'Unconfirmed',
+  finished: 'Completed',
+  /** Staff confirmed and is working. */
+  confirmed: 'In progress',
+  decline: 'Declined',
+  cancelled: 'Cancelled',
 };
 
 export const CONFIRMATION_VARIANT: Record<TaskConfirmationStatus, StatusPillVariant> = {
@@ -73,14 +73,14 @@ export const TRACKER_PROJECT_STATUS_LEGEND: ReadonlyArray<{
   key: TrackerBlockType;
   label: string;
 }> = [
-  { key: 'pending', label: 'Chưa cập nhật' },
-  { key: 'active', label: 'Đang làm' },
-  { key: 'completed', label: 'Hoàn thành' },
-  { key: 'cancelled', label: 'Hủy' },
+  { key: 'pending', label: 'Not updated' },
+  { key: 'active', label: 'In progress' },
+  { key: 'completed', label: 'Completed' },
+  { key: 'cancelled', label: 'Cancelled' },
 ];
 
 /**
- * Task timeline legend: Chưa xác nhận · Đang làm · Hoàn thành.
+ * Task timeline legend: Unconfirmed · In progress · Completed.
  */
 export const TRACKER_VISIBLE_TASK_BLOCK_TYPES = [
   'pending',

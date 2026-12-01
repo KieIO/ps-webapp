@@ -15,18 +15,18 @@ import {
 describe('picker vs summary options', () => {
   it('summary splits Chưa xác nhận / Đang làm / Đã từ chối / Hủy; picker omits Cần đánh giá', () => {
     expect(TASK_SUMMARY_BUCKET_OPTIONS.map((o) => o.label)).toEqual([
-      'Chưa xác nhận',
-      'Đang làm',
-      'Cần đánh giá',
-      'Đã từ chối',
-      'Hủy',
-      'Hoàn thành',
+      'Unconfirmed',
+      'In progress',
+      'Needs evaluation',
+      'Declined',
+      'Cancelled',
+      'Completed',
     ]);
     expect(TASK_STATUS_PICKER_OPTIONS.map((o) => o.label)).toEqual([
-      'Chưa xác nhận',
-      'Đang làm',
-      'Hủy',
-      'Hoàn thành',
+      'Unconfirmed',
+      'In progress',
+      'Cancelled',
+      'Completed',
     ]);
   });
 

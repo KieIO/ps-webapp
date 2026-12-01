@@ -45,7 +45,7 @@ export const buildEmployeeEvaluations = (tasks: MyTask[]): MyTask[] => {
 };
 
 export const ON_TIME_RATE_TOOLTIP =
-  'Tỉ lệ task đã hoàn thành trong tháng này mà ngày hoàn thành ≤ deadline. Chỉ tính task ở trạng thái Finished; task chưa hoàn thành không được tính vào mẫu số.';
+  'Share of tasks finished this month with completion date ≤ deadline. Only Finished tasks are counted; incomplete tasks are excluded from the denominator.';
 
 export const REVISION_RATE_TOOLTIP =
-  'Tỉ lệ task có quality review trong tháng này mà phải chỉnh sửa (RevisionCount > 0) trên tổng số task đã được review. Thấp hơn = tốt hơn. So sánh với tháng trước khi cả hai tháng đều có review.';
+  'Share of quality-reviewed tasks this month that required edits (RevisionCount > 0), over all reviewed tasks. Lower is better. Compared with last month when both months have reviews.';

@@ -40,7 +40,7 @@ export function ProjectMilestonesFields({
 }: ProjectMilestonesFieldsProps) {
   return (
     <section className={styles.section}>
-      <p className={styles.sectionTitle}>Mốc bàn giao</p>
+      <p className={styles.sectionTitle}>Delivery milestones</p>
       <Form.List name="milestones">
         {(fields, { add, remove }) => (
           <div className={localStyles.list}>
@@ -72,7 +72,7 @@ export function ProjectMilestonesFields({
               disabled={disabled}
               block
             >
-              Thêm mốc
+              Add milestone
             </Button>
           </div>
         )}
@@ -110,22 +110,22 @@ function MilestoneRow({
     <div className={localStyles.card}>
       <Form.Item
         name={[field.name, 'name']}
-        label={milestoneFieldLabel('Tên mốc', true)}
-        rules={[{ required: true, message: 'Tên mốc là bắt buộc' }]}
+        label={milestoneFieldLabel('Milestone name', true)}
+        rules={[{ required: true, message: 'Milestone name is required' }]}
       >
-        <Input placeholder="VD: Nộp nháp, Deadline đợt 1" disabled={disabled} />
+        <Input placeholder="e.g. Draft submission, Round 1 deadline" disabled={disabled} />
       </Form.Item>
       <Form.Item
         name={[field.name, 'outsideTimeline']}
         valuePropName="checked"
-        extra="Cho phép ngày nằm ngoài Start–End của project (feedback, todo, note)."
+        extra="Allows dates outside the project Start–End (feedback, todo, note)."
       >
-        <Checkbox disabled={disabled}>Ngoài timeline dự án</Checkbox>
+        <Checkbox disabled={disabled}>Outside project timeline</Checkbox>
       </Form.Item>
       <Form.Item
         name={[field.name, 'deadlineDate']}
-        label={milestoneFieldLabel('Ngày deadline', true)}
-        rules={[{ required: true, message: 'Ngày deadline là bắt buộc' }]}
+        label={milestoneFieldLabel('Deadline date', true)}
+        rules={[{ required: true, message: 'Deadline date is required' }]}
       >
         <DatePicker
           format={DATE_FORMAT}
@@ -140,7 +140,7 @@ function MilestoneRow({
         />
       </Form.Item>
       <div className={styles.rowThree}>
-        <Form.Item name={[field.name, 'unit']} label={milestoneFieldLabel('Đơn vị')}>
+        <Form.Item name={[field.name, 'unit']} label={milestoneFieldLabel('Unit')}>
           <Select
             disabled={disabled}
             options={MILESTONE_UNITS.map((item) => ({
@@ -151,15 +151,15 @@ function MilestoneRow({
         </Form.Item>
         <Form.Item
           name={[field.name, 'quantity']}
-          label={milestoneFieldLabel('Khối lượng', volumeRequired)}
+          label={milestoneFieldLabel('Volume', volumeRequired)}
           rules={
             volumeRequired
               ? [
-                  { required: true, message: 'Khối lượng là bắt buộc khi chọn đơn vị' },
+                  { required: true, message: 'Volume is required when a unit is selected' },
                   {
                     type: 'integer',
                     min: 1,
-                    message: 'Khối lượng phải là số nguyên ≥ 1',
+                    message: 'Volume must be an integer ≥ 1',
                   },
                 ]
               : undefined
@@ -171,16 +171,16 @@ function MilestoneRow({
             precision={0}
             style={{ width: '100%' }}
             disabled={disabled}
-            placeholder="Số nguyên"
+            placeholder="Integer"
           />
         </Form.Item>
-        <Form.Item name={[field.name, 'note']} label="Ghi chú">
-          <Input placeholder="Không bắt buộc" disabled={disabled} />
+        <Form.Item name={[field.name, 'note']} label="Note">
+          <Input placeholder="Optional" disabled={disabled} />
         </Form.Item>
       </div>
       {showCompleted ? (
         <Form.Item name={[field.name, 'completed']} valuePropName="checked">
-          <Checkbox disabled={disabled}>Hoàn thành</Checkbox>
+          <Checkbox disabled={disabled}>Completed</Checkbox>
         </Form.Item>
       ) : null}
       <Form.Item name={[field.name, 'id']} hidden>
@@ -194,7 +194,7 @@ function MilestoneRow({
         disabled={disabled}
         className={localStyles.removeBtn}
       >
-        Xóa mốc
+        Remove milestone
       </Button>
     </div>
   );

@@ -6,37 +6,36 @@ import styles from './ProjectUrgencyHelpTooltip.module.scss';
 const URGENCY_HELP_ITEMS = [
   {
     key: 'green' as const,
-    note: ' — Low priority (Auto: còn > 7 ngày, hoặc chưa có deadline)',
+    note: ' — Low priority (Auto: > 7 days left, or no deadline yet)',
   },
   {
     key: 'orange' as const,
-    note: ' — Medium priority (Auto: còn 4–7 ngày)',
+    note: ' — Medium priority (Auto: 4–7 days left)',
   },
   {
     key: 'red' as const,
-    note: ' — High priority (Auto: quá hạn, hoặc còn ≤ 3 ngày)',
+    note: ' — High priority (Auto: overdue, or ≤ 3 days left)',
   },
-  { key: 'purple' as const, note: ' — Freelancer (chọn thủ công)' },
-  { key: 'yellow' as const, note: ' — Pending Feedback (chọn thủ công)' },
-  { key: 'cyan' as const, note: ' — Pending brief (chọn thủ công)' },
-  { key: 'gray' as const, note: ' — Kết thúc (dự án Finish hoặc Cancel)' },
+  { key: 'purple' as const, note: ' — Freelancer (manual)' },
+  { key: 'yellow' as const, note: ' — Pending Feedback (manual)' },
+  { key: 'cyan' as const, note: ' — Pending brief (manual)' },
+  { key: 'gray' as const, note: ' — Closed (project Finished or Cancelled)' },
 ] as const;
 
 function ProjectUrgencyTooltipContent() {
   return (
     <div className={styles.tooltipContent}>
-      <p className={styles.tooltipTitle}>Cách tính Urgency</p>
+      <p className={styles.tooltipTitle}>How Urgency is calculated</p>
       <p>
-        Urgency phản ánh mức độ ưu tiên của dự án. Chọn <strong>Auto</strong> để tính theo deadline
-        (Low / Medium / High), hoặc khóa một mức thủ công.
+        Urgency reflects project priority. Choose <strong>Auto</strong> to calculate from the
+        deadline (Low / Medium / High), or lock a level manually.
       </p>
       <ul className={styles.tooltipList}>
         <li>
-          <strong>Deadline</strong> — lấy theo field <strong>End date</strong> /{' '}
-          <strong>Ngày kết thúc</strong> của dự án
+          <strong>Deadline</strong> — taken from the project <strong>End date</strong> field
         </li>
         <li>
-          <strong>Số ngày còn lại</strong> = deadline − hôm nay
+          <strong>Days remaining</strong> = deadline − today
         </li>
       </ul>
       <ul className={styles.statusList}>
@@ -68,7 +67,7 @@ export function ProjectUrgencyColumnTitle() {
         placement="topLeft"
         overlayClassName={styles.tooltipOverlay}
       >
-        <InfoCircleOutlined className={styles.infoIcon} aria-label="Cách tính Urgency" />
+        <InfoCircleOutlined className={styles.infoIcon} aria-label="How Urgency is calculated" />
       </Tooltip>
     </span>
   );

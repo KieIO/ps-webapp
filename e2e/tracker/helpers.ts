@@ -156,7 +156,7 @@ export async function openTrackerProject(page: Page): Promise<TrackerE2eFixture>
 
 /** Urgency edit control on Tracker left column (PM/Head/Admin). */
 export function urgencyDotForProject(page: Page, _projectName?: string) {
-  return page.getByRole('button', { name: /Đổi mức ưu tiên/ }).first();
+  return page.getByRole('button', { name: /Change priority/ }).first();
 }
 
 export async function findProjectByName(
@@ -287,7 +287,7 @@ export function formatUiDate(isoYmd: string): string {
 
 export async function openEditProjectModal(page: Page, projectName: string): Promise<void> {
   await page.goto('/projects');
-  await expect(page.getByRole('heading', { name: 'Dự án' })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole('heading', { name: 'Projects' })).toBeVisible({ timeout: 30_000 });
   // Narrow list so the target row (and its ⋯ menu) is on the current page.
   await page.locator('#project-search').fill(projectName);
   // Row actions live under the ⋯ hover/click menu (Figma).

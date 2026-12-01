@@ -10,12 +10,12 @@ export default function ArchivedProjectsPage() {
   return (
     <div className={styles.page}>
       <PageHeader
-        title="Dự án đã lưu trữ"
-        subtitle="Các dự án đã hoàn tất hoặc không còn theo dõi trong danh sách chính"
+        title="Archived projects"
+        subtitle="Completed or inactive projects removed from the main list"
         actions={
           <Link to={ROUTES.PROJECTS}>
             <Button icon={<ArrowLeftOutlined />} className={styles.archiveButton}>
-              Quay lại dự án
+              Back to projects
             </Button>
           </Link>
         }

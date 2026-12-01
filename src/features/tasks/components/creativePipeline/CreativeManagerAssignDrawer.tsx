@@ -175,7 +175,7 @@ export function CreativeManagerAssignDrawer({
   const pmDeadline = task ? fromTaskDeadline(getTaskDeadline(task)) : null;
   const pmDeadlineLabel = task ? formatTaskDateTime(getTaskDeadline(task)) : '—';
   const creativeDeadlineLabel = task ? resolveCreativeDeadlineLabel(task) : '—';
-  const briefText = task?.description?.trim() || 'Chưa có mô tả';
+  const briefText = task?.description?.trim() || 'No description yet';
   const briefLong = briefText.length > 140 || briefText.includes('\n');
   const splitLockedTotal = useMemo(
     () =>
@@ -248,10 +248,10 @@ export function CreativeManagerAssignDrawer({
     if (busy) return;
     if (!readOnly && form.isFieldsTouched()) {
       openConfirmModal({
-        title: 'Hủy giao task?',
-        content: 'Thông tin đã nhập sẽ không được lưu.',
-        okText: 'Hủy',
-        cancelText: 'Tiếp tục',
+        title: 'Discard Staff assignment?',
+        content: 'Entered details will not be saved.',
+        okText: 'Discard',
+        cancelText: 'Keep editing',
         tone: 'danger',
         onOk: resetAndClose,
       });
@@ -263,8 +263,8 @@ export function CreativeManagerAssignDrawer({
   const handleRefuse = () => {
     if (!task) return;
     openDeclineReasonModal({
-      title: 'Từ chối nhận task này?',
-      description: 'Task sẽ trả về hàng chờ Creative Head để giao lại CM.',
+      title: 'Decline this task?',
+      description: 'The task will return to the Creative Head queue for CM reassignment.',
       onConfirm: (reason) =>
         new Promise<void>((resolve, reject) => {
           updateStatus(
@@ -303,9 +303,7 @@ export function CreativeManagerAssignDrawer({
       form.setFields([
         {
           name: 'subtasks',
-          errors: [
-            `Tổng SL các phần (${childSum}) không được lớn hơn SL task cha (${task.quantity})`,
-          ],
+          errors: [`Part SL total (${childSum}) cannot exceed parent SL (${task.quantity})`],
         },
       ]);
       return;
@@ -335,7 +333,7 @@ export function CreativeManagerAssignDrawer({
       showSearch
       optionFilterProp="label"
       disabled={disabled}
-      placeholder="Chọn Staff"
+      placeholder="Select Staff"
       allowClear
       popupMatchSelectWidth={false}
       classNames={{ popup: { root: styles.staffSelectPopup } }}
@@ -364,7 +362,7 @@ export function CreativeManagerAssignDrawer({
 
   return (
     <Drawer
-      title="Giao task cho Staff"
+      title="Assign task to Staff"
       open={open}
       onClose={handleCloseRequest}
       width={520}
@@ -374,11 +372,11 @@ export function CreativeManagerAssignDrawer({
       footer={
         <div className={styles.footer}>
           <Button onClick={handleCloseRequest} disabled={busy}>
-            {canSubmit ? 'Hủy' : 'Đóng'}
+            {canSubmit ? 'Cancel' : 'Close'}
           </Button>
           {canRefuse ? (
             <Button danger loading={isRefusing} disabled={busy} onClick={handleRefuse}>
-              Từ chối nhận
+              Decline
             </Button>
           ) : null}
           {canSubmit ? (
@@ -388,7 +386,7 @@ export function CreativeManagerAssignDrawer({
               disabled={busy || childLeaveConflicts.size > 0 || !allocationWithinParent}
               onClick={() => void handleSubmit()}
             >
-              Giao tất cả task nhỏ
+              Assign all subtasks
             </Button>
           ) : null}
         </div>
@@ -410,10 +408,10 @@ export function CreativeManagerAssignDrawer({
             </p>
             <div className={styles.factsRow}>
               <div className={styles.fact}>
-                <span className={styles.factLabel}>SL hiện tại</span>
+                <span className={styles.factLabel}>Current SL</span>
                 <span className={styles.factValue}>
                   {task.quantity > 0 ? task.quantity : '—'}
-                  <span className={styles.factValueMuted}> · CM xác nhận khi chia</span>
+                  <span className={styles.factValueMuted}> · CM confirms on split</span>
                 </span>
               </div>{' '}
               <div className={styles.fact}>
@@ -447,12 +445,12 @@ export function CreativeManagerAssignDrawer({
                   className={styles.briefToggle}
                   onClick={() => setBriefExpanded((prev) => !prev)}
                 >
-                  {briefExpanded ? 'Thu gọn' : 'Xem thêm'}
+                  {briefExpanded ? 'Show less' : 'Show more'}
                 </Button>
               ) : null}
               {task.additionalFactors?.trim() ? (
                 <p className={styles.contextMeta} style={{ marginTop: 4 }}>
-                  Yếu tố bổ sung: {task.additionalFactors.trim()}
+                  Additional factors: {task.additionalFactors.trim()}
                 </p>
               ) : null}
             </div>
@@ -466,11 +464,12 @@ export function CreativeManagerAssignDrawer({
 
           {canSubmit ? (
             <div className={styles.formSection}>
-              <p className={styles.sectionLabel}>Chia task con</p>
+              <p className={styles.sectionLabel}>Split into subtasks</p>
               <p className={styles.splitSummaryHint} style={{ marginBottom: 8 }}>
-                Ít nhất 1 phần. Một Staff nhận cả gói → giữ 1 task con với đủ SL. {periodNote}
-                {capacityLoading ? ' · Đang tải capacity…' : null}
-                {capacityError ? ' · Dùng ước lượng tạm.' : null}
+                At least 1 part. One Staff taking the full package → keep 1 subtask with full SL.{' '}
+                {periodNote}
+                {capacityLoading ? ' · Loading capacity…' : null}
+                {capacityError ? ' · Using temporary estimates.' : null}
               </p>
 
               <Form form={form} layout="vertical" size="small" className={styles.editForm}>
@@ -478,11 +477,11 @@ export function CreativeManagerAssignDrawer({
                   <div className={styles.splitSummary}>
                     <span className={styles.splitSummaryTotal}>
                       {splitLockedTotal > 0
-                        ? `SL các phần: ${splitLockedTotal}`
-                        : 'Nhập SL từng phần (có thể 0)'}
+                        ? `Part SL: ${splitLockedTotal}`
+                        : 'Enter SL per part (0 allowed)'}
                     </span>
                     <span className={styles.splitSummaryHint}>
-                      {`SL task cha: ${task.quantity}. Tổng các phần không được lớn hơn SL này. Có thể chưa gán Staff.`}
+                      {`Parent SL: ${task.quantity}. Part totals cannot exceed this SL. Staff may be unassigned for now.`}
                     </span>
                   </div>
                   {!allocationWithinParent ? (
@@ -490,7 +489,7 @@ export function CreativeManagerAssignDrawer({
                       type="warning"
                       showIcon
                       className={styles.banner}
-                      message={`Tổng SL các phần (${splitLockedTotal}) không được lớn hơn SL task cha (${parentQuantity})`}
+                      message={`Part SL total (${splitLockedTotal}) cannot exceed parent SL (${parentQuantity})`}
                     />
                   ) : null}
                   <Form.List name="subtasks">
@@ -501,47 +500,49 @@ export function CreativeManagerAssignDrawer({
                           return (
                             <div className={styles.subtaskCardCompact} key={field.key}>
                               <div className={styles.subtaskHeader}>
-                                <span>Task nhỏ {index + 1}</span>
+                                <span>Subtask {index + 1}</span>
                                 {fields.length > 1 ? (
                                   <Button type="link" danger onClick={() => remove(field.name)}>
-                                    Xóa
+                                    Remove
                                   </Button>
                                 ) : null}
                               </div>
                               <Form.Item
                                 name={[field.name, 'name']}
-                                label="Tên"
+                                label="Name"
                                 rules={
                                   defaultSplitChildName(task.taskName)
                                     ? []
-                                    : [{ required: true, message: 'Nhập tên task nhỏ' }]
+                                    : [{ required: true, message: 'Enter a subtask name' }]
                                 }
                               >
                                 <Input
-                                  placeholder={defaultSplitChildName(task.taskName) || 'Tên task'}
+                                  placeholder={defaultSplitChildName(task.taskName) || 'Task name'}
                                 />
                               </Form.Item>
                               <Form.Item
                                 name={[field.name, 'description']}
                                 label="Brief"
-                                rules={[{ required: true, message: 'Nhập brief cho task nhỏ' }]}
+                                rules={[
+                                  { required: true, message: 'Enter a brief for the subtask' },
+                                ]}
                               >
                                 <Input.TextArea
                                   rows={2}
-                                  placeholder="Mô tả phần việc giao cho Staff..."
+                                  placeholder="Describe the work assigned to Staff..."
                                 />
                               </Form.Item>
                               <div className={styles.splitAssignRow}>
                                 <Form.Item
                                   name={[field.name, 'staffUserId']}
-                                  label="Giao cho"
+                                  label="Assign to"
                                   className={styles.splitAssignStaff}
                                 >
                                   {renderStaffSelect(false)}
                                 </Form.Item>
                                 <Form.Item
                                   name={[field.name, 'quantity']}
-                                  label="Số lượng"
+                                  label="Quantity"
                                   className={styles.splitAssignQty}
                                   rules={[nonNegativeWholeQuantityRule]}
                                 >
@@ -577,7 +578,7 @@ export function CreativeManagerAssignDrawer({
                                       watchedSubtasks?.[index]?.creativeDeadline,
                                       pmDeadline,
                                     )}
-                                    base="Bỏ trống = dùng deadline hiện có."
+                                    base="Leave blank to keep the current deadline."
                                   />
                                 }
                               >
@@ -607,7 +608,7 @@ export function CreativeManagerAssignDrawer({
                             })
                           }
                         >
-                          + Thêm task nhỏ
+                          + Add subtask
                         </Button>
                       </>
                     )}

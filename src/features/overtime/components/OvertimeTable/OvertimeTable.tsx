@@ -57,7 +57,7 @@ function OtPersonCell({ record }: { record: OvertimeRecord }) {
       <RoleInitialsAvatar name={name === '—' ? '?' : name} role="member" size={32} />
       <div className={styles.personText}>
         <p className={styles.personName}>{name}</p>
-        {requestedBy ? <p className={styles.personMeta}>Bởi {requestedBy}</p> : null}
+        {requestedBy ? <p className={styles.personMeta}>By {requestedBy}</p> : null}
       </div>
     </div>
   );
@@ -101,7 +101,7 @@ export function OvertimeTable({ records, loading, onRowClick, onEdit }: Overtime
 
   const columns: ColumnsType<OvertimeRecord> = [
     {
-      title: 'Ngày OT',
+      title: 'OT date',
       dataIndex: 'otDate',
       key: 'otDate',
       width: 120,
@@ -109,32 +109,32 @@ export function OvertimeTable({ records, loading, onRowClick, onEdit }: Overtime
       sorter: (a, b) => dayjs(a.otDate).unix() - dayjs(b.otDate).unix(),
     },
     {
-      title: 'Người OT',
+      title: 'OT staff',
       key: 'assignee',
       width: 200,
       render: (_, record) => <OtPersonCell record={record} />,
     },
     {
-      title: 'Dự án',
+      title: 'Project',
       key: 'project',
       width: 120,
       ellipsis: true,
-      render: (_, record) => record.project.name || record.project.code || 'Ngoài dự án',
+      render: (_, record) => record.project.name || record.project.code || 'Non-project',
     },
     {
-      title: 'Lý do',
+      title: 'Reason',
       key: 'reasonCategories',
       width: 200,
       render: (_, record) => <OtReasonsCell record={record} />,
     },
     {
-      title: 'Khung giờ',
+      title: 'Time window',
       key: 'time',
       width: 130,
       render: (_, record) => `${record.startTime} – ${record.endTime}`,
     },
     {
-      title: 'Ước tính',
+      title: 'Estimated',
       dataIndex: 'estimatedHours',
       key: 'estimatedHours',
       width: 96,
@@ -142,7 +142,7 @@ export function OvertimeTable({ records, loading, onRowClick, onEdit }: Overtime
       render: (value: number) => `${value}h`,
     },
     {
-      title: 'Thực tế',
+      title: 'Actual',
       dataIndex: 'actualHours',
       key: 'actualHours',
       width: 88,
@@ -150,7 +150,7 @@ export function OvertimeTable({ records, loading, onRowClick, onEdit }: Overtime
       render: (value?: number | null) => (value != null ? `${value}h` : '—'),
     },
     {
-      title: 'Trạng thái',
+      title: 'Status',
       dataIndex: 'status',
       key: 'status',
       width: 144,
@@ -175,14 +175,14 @@ export function OvertimeTable({ records, loading, onRowClick, onEdit }: Overtime
         const menuItems: RowOverflowMenuItem[] = [
           {
             key: 'view',
-            label: 'Xem chi tiết',
+            label: 'View details',
             onClick: () => onRowClick?.(record),
           },
         ];
         if (canRequest && onEdit) {
           menuItems.push({
             key: 'edit',
-            label: 'Sửa',
+            label: 'Edit',
             disabled: !editable,
             title: disabledReason ?? undefined,
             onClick: () => {
@@ -200,22 +200,22 @@ export function OvertimeTable({ records, loading, onRowClick, onEdit }: Overtime
           >
             {showApproveReject ? (
               <>
-                <Tooltip title="Duyệt">
+                <Tooltip title="Approve">
                   <button
                     type="button"
                     className={styles.iconButton}
-                    aria-label="Duyệt OT"
+                    aria-label="Approve OT"
                     disabled={approveMutation.isPending}
                     onClick={() => approveMutation.mutate(record.id)}
                   >
                     <CheckOutlined />
                   </button>
                 </Tooltip>
-                <Tooltip title="Từ chối">
+                <Tooltip title="Reject">
                   <button
                     type="button"
                     className={styles.iconButton}
-                    aria-label="Từ chối OT"
+                    aria-label="Reject OT"
                     onClick={() => onRowClick?.(record)}
                   >
                     <CloseOutlined />
@@ -223,7 +223,7 @@ export function OvertimeTable({ records, loading, onRowClick, onEdit }: Overtime
                 </Tooltip>
               </>
             ) : null}
-            <RowOverflowMenu ariaLabel={`Thao tác OT ${record.id}`} items={menuItems} />
+            <RowOverflowMenu ariaLabel={`OT actions ${record.id}`} items={menuItems} />
           </div>
         );
       },
@@ -234,8 +234,8 @@ export function OvertimeTable({ records, loading, onRowClick, onEdit }: Overtime
     <TableWrapper
       loading={loading}
       isEmpty={!loading && records.length === 0}
-      emptyTitle="Chưa có OT request nào"
-      emptyDescription="Tạo request mới hoặc điều chỉnh bộ lọc."
+      emptyTitle="No OT requests yet"
+      emptyDescription="Create a new request or adjust the filters."
       className={styles.tableShell}
     >
       <Table

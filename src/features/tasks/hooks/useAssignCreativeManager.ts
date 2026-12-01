@@ -21,12 +21,12 @@ export const useAssignCreativeManager = () => {
       invalidateProjectAndTaskQueries(queryClient);
       message.success(
         variables.payload.mode === 'split'
-          ? 'Đã chia và giao các task nhỏ cho Staff.'
-          : 'Đã giao task cho Staff. Nhân viên có 15 phút để confirm.',
+          ? 'Split and assigned subtasks to Staff.'
+          : 'Task assigned to Staff. Staff has 15 minutes to confirm.',
       );
     },
     onError: (error: Error) => {
-      message.error(error.message || 'Không thể giao task cho Staff');
+      message.error(error.message || 'Could not assign task to Staff');
     },
   });
 };

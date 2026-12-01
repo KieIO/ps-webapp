@@ -8,7 +8,7 @@ import { getTodayCalendarKey } from '../utils/homeMetrics';
 import { isEmployeeHomeRole } from '../utils/homeScope';
 import { useEmployeeProductivity } from './useEmployeeProductivity';
 
-const WEEKDAY_LABELS = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'] as const;
+const WEEKDAY_LABELS = ['Sunday', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
 
 export const useEmployeeHomeData = () => {
   const user = useAppSelector((state) => state.auth.user);

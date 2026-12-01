@@ -229,22 +229,26 @@ test.describe('TASK-66 split evaluate remainder + confirmed SL', () => {
     const modal = page.getByRole('dialog');
     await expect(modal.getByText('Evaluate task')).toBeVisible();
 
-    const qtyInput = modal.getByRole('spinbutton', { name: /Số lượng đạt/ });
+    const qtyInput = modal.getByRole('spinbutton', { name: /Accepted quantity/ });
     await qtyInput.click();
     await qtyInput.fill('3');
-    await expect(modal.getByText(/Đạt 3 \/ 8 · Còn 5/)).toBeVisible();
+    await expect(modal.getByText(/Accepted 3 \/ 8 · Remaining 5/)).toBeVisible();
 
-    await modal.getByLabel('Lý do thay đổi').fill('A mới làm được 3');
-    await modal.getByRole('button', { name: /Tạo task phần còn lại/ }).click();
-    await expect(modal.getByText('Đã tạo task còn lại')).toBeVisible({ timeout: 20_000 });
-    await expect(modal.getByText(/Đạt 3 \/ 8 · đã tách 5/)).toBeVisible();
-    await expect(modal.getByText(/Số lượng giao/)).toBeVisible();
+    await modal.getByLabel('Change reason').fill('A mới làm được 3');
+    await modal.getByRole('button', { name: /Create remainder task/ }).click();
+    await expect(modal.getByText(/Remainder task created|created/i)).toBeVisible({
+      timeout: 20_000,
+    });
+    await expect(modal.getByText(/Accepted 3 \/ 8 · split 5/)).toBeVisible();
+    await expect(modal.getByText(/Assigned quantity/)).toBeVisible();
     await expect(modal.getByText('8', { exact: true }).first()).toBeVisible();
     await expect(modal.getByRole('link', { name: /Mở chi tiết/ })).toBeVisible();
 
     await modal.getByRole('button', { name: /^Save$/ }).click();
-    await expect(page.getByText(/Đã ĐG Staff · Đạt 3\/8/)).toBeVisible({ timeout: 20_000 });
-    await expect(page.getByText(/Đã tách phần còn lại →/)).toBeVisible();
+    await expect(page.getByText(/Staff evaluated · Accepted 3\/8/)).toBeVisible({
+      timeout: 20_000,
+    });
+    await expect(page.getByText(/Remainder split off →/)).toBeVisible();
 
     const after = await getTask(admin.token, source.id);
     expect(after.quantity).toBe(3);
@@ -276,9 +280,9 @@ test.describe('TASK-66 split evaluate remainder + confirmed SL', () => {
       timeout: 30_000,
     });
 
-    await page.getByRole('button', { name: /Sửa \/ Task nhỏ|Sửa \/ Đổi giao/ }).click();
-    const drawer = page.getByRole('dialog', { name: /Sửa \/ Đổi giao task Creative/ });
-    await expect(drawer.getByText('Sửa / Đổi giao task Creative')).toBeVisible();
+    await page.getByRole('button', { name: /Edit \/ subtasks|Edit \/ reassign/ }).click();
+    const drawer = page.getByRole('dialog', { name: /Edit \/ split task/ });
+    await expect(drawer.getByText(/Edit \/ split task|Edit \/ reassign/)).toBeVisible();
     await expect(drawer.getByText(/Chưa tải được danh sách task nhỏ/)).toHaveCount(0, {
       timeout: 20_000,
     });

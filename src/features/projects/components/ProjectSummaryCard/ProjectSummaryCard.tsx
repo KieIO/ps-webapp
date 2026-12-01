@@ -52,13 +52,13 @@ interface ProjectSummaryCardProps {
 }
 
 const DETAIL_URGENCY_LABELS: Record<string, string> = {
-  red: 'Cao',
-  orange: 'Trung bình',
-  yellow: 'Chờ feedback',
-  cyan: 'Chờ brief',
+  red: 'High',
+  orange: 'Medium',
+  yellow: 'Pending feedback',
+  cyan: 'Pending brief',
   purple: 'Freelancer',
-  green: 'Thấp',
-  gray: 'Kết thúc',
+  green: 'Low',
+  gray: 'Closed',
 };
 
 function formatRemainingDays(endDate: string): string {
@@ -66,9 +66,9 @@ function formatRemainingDays(endDate: string): string {
   const today = dayjs().startOf('day');
   if (!end.isValid()) return '—';
   const days = end.diff(today, 'day');
-  if (days > 0) return `${days} ngày`;
-  if (days === 0) return 'Hôm nay';
-  return `Quá hạn ${Math.abs(days)} ngày`;
+  if (days > 0) return `${days} days`;
+  if (days === 0) return 'Today';
+  return `Overdue ${Math.abs(days)} days`;
 }
 
 function formatDepartment(code: string): string {
@@ -140,8 +140,8 @@ export function ProjectSummaryCard({
 
   const subtitle = [
     project.code,
-    project.client?.name ? `Khách hàng ${project.client.name}` : null,
-    `Phòng ${formatDepartment(project.department)}`,
+    project.client?.name ? `Client ${project.client.name}` : null,
+    `Dept ${formatDepartment(project.department)}`,
     `${dayjs(project.startDate).format('DD/MM')} – ${dayjs(project.endDate).format(DATE_FORMAT)}`,
   ]
     .filter(Boolean)
@@ -152,16 +152,16 @@ export function ProjectSummaryCard({
       ? {
           key: 'archive',
           icon: <InboxOutlined />,
-          label: 'Lưu trữ',
+          label: 'Archive',
           onClick: () =>
             openConfirmModal({
-              title: `Lưu trữ dự án ${project.name}?`,
+              title: `Archive project ${project.name}?`,
               content:
                 project.status === 'finish' || project.status === 'cancel'
-                  ? 'Dự án sẽ chuyển sang danh sách đã lưu trữ. Bạn có thể khôi phục lại sau.'
-                  : 'Dự án này chưa hoàn thành hoặc hủy. Vẫn có thể lưu trữ và khôi phục lại sau.',
-              okText: 'Lưu trữ',
-              cancelText: 'Huỷ',
+                  ? 'The project will move to the archived list. You can restore it later.'
+                  : 'This project is not completed or cancelled yet. You can still archive and restore it later.',
+              okText: 'Archive',
+              cancelText: 'Cancel',
               tone: 'default',
               onOk: onArchive,
             }),
@@ -171,13 +171,13 @@ export function ProjectSummaryCard({
       ? {
           key: 'unarchive',
           icon: <RollbackOutlined />,
-          label: 'Khôi phục',
+          label: 'Restore',
           onClick: () =>
             openConfirmModal({
-              title: `Khôi phục dự án ${project.name}?`,
-              content: 'Dự án sẽ quay lại danh sách đang hoạt động.',
-              okText: 'Khôi phục',
-              cancelText: 'Huỷ',
+              title: `Restore project ${project.name}?`,
+              content: 'The project will return to the active list.',
+              okText: 'Restore',
+              cancelText: 'Cancel',
               tone: 'default',
               onOk: onUnarchive,
             }),
@@ -187,17 +187,17 @@ export function ProjectSummaryCard({
       ? {
           key: 'delete',
           icon: <DeleteOutlined />,
-          label: 'Xoá dự án',
+          label: 'Delete project',
           danger: true,
           onClick: () =>
             openConfirmModal({
-              title: `Xoá dự án ${project.name}?`,
+              title: `Delete project ${project.name}?`,
               content: deleteProjectConfirmDescription({
                 ...project,
                 taskCount: stats.taskCount,
               }),
-              okText: 'Xoá dự án',
-              cancelText: 'Huỷ',
+              okText: 'Delete project',
+              cancelText: 'Cancel',
               tone: 'danger',
               onOk: onDelete,
             }),
@@ -217,7 +217,7 @@ export function ProjectSummaryCard({
         <div className={styles.header}>
           <div className={styles.titleRow}>
             <h1 className={styles.name}>{project.name}</h1>
-            {isArchived ? <Tag>Đã lưu trữ</Tag> : null}
+            {isArchived ? <Tag>Archived</Tag> : null}
             <ProjectStatusBadge status={project.status} />
             {project.status !== 'finish' && project.status !== 'cancel' ? (
               <Tag
@@ -247,7 +247,7 @@ export function ProjectSummaryCard({
             title="Coming soon"
             className={`${styles.actionBtn} ${styles.actionBtnSecondary}`}
           >
-            Bàn giao
+            Milestones
           </Button>
           {canEdit && onEdit && !isArchived ? (
             <Button
@@ -255,7 +255,7 @@ export function ProjectSummaryCard({
               onClick={onEdit}
               className={`${styles.actionBtn} ${styles.actionBtnSecondary}`}
             >
-              Sửa dự án
+              Edit project
             </Button>
           ) : null}
           {canCreateTask ? (
@@ -265,7 +265,7 @@ export function ProjectSummaryCard({
               onClick={onCreateTask}
               className={`${styles.actionBtn} ${styles.actionBtnPrimary}`}
             >
-              Tạo task
+              Create task
             </Button>
           ) : null}
           {moreItems.length > 0 ? (
@@ -287,7 +287,7 @@ export function ProjectSummaryCard({
             >
               <Button
                 icon={<MoreOutlined />}
-                aria-label="Thêm thao tác"
+                aria-label="More actions"
                 className={`${styles.actionBtn} ${styles.actionBtnSecondary}`}
               />
             </Dropdown>
@@ -297,28 +297,28 @@ export function ProjectSummaryCard({
 
       <div className={styles.cards}>
         <article className={styles.infoCard}>
-          <p className={styles.cardTitle}>Thông tin</p>
+          <p className={styles.cardTitle}>Details</p>
           <div className={styles.cardRows}>
             <div className={styles.metaItem}>
-              <p className={styles.metaLabel}>Khách hàng</p>
+              <p className={styles.metaLabel}>Client</p>
               <p className={styles.metaValue}>{project.client.name}</p>
             </div>
             <div className={styles.metaItem}>
-              <p className={styles.metaLabel}>Mã dự án</p>
+              <p className={styles.metaLabel}>Project code</p>
               <p className={styles.metaValue}>{project.code}</p>
             </div>
             <div className={styles.metaItem}>
-              <p className={styles.metaLabel}>Phòng ban</p>
+              <p className={styles.metaLabel}>Department</p>
               <p className={styles.metaValue}>{formatDepartment(project.department)}</p>
             </div>
           </div>
         </article>
 
         <article className={styles.infoCard}>
-          <p className={styles.cardTitle}>Nhân sự</p>
+          <p className={styles.cardTitle}>People</p>
           <div className={`${styles.cardRows} ${styles.cardRowsTight}`}>
             <div className={`${styles.metaItem} ${styles.metaItemCenter}`}>
-              <p className={styles.metaLabel}>PM phụ trách</p>
+              <p className={styles.metaLabel}>Responsible PM</p>
               <p className={styles.metaValue}>
                 <span className={styles.personRow}>
                   <RoleInitialsAvatar name={project.pm.name} role="pm" size={24} />
@@ -327,7 +327,7 @@ export function ProjectSummaryCard({
               </p>
             </div>
             <div className={`${styles.metaItem} ${styles.metaItemCenter}`}>
-              <p className={styles.metaLabel}>Trưởng phòng</p>
+              <p className={styles.metaLabel}>Head</p>
               <p className={styles.metaValue}>
                 <span className={styles.personRow}>
                   <RoleInitialsAvatar name={project.departmentHead.name} role="member" size={24} />
@@ -346,23 +346,23 @@ export function ProjectSummaryCard({
         </article>
 
         <article className={styles.infoCard}>
-          <p className={styles.cardTitle}>Thời gian</p>
+          <p className={styles.cardTitle}>Schedule</p>
           <div className={styles.cardRows}>
             <div className={styles.metaItem}>
-              <p className={styles.metaLabel}>Bắt đầu</p>
+              <p className={styles.metaLabel}>Start</p>
               <p className={styles.metaValue}>{dayjs(project.startDate).format(DATE_FORMAT)}</p>
             </div>
             <div className={styles.metaItem}>
-              <p className={styles.metaLabel}>Kết thúc</p>
+              <p className={styles.metaLabel}>End</p>
               <p className={styles.metaValue}>{dayjs(project.endDate).format(DATE_FORMAT)}</p>
             </div>
             <div className={styles.metaItem}>
-              <p className={styles.metaLabel}>Còn lại</p>
+              <p className={styles.metaLabel}>Remaining</p>
               <p className={styles.metaValue}>{formatRemainingDays(project.endDate)}</p>
             </div>
             {isArchived && project.archivedAt ? (
               <div className={styles.metaItem}>
-                <p className={styles.metaLabel}>Đã lưu trữ</p>
+                <p className={styles.metaLabel}>Archived</p>
                 <p className={styles.metaValue}>{dayjs(project.archivedAt).format(DATE_FORMAT)}</p>
               </div>
             ) : null}
@@ -372,14 +372,14 @@ export function ProjectSummaryCard({
 
       <article className={styles.briefCard}>
         <div className={styles.briefHead}>
-          <p className={styles.briefTitle}>Brief & độ khó</p>
+          <p className={styles.briefTitle}>Brief & difficulty</p>
           <LevelChip label={`Level L${project.projectLevel as EvaluationLevel}`} />
-          <LevelChip label={`Khối lượng L${project.volume}`} />
-          <LevelChip label={`Tính chất L${project.nature}`} />
-          <LevelChip label={`Thời gian L${project.time}`} hot={project.time >= 5} />
+          <LevelChip label={`Volume L${project.volume}`} />
+          <LevelChip label={`Nature L${project.nature}`} />
+          <LevelChip label={`Time L${project.time}`} hot={project.time >= 5} />
         </div>
         <p className={`${styles.briefText} ${project.brief.trim() ? '' : styles.briefEmpty}`}>
-          {project.brief.trim() || 'Chưa có brief.'}
+          {project.brief.trim() || 'No brief yet.'}
         </p>
       </article>
 
@@ -393,7 +393,7 @@ export function ProjectSummaryCard({
           </div>
           <p className={styles.metricValue}>{stats.taskCount}</p>
           <p className={styles.metricHint}>
-            {taskBreakdown.parents} task cha · {taskBreakdown.children} task nhỏ
+            {taskBreakdown.parents} parent tasks · {taskBreakdown.children} subtasks
           </p>
         </article>
 
@@ -426,7 +426,7 @@ export function ProjectSummaryCard({
             <p className={styles.metricLabel}>{PROJECT_DETAIL_STAT_LABELS.completion}</p>
           </div>
           <p className={styles.metricValue}>{Math.round(stats.averageCompletionPercent)}%</p>
-          <p className={styles.metricHint}>Trung bình task đã đánh giá</p>
+          <p className={styles.metricHint}>Average of evaluated tasks</p>
         </article>
 
         <article className={styles.metricCard}>
@@ -434,19 +434,19 @@ export function ProjectSummaryCard({
             <span className={`${styles.metricIcon} ${styles.metricIconOt}`} aria-hidden>
               <ClockCircleOutlined />
             </span>
-            <p className={styles.metricLabel}>Giờ OT</p>
+            <p className={styles.metricLabel}>OT hours</p>
           </div>
           <p className={styles.metricValue}>
-            {canRequestOt ? `${Math.round(otHours * 10) / 10} giờ` : '—'}
+            {canRequestOt ? `${Math.round(otHours * 10) / 10} hrs` : '—'}
           </p>
           <p className={styles.metricHint}>
             {canRequestOt
               ? otPending > 0
-                ? `${otPending} yêu cầu chờ duyệt`
+                ? `${otPending} pending request(s)`
                 : overtimeRows.length > 0
-                  ? `${overtimeRows.length} yêu cầu`
-                  : 'Chưa có yêu cầu OT'
-              : 'Không có quyền xem OT'}
+                  ? `${overtimeRows.length} request(s)`
+                  : 'No OT requests yet'
+              : 'No permission to view OT'}
           </p>
         </article>
       </div>

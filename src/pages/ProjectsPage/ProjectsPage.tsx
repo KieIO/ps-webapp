@@ -3,12 +3,14 @@ import { Button, Space } from 'antd';
 import { DownloadOutlined, InboxOutlined, PlusOutlined } from '@ant-design/icons';
 import { Link } from 'react-router-dom';
 import { ROUTES } from '@/config/constants';
+import { ROLES } from '@/config/permissions';
 import { CreateProjectModal } from '@/features/projects/components/CreateProjectModal/CreateProjectModal';
 import {
   ProjectsList,
   type ProjectsListExportHandle,
 } from '@/features/projects/components/ProjectsList/ProjectsList';
 import { PROJECT_FILTER_LABELS } from '@/features/projects/constants';
+import { useAppSelector } from '@/shared/hooks/useAppSelector';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { PageHeader } from '@/shared/ui/PageHeader/PageHeader';
 import styles from './ProjectsPage.module.scss';
@@ -17,18 +19,20 @@ export default function ProjectsPage() {
   const [createOpen, setCreateOpen] = useState(false);
   const exportHandleRef = useRef<ProjectsListExportHandle | null>(null);
   const { can } = usePermission();
-  const canCreate = can('CREATE_PROJECT');
+  const role = useAppSelector((state) => state.auth.user?.role);
+  // Temporary: hide create on /projects for Admin (Head still creates).
+  const canCreate = can('CREATE_PROJECT') && role !== ROLES.ADMIN;
 
   return (
     <div className={styles.page}>
       <PageHeader
-        title="Dự án"
-        subtitle="Theo dõi tiến độ, khối lượng và đánh giá của từng dự án"
+        title="Projects"
+        subtitle="Track progress, volume, and evaluation for each project"
         actions={
           <Space size={8}>
             <Link to={ROUTES.PROJECTS_ARCHIVED}>
               <Button icon={<InboxOutlined />} className={styles.archiveButton}>
-                Đã lưu trữ
+                Archived
               </Button>
             </Link>
             {canCreate ? (
@@ -38,7 +42,7 @@ export default function ProjectsPage() {
                 className={styles.createButton}
                 onClick={() => setCreateOpen(true)}
               >
-                Tạo dự án
+                Create project
               </Button>
             ) : null}
             <Button

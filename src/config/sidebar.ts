@@ -33,14 +33,14 @@ export interface SidebarChildItem {
   shortcut?: SidebarShortcut;
 }
 
-/** Figma Sidebar-Nav section order (Vận hành → Phân tích → Quản trị). */
+/** Figma Sidebar-Nav section order (Operations → Analytics → Administration). */
 export const SIDEBAR_SECTIONS = ['operations', 'analytics', 'admin'] as const;
 export type SidebarSection = (typeof SIDEBAR_SECTIONS)[number];
 
 export const SIDEBAR_SECTION_LABELS: Record<SidebarSection, string> = {
-  operations: 'Vận hành',
-  analytics: 'Phân tích',
-  admin: 'Quản trị',
+  operations: 'Operations',
+  analytics: 'Analytics',
+  admin: 'Administration',
 };
 
 export interface SidebarItem {
@@ -65,7 +65,7 @@ const SETTINGS_HEAD_ROLES = [ROLES.HEAD, ROLES.CREATIVE_HEAD, ROLES.ADMIN] as co
 export const SIDEBAR_ITEMS: readonly SidebarItem[] = [
   {
     key: 'home',
-    label: 'Tổng quan',
+    label: 'Overview',
     path: ROUTES.HOME,
     icon: HomeOutlined,
     permission: null,
@@ -91,7 +91,7 @@ export const SIDEBAR_ITEMS: readonly SidebarItem[] = [
   },
   {
     key: 'projects',
-    label: 'Dự án',
+    label: 'Projects',
     path: ROUTES.PROJECTS,
     icon: FolderOutlined,
     permission: 'MANAGE_PROJECTS',
@@ -100,13 +100,13 @@ export const SIDEBAR_ITEMS: readonly SidebarItem[] = [
   },
   {
     key: 'task-management',
-    label: 'Công việc',
+    label: 'Task management',
     icon: CheckSquareOutlined,
     permission: null,
     section: 'operations',
     children: [
       { label: 'Project Tasks', path: ROUTES.PROJECT_TASKS, shortcut: navShortcut('k') },
-      { label: 'Non-project tasks', path: ROUTES.NON_PROJECT_TASKS, shortcut: navShortcut('n') },
+      { label: 'Non-project Tasks', path: ROUTES.NON_PROJECT_TASKS, shortcut: navShortcut('n') },
       {
         label: 'Creative queue',
         path: ROUTES.CREATIVE_REVIEW,
@@ -146,13 +146,13 @@ export const SIDEBAR_ITEMS: readonly SidebarItem[] = [
       //   shortcut: navShortcut('q'),
       // },
       {
-        label: 'Theo tháng',
+        label: 'Monthly',
         path: ROUTES.CAPACITY_MONTHLY,
         permission: 'VIEW_CAPACITY_FULL',
         shortcut: navShortcut('y'),
       },
       {
-        label: 'Theo nhân sự',
+        label: 'By employee',
         path: ROUTES.CAPACITY,
         permission: 'VIEW_CAPACITY_FULL',
         shortcut: navShortcut('c'),
@@ -161,7 +161,7 @@ export const SIDEBAR_ITEMS: readonly SidebarItem[] = [
   },
   {
     key: 'reports',
-    label: 'Báo cáo',
+    label: 'Reports',
     icon: FileTextOutlined,
     permission: null,
     section: 'analytics',
@@ -182,7 +182,7 @@ export const SIDEBAR_ITEMS: readonly SidebarItem[] = [
   },
   {
     key: 'users',
-    label: 'Người dùng',
+    label: 'Users',
     path: ROUTES.USERS,
     icon: TeamOutlined,
     permission: 'VIEW_USER',
@@ -191,7 +191,7 @@ export const SIDEBAR_ITEMS: readonly SidebarItem[] = [
   },
   {
     key: 'settings',
-    label: 'Cài đặt',
+    label: 'Settings',
     icon: SettingOutlined,
     permission: null,
     section: 'admin',

@@ -37,9 +37,9 @@ const formatCapacity = (value: number | null): string =>
   value == null ? '—' : `${Math.round(value)}%`;
 
 const formatDaysUntilLabel = (daysUntil: number): string => {
-  if (daysUntil < 0) return `quá hạn ${Math.abs(daysUntil)} ngày`;
-  if (daysUntil === 0) return 'đến hạn hôm nay';
-  return `còn ${daysUntil} ngày`;
+  if (daysUntil < 0) return `${Math.abs(daysUntil)} days overdue`;
+  if (daysUntil === 0) return 'due today';
+  return `${daysUntil} days left`;
 };
 
 const renderProjectPreviewFooter = (projects: DeadlineRiskProject[]) => {
@@ -69,9 +69,9 @@ const renderProjectPreviewFooter = (projects: DeadlineRiskProject[]) => {
           </li>
         ))}
       </ul>
-      {moreCount > 0 && <p className={styles.riskMore}>+{moreCount} project khác</p>}
+      {moreCount > 0 && <p className={styles.riskMore}>+{moreCount} more projects</p>}
       <Link to={ROUTES.PROJECTS} className={styles.link}>
-        Xem tất cả projects →
+        View all projects →
       </Link>
     </div>
   );
@@ -94,14 +94,14 @@ export function HomeMetricGrid({
   const maxTypeCount = topTypes[0]?.count ?? 1;
   const typeCount = tasksByType.length;
 
-  const tasksTodayHint = `Hôm nay (${todayLabel}) · date → deadline`;
+  const tasksTodayHint = `Today (${todayLabel}) · date → deadline`;
 
   const tasksByTypeHint =
     todayTaskCount === 0
       ? scopedTaskTotal > 0
-        ? `${scopedTaskTotal} task trong phạm vi · không có task nào diễn ra hôm nay`
-        : 'Chưa có task trong phạm vi'
-      : `${typeCount} loại · ${todayTaskCount} task`;
+        ? `${scopedTaskTotal} scoped tasks · none scheduled today`
+        : 'No tasks in scope'
+      : `${typeCount} types · ${todayTaskCount} tasks`;
 
   const tasksByTypeFooter =
     topTypes.length > 0 ? (
@@ -125,14 +125,14 @@ export function HomeMetricGrid({
       <p className={styles.emptyTypes}>
         {scopedTaskTotal > 0 ? (
           <>
-            Task list có {scopedTaskTotal} task (mọi ngày). Chỉ task có lịch bao gồm{' '}
-            <strong>{todayLabel}</strong> mới hiển thị ở đây.
+            Task list has {scopedTaskTotal} tasks (all dates). Only tasks whose schedule includes{' '}
+            <strong>{todayLabel}</strong> appear here.
           </>
         ) : (
-          'Chưa có task trong phạm vi role của bạn.'
+          'No tasks in your role scope.'
         )}{' '}
         <Link to={ROUTES.PROJECT_TASKS} className={styles.link}>
-          Xem task list →
+          View task list →
         </Link>
       </p>
     );
@@ -144,8 +144,8 @@ export function HomeMetricGrid({
         value={runningProjectCount}
         hint={
           deadlineRiskCount > 0
-            ? `${deadlineRiskCount} dự án gần deadline`
-            : 'Không có dự án gần deadline'
+            ? `${deadlineRiskCount} projects near deadline`
+            : 'No projects near deadline'
         }
         icon={<FolderOpenOutlined />}
         footer={renderProjectPreviewFooter(runningProjectsPreview)}
@@ -154,7 +154,7 @@ export function HomeMetricGrid({
       <HomeMetricCard
         label="Projects · deadline risk"
         value={deadlineRiskCount}
-        hint={`Running projects · ngày kết thúc ≤ ${deadlineRiskDays} ngày hoặc quá hạn`}
+        hint={`Running projects · end date ≤ ${deadlineRiskDays} days or overdue`}
         icon={<AlertOutlined />}
         tag={
           deadlineRiskCount > 0
@@ -185,7 +185,7 @@ export function HomeMetricGrid({
       />
 
       <HomeMetricCard
-        label="Tasks hôm nay"
+        label="Tasks today"
         value={todayTaskCount}
         hint={tasksTodayHint}
         icon={<ClockCircleOutlined />}
@@ -197,7 +197,7 @@ export function HomeMetricGrid({
       />
 
       <HomeMetricCard
-        label="Tasks by type · hôm nay"
+        label="Tasks by type · today"
         value={todayTaskCount}
         hint={tasksByTypeHint}
         icon={<UnorderedListOutlined />}

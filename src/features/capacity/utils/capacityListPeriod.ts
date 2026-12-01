@@ -27,14 +27,14 @@ export function getCapacityListWorkStatusTitle(
   periodLabel: string,
 ): string {
   if (filters.mode === 'date' && dayjs(filters.date).isSame(dayjs(), 'day')) {
-    return 'Hôm nay';
+    return 'Today';
   }
 
   if (filters.mode === 'date') {
     return periodLabel;
   }
 
-  return 'Trạng thái';
+  return 'Status';
 }
 
 export function buildCapacityListApiParams(filters: CapacityListFilters) {

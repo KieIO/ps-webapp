@@ -36,28 +36,28 @@ export const CREATIVE_ASSIGN_SHAPE_OPTIONS: {
   value: CreativeAssignShapeFilter;
   label: string;
 }[] = [
-  { value: 'all', label: 'Tất cả' },
-  { value: 'pending_staff', label: 'Chưa giao Staff' },
-  { value: 'split', label: 'Đã chia nhỏ' },
-  { value: 'split_child', label: 'Task nhỏ' },
+  { value: 'all', label: 'All' },
+  { value: 'pending_staff', label: 'Staff unassigned' },
+  { value: 'split', label: 'Split' },
+  { value: 'split_child', label: 'Subtask' },
 ];
 
 export const CREATIVE_EVALUATION_OPTIONS_HANDOFF: {
   value: CreativeEvaluationFilter;
   label: string;
 }[] = [
-  { value: 'all', label: 'Tất cả' },
-  { value: 'evaluated', label: 'Đã đánh giá gói CM' },
-  { value: 'not_evaluated', label: 'Chưa đánh giá gói CM' },
+  { value: 'all', label: 'All' },
+  { value: 'evaluated', label: 'CM package evaluated' },
+  { value: 'not_evaluated', label: 'CM package not evaluated' },
 ];
 
 export const CREATIVE_EVALUATION_OPTIONS_STAFF: {
   value: CreativeEvaluationFilter;
   label: string;
 }[] = [
-  { value: 'all', label: 'Tất cả' },
-  { value: 'evaluated', label: 'Đã đánh giá Staff' },
-  { value: 'not_evaluated', label: 'Chưa đánh giá Staff' },
+  { value: 'all', label: 'All' },
+  { value: 'evaluated', label: 'Staff evaluated' },
+  { value: 'not_evaluated', label: 'Staff not evaluated' },
 ];
 
 export type CreativeQueueFilterVisibility = {

@@ -16,11 +16,11 @@ interface EmployeeEvaluationsSectionProps {
 export function EmployeeEvaluationsSection({ items, total }: EmployeeEvaluationsSectionProps) {
   return (
     <CardWrapper
-      title="Đánh giá từ manager"
+      title="Manager evaluations"
       subtitle={
         total > 0
-          ? `${total} task đã có đánh giá / ghi chú`
-          : 'Task đã được manager đánh giá hoặc để lại ghi chú'
+          ? `${total} tasks with evaluation / notes`
+          : 'Tasks evaluated or noted by a manager'
       }
       actions={
         <Link to={ROUTES.PROJECT_TASKS} className={homeStyles.link}>
@@ -30,7 +30,7 @@ export function EmployeeEvaluationsSection({ items, total }: EmployeeEvaluations
       className={styles.card}
     >
       {items.length === 0 ? (
-        <Empty description="Chưa có đánh giá từ manager" image={Empty.PRESENTED_IMAGE_SIMPLE} />
+        <Empty description="No manager evaluations yet" image={Empty.PRESENTED_IMAGE_SIMPLE} />
       ) : (
         <ul className={classNames(homeStyles.stack, homeStyles.scrollBody)}>
           {items.map((task) => {
@@ -54,14 +54,14 @@ export function EmployeeEvaluationsSection({ items, total }: EmployeeEvaluations
 
                 {evaluation ? (
                   <p className={styles.evaluation}>
-                    <span className={styles.evalLabel}>Đánh giá</span>
+                    <span className={styles.evalLabel}>Evaluation</span>
                     {evaluation}
                   </p>
                 ) : null}
 
                 {note ? (
                   <p className={styles.note}>
-                    <span className={styles.evalLabel}>Ghi chú</span>
+                    <span className={styles.evalLabel}>Note</span>
                     {note}
                   </p>
                 ) : null}

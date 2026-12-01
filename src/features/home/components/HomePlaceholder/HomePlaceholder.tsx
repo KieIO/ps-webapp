@@ -17,11 +17,11 @@ export function HomePlaceholder({ role }: HomePlaceholderProps) {
 
   return (
     <div className={styles.root}>
-      <PageHeader title="Home" subtitle={`${roleLabel} · layout sẽ được bổ sung sau`} />
+      <PageHeader title="Home" subtitle={`${roleLabel} · layout coming soon`} />
       <CardWrapper title="Coming soon">
         <p className={styles.copy}>
-          Trang Home dành cho <strong>{roleLabel}</strong> đang được thiết kế. Bạn vẫn có thể dùng{' '}
-          <strong>Project Tracker</strong> và <strong>Task management</strong> từ sidebar.
+          The Home page for <strong>{roleLabel}</strong> is still being designed. You can still use{' '}
+          <strong>Project Tracker</strong> and <strong>Task management</strong> from the sidebar.
         </p>
       </CardWrapper>
     </div>

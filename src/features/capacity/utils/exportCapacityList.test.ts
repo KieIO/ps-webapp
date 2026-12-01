@@ -41,7 +41,7 @@ describe('buildCapacityListExportRows', () => {
   it('leaves capacity blank when employee is off', () => {
     const [row] = buildCapacityListExportRows(
       [sampleItem({ workStatus: 'off', capacityPercent: null })],
-      'Tháng 9/2026',
+      'Sep 2026',
     );
     expect(row[8]).toBe('Off');
     expect(row[9]).toBe('');

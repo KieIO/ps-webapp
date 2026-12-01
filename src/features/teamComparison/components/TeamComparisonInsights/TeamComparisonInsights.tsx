@@ -27,16 +27,14 @@ function iconForInsight(insight: TeamComparisonInsight) {
 }
 
 export function TeamComparisonInsights({ monthLabel, insights }: TeamComparisonInsightsProps) {
-  const monthOnly = monthLabel.split('/')[0] ?? monthLabel;
-
   return (
     <article className={styles.panel}>
       <header className={styles.panelHeader}>
-        <h2 className={styles.panelTitle}>Tóm tắt tháng {monthOnly}</h2>
+        <h2 className={styles.panelTitle}>Summary · {monthLabel}</h2>
       </header>
 
       {insights.length === 0 ? (
-        <p className={styles.empty}>Chưa đủ dữ liệu cho kỳ này</p>
+        <p className={styles.empty}>Not enough data for this period</p>
       ) : (
         <ul className={styles.list}>
           {insights.map((insight) => {

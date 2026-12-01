@@ -137,7 +137,7 @@ const renderTaskDetailLink = (
     isCreativePastChToCmHandoff(record) && hasChEvaluation(record) && evaluationScope !== 'staff';
   const remainderHint =
     record.evaluationRemainderTaskCode != null
-      ? `Đã tách ${record.evaluationRemainderTaskCode}${
+      ? `Split off ${record.evaluationRemainderTaskCode}${
           record.evaluationRemainderQuantity != null
             ? ` (SL ${Math.round(record.evaluationRemainderQuantity)})`
             : ''
@@ -168,7 +168,7 @@ const renderTaskDetailLink = (
           </Tag>
         ) : null}
         {isRevision ? (
-          <Tooltip title={`Đây là revision subtask · ${record.taskCode}`}>
+          <Tooltip title={`This is a revision subtask · ${record.taskCode}`}>
             <Tag color="purple" className={styles.otBadge}>
               {formatRevisionLabel(record)}
             </Tag>
@@ -185,7 +185,7 @@ const renderTaskDetailLink = (
           <Tooltip
             title={
               splitChildParentCode
-                ? `${SPLIT_CHILD_BADGE_HINT} · Task cha: ${splitChildParentCode}`
+                ? `${SPLIT_CHILD_BADGE_HINT} · Parent: ${splitChildParentCode}`
                 : SPLIT_CHILD_BADGE_HINT
             }
           >
@@ -220,7 +220,7 @@ const renderTaskDetailLink = (
             title={
               parentHasActiveRevision
                 ? PARENT_ACTIONS_LOCKED_BY_ACTIVE_REVISION
-                : 'Mở task và xem tab Revision'
+                : 'Open the task and view the Revision tab'
             }
           >
             <Link
@@ -279,7 +279,7 @@ const renderDate = (value: string, record: MyTask, columnKey: MyTaskColumnKey) =
 
 const renderCompletion = (value: number | undefined, record: MyTask) => {
   if (value == null) {
-    return <span className={styles.empty}>Chưa đánh giá</span>;
+    return <span className={styles.empty}>Not evaluated</span>;
   }
   const score = record.pmEvaluation?.trim();
   return (
@@ -288,7 +288,7 @@ const renderCompletion = (value: number | undefined, record: MyTask) => {
         percent={value}
         status={getMyTaskCompletionProgressStatus(record)}
         tone="neutral"
-        detail={score ? `Điểm ${score}` : undefined}
+        detail={score ? `Score ${score}` : undefined}
       />
     </div>
   );
@@ -301,7 +301,7 @@ const renderStatus = (record: MyTask) => (
       completionPercent={record.completionPercent}
       pmEvaluation={record.pmEvaluation}
     />
-    {isMyTaskDateAtRisk(record, 'date') ? <StatusPill label="Trễ hạn" variant="overdue" /> : null}
+    {isMyTaskDateAtRisk(record, 'date') ? <StatusPill label="Overdue" variant="overdue" /> : null}
   </span>
 );
 
@@ -411,7 +411,7 @@ export function MyTaskTable({
             items.push({
               key: 'status',
               icon: <SyncOutlined />,
-              label: 'Cập nhật trạng thái',
+              label: 'Update status',
               disabled: !canUpdateStatus,
               title: canUpdateStatus
                 ? undefined
@@ -427,7 +427,7 @@ export function MyTaskTable({
             items.push({
               key: 'assign',
               icon: <UserAddOutlined />,
-              label: 'Gán nhân sự',
+              label: 'Assign staff',
               onClick: () => onAssign(record),
             });
           }
@@ -435,7 +435,7 @@ export function MyTaskTable({
             items.push({
               key: 'edit',
               icon: <EditOutlined />,
-              label: 'Sửa',
+              label: 'Edit',
               disabled: !canEditRow,
               title: lockedByActiveRevision ? PARENT_ACTIONS_LOCKED_BY_ACTIVE_REVISION : undefined,
               onClick: () => onEdit(record),
@@ -445,7 +445,7 @@ export function MyTaskTable({
             items.push({
               key: 'evaluate',
               icon: <StarOutlined />,
-              label: 'Đánh giá',
+              label: 'Evaluate',
               disabled: !canEvaluateRow,
               title: canEvaluateRow ? undefined : (evaluateBlockedReason ?? undefined),
               onClick: () => onEvaluate(record),
@@ -457,16 +457,16 @@ export function MyTaskTable({
             destructiveItems.push({
               key: 'delete',
               icon: <DeleteOutlined />,
-              label: 'Xóa',
+              label: 'Delete',
               danger: true,
               disabled: deletingTaskId != null && deletingTaskId !== record.id,
               onClick: () => {
                 openConfirmModal({
-                  title: 'Xoá task này?',
+                  title: 'Delete this task?',
                   content:
-                    'Bạn có chắc chắn muốn xoá dữ liệu này? Thao tác này không thể hoàn tác.',
-                  okText: 'Xoá task',
-                  cancelText: 'Huỷ',
+                    'Are you sure you want to delete this data? This action cannot be undone.',
+                  okText: 'Delete task',
+                  cancelText: 'Cancel',
                   tone: 'danger',
                   onOk: () => onDelete(record),
                 });
@@ -479,7 +479,7 @@ export function MyTaskTable({
           return (
             <div className={styles.actions}>
               <RowOverflowMenu
-                ariaLabel={`Thao tác ${record.taskName}`}
+                ariaLabel={`Actions for ${record.taskName}`}
                 items={items}
                 destructiveItems={destructiveItems}
                 busy={deletingTaskId === record.id}

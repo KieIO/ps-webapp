@@ -124,7 +124,7 @@ const codeFromDisplayName = (name: string): string => {
 function WorkflowKindCards({ onSelect }: { onSelect: (kind: TaskWorkflowKind) => void }) {
   return (
     <div className={styles.cards}>
-      <p className={styles.sectionLabel}>Chọn loại task</p>
+      <p className={styles.sectionLabel}>Choose task type</p>
       <button type="button" className={styles.card} onClick={() => onSelect('project')}>
         <span className={styles.cardIcon}>
           <FolderKanban size={16} />
@@ -132,7 +132,7 @@ function WorkflowKindCards({ onSelect }: { onSelect: (kind: TaskWorkflowKind) =>
         <span>
           <span className={styles.cardTitle}>Project Task</span>
           <span className={styles.cardSub}>
-            Bạn viết brief và phân loại Level, rồi giao Project Staff hoặc chuyển sang Creative.
+            Write the brief and classify Level, then assign Project Staff or hand off to Creative.
           </span>
         </span>
       </button>
@@ -143,7 +143,8 @@ function WorkflowKindCards({ onSelect }: { onSelect: (kind: TaskWorkflowKind) =>
         <span>
           <span className={styles.cardTitle}>Creative Task</span>
           <span className={styles.cardSub}>
-            Chưa cần brief. Creative Head sẽ bổ sung brief, phân loại Level và giao CM.
+            Brief not required yet. Creative Head will add the brief, classify Level, and assign a
+            CM.
           </span>
         </span>
       </button>
@@ -169,9 +170,9 @@ function AssignDirectionCards({
           <FolderKanban size={16} />
         </span>
         <span>
-          <span className={styles.cardTitle}>Phòng Project</span>
+          <span className={styles.cardTitle}>Project department</span>
           <span className={styles.cardSub}>
-            Giao trực tiếp cho Project Staff. Brief đã sẵn đi kèm task.
+            Assign directly to Project Staff. The brief ships with the task.
           </span>
         </span>
       </button>
@@ -184,9 +185,9 @@ function AssignDirectionCards({
           <Palette size={16} />
         </span>
         <span>
-          <span className={styles.cardTitle}>Phòng Creative</span>
+          <span className={styles.cardTitle}>Creative department</span>
           <span className={styles.cardSub}>
-            Chuyển sang Creative kèm brief. Creative Head chỉ cần giao CM.
+            Hand off to Creative with a brief. Creative Head only needs to assign a CM.
           </span>
         </span>
       </button>
@@ -277,7 +278,7 @@ export function CreateTaskDrawer({ open, onClose, preset, onCreated }: CreateTas
     const start = dayjs(selectedCatalogProject.startDate);
     const end = dayjs(selectedCatalogProject.endDate);
     if (!start.isValid() || !end.isValid()) return undefined;
-    return `Trong thời gian dự án: ${start.format(DATE_FORMAT)} – ${end.format(DATE_FORMAT)}`;
+    return `Within project schedule: ${start.format(DATE_FORMAT)} – ${end.format(DATE_FORMAT)}`;
   }, [selectedCatalogProject]);
 
   useEffect(() => {
@@ -424,10 +425,10 @@ export function CreateTaskDrawer({ open, onClose, preset, onCreated }: CreateTas
     const currentDraft = snapshotCreateTaskDraft(form.getFieldsValue(true));
     if (hasCreateTaskDraftChanges(draftBaselineRef.current, currentDraft)) {
       openConfirmModal({
-        title: 'Hủy tạo task?',
-        content: 'Thông tin đã nhập sẽ không được lưu.',
-        okText: 'Hủy tạo',
-        cancelText: 'Tiếp tục',
+        title: 'Discard new task?',
+        content: 'Entered information will not be saved.',
+        okText: 'Discard',
+        cancelText: 'Continue',
         tone: 'danger',
         onOk: resetAndClose,
       });
@@ -515,9 +516,9 @@ export function CreateTaskDrawer({ open, onClose, preset, onCreated }: CreateTas
       await form.validateFields(stepFields(step));
       if (step === 0 && isProjectWorkflow && !computedLevel) {
         form.setFields([
-          { name: 'designThinking', errors: ['Chọn đủ 3 tiêu chí'] },
-          { name: 'technical', errors: ['Chọn đủ 3 tiêu chí'] },
-          { name: 'contentProcessing', errors: ['Chọn đủ 3 tiêu chí'] },
+          { name: 'designThinking', errors: ['Select all 3 criteria'] },
+          { name: 'technical', errors: ['Select all 3 criteria'] },
+          { name: 'contentProcessing', errors: ['Select all 3 criteria'] },
         ]);
         return;
       }
@@ -568,22 +569,22 @@ export function CreateTaskDrawer({ open, onClose, preset, onCreated }: CreateTas
   };
 
   const stepItems = isProjectWorkflow
-    ? [{ title: 'Brief' }, { title: 'Hướng giao' }, { title: 'Xác nhận' }]
-    : [{ title: 'Tạo task' }, { title: 'Xác nhận' }, { title: 'Hoàn tất' }];
+    ? [{ title: 'Brief' }, { title: 'Assignment' }, { title: 'Confirm' }]
+    : [{ title: 'Create task' }, { title: 'Confirm' }, { title: 'Done' }];
 
   const primaryLabel =
     step < LAST_STEP
-      ? 'Tiếp tục'
+      ? 'Continue'
       : isProjectWorkflow && assignDirection === 'project_staff'
-        ? 'Giao task'
-        : 'Gửi Creative';
+        ? 'Assign task'
+        : 'Send to Creative';
 
   const briefFilled = Boolean(description?.trim());
   const summaryDeadline = date ? dayjs(toTaskDeadline(date)).format(DATETIME_SHORT_FORMAT) : '—';
 
   return (
     <Drawer
-      title={<span className={styles.drawerTitle}>Tạo task mới</span>}
+      title={<span className={styles.drawerTitle}>Create new task</span>}
       open={open}
       onClose={handleCloseRequest}
       width={480}
@@ -598,7 +599,7 @@ export function CreateTaskDrawer({ open, onClose, preset, onCreated }: CreateTas
         hasKind ? (
           <div className={styles.footer}>
             <Button className={styles.secondaryBtn} onClick={goBack} disabled={isPending}>
-              Quay lại
+              Back
             </Button>
             <Button
               type="primary"
@@ -639,9 +640,9 @@ export function CreateTaskDrawer({ open, onClose, preset, onCreated }: CreateTas
               <div className={styles.row}>
                 <Form.Item
                   name="projectName"
-                  label="Tên dự án"
+                  label="Project name"
                   rules={[
-                    { required: true, message: 'Nhập tên dự án' },
+                    { required: true, message: 'Enter project name' },
                     {
                       validator: async (_, value: unknown) => {
                         if (typeof value !== 'string' || !value.trim()) return;
@@ -656,7 +657,7 @@ export function CreateTaskDrawer({ open, onClose, preset, onCreated }: CreateTas
                     options={projectOptions}
                     catalogProjects={catalogProjectItems}
                     archivedNameKeys={archivedNameKeys}
-                    placeholder="Chọn hoặc thêm project"
+                    placeholder="Select or add a project"
                     disabled={Boolean(preset?.lockProject)}
                     onProjectApplied={applyCatalogProject}
                   />
@@ -665,11 +666,11 @@ export function CreateTaskDrawer({ open, onClose, preset, onCreated }: CreateTas
                 <Form.Item
                   name={['projectManager', 'code']}
                   label="PM"
-                  rules={[{ required: true, message: 'Chọn PM' }]}
+                  rules={[{ required: true, message: 'Select a PM' }]}
                 >
                   <Select
                     allowClear={!pmLockedToSelf}
-                    placeholder="Chọn PM"
+                    placeholder="Select PM"
                     onChange={handlePmSelect}
                     options={pmSelectOptions}
                   />
@@ -684,14 +685,14 @@ export function CreateTaskDrawer({ open, onClose, preset, onCreated }: CreateTas
 
               <Form.Item
                 name="taskScoreName"
-                label="Tên task"
-                rules={[{ required: true, message: 'Chọn tên task' }]}
-                extra={derivedTaskType ? `Loại: ${derivedTaskType}` : undefined}
+                label="Task name"
+                rules={[{ required: true, message: 'Select a task name' }]}
+                extra={derivedTaskType ? `Type: ${derivedTaskType}` : undefined}
               >
                 <Select
                   showSearch
                   allowClear
-                  placeholder="Chọn tên task..."
+                  placeholder="Select task name…"
                   options={taskScoreOptions}
                   loading={scoresLoading}
                   optionFilterProp="label"
@@ -707,15 +708,15 @@ export function CreateTaskDrawer({ open, onClose, preset, onCreated }: CreateTas
                   <div className={styles.rowThree}>
                     <Form.Item
                       name="quantity"
-                      label="Số lượng"
-                      rules={[{ required: true, message: 'Nhập số lượng' }, wholeTaskQuantityRule]}
+                      label="Quantity"
+                      rules={[{ required: true, message: 'Enter quantity' }, wholeTaskQuantityRule]}
                     >
                       <InputNumber min={1} precision={0} step={1} style={{ width: '100%' }} />
                     </Form.Item>
                     <Form.Item
                       name="date"
                       label="Deadline"
-                      rules={[{ required: true, message: 'Chọn deadline' }]}
+                      rules={[{ required: true, message: 'Select a deadline' }]}
                       extra={projectDateRangeHint}
                     >
                       <DatePicker
@@ -725,7 +726,7 @@ export function CreateTaskDrawer({ open, onClose, preset, onCreated }: CreateTas
                         }}
                         format={DATETIME_SHORT_FORMAT}
                         style={{ width: '100%' }}
-                        placeholder="Ngày & giờ"
+                        placeholder="Date & time"
                         showNow={false}
                         disabledDate={(current) =>
                           isOutsideProjectDateRange(
@@ -739,7 +740,7 @@ export function CreateTaskDrawer({ open, onClose, preset, onCreated }: CreateTas
                     <Form.Item
                       name="urgency"
                       label={MY_TASK_COLUMN_HEADERS.urgency}
-                      rules={[{ required: true, message: 'Chọn mức ưu tiên' }]}
+                      rules={[{ required: true, message: 'Select a priority' }]}
                     >
                       <TaskUrgencySelect />
                     </Form.Item>
@@ -748,21 +749,24 @@ export function CreateTaskDrawer({ open, onClose, preset, onCreated }: CreateTas
                   <Form.Item
                     name="description"
                     label="Brief"
-                    rules={[{ required: true, message: 'Nhập brief' }]}
+                    rules={[{ required: true, message: 'Enter a brief' }]}
                   >
-                    <Input.TextArea rows={2} placeholder="Mô tả công việc, yêu cầu kỹ thuật..." />
+                    <Input.TextArea
+                      rows={2}
+                      placeholder="Describe the work and technical requirements…"
+                    />
                   </Form.Item>
 
                   <div className={styles.section}>
                     <p className={styles.sectionLabel}>
-                      Phân loại độ khó
+                      Difficulty classification
                       {computedLevel != null ? ` · Level ${computedLevel}` : ''}
                     </p>
                     <div className={styles.criteria}>
                       <Form.Item
                         name="designThinking"
                         label={MY_TASK_COLUMN_HEADERS.designThinking}
-                        rules={[{ required: true, message: 'Chọn mức' }]}
+                        rules={[{ required: true, message: 'Select a level' }]}
                         className={styles.criterionItem}
                       >
                         <ClassificationScale />
@@ -770,7 +774,7 @@ export function CreateTaskDrawer({ open, onClose, preset, onCreated }: CreateTas
                       <Form.Item
                         name="technical"
                         label={MY_TASK_COLUMN_HEADERS.technical}
-                        rules={[{ required: true, message: 'Chọn mức' }]}
+                        rules={[{ required: true, message: 'Select a level' }]}
                         className={styles.criterionItem}
                       >
                         <ClassificationScale />
@@ -778,7 +782,7 @@ export function CreateTaskDrawer({ open, onClose, preset, onCreated }: CreateTas
                       <Form.Item
                         name="contentProcessing"
                         label={MY_TASK_COLUMN_HEADERS.contentProcessing}
-                        rules={[{ required: true, message: 'Chọn mức' }]}
+                        rules={[{ required: true, message: 'Select a level' }]}
                         className={styles.criterionItem}
                       >
                         <ClassificationScale />
@@ -791,16 +795,16 @@ export function CreateTaskDrawer({ open, onClose, preset, onCreated }: CreateTas
                   <div className={styles.row}>
                     <Form.Item
                       name="quantity"
-                      label="Số lượng"
-                      rules={[{ required: true, message: 'Nhập số lượng' }, wholeTaskQuantityRule]}
-                      extra="SL task cha. Tổng các task con không được vượt quá số này."
+                      label="Quantity"
+                      rules={[{ required: true, message: 'Enter quantity' }, wholeTaskQuantityRule]}
+                      extra="Parent quantity. Total child quantity must not exceed this."
                     >
                       <InputNumber min={1} precision={0} step={1} style={{ width: '100%' }} />
                     </Form.Item>
                     <Form.Item
                       name="date"
                       label="Deadline"
-                      rules={[{ required: true, message: 'Chọn deadline' }]}
+                      rules={[{ required: true, message: 'Select a deadline' }]}
                       extra={projectDateRangeHint}
                     >
                       <DatePicker
@@ -810,7 +814,7 @@ export function CreateTaskDrawer({ open, onClose, preset, onCreated }: CreateTas
                         }}
                         format={DATETIME_SHORT_FORMAT}
                         style={{ width: '100%' }}
-                        placeholder="Ngày & giờ"
+                        placeholder="Date & time"
                         showNow={false}
                         disabledDate={(current) =>
                           isOutsideProjectDateRange(
@@ -824,7 +828,7 @@ export function CreateTaskDrawer({ open, onClose, preset, onCreated }: CreateTas
                     <Form.Item
                       name="urgency"
                       label={MY_TASK_COLUMN_HEADERS.urgency}
-                      rules={[{ required: true, message: 'Chọn mức ưu tiên' }]}
+                      rules={[{ required: true, message: 'Select a priority' }]}
                     >
                       <TaskUrgencySelect />
                     </Form.Item>
@@ -836,20 +840,20 @@ export function CreateTaskDrawer({ open, onClose, preset, onCreated }: CreateTas
             <div className={styles.stepPanel} hidden={step !== 1}>
               {isProjectWorkflow ? (
                 <>
-                  <div className={styles.summaryStrip} aria-label="Tóm tắt brief">
+                  <div className={styles.summaryStrip} aria-label="Brief summary">
                     <div className={styles.summaryBar}>
                       <span>{derivedTaskType || 'Task'}</span>
                       <span>Level {computedLevel ?? '—'}</span>
                       <span>SL {quantity ?? '—'}</span>
                       <span>{date ? dayjs(date).format('DD/MM') : '—'}</span>
-                      <span>{briefFilled ? 'Có brief' : 'Chưa brief'}</span>
+                      <span>{briefFilled ? 'Brief ready' : 'No brief yet'}</span>
                     </div>
                   </div>
                   <div className={styles.assignBlock}>
-                    <p className={styles.sectionLabel}>Ai sẽ thực hiện?</p>
+                    <p className={styles.sectionLabel}>Who will do the work?</p>
                     <Form.Item
                       name="assignDirection"
-                      rules={[{ required: true, message: 'Chọn hướng giao' }]}
+                      rules={[{ required: true, message: 'Choose assignment path' }]}
                     >
                       <AssignDirectionCards />
                     </Form.Item>
@@ -859,14 +863,14 @@ export function CreateTaskDrawer({ open, onClose, preset, onCreated }: CreateTas
                     <>
                       <Form.Item
                         name="staffUserId"
-                        label="Giao cho"
-                        rules={[{ required: true, message: 'Chọn nhân viên' }]}
-                        extra={`Không chọn được khi nhân viên đang nghỉ phép. Overloaded vẫn giao được. ${periodNote}`}
+                        label="Assign to"
+                        rules={[{ required: true, message: 'Select an employee' }]}
+                        extra={`Unavailable while the employee is on leave. Overloaded staff can still be assigned. ${periodNote}`}
                       >
                         <Select
                           showSearch
                           optionFilterProp="label"
-                          placeholder="Chọn Project Staff"
+                          placeholder="Select Project Staff"
                           options={projectStaffOptions}
                           optionRender={(option) => {
                             const data = option.data as (typeof projectStaffOptions)[number];
@@ -885,7 +889,7 @@ export function CreateTaskDrawer({ open, onClose, preset, onCreated }: CreateTas
                         className={styles.info}
                         type="info"
                         showIcon
-                        message="Staff có 15 phút để confirm sau khi nhận task."
+                        message="Staff has 15 minutes to confirm after receiving the task."
                       />
                     </>
                   ) : null}
@@ -895,27 +899,27 @@ export function CreateTaskDrawer({ open, onClose, preset, onCreated }: CreateTas
                       className={styles.info}
                       type="info"
                       showIcon
-                      message="Mọi Creative Head nhận thông báo. Ai giao trước sẽ khóa task cho CM."
+                      message="All Creative Heads are notified. Whoever assigns first locks the task to a CM."
                     />
                   ) : null}
                 </>
               ) : (
                 <div className={`${styles.banner} ${styles.bannerCreative}`}>
-                  Creative Task chưa cần brief. Creative Head sẽ bổ sung brief, phân loại Level và
-                  giao CM. Mọi CH đều nhận thông báo.
+                  Creative tasks do not need a brief yet. Creative Head will add the brief, classify
+                  Level, and assign a CM. All CHs are notified.
                 </div>
               )}
             </div>
 
             <div className={styles.stepPanel} hidden={step !== 2}>
-              <p className={styles.sectionLabel}>Xác nhận trước khi tạo</p>
+              <p className={styles.sectionLabel}>Confirm before creating</p>
               <dl className={styles.summaryList}>
                 <div>
-                  <dt>Loại</dt>
+                  <dt>Type</dt>
                   <dd>{isProjectWorkflow ? 'Project Task' : 'Creative Task'}</dd>
                 </div>
                 <div>
-                  <dt>Dự án</dt>
+                  <dt>Project</dt>
                   <dd>{projectName || '—'}</dd>
                 </div>
                 <div>
@@ -923,7 +927,7 @@ export function CreateTaskDrawer({ open, onClose, preset, onCreated }: CreateTas
                   <dd>{projectManager?.name ? projectManager.name : '—'}</dd>
                 </div>
                 <div>
-                  <dt>Tên task</dt>
+                  <dt>Task name</dt>
                   <dd>{derivedTaskType || taskScoreName || '—'}</dd>
                 </div>
                 {isProjectWorkflow ? (
@@ -937,19 +941,19 @@ export function CreateTaskDrawer({ open, onClose, preset, onCreated }: CreateTas
                       <dd>{computedLevel ?? '—'}</dd>
                     </div>
                     <div>
-                      <dt>Số lượng</dt>
+                      <dt>Quantity</dt>
                       <dd>{quantity ?? '—'}</dd>
                     </div>
                   </>
                 ) : (
                   <>
                     <div>
-                      <dt>Số lượng</dt>
+                      <dt>Quantity</dt>
                       <dd>{quantity ?? '—'}</dd>
                     </div>
                     <div>
                       <dt>Brief</dt>
-                      <dd>Chưa có — Creative Head sẽ bổ sung</dd>
+                      <dd>Not yet — Creative Head will add it</dd>
                     </div>
                   </>
                 )}
@@ -958,11 +962,11 @@ export function CreateTaskDrawer({ open, onClose, preset, onCreated }: CreateTas
                   <dd>{summaryDeadline}</dd>
                 </div>
                 <div>
-                  <dt>Hướng giao</dt>
+                  <dt>Assignment</dt>
                   <dd>
                     {assignDirection === 'project_staff'
-                      ? `Phòng Project → ${selectedStaff?.name ?? '—'}`
-                      : 'Phòng Creative → Creative Head'}
+                      ? `Project dept → ${selectedStaff?.name ?? '—'}`
+                      : 'Creative dept → Creative Head'}
                   </dd>
                 </div>
               </dl>

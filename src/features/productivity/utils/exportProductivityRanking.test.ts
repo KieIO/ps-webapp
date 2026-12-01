@@ -43,7 +43,7 @@ describe('buildProductivityRankingExportRows', () => {
 
     const [exportRow] = buildProductivityRankingExportRows([row]);
     expect([...PRODUCTIVITY_RANKING_EXPORT_HEADERS]).toEqual(
-      expect.arrayContaining(['Nhân viên', 'Capacity (%)', 'On-time (%)', 'Trend']),
+      expect.arrayContaining(['Employee', 'Capacity (%)', 'On-time (%)', 'Trend']),
     );
     expect(exportRow).toEqual([
       'Minh',
@@ -65,7 +65,7 @@ describe('buildProductivityRankingExportRows', () => {
       82.5,
       4,
       4.5,
-      'Tăng',
+      'Up',
       3.2,
     ]);
   });
@@ -86,7 +86,7 @@ describe('buildProductivityRankingExportRows', () => {
       editFeedback: 0,
       outputValue: 12,
       outputUnit: 'DA',
-      vsTarget: { available: false, label: 'N/A', message: 'Chưa có target' },
+      vsTarget: { available: false, label: 'N/A', message: 'No target yet' },
       onTimePercent: null,
       onTimeFinished: 0,
       onTimeOnTime: 0,
@@ -104,6 +104,6 @@ describe('buildProductivityRankingExportRows', () => {
     expect(exportRow[2]).toBe('Lan');
     expect(exportRow[3]).toBe('Hoa');
     expect(exportRow[4]).toBe('');
-    expect(exportRow[19]).toBe('Ổn định');
+    expect(exportRow[19]).toBe('Flat');
   });
 });

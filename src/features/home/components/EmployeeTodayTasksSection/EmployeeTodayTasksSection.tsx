@@ -40,10 +40,10 @@ export function EmployeeTodayTasksSection({
 
   const confirmDecline = (task: MyTask) => {
     openConfirmModal({
-      title: 'Từ chối task này?',
-      content: 'Trạng thái sẽ đổi thành Từ chối. Bạn vẫn có thể mở lại từ chi tiết task nếu cần.',
-      okText: 'Từ chối',
-      cancelText: 'Quay lại',
+      title: 'Decline this task?',
+      content: 'Status will change to Declined. You can reopen it from task details if needed.',
+      okText: 'Decline',
+      cancelText: 'Back',
       tone: 'danger',
       onOk: () => runStatus(task, 'decline'),
     });
@@ -51,8 +51,8 @@ export function EmployeeTodayTasksSection({
 
   return (
     <CardWrapper
-      title="Task hôm nay"
-      subtitle={`${todayWeekday}, ${todayLabel} · task có thời gian làm việc hôm nay`}
+      title="Tasks today"
+      subtitle={`${todayWeekday}, ${todayLabel} · tasks scheduled for today`}
       actions={
         <Link to={ROUTES.PROJECT_TASKS} className={homeStyles.link}>
           Task list
@@ -61,7 +61,7 @@ export function EmployeeTodayTasksSection({
       className={styles.card}
     >
       {items.length === 0 ? (
-        <Empty description="Không có task cần làm hôm nay" image={Empty.PRESENTED_IMAGE_SIMPLE} />
+        <Empty description="No tasks to work on today" image={Empty.PRESENTED_IMAGE_SIMPLE} />
       ) : (
         <div className={classNames(styles.tableWrap, homeStyles.scrollBody)}>
           <table className={styles.table}>
@@ -71,8 +71,8 @@ export function EmployeeTodayTasksSection({
                 <th>Project</th>
                 <th>Deadline</th>
                 <th>Urgency</th>
-                <th>Trạng thái</th>
-                <th className={styles.actionsCol}>Hành động</th>
+                <th>Status</th>
+                <th className={styles.actionsCol}>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -127,7 +127,7 @@ export function EmployeeTodayTasksSection({
                             disabled={updateStatus.isPending}
                             onClick={() => confirmDecline(task)}
                           >
-                            Từ chối
+                            Decline
                           </Button>
                         </>
                       )}
@@ -140,7 +140,7 @@ export function EmployeeTodayTasksSection({
                           disabled={updateStatus.isPending}
                           onClick={() => runStatus(task, 'finished')}
                         >
-                          Hoàn thành
+                          Complete
                         </Button>
                       )}
                       {(task.staffConfirmation === 'finished' ||

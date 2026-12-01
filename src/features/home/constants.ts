@@ -14,11 +14,11 @@ export type HomeWorkloadStatus = (typeof HOME_WORKLOAD_STATUS)[keyof typeof HOME
 
 export const HOME_WORKLOAD_STATUS_LABELS: Record<HomeWorkloadStatus, string> = {
   [HOME_WORKLOAD_STATUS.GOOD]: 'Tốt',
-  [HOME_WORKLOAD_STATUS.NORMAL]: 'Bình thường',
-  [HOME_WORKLOAD_STATUS.OVERLOADED]: 'Quá tải',
+  [HOME_WORKLOAD_STATUS.NORMAL]: 'Normal',
+  [HOME_WORKLOAD_STATUS.OVERLOADED]: 'Overloaded',
 };
 
 /** Placeholder copy — replace when OT / notification formulas arrive. */
 export const HOME_PLACEHOLDER_COMING_SOON = 'Coming soon';
 
-export const HOME_PLACEHOLDER_FORMULA_NOTE = 'Công thức sẽ bổ sung — đánh dấu để quay lại sau';
+export const HOME_PLACEHOLDER_FORMULA_NOTE = 'Formula coming soon — marked to revisit later';

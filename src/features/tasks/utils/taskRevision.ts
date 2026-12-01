@@ -135,10 +135,10 @@ export function formatHasRevisionChildrenLabel(
   if (count <= 0) return '';
   const activeCount = options?.activeCount ?? 0;
   if (activeCount > 0) {
-    return activeCount === 1 ? 'Đang revision' : `Đang ${activeCount} revision`;
+    return activeCount === 1 ? 'Revision open' : `${activeCount} revisions open`;
   }
-  if (count === 1) return 'Có revision';
-  return `Có ${count} revision`;
+  if (count === 1) return 'Has revision';
+  return `${count} revisions`;
 }
 
 export function hasRevisionChildren(
@@ -160,7 +160,7 @@ export function hasActiveRevisionChildren(
  * should happen on the revision task instead.
  */
 export const PARENT_ACTIONS_LOCKED_BY_ACTIVE_REVISION =
-  'Đang có revision chưa hoàn tất. Cập nhật trạng thái, nội dung và đánh giá trên revision.';
+  'An open revision is in progress. Update status, content, and evaluation on the revision task.';
 
 export function areParentActionsLockedByActiveRevision(
   task: Pick<MyTask, 'activeRevisionChildCount' | 'taskKind' | 'parentTaskId'>,

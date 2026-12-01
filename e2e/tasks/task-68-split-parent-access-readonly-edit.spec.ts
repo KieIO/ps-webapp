@@ -99,15 +99,15 @@ test.describe('TASK-68 split parent access + finished Edit read-only', () => {
     await expect(page.getByText(parent.taskName, { exact: false }).first()).toBeVisible({
       timeout: 30_000,
     });
-    await expect(page.getByText('Đã chia nhỏ')).toBeVisible();
+    await expect(page.getByText('Split')).toBeVisible();
 
     // Ant icon expands accessible name beyond exact "Edit task".
     await page.getByRole('button', { name: /Edit task/ }).click();
-    const drawer = page.getByRole('dialog', { name: /Xem task Creative|Sửa \/ Đổi giao/ });
-    await expect(drawer.getByText(/Xem task Creative|Sửa \/ Đổi giao task Creative/)).toBeVisible();
-    await expect(drawer.getByText(/Task đã Hoàn thành — không thể chỉnh sửa/)).toBeVisible();
-    await expect(drawer.getByRole('button', { name: /Lưu thay đổi/ })).toHaveCount(0);
-    await expect(drawer.getByRole('button', { name: /^Đóng$/ })).toBeVisible();
+    const drawer = page.getByRole('dialog', { name: /View task|Edit \/ split task/ });
+    await expect(drawer.getByText(/View task|Edit \/ split task/)).toBeVisible();
+    await expect(drawer.getByText(/finished|cannot|view only|You can only view/i)).toBeVisible();
+    await expect(drawer.getByRole('button', { name: /Save changes/ })).toHaveCount(0);
+    await expect(drawer.getByRole('button', { name: /^Close$/ })).toBeVisible();
 
     // Split children still visible for navigation.
     await expect(drawer.getByText(children[0]!.taskCode ?? '', { exact: false })).toBeVisible({

@@ -34,14 +34,14 @@ interface OverallMetricGridProps {
   homeHero?: boolean;
   projectMix?: CapacityMixItem[];
   creativeMix?: CapacityMixItem[];
-  /** Override default “Capacity phòng Project” label (e.g. Báo cáo năng suất). */
+  /** Override default Project department capacity label (e.g. productivity report). */
   projectCapacityLabel?: string;
-  /** Override default “Capacity phòng Creative” label. */
+  /** Override default Creative department capacity label. */
   creativeCapacityLabel?: string;
-  /** Extra card after department capacity cards (e.g. Chất lượng on productivity). */
+  /** Extra card after department capacity cards (e.g. Quality on productivity). */
   afterCapacity?: ReactNode;
   /**
-   * Figma Báo cáo năng suất: title + caption left, % right, gray mix tiles,
+   * Figma productivity report: title + caption left, % right, gray mix tiles,
    * no gauge icon / weekly bars.
    */
   capacityLayout?: 'default' | 'report';
@@ -78,10 +78,10 @@ function WeeklyCapacityExplanation({ week }: { week: CapacityWeek }) {
       <strong>
         {week.label} · {formatShortDate(week.startDate)}–{formatShortDate(week.endDate)}
       </strong>
-      <p>Capacity: {week.value == null ? 'Chưa có dữ liệu' : formatPercent(week.value)}</p>
+      <p>Capacity: {week.value == null ? 'No data yet' : formatPercent(week.value)}</p>
       <p>
         {formatNumber.format(week.workloadPoints)} workload ÷{' '}
-        {formatNumber.format(week.availableCapacityPoints)} khả dụng × 100
+        {formatNumber.format(week.availableCapacityPoints)} available × 100
       </p>
     </div>
   );
@@ -104,7 +104,7 @@ function WeeklyCapacityBar({ week }: { week: CapacityWeek }) {
     return (
       <div
         className={`${styles.miniBarItem} ${styles.miniBarItemInactive}`}
-        aria-label={`${week.label}, chưa có năng lực khả dụng để tính Capacity`}
+        aria-label={`${week.label}, no available capacity to calculate Capacity`}
       >
         {content}
       </div>
@@ -162,17 +162,17 @@ function CapacityExplanation({
 
   return (
     <div className={styles.tooltipContent}>
-      <strong>Cách tính Capacity</strong>
+      <strong>How Capacity is calculated</strong>
       <p>
-        Workload thực tế: <strong>{formatNumber.format(workloadPoints)} điểm</strong>, được cộng từ
-        task × điểm chuẩn theo loại task và level.
+        Actual workload: <strong>{formatNumber.format(workloadPoints)} points</strong>, summed from
+        task × standard points by task type and level.
       </p>
       <p>
-        Năng lực khả dụng: <strong>{formatNumber.format(availableCapacityPoints)} điểm</strong>,
-        bằng tổng capacity/ngày theo job title × số ngày trong tuần (Thứ 2–6) của tháng.
+        Available capacity: <strong>{formatNumber.format(availableCapacityPoints)} points</strong>,
+        from daily capacity by job title × weekdays (Mon–Fri) in the month.
       </p>
       {exactPercent == null ? (
-        <p>Chưa có năng lực khả dụng để tính tỷ lệ.</p>
+        <p>No available capacity to calculate the rate.</p>
       ) : (
         <p>
           <strong>{formatNumber.format(workloadPoints)}</strong> ÷{' '}
@@ -190,7 +190,7 @@ function CapacityExplanation({
           onOpenBreakdown();
         }}
       >
-        Xem breakdown chi tiết
+        View detailed breakdown
       </button>
     </div>
   );
@@ -205,7 +205,7 @@ function MetricLabel({
   label: string;
   explanation?: ReactNode;
   forceClose?: boolean;
-  /** Figma Báo cáo năng suất: 18px Semi Bold #121212 title */
+  /** Figma productivity report: 18px Semi Bold #121212 title */
   report?: boolean;
 }) {
   const [open, setOpen] = useState(false);
@@ -235,7 +235,7 @@ function MetricLabel({
           <button
             type="button"
             className={styles.helpButton}
-            aria-label={`Cách tính ${label}`}
+            aria-label={`How ${label} is calculated`}
             onClick={(event) => event.stopPropagation()}
           >
             <CircleHelp size={14} aria-hidden />
@@ -260,7 +260,7 @@ function CapacityMixRow({
   return (
     <div
       className={`${styles.mixRow} ${report ? styles.mixRowReport : ''}`}
-      aria-label={`Tỷ lệ mix task của ${cardLabel}`}
+      aria-label={`Task mix rates for ${cardLabel}`}
     >
       {items.map((item) => {
         const value =
@@ -281,7 +281,7 @@ function CapacityMixRow({
                 <button
                   type="button"
                   className={styles.helpButton}
-                  aria-label={`Cách tính ${item.label}`}
+                  aria-label={`How ${item.label} is calculated`}
                 >
                   <CircleHelp size={12} aria-hidden />
                 </button>
@@ -331,8 +331,8 @@ function CapacityCard({
   const percentLabel = value == null ? '—' : formatPercent(value);
   const caption =
     value == null
-      ? 'Chưa có năng lực khả dụng để tính Capacity'
-      : 'Capacity trung bình trong tháng';
+      ? 'No available capacity to calculate Capacity'
+      : 'Average capacity for the month';
 
   if (report) {
     return (
@@ -366,7 +366,7 @@ function CapacityCard({
         <div>
           <MetricLabel label={label} explanation={explanation} forceClose={forceCloseHelp} />
           <p className={value == null ? styles.unavailableValue : styles.capacityValue}>
-            {value == null ? 'Chưa có dữ liệu' : formatPercent(value)}
+            {value == null ? 'No data yet' : formatPercent(value)}
           </p>
         </div>
         <span className={styles.iconBubble}>
@@ -376,7 +376,7 @@ function CapacityCard({
       <p className={styles.muted}>{caption}</p>
       {mixItems && mixItems.length > 0 && <CapacityMixRow items={mixItems} cardLabel={label} />}
       {weeks.length > 0 && (
-        <div className={styles.miniBars} aria-label={`Capacity theo tuần của ${label}`}>
+        <div className={styles.miniBars} aria-label={`Weekly capacity for ${label}`}>
           {weeks.map((week) => (
             <WeeklyCapacityBar key={week.startDate} week={week} />
           ))}
@@ -452,8 +452,8 @@ export function OverallMetricGrid({
   homeHero = false,
   projectMix,
   creativeMix,
-  projectCapacityLabel = 'Capacity phòng Project',
-  creativeCapacityLabel = 'Capacity phòng Creative',
+  projectCapacityLabel = 'Project department capacity',
+  creativeCapacityLabel = 'Creative department capacity',
   afterCapacity,
   capacityLayout = 'default',
 }: OverallMetricGridProps) {
@@ -481,12 +481,12 @@ export function OverallMetricGrid({
 
   if (homeHero) {
     return (
-      <section className={styles.section} aria-label="Chỉ số tổng quan">
+      <section className={styles.section} aria-label="Overview metrics">
         <div className={styles.heroGrid}>
           <StatCard
-            label="Capacity toàn công ty"
-            value={companyCapacity == null ? 'Chưa có dữ liệu' : formatPercent(companyCapacity)}
-            hint="Trung bình tháng · mục tiêu 80%"
+            label="Company-wide capacity"
+            value={companyCapacity == null ? 'No data yet' : formatPercent(companyCapacity)}
+            hint="Monthly average · 80% target"
             unavailable={companyCapacity == null}
             icon={<MetricAssetIcon src={HOME_METRIC_ICONS.capacity} />}
             iconTone="asset"
@@ -494,7 +494,7 @@ export function OverallMetricGrid({
               <CapacityExplanation
                 workloadPoints={data.capacity.details.company.workloadPoints}
                 availableCapacityPoints={data.capacity.details.company.availableCapacityPoints}
-                scopeNote="Phạm vi: nhân sự toàn công ty có cấu hình capacity và đang làm việc."
+                scopeNote="Scope: active company staff with capacity configured."
                 onOpenBreakdown={() => setBreakdownScope('company')}
               />
             }
@@ -502,7 +502,7 @@ export function OverallMetricGrid({
           <StatCard
             label="Slides · Project"
             value={formatNumber.format(data.output.projectSlides)}
-            hint="Output task Project trong tháng"
+            hint="Project task output this month"
             icon={<MetricAssetIcon src={HOME_METRIC_ICONS.slides} />}
             iconTone="asset"
             onActivate={openProjectSlidesTasks}
@@ -510,27 +510,27 @@ export function OverallMetricGrid({
           <StatCard
             label="DA · Creative"
             value={formatNumber.format(data.output.creativeDa)}
-            hint="DA, Edit DA và Rework DA"
+            hint="DA, Edit DA, and Rework DA"
             icon={<MetricAssetIcon src={HOME_METRIC_ICONS.creativeDa} />}
             iconTone="asset"
             onActivate={openCreativeDATasks}
           />
           <StatCard
-            label="Tỉ lệ đúng hạn"
+            label="On-time rate"
             value={
               data.onTimeRate.available && data.onTimeRate.percent != null
                 ? `${Math.round(data.onTimeRate.percent)}%`
-                : 'Chưa có dữ liệu'
+                : 'No data yet'
             }
             hint={
               data.onTimeRate.available
-                ? `${data.onTimeRate.onTimeCount}/${data.onTimeRate.finishedCount} task hoàn thành đúng hạn`
-                : 'Chưa có task hoàn thành trong tháng'
+                ? `${data.onTimeRate.onTimeCount}/${data.onTimeRate.finishedCount} tasks finished on time`
+                : 'No finished tasks this month'
             }
             unavailable={!data.onTimeRate.available}
             icon={<MetricAssetIcon src={HOME_METRIC_ICONS.onTime} />}
             iconTone="asset"
-            explanation="On-time rate = số Project Task hoàn thành không trễ deadline ÷ tổng Project Task hoàn thành trong tháng × 100. Deadline ưu tiên client deadline, sau đó internal deadline và ngày task."
+            explanation="On-time rate = Project Tasks finished on or before deadline ÷ all finished Project Tasks in the month × 100. Deadline priority: client, then internal, then task date."
             onActivate={openOnTimeTasks}
           />
         </div>
@@ -546,7 +546,7 @@ export function OverallMetricGrid({
   }
 
   return (
-    <section className={styles.section} aria-label="Chỉ số tổng quan">
+    <section className={styles.section} aria-label="Overview metrics">
       <div
         className={`${styles.capacityGrid} ${
           !showCompanyCapacity
@@ -558,7 +558,7 @@ export function OverallMetricGrid({
       >
         {showCompanyCapacity && (
           <CapacityCard
-            label="Capacity toàn công ty"
+            label="Company-wide capacity"
             value={companyCapacity}
             weeks={buildCapacityWeeks(weekly, 'company')}
             tone="company"
@@ -567,7 +567,7 @@ export function OverallMetricGrid({
               <CapacityExplanation
                 workloadPoints={data.capacity.details.company.workloadPoints}
                 availableCapacityPoints={data.capacity.details.company.availableCapacityPoints}
-                scopeNote="Phạm vi: nhân sự toàn công ty có cấu hình capacity và đang làm việc."
+                scopeNote="Scope: active company staff with capacity configured."
                 onOpenBreakdown={() => setBreakdownScope('company')}
               />
             }
@@ -588,7 +588,7 @@ export function OverallMetricGrid({
             <CapacityExplanation
               workloadPoints={data.capacity.details.project.workloadPoints}
               availableCapacityPoints={data.capacity.details.project.availableCapacityPoints}
-              scopeNote="Phạm vi: nhân sự thuộc phòng Project."
+              scopeNote="Scope: Project department staff."
               onOpenBreakdown={() => setBreakdownScope('project')}
             />
           }
@@ -608,7 +608,7 @@ export function OverallMetricGrid({
             <CapacityExplanation
               workloadPoints={data.capacity.details.creative.workloadPoints}
               availableCapacityPoints={data.capacity.details.creative.availableCapacityPoints}
-              scopeNote="Phạm vi: nhân sự Creative HCM và Creative AG."
+              scopeNote="Scope: Creative HCM and Creative AG staff."
               onOpenBreakdown={() => setBreakdownScope('creative')}
             />
           }
@@ -621,25 +621,25 @@ export function OverallMetricGrid({
           <StatCard
             label="Slides · Project"
             value={formatNumber.format(data.output.projectSlides)}
-            hint="Tổng output task Project trong tháng"
+            hint="Total Project task output this month"
             icon={<Presentation size={18} aria-hidden />}
             onActivate={openProjectSlidesTasks}
             actionHint={
               openProjectSlidesTasks
-                ? `Xem task tạo ${formatNumber.format(data.output.projectSlides)} slides →`
+                ? `View tasks producing ${formatNumber.format(data.output.projectSlides)} slides →`
                 : undefined
             }
           />
           <StatCard
             label="DA · Creative"
             value={formatNumber.format(data.output.creativeDa)}
-            hint="DA, Edit DA và Rework DA trong tháng"
+            hint="DA, Edit DA, and Rework DA this month"
             icon={<Image size={18} aria-hidden />}
             onActivate={openCreativeDATasks}
             actionHint={
               data.output.creativeDa > 0
-                ? `Xem task tạo ${formatNumber.format(data.output.creativeDa)} DA →`
-                : 'Xem task DA trong tháng →'
+                ? `View tasks producing ${formatNumber.format(data.output.creativeDa)} DA →`
+                : 'View DA tasks this month →'
             }
           />
           <StatCard
@@ -647,38 +647,36 @@ export function OverallMetricGrid({
             value={
               data.onTimeRate.available && data.onTimeRate.percent != null
                 ? `${Math.round(data.onTimeRate.percent)}%`
-                : 'Chưa có dữ liệu'
+                : 'No data yet'
             }
             hint={
               data.onTimeRate.available
-                ? `${data.onTimeRate.onTimeCount}/${data.onTimeRate.finishedCount} task hoàn thành đúng hạn`
-                : 'Chưa có task hoàn thành trong tháng'
+                ? `${data.onTimeRate.onTimeCount}/${data.onTimeRate.finishedCount} tasks finished on time`
+                : 'No finished tasks this month'
             }
             unavailable={!data.onTimeRate.available}
             icon={<Clock3 size={18} aria-hidden />}
-            explanation="On-time rate = số Project Task hoàn thành không trễ deadline ÷ tổng Project Task hoàn thành trong tháng × 100. Deadline ưu tiên client deadline, sau đó internal deadline và ngày task."
+            explanation="On-time rate = Project Tasks finished on or before deadline ÷ all finished Project Tasks in the month × 100. Deadline priority: client, then internal, then task date."
             onActivate={openOnTimeTasks}
             actionHint={
               data.onTimeRate.available
-                ? `Xem ${data.onTimeRate.onTimeCount} task đúng hạn →`
+                ? `View ${data.onTimeRate.onTimeCount} on-time tasks →`
                 : undefined
             }
           />
           <StatCard
             label="OT hours"
             value={
-              data.overtime.available
-                ? `${data.overtime.totalHours.toFixed(1)}h`
-                : 'Chưa có dữ liệu'
+              data.overtime.available ? `${data.overtime.totalHours.toFixed(1)}h` : 'No data yet'
             }
             hint={
               data.overtime.available
-                ? `${data.overtime.requestCount} yêu cầu đã duyệt · giờ ước tính`
-                : 'Chưa có yêu cầu OT được duyệt'
+                ? `${data.overtime.requestCount} approved requests · estimated hours`
+                : 'No approved OT requests'
             }
             unavailable={!data.overtime.available}
             icon={<Clock3 size={18} aria-hidden />}
-            explanation="Tổng số giờ OT ước tính từ các yêu cầu đã được duyệt có ngày OT trong tháng. Đây chưa phải số giờ làm thực tế."
+            explanation="Sum of estimated OT hours from approved requests with an OT date in the month. This is not actual logged hours."
           />
         </div>
       )}

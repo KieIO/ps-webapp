@@ -26,7 +26,7 @@ export default function ProjectDetailPage() {
           className={styles.backBtn}
           onClick={() => navigate(ROUTES.PROJECTS)}
         >
-          Quay lại dự án
+          Back to projects
         </Button>
       </div>
 

@@ -91,12 +91,12 @@ export const MY_TASK_COLUMN_HEADERS: Record<MyTaskColumnKey, string> = {
   urgency: 'Urgency',
   description: 'Description',
   staffName: 'Staff Name',
-  designThinking: 'Tư Duy Thiết Kế',
-  technical: 'Kỹ Thuật',
-  contentProcessing: 'Xử Lý Nội Dung',
-  additionalFactors: 'Yếu Tố Bổ Sung',
-  completion: '% Hoàn thành',
-  evaluation: 'Đánh Giá',
+  designThinking: 'Design Thinking',
+  technical: 'Technical',
+  contentProcessing: 'Content Processing',
+  additionalFactors: 'Additional Factors',
+  completion: '% Complete',
+  evaluation: 'Evaluation',
   pmNote: 'Note',
   confirmation: 'Task status',
   staffNote: 'Note',
@@ -104,21 +104,21 @@ export const MY_TASK_COLUMN_HEADERS: Record<MyTaskColumnKey, string> = {
   endDate: 'End Date',
   projectLevel: 'Project Level',
   brief: 'Brief',
-  volume: 'Khối Lượng',
-  nature: 'Tính Chất',
-  projectTime: 'Thời Gian',
+  volume: 'Volume',
+  nature: 'Nature',
+  projectTime: 'Time',
   projectStatus: 'Project Status',
   finishedDate: 'Finished Date',
 };
 
 /** Evaluate task — primary input is accepted units; % is derived. */
-export const EVALUATE_TASK_COMPLETED_QUANTITY_LABEL = 'Số lượng đạt / chấp nhận';
-export const EVALUATE_TASK_ASSIGNED_QUANTITY_LABEL = 'Số lượng giao';
-export const EVALUATE_TASK_NOTE_LABEL = 'Ghi chú';
-export const EVALUATE_TASK_NOTE_PLACEHOLDER = 'Nhập ghi chú';
-export const EVALUATE_TASK_REMAINDER_BUTTON = 'Tạo task phần còn lại';
+export const EVALUATE_TASK_COMPLETED_QUANTITY_LABEL = 'Accepted quantity';
+export const EVALUATE_TASK_ASSIGNED_QUANTITY_LABEL = 'Assigned quantity';
+export const EVALUATE_TASK_NOTE_LABEL = 'Notes';
+export const EVALUATE_TASK_NOTE_PLACEHOLDER = 'Enter notes';
+export const EVALUATE_TASK_REMAINDER_BUTTON = 'Create remainder task';
 export const EVALUATE_TASK_REMAINDER_HINT =
-  'Phần chưa đạt sẽ thành task nhỏ mới (cùng task cha, chưa gán Staff).';
+  'Unaccepted quantity becomes a new subtask (same parent, unassigned Staff).';
 
 /** Department Head — column labels on the task list (and shared labels in EditHeadTaskModal). */
 export const MY_TASK_HEAD_COLUMN_HEADERS: Partial<Record<MyTaskColumnKey, string>> = {
@@ -126,12 +126,12 @@ export const MY_TASK_HEAD_COLUMN_HEADERS: Partial<Record<MyTaskColumnKey, string
   projectManager: 'PM Name',
   taskName: 'Task Name',
   description: 'Description',
-  nature: 'Độ Khó',
-  volume: 'Khối Lượng',
-  projectTime: 'Thời Gian',
-  additionalFactors: 'Yếu Tố Bổ Sung',
-  completion: '% Hoàn thành',
-  evaluation: 'Đánh Giá',
+  nature: 'Difficulty',
+  volume: 'Volume',
+  projectTime: 'Time',
+  additionalFactors: 'Additional Factors',
+  completion: '% Complete',
+  evaluation: 'Evaluation',
   pmNote: 'Note',
   confirmation: 'Task status',
   staffNote: 'Note',
@@ -231,11 +231,11 @@ export const MY_TASK_LIST_COLUMN_HEADERS: Partial<Record<MyTaskColumnKey, string
   quantity: 'SL',
   date: 'Deadline',
   creativeDeadline: 'DL Creative',
-  urgency: 'Ưu tiên',
-  staffName: 'Nhân sự',
-  assignedBy: 'Người giao',
-  completion: 'Kết quả',
-  confirmation: 'Trạng thái',
+  urgency: 'Priority',
+  staffName: 'Staff',
+  assignedBy: 'Assigned by',
+  completion: 'Result',
+  confirmation: 'Status',
 };
 
 /** Admin / PM / Creative — Figma board columns. */
@@ -274,7 +274,7 @@ export const MY_TASK_LIST_EMPLOYEE_COLUMN_KEYS: MyTaskColumnKey[] = [
   'confirmation',
 ];
 
-export const TASK_STATUS_CHANGE_NOTE_LABEL = 'Note khi đổi trạng thái (nếu có)';
+export const TASK_STATUS_CHANGE_NOTE_LABEL = 'Status change note (optional)';
 
 /** Head / project evaluation score shown in ĐÁNH GIÁ column (1–5). */
 export { EVALUATION_SCORE_OPTIONS as PROJECT_EVALUATION_SCORE_OPTIONS } from '@/features/projects/constants';

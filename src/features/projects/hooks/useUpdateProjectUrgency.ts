@@ -19,10 +19,10 @@ export const useUpdateProjectUrgency = () => {
       // invalidateProjectAndTaskQueries already includes ['tracker']
       invalidateProjectAndTaskQueries(queryClient);
       queryClient.setQueryData(['projects', project.id], project);
-      message.success('Đã cập nhật mức ưu tiên');
+      message.success('Priority updated');
     },
     onError: (error: Error) => {
-      message.error(error.message || 'Không thể cập nhật mức ưu tiên');
+      message.error(error.message || 'Could not update priority');
     },
   });
 };

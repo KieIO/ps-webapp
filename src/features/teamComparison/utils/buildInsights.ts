@@ -26,29 +26,29 @@ export function buildTeamComparisonInsights(
   const insights: TeamComparisonInsight[] = [];
   const rankOf = (userId: string) => rows.findIndex((r) => r.userId === userId) + 1;
   const nameOf = (row: ProductivityRankingRow) =>
-    hideNames ? `Nhân viên ${rankOf(row.userId)}` : row.name;
+    hideNames ? `Employee ${rankOf(row.userId)}` : row.name;
 
   const withDelta = rows.filter((r) => r.capacityDelta != null);
   if (withDelta.length > 0) {
     const best = [...withDelta].sort((a, b) => (b.capacityDelta ?? 0) - (a.capacityDelta ?? 0))[0];
     if (best && (best.capacityDelta ?? 0) > 0) {
-      const delta = best.capacityDelta!.toLocaleString('vi-VN', { maximumFractionDigits: 1 });
+      const delta = best.capacityDelta!.toLocaleString('en-US', { maximumFractionDigits: 1 });
       insights.push({
         id: 'best-capacity-delta',
         tone: 'positive',
-        text: `${nameOf(best)} cải thiện capacity mạnh nhất: +${delta} điểm so với tháng trước.`,
+        text: `${nameOf(best)} improved capacity the most: +${delta} pts vs prior month.`,
       });
     }
 
     const worst = [...withDelta].sort((a, b) => (a.capacityDelta ?? 0) - (b.capacityDelta ?? 0))[0];
     if (worst && (worst.capacityDelta ?? 0) < 0) {
-      const delta = Math.abs(worst.capacityDelta!).toLocaleString('vi-VN', {
+      const delta = Math.abs(worst.capacityDelta!).toLocaleString('en-US', {
         maximumFractionDigits: 1,
       });
       insights.push({
         id: 'worst-capacity-delta',
         tone: 'warning',
-        text: `${nameOf(worst)} giảm capacity ${delta} điểm so với tháng trước — cần follow up.`,
+        text: `${nameOf(worst)} dropped ${delta} capacity pts vs prior month — follow up needed.`,
       });
     }
   }
@@ -58,7 +58,7 @@ export function buildTeamComparisonInsights(
     insights.push({
       id: 'output-leader',
       tone: 'positive',
-      text: `${nameOf(outputLeader)} dẫn đầu output: ${outputLeader.outputValue.toLocaleString('vi-VN')} ${outputLeader.outputUnit}.`,
+      text: `${nameOf(outputLeader)} leads output: ${outputLeader.outputValue.toLocaleString('en-US')} ${outputLeader.outputUnit}.`,
     });
   }
 
@@ -70,13 +70,13 @@ export function buildTeamComparisonInsights(
       insights.push({
         id: 'team-revision-high',
         tone: 'warning',
-        text: `Revision trung bình nhóm tháng ${monthLabel}: ${Math.round(avg)}% — cao hơn ngưỡng ${REVISION_WARN}%.`,
+        text: `Team average revision in ${monthLabel}: ${Math.round(avg)}% — above the ${REVISION_WARN}% threshold.`,
       });
     } else {
       insights.push({
         id: 'team-revision-ok',
         tone: 'info',
-        text: `Revision trung bình nhóm tháng ${monthLabel}: ${Math.round(avg)}%.`,
+        text: `Team average revision in ${monthLabel}: ${Math.round(avg)}%.`,
       });
     }
   }
@@ -88,7 +88,7 @@ export function buildTeamComparisonInsights(
     insights.push({
       id: 'ontime-risk',
       tone: 'warning',
-      text: `${lateCount}/${rows.length} người có on-time dưới ${ON_TIME_WARN}% trong tháng ${monthLabel}.`,
+      text: `${lateCount}/${rows.length} people have on-time below ${ON_TIME_WARN}% in ${monthLabel}.`,
     });
   }
 
@@ -99,7 +99,7 @@ export function buildTeamComparisonInsights(
     insights.push({
       id: 'quality-good',
       tone: 'info',
-      text: `${qualityGood}/${rows.length} người đạt quality ≥ ${QUALITY_GOOD}/100.`,
+      text: `${qualityGood}/${rows.length} people scored quality ≥ ${QUALITY_GOOD}/100.`,
     });
   }
 

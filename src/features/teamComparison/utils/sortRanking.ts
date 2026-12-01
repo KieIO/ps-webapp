@@ -3,25 +3,25 @@ import type { ProductivityRankingRow } from '@/features/productivity/schemas/pro
 export type MainMetricKey = 'onTime' | 'output' | 'capacity' | 'revision' | 'quality';
 
 export const MAIN_METRIC_OPTIONS: { value: MainMetricKey; label: string }[] = [
-  { value: 'onTime', label: 'Chỉ số chính: Đúng hạn' },
-  { value: 'output', label: 'Chỉ số chính: Output' },
-  { value: 'capacity', label: 'Chỉ số chính: Capacity' },
-  { value: 'revision', label: 'Chỉ số chính: Revision' },
-  { value: 'quality', label: 'Chỉ số chính: Chất lượng' },
+  { value: 'onTime', label: 'Primary metric: On-time' },
+  { value: 'output', label: 'Primary metric: Output' },
+  { value: 'capacity', label: 'Primary metric: Capacity' },
+  { value: 'revision', label: 'Primary metric: Revision' },
+  { value: 'quality', label: 'Primary metric: Quality' },
 ];
 
 export function mainMetricShortLabel(metric: MainMetricKey): string {
   switch (metric) {
     case 'onTime':
-      return 'đúng hạn';
+      return 'On-time';
     case 'output':
-      return 'output';
+      return 'Output';
     case 'capacity':
-      return 'capacity';
+      return 'Capacity';
     case 'revision':
-      return 'revision';
+      return 'Revision';
     case 'quality':
-      return 'chất lượng';
+      return 'Quality';
     default:
       return metric;
   }
@@ -63,5 +63,5 @@ export function sortRankingByMetric(
 }
 
 export function anonymizeName(rank: number): string {
-  return `Nhân viên ${rank}`;
+  return `Employee ${rank}`;
 }

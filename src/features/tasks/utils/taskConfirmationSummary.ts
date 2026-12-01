@@ -38,12 +38,12 @@ export const TASK_SUMMARY_BUCKET_ORDER: readonly TaskSummaryBucket[] = [
 ] as const;
 
 export const TASK_SUMMARY_BUCKET_LABELS: Record<TaskSummaryBucket, string> = {
-  unconfirmed: 'Chưa xác nhận',
-  inProgress: 'Đang làm',
-  needsEvaluation: 'Cần đánh giá',
+  unconfirmed: 'Unconfirmed',
+  inProgress: 'In progress',
+  needsEvaluation: 'Needs evaluation',
   declined: CONFIRMATION_LABELS.decline,
   cancelled: CONFIRMATION_LABELS.cancelled,
-  completed: 'Hoàn thành',
+  completed: 'Completed',
 };
 
 export const TASK_SUMMARY_BUCKET_VARIANT: Record<TaskSummaryBucket, StatusPillVariant> = {

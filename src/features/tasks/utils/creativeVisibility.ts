@@ -30,7 +30,7 @@ export const canEditCreativeDeadline = (role: Role | undefined): boolean =>
 
 /** Short hint when Deadline Creative is visible but locked for this user. */
 export const CREATIVE_DEADLINE_META_EDIT_HINT =
-  'Chỉ Admin / Head / PM của task hoặc người tạo được sửa.';
+  'Only Admin / Head / the task PM or creator can edit.';
 
 export type CreativeDeadlineMetaContext = {
   createdById?: string | null;

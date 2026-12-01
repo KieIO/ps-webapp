@@ -14,7 +14,7 @@ interface TeamProductivityDashboardProps {
 }
 
 const groupLabelForRole = (role: Role): string =>
-  role === ROLES.CREATIVE_MANAGER ? 'nhóm CM' : 'nhóm PM';
+  role === ROLES.CREATIVE_MANAGER ? 'CM team' : 'PM team';
 
 export function TeamProductivityDashboard({ role }: TeamProductivityDashboardProps) {
   const [selectedMonth, setSelectedMonth] = useState<Dayjs>(() => dayjs().startOf('month'));
@@ -26,19 +26,19 @@ export function TeamProductivityDashboard({ role }: TeamProductivityDashboardPro
   return (
     <div className={styles.root}>
       <PageHeader
-        breadcrumb={[{ label: 'Reports' }, { label: 'Năng suất nhóm' }]}
-        title="Năng suất nhóm"
-        subtitle={`Capacity, tiến độ và chất lượng của ${groupLabel} trong tháng`}
+        breadcrumb={[{ label: 'Reports' }, { label: 'Team productivity' }]}
+        title="Team productivity"
+        subtitle={`Capacity, delivery, and quality for your ${groupLabel} this month`}
         actions={
           <DatePicker
             picker="month"
             allowClear={false}
             value={selectedMonth}
-            format="[Tháng] M/YYYY"
+            format="MMM YYYY"
             onChange={(value) => {
               if (value) setSelectedMonth(value.startOf('month'));
             }}
-            aria-label="Chọn tháng báo cáo"
+            aria-label="Select report month"
           />
         }
       />
@@ -48,11 +48,11 @@ export function TeamProductivityDashboard({ role }: TeamProductivityDashboardPro
           type="error"
           showIcon
           className={styles.alert}
-          message="Không tải được dữ liệu"
-          description="Thử lại nhé."
+          message="Could not load data"
+          description="Please try again."
           action={
             <Button size="small" onClick={() => void dashboardQuery.refetch()}>
-              Thử lại
+              Retry
             </Button>
           }
         />

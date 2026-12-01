@@ -21,7 +21,7 @@ test.describe('MS-09 Employee manage chrome hidden', () => {
     // Clicking the open-project bar must not open MilestoneQuickModal.
     await openProjectBar(page).click();
     await expect(page).toHaveURL(new RegExp(`/projects/`));
-    await expect(page.getByRole('dialog').getByText(/Thêm mốc|Sửa mốc/)).toHaveCount(0);
+    await expect(page.getByRole('dialog').getByText(/Add milestone|Edit milestone/)).toHaveCount(0);
 
     // Back on tracker: no manage modal strings from accidental affordances.
     await page.goto('/');

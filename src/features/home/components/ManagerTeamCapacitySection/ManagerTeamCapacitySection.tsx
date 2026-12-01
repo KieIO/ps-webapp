@@ -22,7 +22,7 @@ export function ManagerTeamCapacitySection({ items }: ManagerTeamCapacitySection
       subtitle={
         overloadCount > 0
           ? `${items.length} staff · ${overloadCount} overload (>${OVERLOAD_CAPACITY_THRESHOLD}%)`
-          : `${items.length} staff trên projects của bạn`
+          : `${items.length} staff on your projects`
       }
       actions={
         <Link to={ROUTES.CAPACITY} className={homeStyles.link}>
@@ -33,7 +33,7 @@ export function ManagerTeamCapacitySection({ items }: ManagerTeamCapacitySection
     >
       {items.length === 0 ? (
         <Empty
-          description="Chưa có capacity staff trong phạm vi projects của bạn"
+          description="No staff capacity in your project scope"
           image={Empty.PRESENTED_IMAGE_SIMPLE}
         />
       ) : (

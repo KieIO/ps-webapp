@@ -11,7 +11,7 @@ const renderSection = (title: string, content: string) => (
     {content.trim() ? (
       <p className={styles.content}>{content}</p>
     ) : (
-      <p className={styles.empty}>Không có</p>
+      <p className={styles.empty}>None</p>
     )}
   </section>
 );
@@ -20,9 +20,9 @@ export function ProjectBriefTab({ project }: ProjectBriefTabProps) {
   return (
     <div className={styles.stack}>
       {renderSection('Brief', project.brief)}
-      {renderSection('Đánh giá', project.evaluation)}
-      {renderSection('Ghi chú', project.note)}
-      {renderSection('Yếu tố bổ sung', project.additionalFactors)}
+      {renderSection('Evaluation', project.evaluation)}
+      {renderSection('Note', project.note)}
+      {renderSection('Additional factors', project.additionalFactors)}
     </div>
   );
 }

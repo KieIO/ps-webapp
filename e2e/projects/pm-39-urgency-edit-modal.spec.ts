@@ -9,7 +9,7 @@ test.describe('PM-39 Urgency edit modal', () => {
   test('Admin sets urgency in Edit modal and list badge updates', async ({ page }) => {
     await loginAs(page, 'admin');
     await page.goto('/projects');
-    await expect(page.getByRole('heading', { name: 'Dự án' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Projects' })).toBeVisible();
 
     const editBtn = await projectRowAction(page, /^Edit /, { exact: false });
     await expect(editBtn).toBeVisible({ timeout: 30_000 });

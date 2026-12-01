@@ -17,11 +17,11 @@ export const URGENCY_STYLES: Record<UrgencyKey, { dot: string; border: string; l
   // Off-white / very light grey — subtle border keeps the dot visible on light UI.
   // "Kết thúc" (not "Hoàn thành") — urgency marker for closed projects/tasks; task
   // confirmation uses "Hoàn thành" separately on the tracker legend.
-  gray: { dot: '#E5E7EB', border: '#D1D5DB', label: 'Kết thúc' },
+  gray: { dot: '#E5E7EB', border: '#D1D5DB', label: 'Closed' },
 };
 
 export const URGENCY_AUTO_STYLE = {
   dot: '#64748B',
   border: '#64748B',
-  label: 'Auto (theo deadline)',
+  label: 'Auto (by deadline)',
 } as const;

@@ -83,7 +83,7 @@ export function OvertimeDetailDrawer({ overtimeId, open, onClose }: OvertimeDeta
     <Tooltip title={editDisabledReason ?? undefined}>
       <span className={styles.editTrigger}>
         <Button disabled={!canEdit} onClick={() => setEditOpen(true)}>
-          Chỉnh sửa
+          Edit
         </Button>
       </span>
     </Tooltip>
@@ -92,7 +92,7 @@ export function OvertimeDetailDrawer({ overtimeId, open, onClose }: OvertimeDeta
   return (
     <>
       <Drawer
-        title="Chi tiết OT Request"
+        title="OT request details"
         open={open}
         onClose={handleClose}
         width={520}
@@ -106,10 +106,10 @@ export function OvertimeDetailDrawer({ overtimeId, open, onClose }: OvertimeDeta
           <Alert
             type="error"
             showIcon
-            message="Không tải được chi tiết OT"
+            message="Could not load OT details"
             action={
               <Button size="small" onClick={() => void refetch()}>
-                Thử lại
+                Retry
               </Button>
             }
           />
@@ -120,32 +120,34 @@ export function OvertimeDetailDrawer({ overtimeId, open, onClose }: OvertimeDeta
             </div>
 
             <Descriptions column={1} size="small" bordered>
-              <Descriptions.Item label="Dự án">
+              <Descriptions.Item label="Project">
                 {record.project.name || record.project.code}
               </Descriptions.Item>
-              <Descriptions.Item label="Người OT">
+              <Descriptions.Item label="OT staff">
                 {record.assignee.name || record.assignee.code}
               </Descriptions.Item>
-              <Descriptions.Item label="Người yêu cầu">
+              <Descriptions.Item label="Requester">
                 {record.requestedBy.name || record.requestedBy.code}
               </Descriptions.Item>
-              <Descriptions.Item label="Ngày OT">
+              <Descriptions.Item label="OT date">
                 {dayjs(record.otDate).format(DATE_FORMAT)}
               </Descriptions.Item>
-              <Descriptions.Item label="Khung giờ">
+              <Descriptions.Item label="Time window">
                 {record.startTime} – {record.endTime}
               </Descriptions.Item>
-              <Descriptions.Item label="Ước tính">{record.estimatedHours}h</Descriptions.Item>
-              <Descriptions.Item label="Thực tế">
+              <Descriptions.Item label="Estimated">{record.estimatedHours}h</Descriptions.Item>
+              <Descriptions.Item label="Actual">
                 {record.actualHours != null ? `${record.actualHours}h` : '—'}
               </Descriptions.Item>
-              <Descriptions.Item label="Lý do OT">{reasonCategoriesLabel || '—'}</Descriptions.Item>
-              <Descriptions.Item label="Mô tả chi tiết">{record.reason || '—'}</Descriptions.Item>
+              <Descriptions.Item label="OT reason">
+                {reasonCategoriesLabel || '—'}
+              </Descriptions.Item>
+              <Descriptions.Item label="Description">{record.reason || '—'}</Descriptions.Item>
               {record.task?.id || record.taskName ? (
-                <Descriptions.Item label="Task OT">
+                <Descriptions.Item label="OT task">
                   {record.task?.id ? (
                     <Link to={buildMyTaskDetailPath(record.task.id)}>
-                      {record.task.name || record.taskName || 'Xem task'}
+                      {record.task.name || record.taskName || 'View task'}
                     </Link>
                   ) : (
                     record.taskName
@@ -153,13 +155,15 @@ export function OvertimeDetailDrawer({ overtimeId, open, onClose }: OvertimeDeta
                 </Descriptions.Item>
               ) : null}
               {record.staffNote ? (
-                <Descriptions.Item label="Ghi chú staff">{record.staffNote}</Descriptions.Item>
+                <Descriptions.Item label="Staff note">{record.staffNote}</Descriptions.Item>
               ) : null}
               {record.rejectReason ? (
-                <Descriptions.Item label="Lý do từ chối">{record.rejectReason}</Descriptions.Item>
+                <Descriptions.Item label="Rejection reason">
+                  {record.rejectReason}
+                </Descriptions.Item>
               ) : null}
               {record.approvedBy ? (
-                <Descriptions.Item label="Người duyệt">
+                <Descriptions.Item label="Approver">
                   {record.approvedBy.name}
                   {record.approvedAt
                     ? ` · ${dayjs(record.approvedAt).format(DATETIME_SHORT_FORMAT)}`
@@ -182,23 +186,23 @@ export function OvertimeDetailDrawer({ overtimeId, open, onClose }: OvertimeDeta
                     loading={approveMutation.isPending}
                     onClick={() => approveMutation.mutate(record.id)}
                   >
-                    Duyệt
+                    Approve
                   </Button>
                   <Button danger onClick={() => setRejectOpen(true)}>
-                    Từ chối
+                    Reject
                   </Button>
                 </>
               ) : null}
 
               {canRequest && status === 'approved' ? (
                 <Button type="primary" onClick={() => setAssignOpen(true)}>
-                  Gán task OT
+                  Assign OT task
                 </Button>
               ) : null}
 
               {canReviewResult && status === 'awaiting_review' ? (
                 <Button type="primary" onClick={() => setReviewOpen(true)}>
-                  Review kết quả
+                  Review result
                 </Button>
               ) : null}
             </Space>
@@ -207,11 +211,11 @@ export function OvertimeDetailDrawer({ overtimeId, open, onClose }: OvertimeDeta
       </Drawer>
 
       <Modal
-        title="Từ chối OT"
+        title="Reject OT"
         open={rejectOpen}
         onCancel={() => setRejectOpen(false)}
         onOk={() => rejectForm.submit()}
-        okText="Từ chối"
+        okText="Reject"
         okButtonProps={{ danger: true }}
         confirmLoading={rejectMutation.isPending}
         destroyOnHidden
@@ -229,10 +233,10 @@ export function OvertimeDetailDrawer({ overtimeId, open, onClose }: OvertimeDeta
         >
           <Form.Item
             name="reason"
-            label="Lý do từ chối"
-            rules={[{ required: true, message: 'Nhập lý do từ chối' }]}
+            label="Rejection reason"
+            rules={[{ required: true, message: 'Enter a rejection reason' }]}
           >
-            <Input.TextArea rows={3} placeholder="Lý do..." />
+            <Input.TextArea rows={3} placeholder="Reason…" />
           </Form.Item>
         </Form>
       </Modal>
@@ -253,15 +257,15 @@ export function OvertimeDetailDrawer({ overtimeId, open, onClose }: OvertimeDeta
       />
 
       <Modal
-        title="Review kết quả OT"
+        title="Review OT result"
         open={reviewOpen}
         onCancel={() => setReviewOpen(false)}
         footer={null}
         destroyOnHidden
       >
         <Form form={reviewForm} layout="vertical">
-          <Form.Item name="note" label="Ghi chú">
-            <Input.TextArea rows={3} placeholder="Ghi chú review (tuỳ chọn)" />
+          <Form.Item name="note" label="Notes">
+            <Input.TextArea rows={3} placeholder="Review notes (optional)" />
           </Form.Item>
           <Space>
             <Button
@@ -276,7 +280,7 @@ export function OvertimeDetailDrawer({ overtimeId, open, onClose }: OvertimeDeta
                 );
               }}
             >
-              Duyệt kết quả
+              Approve result
             </Button>
             <Button
               danger
@@ -285,7 +289,9 @@ export function OvertimeDetailDrawer({ overtimeId, open, onClose }: OvertimeDeta
                 if (!record) return;
                 const note = (reviewForm.getFieldValue('note') as string | undefined)?.trim() ?? '';
                 if (!note) {
-                  reviewForm.setFields([{ name: 'note', errors: ['Nhập lý do từ chối kết quả'] }]);
+                  reviewForm.setFields([
+                    { name: 'note', errors: ['Enter a reason to reject the result'] },
+                  ]);
                   return;
                 }
                 reviewMutation.mutate(
@@ -294,7 +300,7 @@ export function OvertimeDetailDrawer({ overtimeId, open, onClose }: OvertimeDeta
                 );
               }}
             >
-              Từ chối kết quả
+              Reject result
             </Button>
           </Space>
         </Form>

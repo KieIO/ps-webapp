@@ -63,7 +63,7 @@ function toMenuItem(
     label: showBadge ? (
       <span className={styles.itemLabelRow}>
         <SidebarMenuLabel label={item.label} shortcut={item.shortcut} />
-        <span className={styles.badge} aria-label={`${badgeCount} chờ duyệt`}>
+        <span className={styles.badge} aria-label={`${badgeCount} pending approval`}>
           {formatBadgeCount(badgeCount)}
         </span>
       </span>
@@ -256,7 +256,7 @@ export function Sidebar() {
       <div className={styles.footer}>
         {collapsed ? (
           <>
-            <Tooltip title="Giao diện mới" placement="right">
+            <Tooltip title="UI preview" placement="right">
               <a
                 className={styles.docsLink}
                 href={DESIGN_PREVIEW_URL}
@@ -267,7 +267,7 @@ export function Sidebar() {
                 <SkinOutlined className={styles.docsIcon} aria-hidden />
               </a>
             </Tooltip>
-            <Tooltip title="Docs" placement="right">
+            <Tooltip title="Documentation" placement="right">
               <a
                 className={styles.docsLink}
                 href={DOCS_URL}
@@ -288,7 +288,7 @@ export function Sidebar() {
             aria-label="Open PokeSlide Docs in a new tab"
           >
             <BookOutlined className={styles.docsIcon} aria-hidden />
-            <span className={styles.docsLabel}>Tài liệu hướng dẫn</span>
+            <span className={styles.docsLabel}>Documentation</span>
             <ExportOutlined className={styles.docsExternal} aria-hidden />
           </a>
         )}

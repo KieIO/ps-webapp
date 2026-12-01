@@ -12,7 +12,7 @@ import styles from './MonthlyDepartmentGrid.module.scss';
 export type MonthlyGridMetric = 'capacity' | 'slides';
 
 const ROW_LABELS: Record<CapacityMonthlyRowKey, string> = {
-  total: 'Toàn công ty',
+  total: 'Company-wide',
   creative_hcm: 'Creative HCM',
   project: 'Project',
   creative_ag: 'Creative AG',
@@ -25,7 +25,7 @@ const FIGMA_ROW_ORDER: CapacityMonthlyRowKey[] = [
   'creative_ag',
 ];
 
-const WEEKDAY_LABELS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'] as const;
+const WEEKDAY_LABELS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'] as const;
 
 interface MonthlyDepartmentGridProps {
   days: CapacityMonthlyDay[];
@@ -36,20 +36,20 @@ interface MonthlyDepartmentGridProps {
 function formatCellValue(value: number, metric: MonthlyGridMetric): string {
   if (value <= 0) return '-';
   if (metric === 'capacity') {
-    return value.toLocaleString('vi-VN', {
+    return value.toLocaleString('en-US', {
       maximumFractionDigits: 0,
       minimumFractionDigits: 0,
     });
   }
-  return value.toLocaleString('vi-VN');
+  return value.toLocaleString('en-US');
 }
 
 function formatAvg(value: number | null, metric: MonthlyGridMetric): string {
   if (value == null) return '-';
   if (metric === 'capacity') {
-    return `${value.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%`;
+    return `${value.toLocaleString('en-US', { maximumFractionDigits: 1 })}%`;
   }
-  return value.toLocaleString('vi-VN', { maximumFractionDigits: 1 });
+  return value.toLocaleString('en-US', { maximumFractionDigits: 1 });
 }
 
 function computeRowAverage(
@@ -113,8 +113,8 @@ export function MonthlyDepartmentGrid({ days, metric, department }: MonthlyDepar
     >
       <div className={styles.grid}>
         <div className={styles.row}>
-          <div className={classNames(styles.labelCell, styles.labelCellHeader)}>Phòng ban</div>
-          <div className={classNames(styles.avgCell, styles.avgCellHeader)}>TB</div>
+          <div className={classNames(styles.labelCell, styles.labelCellHeader)}>Department</div>
+          <div className={classNames(styles.avgCell, styles.avgCellHeader)}>Avg</div>
           <div className={styles.dataTrack}>
             {days.map((day) => {
               const weekday = WEEKDAY_LABELS[dayjs(day.date).day()];

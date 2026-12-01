@@ -9,7 +9,7 @@ test.describe('PM-48 Evaluate project modal', () => {
   test('Head opens Evaluate modal, sets score + note, saves', async ({ page }) => {
     await loginAs(page, 'head');
     await page.goto('/projects');
-    await expect(page.getByRole('heading', { name: 'Dự án' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Projects' })).toBeVisible();
 
     const evaluateBtn = await projectRowAction(page, /^Evaluate /, { exact: false });
     await expect(evaluateBtn).toBeVisible({ timeout: 30_000 });
@@ -22,11 +22,11 @@ test.describe('PM-48 Evaluate project modal', () => {
     await expect(modal.getByText('Evaluate project')).toBeVisible();
     await expect(modal.getByText(projectName)).toBeVisible();
     // Head scores quality only — no manual % hoàn thành.
-    await expect(modal.getByText('% Hoàn thành')).toHaveCount(0);
+    await expect(modal.getByText('% Complete')).toHaveCount(0);
 
     await modal
       .locator('.ant-form-item')
-      .filter({ hasText: /Đánh giá/ })
+      .filter({ hasText: /Evaluation/ })
       .getByRole('combobox')
       .click();
     await page
@@ -37,7 +37,7 @@ test.describe('PM-48 Evaluate project modal', () => {
     const note = `E2E Head eval note ${Date.now()}`;
     await modal
       .locator('.ant-form-item')
-      .filter({ hasText: /Ghi chú/ })
+      .filter({ hasText: /Note/ })
       .locator('textarea')
       .fill(note);
 
@@ -54,7 +54,7 @@ test.describe('PM-48 Evaluate project modal', () => {
   test('Admin can open Evaluate modal', async ({ page }) => {
     await loginAs(page, 'admin');
     await page.goto('/projects');
-    await expect(page.getByRole('heading', { name: 'Dự án' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Projects' })).toBeVisible();
 
     const evaluateBtn = await projectRowAction(page, /^Evaluate /, { exact: false });
     await expect(evaluateBtn).toBeVisible({ timeout: 30_000 });
