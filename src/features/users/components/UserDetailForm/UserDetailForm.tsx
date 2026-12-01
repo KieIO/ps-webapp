@@ -16,7 +16,7 @@ import { JobLevelBadge } from '@/features/capacity/components/JobLevelBadge/JobL
 import { useJobLevelList } from '@/features/titles/hooks/useJobLevelList';
 import { useJobTitleList } from '@/features/titles/hooks/useJobTitleList';
 import { queryClient } from '@/shared/api/queryClient';
-import { logout } from '@/store/slices/authSlice';
+import { logout, patchAuthUser } from '@/store/slices/authSlice';
 import {
   DEPARTMENT_LABELS,
   DEPARTMENT_OPTIONS,
@@ -28,6 +28,7 @@ import {
 import { useUpdateUser } from '../../hooks/useUpdateUser';
 import { useUser } from '../../hooks/useUser';
 import type { UpdateUserRequest } from '../../schemas/user.schema';
+import { authPatchFromProfile } from '../../utils/authUserFromProfile';
 import { mapJobLevelCode } from '../../utils/jobLevel';
 import { titlesForSelect as filterTitlesForSelect } from '../../utils/titlesForSelect';
 import {
@@ -36,6 +37,7 @@ import {
   canFullyManageUserProfiles,
 } from '../../utils/userProfileAccess';
 import { ResetPasswordModal } from '../ResetPasswordModal/ResetPasswordModal';
+import { UserAvatarUpload } from '../UserAvatarUpload/UserAvatarUpload';
 import styles from './UserDetailForm.module.scss';
 
 const STATUS_VARIANT = {
@@ -110,13 +112,13 @@ export function UserDetailForm({ userId }: UserDetailFormProps) {
         type="error"
         showIcon
         message="User not found"
-        description={error instanceof Error ? error.message : 'Unable to load user details.'}
+        description={error instanceof Error ? error.message : 'Unable to load this profile.'}
         action={
           <Button
             type="link"
             onClick={() => (canManageUsers ? navigate(ROUTES.USERS) : navigate(-1))}
           >
-            {canManageUsers ? 'Back to users' : 'Back'}
+            {canManageUsers ? 'Back to Users' : 'Back'}
           </Button>
         }
       />
@@ -187,10 +189,10 @@ export function UserDetailForm({ userId }: UserDetailFormProps) {
     mutate(
       { id: userId, payload },
       {
-        onSuccess: () => {
+        onSuccess: (updated) => {
           if (sessionAffected && actorId === userId) {
             message.success(
-              'Profile updated. Sign in again so your new role and department take effect.',
+              'Profile updated. Sign in again for the new role and department to take effect.',
             );
             dispatch(logout());
             queryClient.clear();
@@ -198,14 +200,18 @@ export function UserDetailForm({ userId }: UserDetailFormProps) {
             return;
           }
 
+          if (actorId === userId) {
+            dispatch(patchAuthUser(authPatchFromProfile(updated)));
+          }
+
           if (sessionAffected) {
             message.success(
-              'User updated. They must sign out and sign in again for the new role/department to apply.',
+              'Profile updated. They must sign out and back in for the new role or department to apply.',
             );
             return;
           }
 
-          message.success('User updated successfully');
+          message.success('Profile saved');
         },
       },
     );
@@ -293,11 +299,25 @@ export function UserDetailForm({ userId }: UserDetailFormProps) {
           }
         >
           <div className={styles.summary}>
-            <StatusPill label={STATUS_LABELS[user.status]} variant={STATUS_VARIANT[user.status]} />
-            <span className={styles.summaryText}>
-              {ROLE_LABELS[user.role]} · {DEPARTMENT_LABELS[user.department]}
-              {displayPositionCode ? ` · ${displayPositionCode}` : ''}
-            </span>
+            <UserAvatarUpload
+              userId={userId}
+              name={user.name}
+              avatarUrl={user.avatarUrl}
+              canEdit={canEdit}
+            />
+            <div className={styles.summaryMeta}>
+              <StatusPill
+                label={STATUS_LABELS[user.status]}
+                variant={STATUS_VARIANT[user.status]}
+              />
+              <span className={styles.summaryText}>
+                {ROLE_LABELS[user.role]} · {DEPARTMENT_LABELS[user.department]}
+                {displayPositionCode ? ` · ${displayPositionCode}` : ''}
+              </span>
+              {canEdit ? (
+                <span className={styles.avatarHint}>Click the photo to upload a new avatar</span>
+              ) : null}
+            </div>
           </div>
 
           {canEdit ? (

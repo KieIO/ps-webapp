@@ -9,6 +9,7 @@ import { GlobalLoadingSpinner } from '@/shared/ui/GlobalLoadingSpinner/GlobalLoa
 import { EditProjectModal } from '../EditProjectModal/EditProjectModal';
 import { ProjectBriefTab } from '../ProjectBriefTab/ProjectBriefTab';
 import { ProjectMembersPanel } from '../ProjectMembersPanel/ProjectMembersPanel';
+import { ProjectMilestonesSection } from '../ProjectMilestonesSection/ProjectMilestonesSection';
 import { ProjectSummaryCard } from '../ProjectSummaryCard/ProjectSummaryCard';
 import { ProjectTasksTab } from '../ProjectTasksTab/ProjectTasksTab';
 import { useArchiveProject, useUnarchiveProject } from '../../hooks/useArchiveProject';
@@ -106,12 +107,12 @@ export function ProjectDetailView({ projectId, onCreateTask }: ProjectDetailView
                 },
                 {
                   key: 'brief',
-                  label: 'Project Brief',
+                  label: 'Brief',
                   children: <ProjectBriefTab project={project} />,
                 },
                 {
                   key: 'knowledge',
-                  label: 'Client Knowledge',
+                  label: 'Client knowledge',
                   children: project.clientId ? (
                     <ClientKnowledgePanel
                       clientId={project.clientId}
@@ -124,7 +125,7 @@ export function ProjectDetailView({ projectId, onCreateTask }: ProjectDetailView
                       type="info"
                       showIcon
                       message="No client linked"
-                      description="Assign a client to this project to use Client Knowledge."
+                      description="Link a client to this project to use Client knowledge."
                     />
                   ),
                 },
@@ -136,6 +137,7 @@ export function ProjectDetailView({ projectId, onCreateTask }: ProjectDetailView
         <div className={styles.side}>
           <ProjectMembersPanel members={project.members ?? []} pm={project.pm} />
           {canRequestOt ? <ProjectOvertimeSection projectId={project.id} /> : null}
+          <ProjectMilestonesSection milestones={project.milestones} />
         </div>
       </div>
 

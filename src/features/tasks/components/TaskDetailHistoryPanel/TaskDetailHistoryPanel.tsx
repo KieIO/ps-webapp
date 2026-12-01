@@ -14,15 +14,15 @@ export function TaskDetailHistoryPanel({ task }: TaskDetailHistoryPanelProps) {
 
   return (
     <aside className={styles.panel}>
-      <h3 className={styles.title}>Lịch sử</h3>
+      <h3 className={styles.title}>History</h3>
       {isLoading ? (
         <div className={styles.loading}>
           <Spin size="small" />
         </div>
       ) : isError ? (
-        <p className={styles.empty}>Không tải được lịch sử.</p>
+        <p className={styles.empty}>Could not load history</p>
       ) : events.length === 0 ? (
-        <p className={styles.empty}>Chưa có lịch sử.</p>
+        <p className={styles.empty}>No history yet</p>
       ) : (
         <div className={styles.timeline}>
           {events.map((event) => (

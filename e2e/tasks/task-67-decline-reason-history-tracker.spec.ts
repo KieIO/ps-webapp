@@ -99,6 +99,6 @@ test.describe('TASK-67 decline reason, history, tracker', () => {
     await loginAs(page, 'creative_head');
     await page.goto('/creative/review');
     await expect(page.getByText(taskName)).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByText('Awaiting processing').first()).toBeVisible();
+    await expect(page.getByText('Awaiting Creative Head').first()).toBeVisible();
   });
 });

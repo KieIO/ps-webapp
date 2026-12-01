@@ -51,7 +51,8 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 16px;
+  /* Spacing to summary pills / table comes from StatusSummaryBar (or archived table). */
+  margin-bottom: 0;
 }
 
 .filterSection {

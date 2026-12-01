@@ -5,20 +5,3 @@
   flex-direction: column;
   gap: $page-gutter-y;
 }
-
-.backRow {
-  display: flex;
-  align-items: center;
-}
-
-.backBtn {
-  height: 32px !important;
-  padding-inline: 8px !important;
-  color: rgba(0, 0, 0, 0.69) !important;
-  font-weight: 500 !important;
-
-  &:hover {
-    color: #121212 !important;
-    background: rgba(0, 0, 0, 0.04) !important;
-  }
-}

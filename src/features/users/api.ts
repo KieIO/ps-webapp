@@ -82,6 +82,35 @@ export const userApi = {
     return UserSchema.parse(response.data);
   },
 
+  uploadAvatar: async (id: string, file: File): Promise<User> => {
+    if (env.useUsersMock) {
+      const current = await mockGetUserById(id);
+      return UserSchema.parse({
+        ...current,
+        avatarUrl: `/api/v1/uploads/avatars/${id}.png?v=${Date.now()}`,
+        updatedAt: new Date().toISOString(),
+      });
+    }
+
+    const form = new FormData();
+    form.append('file', file);
+    const response = await api
+      .post(`/users/${id}/avatar`, form, {
+        transformRequest: [
+          (data, headers) => {
+            if (data instanceof FormData && headers && typeof headers === 'object') {
+              delete (headers as Record<string, unknown>)['Content-Type'];
+            }
+            return data;
+          },
+        ],
+      })
+      .catch((error: unknown) => {
+        throw new Error(getApiErrorMessage(error, 'Failed to upload avatar'));
+      });
+    return UserSchema.parse(response.data);
+  },
+
   resetPassword: async (
     id: string,
     password?: string,

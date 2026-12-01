@@ -331,7 +331,7 @@ export function EditProjectModal({ open, project, onClose }: EditProjectModalPro
           <div className={styles.row}>
             <Form.Item
               name={['departmentHead', 'userId']}
-              label="Dept. head"
+              label="Department head"
               rules={[{ required: true, message: 'Department head is required' }]}
             >
               <Select

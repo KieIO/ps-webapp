@@ -124,11 +124,11 @@ export const PROJECT_TABLE_COLUMN_HEADERS = {
 /** Project detail summary blocks (Tasks / per-type qty / %). */
 export const PROJECT_DETAIL_STAT_LABELS = {
   tasks: 'Tasks',
-  completion: '% Complete',
+  completion: 'Completion',
 } as const;
 
 export const PROJECT_DETAIL_TYPE_QUANTITY_HINT =
-  'Total qty by task type on this page (no double-count after split; excludes declined / cancelled)';
+  'Total quantity by task type (split children counted once; excludes declined / cancelled)';
 
 export const PROJECT_FILTER_LABELS = {
   search: 'Search',

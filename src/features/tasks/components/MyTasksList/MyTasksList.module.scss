@@ -3,7 +3,8 @@
   flex: 0 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  /* StatusSummaryBar owns filter↔table rhythm (margin-block). */
+  gap: 0;
   width: 100%;
 }
 
@@ -22,7 +23,7 @@
 }
 
 .outputSummary {
-  margin: 0 0 4px;
+  margin: 12px 0 0;
   color: var(--color-text-muted);
   font-size: 12px;
 
@@ -33,7 +34,7 @@
 }
 
 .cmScopeBlock {
-  margin: 0 0 12px;
+  margin: 16px 0 0;
   flex-shrink: 0;
 }
 

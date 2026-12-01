@@ -17,11 +17,11 @@ export function RoleAccessPreview({ role }: RoleAccessPreviewProps) {
 
   return (
     <CardWrapper
-      title="Effective access"
-      subtitle={`Preview for ${ROLE_LABELS[role]} — changes when you select a different role`}
+      title="Access preview"
+      subtitle={`Based on ${ROLE_LABELS[role]} — updates when you change the role`}
     >
       <div className={styles.section}>
-        <h3 className={styles.heading}>Can access</h3>
+        <h3 className={styles.heading}>Has access</h3>
         {granted.length === 0 ? (
           <p className={styles.empty}>No module access configured.</p>
         ) : (
@@ -39,9 +39,9 @@ export function RoleAccessPreview({ role }: RoleAccessPreviewProps) {
       </div>
 
       <div className={styles.section}>
-        <h3 className={styles.heading}>Not included</h3>
+        <h3 className={styles.heading}>No access</h3>
         {denied.length === 0 ? (
-          <p className={styles.empty}>This role has access to all configured modules.</p>
+          <p className={styles.empty}>This role can access every configured module.</p>
         ) : (
           <div className={styles.deniedTags}>
             {denied.map((entry) => (
@@ -55,7 +55,7 @@ export function RoleAccessPreview({ role }: RoleAccessPreviewProps) {
       </div>
 
       <p className={styles.footer}>
-        <Link to={ROUTES.ROLES}>View full permission matrix</Link>
+        <Link to={ROUTES.ROLES}>Open full permission matrix</Link>
       </p>
     </CardWrapper>
   );

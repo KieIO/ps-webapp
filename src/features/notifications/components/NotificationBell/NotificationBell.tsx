@@ -18,18 +18,28 @@ type FeedFilter = 'all' | 'unread';
 export function NotificationBell() {
   const [open, setOpen] = useState(false);
   const [feedFilter, setFeedFilter] = useState<FeedFilter>('all');
-  const listQuery = useNotificationList(BELL_PREVIEW_LIMIT);
+  // Badge uses the default list; unread feed loads only while the drawer is open.
+  const allQuery = useNotificationList(BELL_PREVIEW_LIMIT);
+  const unreadQuery = useNotificationList(BELL_PREVIEW_LIMIT, {
+    unreadOnly: true,
+    enabled: open,
+  });
   const markRead = useMarkNotificationRead();
   const markAll = useMarkAllNotificationsRead();
 
-  const unreadCount = listQuery.data?.unreadCount ?? 0;
-  const items = listQuery.data?.items ?? [];
+  const unreadCount = allQuery.data?.unreadCount ?? unreadQuery.data?.unreadCount ?? 0;
+  const allItems = allQuery.data?.items ?? [];
+  const unreadItems = useMemo(
+    () => (unreadQuery.data?.items ?? []).filter((item) => !item.isRead),
+    [unreadQuery.data?.items],
+  );
   const badgeLabel = unreadCount > 99 ? '99+' : String(unreadCount);
 
-  const visibleItems = useMemo(() => {
-    if (feedFilter === 'unread') return items.filter((item) => !item.isRead);
-    return items;
-  }, [feedFilter, items]);
+  const visibleItems = feedFilter === 'unread' ? unreadItems : allItems;
+  const listLoading =
+    feedFilter === 'unread'
+      ? unreadQuery.isLoading && unreadItems.length === 0
+      : allQuery.isLoading && allItems.length === 0;
 
   const close = () => setOpen(false);
 
@@ -43,7 +53,7 @@ export function NotificationBell() {
         onClick={() => {
           setOpen(true);
           setFeedFilter('all');
-          void listQuery.refetch();
+          void allQuery.refetch();
         }}
       >
         <img
@@ -111,7 +121,7 @@ export function NotificationBell() {
           <div className={styles.feed}>
             <NotificationFeed
               items={visibleItems}
-              isLoading={listQuery.isLoading && items.length === 0}
+              isLoading={listLoading}
               groupByDay
               emptyDescription={
                 feedFilter === 'unread' ? 'Không có thông báo chưa đọc' : 'Chưa có thông báo'

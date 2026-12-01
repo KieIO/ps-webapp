@@ -17,6 +17,7 @@ import { RowOverflowMenu } from '@/shared/ui/RowOverflowMenu/RowOverflowMenu';
 import { StatusPill, type StatusPillVariant } from '@/shared/ui/StatusPill/StatusPill';
 import { TableWrapper } from '@/shared/ui/TableWrapper/TableWrapper';
 import { useAppSelector } from '@/shared/hooks/useAppSelector';
+import { PAGE_SIZE_STORAGE_KEYS, usePersistedPageSize } from '@/shared/hooks/usePersistedPageSize';
 import type { AvatarRoleTone } from '@/shared/utils/avatarTone';
 import { MY_TASKS_PAGE_SIZE, MY_TASKS_PAGE_SIZE_OPTIONS } from '../../constants';
 import { useMyTaskList } from '../../hooks/useMyTaskList';
@@ -127,7 +128,11 @@ export function CreativePipelineView() {
   }));
   const [staffAssignBucket, setStaffAssignBucket] = useState<CmStaffAssignBucket | undefined>();
   const [assignedCurrentPage, setAssignedCurrentPage] = useState(1);
-  const [assignedPageSize, setAssignedPageSize] = useState(MY_TASKS_PAGE_SIZE);
+  const [assignedPageSize, setAssignedPageSize] = usePersistedPageSize(
+    PAGE_SIZE_STORAGE_KEYS.creativeAssigned,
+    MY_TASKS_PAGE_SIZE_OPTIONS,
+    MY_TASKS_PAGE_SIZE,
+  );
 
   const setView = (next: CreativeQueueView) => {
     setSearchParams(
@@ -247,10 +252,11 @@ export function CreativePipelineView() {
 
   const confirmRehandToCH = (task: MyTask) => {
     openConfirmModal({
-      title: 'Return to CH queue?',
-      content: 'The task will re-enter the queue so Creative Heads can pick it up and assign a CM.',
+      title: 'Return to Creative Head Queue?',
+      content:
+        'The task re-enters the queue so Creative Heads can take it and assign a Creative Manager.',
       okText: 'Return to CH',
-      cancelText: 'Back',
+      cancelText: 'Cancel',
       tone: 'default',
       onOk: () => rehandCreative.mutateAsync(task.id),
     });
@@ -263,7 +269,7 @@ export function CreativePipelineView() {
     }
     if (view === 'ch' && isAwaitingCh(task) && !canProcessChQueue(role)) {
       navigate(buildMyTaskDetailPath(task.id), {
-        state: { backTo: reviewBackTo, backLabel: 'Back to Creative queue' },
+        state: { backTo: reviewBackTo },
       });
       return;
     }
@@ -282,20 +288,20 @@ export function CreativePipelineView() {
         resolveEffectivePipelineStage(selected) !== 'awaiting_ch'),
   );
 
-  const title = view === 'cm' ? 'Creative Manager queue' : 'Creative Head queue';
+  const title = view === 'cm' ? 'Creative Manager Queue' : 'Creative Head Queue';
   const subtitle =
     view === 'cm'
       ? cmFrame === 'intake'
-        ? 'Tasks from Creative Head / PM — split into at least one part, then assign Staff.'
-        : 'Unassigned / assigned Staff tasks — track completion and evaluation.'
-      : 'Receive tasks from PM, add a brief if needed, then assign a Creative Manager';
+        ? 'Intake from Creative Head / PM — split into parts, then assign Staff.'
+        : 'Track Staff assignment, completion, and evaluation.'
+      : 'Receive handoffs from PM, complete the brief if needed, then assign a Creative Manager.';
   const showStaffAssignBoard = view === 'cm' && cmFrame === 'execution';
   const assignedTitle =
     view === 'ch'
       ? 'Assigned to CM'
       : cmFrame === 'intake'
         ? 'Assigned to Staff'
-        : 'Staff tracking';
+        : 'Staff progress';
 
   const columns: ColumnsType<MyTask> = useMemo(
     () => [
@@ -310,7 +316,7 @@ export function CreativePipelineView() {
               <Tooltip title={record.taskName}>
                 <Link
                   to={buildMyTaskDetailPath(record.id)}
-                  state={{ backTo: reviewBackTo, backLabel: 'Back to Creative queue' }}
+                  state={{ backTo: reviewBackTo }}
                   className={styles.identityLink}
                   onClick={(event) => event.stopPropagation()}
                 >
@@ -344,7 +350,7 @@ export function CreativePipelineView() {
             : null;
           return (
             <div className={styles.deadlineCell}>
-              <Tooltip title={`Deadline PM: ${pmLabel}`}>
+              <Tooltip title={`PM deadline: ${pmLabel}`}>
                 <span className={styles.deadlinePrimary}>{pmLabel}</span>
               </Tooltip>
               {creativeLabel ? (
@@ -423,8 +429,8 @@ export function CreativePipelineView() {
             },
             {
               title: (
-                <Tooltip title="Unsplit task: completed SL / assigned SL. Split task: completed subtasks / total subtasks.">
-                  <span>SL done</span>
+                <Tooltip title="Whole task: completed SL / assigned SL. Split task: finished subtasks / total subtasks.">
+                  <span>SL completed</span>
                 </Tooltip>
               ),
               key: 'completedQuantity',
@@ -462,7 +468,7 @@ export function CreativePipelineView() {
                   icon: <EyeOutlined />,
                   onClick: () =>
                     navigate(buildMyTaskDetailPath(record.id), {
-                      state: { backTo: reviewBackTo, backLabel: 'Back to Creative queue' },
+                      state: { backTo: reviewBackTo },
                     }),
                 },
               ]}
@@ -483,8 +489,8 @@ export function CreativePipelineView() {
       value={view}
       onChange={(value) => setView(value as CreativeQueueView)}
       options={[
-        { label: 'CH queue', value: 'ch' },
-        { label: 'CM queue', value: 'cm' },
+        { label: 'CH Queue', value: 'ch' },
+        { label: 'CM Queue', value: 'cm' },
       ]}
     />
   ) : null;
@@ -512,10 +518,6 @@ export function CreativePipelineView() {
           visibility={filterVisibility}
           projectOptions={projectOptions}
           onChange={setListFilters}
-          onReset={() => {
-            setListFilters({ ...EMPTY_CREATIVE_QUEUE_FILTERS });
-            setStaffAssignBucket(undefined);
-          }}
           afterSearch={
             <>
               {viewToggle}
@@ -555,12 +557,12 @@ export function CreativePipelineView() {
               emptyTitle="No tasks in this queue"
               emptyDescription={
                 scopedQueue.length > 0 && queue.length === 0
-                  ? 'No tasks match the current filters. Try Reset filters or clear the category chips.'
+                  ? 'No tasks match the current filters. Clear filters or category chips and try again.'
                   : view === 'ch'
-                    ? 'Creative tasks from PM appear here when they need your action.'
+                    ? 'Creative handoffs from PM appear here when they need Creative Head action.'
                     : cmFrame === 'intake'
-                      ? 'Tasks Creative Head assigns to you appear here.'
-                      : 'Unassigned or Staff-assigned tasks appear here.'
+                      ? 'Tasks assigned to you by Creative Head appear here.'
+                      : 'Tasks awaiting Staff assignment or already assigned appear here.'
               }
             >
               {!isLoading && assignedQueue.length === 0 && actionableQueue.length > 0 ? (

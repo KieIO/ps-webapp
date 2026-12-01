@@ -3,7 +3,6 @@ import type { MutableRefObject } from 'react';
 import { message } from 'antd';
 import { useDebounce } from 'use-debounce';
 import classNames from 'classnames';
-import { AssignProjectStaffModal } from '../AssignProjectStaffModal/AssignProjectStaffModal';
 import { EditProjectModal } from '../EditProjectModal/EditProjectModal';
 import { EvaluateProjectModal } from '../EvaluateProjectModal/EvaluateProjectModal';
 import { ProjectFilters } from '../ProjectFilters/ProjectFilters';
@@ -41,7 +40,6 @@ export function ProjectsList({
   const [filters, setFilters] = useState<ProjectListFilters>(DEFAULT_FILTERS);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [statusProject, setStatusProject] = useState<Project | null>(null);
-  const [assigningProject, setAssigningProject] = useState<Project | null>(null);
   const [evaluatingProject, setEvaluatingProject] = useState<Project | null>(null);
   const [debouncedSearch] = useDebounce(filters.search, 300);
 
@@ -72,7 +70,6 @@ export function ProjectsList({
   const closeOpenModalsFor = (projectId: string) => {
     if (editingProject?.id === projectId) setEditingProject(null);
     if (statusProject?.id === projectId) setStatusProject(null);
-    if (assigningProject?.id === projectId) setAssigningProject(null);
     if (evaluatingProject?.id === projectId) setEvaluatingProject(null);
   };
 
@@ -117,7 +114,15 @@ export function ProjectsList({
     <div className={classNames(styles.board, cardClassName)}>
       <ProjectFilters filters={filters} onChange={setFilters} />
 
-      {!archivedView ? <ProjectSummaryBar summary={summary} /> : null}
+      {!archivedView ? (
+        <ProjectSummaryBar
+          summary={summary}
+          activeStatus={filters.status}
+          onStatusChange={(status) => setFilters((current) => ({ ...current, status }))}
+        />
+      ) : (
+        <div className={styles.archivedSpacer} aria-hidden />
+      )}
 
       <div className={styles.tableRegion}>
         <ProjectTable
@@ -126,7 +131,6 @@ export function ProjectsList({
           total={data?.total ?? 0}
           archivedView={archivedView}
           onUpdateStatus={archivedView ? undefined : setStatusProject}
-          onAssign={archivedView ? undefined : setAssigningProject}
           onEdit={archivedView ? undefined : setEditingProject}
           onEvaluate={archivedView ? undefined : setEvaluatingProject}
           onArchive={archivedView ? undefined : handleArchive}
@@ -144,12 +148,6 @@ export function ProjectsList({
             open={statusProject !== null}
             project={statusProject}
             onClose={() => setStatusProject(null)}
-          />
-
-          <AssignProjectStaffModal
-            open={assigningProject !== null}
-            project={assigningProject}
-            onClose={() => setAssigningProject(null)}
           />
 
           <EditProjectModal

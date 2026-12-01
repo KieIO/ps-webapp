@@ -758,7 +758,7 @@ describe('creativePipeline helpers', () => {
         ROLES.ADMIN,
         'admin',
       ),
-    ).toEqual({ action: 'edit', label: 'Change Staff / qty' });
+    ).toEqual({ action: 'edit', label: 'Change Staff / quantity' });
     expect(
       resolveCreativeDetailPipelineAction(
         task({
@@ -772,7 +772,7 @@ describe('creativePipeline helpers', () => {
         ROLES.ADMIN,
         'admin',
       ),
-    ).toEqual({ action: 'edit', label: 'Change Staff / qty' });
+    ).toEqual({ action: 'edit', label: 'Change Staff / quantity' });
   });
 });
 

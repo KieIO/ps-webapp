@@ -6,7 +6,7 @@ import styles from './UserStatusHelpTooltip.module.scss';
 function UserStatusTooltipContent() {
   return (
     <div className={styles.content}>
-      <p className={styles.title}>Ý nghĩa trạng thái</p>
+      <p className={styles.title}>Status meanings</p>
       <ul className={styles.list}>
         {USER_STATUSES.map((status) => (
           <li key={status}>
@@ -24,7 +24,7 @@ export function UserStatusColumnTitle() {
       Status
       <CapacityHelpTooltip
         title={<UserStatusTooltipContent />}
-        ariaLabel="Giải thích trạng thái user"
+        ariaLabel="Explain user statuses"
         placement="top"
       />
     </span>

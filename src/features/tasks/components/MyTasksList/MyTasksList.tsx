@@ -404,7 +404,13 @@ export function MyTasksList({ taskCategory, cardClassName }: MyTasksListProps) {
           </div>
         ) : null}
 
-        <TaskConfirmationSummaryBar summary={confirmationSummary} />
+        <TaskConfirmationSummaryBar
+          summary={confirmationSummary}
+          activeBucket={filters.statusBucket}
+          onBucketChange={(statusBucket) =>
+            handleFiltersChange({ ...filters, statusBucket, confirmation: undefined })
+          }
+        />
 
         <div className={styles.tableRegion}>
           <MyTaskTable

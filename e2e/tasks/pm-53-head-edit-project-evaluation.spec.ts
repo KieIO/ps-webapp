@@ -52,7 +52,7 @@ test.describe('PM-53 Head My Tasks project evaluation', () => {
     await expect(modal).toHaveCount(0);
 
     await page.goto('/projects');
-    await expect(page.getByRole('heading', { name: 'Dự án' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Projects' })).toBeVisible();
     await page.locator('#project-search').fill(contextProject);
     const row = page.locator('.ant-table-row').filter({ hasText: contextProject }).first();
     await expect(row).toBeVisible({ timeout: 20_000 });

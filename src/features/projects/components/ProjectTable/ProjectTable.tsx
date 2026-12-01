@@ -9,6 +9,7 @@ import { clientNoteApi } from '@/features/client-notes/api';
 import { clientNotesQueryKey } from '@/features/client-notes/hooks/useClientNotes';
 import { ProjectNameLink } from '@/shared/ui/ProjectNameLink/ProjectNameLink';
 import { useAppSelector } from '@/shared/hooks/useAppSelector';
+import { PAGE_SIZE_STORAGE_KEYS, usePersistedPageSize } from '@/shared/hooks/usePersistedPageSize';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { UserNameLink } from '@/shared/ui/UserNameLink/UserNameLink';
 import { CompletionProgressCell } from '@/shared/ui/CompletionProgressCell/CompletionProgressCell';
@@ -76,7 +77,6 @@ interface ProjectTableProps {
   /** When true, shows unarchive instead of archive and hides day-to-day edit actions. */
   archivedView?: boolean;
   onUpdateStatus?: (project: Project) => void;
-  onAssign?: (project: Project) => void;
   onEdit?: (project: Project) => void;
   onEvaluate?: (project: Project) => void;
   onArchive?: (project: Project) => void;
@@ -124,7 +124,6 @@ export function ProjectTable({
   total,
   archivedView = false,
   onUpdateStatus,
-  onAssign,
   onEdit,
   onEvaluate,
   onArchive,
@@ -136,6 +135,11 @@ export function ProjectTable({
 }: ProjectTableProps) {
   const { can, role } = usePermission();
   const userId = useAppSelector((state) => state.auth.user?.id);
+  const [pageSize, setPageSize] = usePersistedPageSize(
+    PAGE_SIZE_STORAGE_KEYS.projects,
+    PROJECTS_PAGE_SIZE_OPTIONS,
+    PROJECTS_PAGE_SIZE,
+  );
   const canEdit = (can('EDIT_PROJECT') || can('EDIT_TRACKER_PROJECT')) && !archivedView;
   const canArchive = can('ARCHIVE_PROJECT');
   const canDelete = can('DELETE_PROJECT');
@@ -415,7 +419,6 @@ export function ProjectTable({
               busyProjectId={busyId}
               showEdit={canMeta && Boolean(onEdit)}
               showEvaluate={canEdit && Boolean(onEvaluate)}
-              showAssign={canEdit && Boolean(onAssign)}
               showUpdateStatus={canMeta && Boolean(onUpdateStatus)}
               showArchive={canArchive && !archivedView && Boolean(onArchive)}
               showUnarchive={canArchive && archivedView && Boolean(onUnarchive)}
@@ -424,7 +427,6 @@ export function ProjectTable({
               deleteConfirmDescription={deleteProjectConfirmDescription(record)}
               onEdit={onEdit}
               onEvaluate={onEvaluate}
-              onAssign={onAssign}
               onUpdateStatus={onUpdateStatus}
               onArchive={onArchive}
               onUnarchive={onUnarchive}
@@ -451,11 +453,14 @@ export function ProjectTable({
         dataSource={projects}
         scroll={{ x: scrollX }}
         pagination={{
-          defaultPageSize: PROJECTS_PAGE_SIZE,
+          pageSize,
           total,
           showSizeChanger: { showSearch: false },
           pageSizeOptions: [...PROJECTS_PAGE_SIZE_OPTIONS],
           showTotal: (count, range) => `Showing ${range[0]}-${range[1]} of ${count} projects`,
+          onChange: (_page, size) => {
+            if (size !== pageSize) setPageSize(size);
+          },
         }}
       />
     </TableWrapper>

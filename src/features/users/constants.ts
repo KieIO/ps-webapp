@@ -12,10 +12,10 @@ export const STATUS_LABELS = {
 
 /** Short explanations for Status column tooltip on /users. */
 export const STATUS_DESCRIPTIONS = {
-  active: 'Đang làm việc, có thể gán task',
-  on_leave: 'Đang nghỉ phép, vẫn đăng nhập được nhưng không gán task mới',
-  inactive: 'Tài khoản ngưng hoạt động',
-  invited: 'Đã mời, chưa kích hoạt',
+  active: 'Working — can be assigned tasks',
+  on_leave: 'On leave — can sign in, but cannot take new task assignments',
+  inactive: 'Account deactivated',
+  invited: 'Invited — not activated yet',
 } as const satisfies Record<UserStatus, string>;
 
 export const USER_DEPARTMENTS = ['creative_hcm', 'project', 'creative_ag'] as const;

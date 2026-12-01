@@ -21,7 +21,10 @@ export function ProjectMembersCell({ members, emptyClassName }: ProjectMembersCe
     >
       {members.map((member) => (
         <Tooltip key={member.userId ?? member.code} title={member.name}>
-          <RoleInitialsAvatar name={member.name || member.code} role="member" size={28} />
+          {/* Span so Tooltip gets a real hover target inside Avatar.Group. */}
+          <span className={styles.avatarHit}>
+            <RoleInitialsAvatar name={member.name || member.code} role="member" size={28} />
+          </span>
         </Tooltip>
       ))}
     </Avatar.Group>

@@ -4,6 +4,7 @@ import { ROLES } from '@/config/permissions';
 export const AuthUserSchema = z.object({
   id: z.string(),
   name: z.string(),
+  email: z.string().email().optional(),
   role: z.enum([
     ROLES.EMPLOYEE,
     ROLES.PM,
@@ -13,6 +14,7 @@ export const AuthUserSchema = z.object({
     ROLES.ADMIN,
   ]),
   department: z.string().optional(),
+  avatarUrl: z.string().nullable().optional(),
 });
 
 export const LoginRequestSchema = z.object({

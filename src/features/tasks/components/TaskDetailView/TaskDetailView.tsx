@@ -56,7 +56,7 @@ function EvaluationScoreGrid({
         <div className={styles.evalGrid}>
           {quantitySummary ? (
             <div className={styles.evalItem}>
-              <span className={styles.evalLabel}>Số lượng đạt</span>
+              <span className={styles.evalLabel}>Accepted quantity</span>
               <span className={styles.evalValue}>{quantitySummary}</span>
             </div>
           ) : null}
@@ -74,7 +74,7 @@ function EvaluationScoreGrid({
           </div>
         </div>
       ) : (
-        <div className={styles.emptyBlock}>Chưa có đánh giá.</div>
+        <div className={styles.emptyBlock}>No evaluation yet</div>
       )}
     </section>
   );
@@ -138,20 +138,20 @@ export function TaskDetailView({ taskId }: TaskDetailViewProps) {
     return (
       <Result
         status={forbidden ? 403 : 'error'}
-        title={forbidden ? 'Không có quyền xem task' : 'Không tải được task'}
+        title={forbidden ? 'No access to this task' : 'Could not load task'}
         subTitle={
           forbidden
-            ? 'Bạn không có quyền truy cập task này. Task cha đã chia nhỏ chỉ dành cho CM / quản lý.'
-            : 'Task có thể đã bị xóa hoặc bạn không có quyền truy cập.'
+            ? 'You do not have access to this task. Split parents are limited to CM / managers.'
+            : 'The task may have been deleted, or you may not have access.'
         }
         extra={
           fromTaskId ? (
             <Button type="primary" onClick={() => navigate(buildMyTaskDetailPath(fromTaskId))}>
-              Quay về task chi tiết
+              Back to task detail
             </Button>
           ) : (
             <Button type="primary" onClick={() => navigate(ROUTES.PROJECT_TASKS)}>
-              Về danh sách Project Tasks
+              Back to Project Tasks
             </Button>
           )
         }
@@ -174,13 +174,13 @@ export function TaskDetailView({ taskId }: TaskDetailViewProps) {
           className={styles.otBanner}
           type="warning"
           showIcon
-          message="Task gắn với OT request"
+          message="Linked to an OT request"
           description={
             ot
-              ? `Ngày OT ${dayjs(ot.otDate).format(DATE_FORMAT)} · ${ot.startTime}–${ot.endTime} · ước tính ${ot.estimatedHours}h${
-                  ot.actualHours != null ? ` · thực tế ${ot.actualHours}h` : ''
+              ? `OT date ${dayjs(ot.otDate).format(DATE_FORMAT)} · ${ot.startTime}–${ot.endTime} · estimated ${ot.estimatedHours}h${
+                  ot.actualHours != null ? ` · actual ${ot.actualHours}h` : ''
                 }`
-              : task.description || 'Task được tạo từ OT assign-task.'
+              : task.description || 'Created from an OT assign-task flow.'
           }
         />
       ) : null}
@@ -195,39 +195,39 @@ export function TaskDetailView({ taskId }: TaskDetailViewProps) {
               items={[
                 {
                   key: 'details',
-                  label: 'Chi tiết & mô tả',
+                  label: 'Details & description',
                   children: (
                     <div className={styles.detailStack}>
                       <section>
-                        <p className={styles.sectionTitle}>Mô tả</p>
+                        <p className={styles.sectionTitle}>Description</p>
                         <p
                           className={
                             task.description.trim() ? styles.description : styles.emptyText
                           }
                         >
-                          {task.description.trim() || 'Không có'}
+                          {task.description.trim() || 'Not set'}
                         </p>
                       </section>
 
                       {task.additionalFactors.trim() ? (
                         <section>
-                          <p className={styles.sectionTitle}>Yếu tố bổ sung</p>
+                          <p className={styles.sectionTitle}>Additional factors</p>
                           <p className={styles.description}>{task.additionalFactors}</p>
                         </section>
                       ) : null}
 
                       <section>
-                        <p className={styles.sectionTitle}>Ghi chú</p>
+                        <p className={styles.sectionTitle}>Note</p>
                         <p
                           className={task.staffNote.trim() ? styles.description : styles.emptyText}
                         >
-                          {task.staffNote.trim() || 'Không có'}
+                          {task.staffNote.trim() || 'Not set'}
                         </p>
                       </section>
 
                       <section>
-                        <p className={styles.sectionTitle}>Tệp đính kèm</p>
-                        <p className={styles.emptyText}>Chưa có tệp đính kèm</p>
+                        <p className={styles.sectionTitle}>Attachments</p>
+                        <p className={styles.emptyText}>No attachments yet</p>
                       </section>
                     </div>
                   ),
@@ -251,7 +251,7 @@ export function TaskDetailView({ taskId }: TaskDetailViewProps) {
                 },
                 {
                   key: 'evaluation',
-                  label: 'Đánh giá',
+                  label: 'Evaluation',
                   children: (() => {
                     const quantitySummary = formatEvaluationQuantitySummary(task);
                     const chScoreGrid = (
@@ -297,7 +297,7 @@ export function TaskDetailView({ taskId }: TaskDetailViewProps) {
                         <div className={styles.evalGrid}>
                           {quantitySummary ? (
                             <div className={styles.evalItem}>
-                              <span className={styles.evalLabel}>Số lượng đạt</span>
+                              <span className={styles.evalLabel}>Accepted quantity</span>
                               <span className={styles.evalValue}>{quantitySummary}</span>
                             </div>
                           ) : null}
@@ -312,13 +312,13 @@ export function TaskDetailView({ taskId }: TaskDetailViewProps) {
                             <span className={styles.evalValue}>{task.pmEvaluation || '—'}</span>
                           </div>
                           <div className={styles.evalItem}>
-                            <span className={styles.evalLabel}>Ghi chú</span>
+                            <span className={styles.evalLabel}>Note</span>
                             <span className={styles.evalValue}>{task.pmNote || '—'}</span>
                           </div>
                         </div>
                       );
                     }
-                    return <div className={styles.emptyBlock}>Chưa có đánh giá.</div>;
+                    return <div className={styles.emptyBlock}>No evaluation yet</div>;
                   })(),
                 },
               ]}

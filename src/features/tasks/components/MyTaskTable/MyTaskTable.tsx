@@ -13,6 +13,7 @@ import dayjs from 'dayjs';
 import { Link } from 'react-router-dom';
 import { buildMyTaskDetailPath, DATE_FORMAT } from '@/config/constants';
 import { useAppSelector } from '@/shared/hooks/useAppSelector';
+import { PAGE_SIZE_STORAGE_KEYS, usePersistedPageSize } from '@/shared/hooks/usePersistedPageSize';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { CompletionProgressCell } from '@/shared/ui/CompletionProgressCell/CompletionProgressCell';
 import { DateWithRiskIndicator } from '@/shared/ui/DateWithRiskIndicator/DateWithRiskIndicator';
@@ -325,6 +326,11 @@ export function MyTaskTable({
   const { columnDefs } = useMyTaskColumns();
   const { role } = usePermission();
   const userId = useAppSelector((state) => state.auth.user?.id);
+  const [pageSize, setPageSize] = usePersistedPageSize(
+    PAGE_SIZE_STORAGE_KEYS.tasks,
+    MY_TASKS_PAGE_SIZE_OPTIONS,
+    MY_TASKS_PAGE_SIZE,
+  );
   const actionsWidth = getMyTaskActionsWidth({
     hasUpdateStatus: Boolean(onUpdateStatus),
     canAssign: canAssign && Boolean(onAssign),
@@ -522,11 +528,14 @@ export function MyTaskTable({
         dataSource={tasks}
         scroll={{ x: scrollX }}
         pagination={{
-          defaultPageSize: MY_TASKS_PAGE_SIZE,
+          pageSize,
           total,
           showSizeChanger: { showSearch: false },
           pageSizeOptions: [...MY_TASKS_PAGE_SIZE_OPTIONS],
           showTotal: (count, range) => `Showing ${range[0]}-${range[1]} / ${count} tasks`,
+          onChange: (_page, size) => {
+            if (size !== pageSize) setPageSize(size);
+          },
         }}
       />
     </TableWrapper>

@@ -57,7 +57,7 @@ function formatDepartment(task: MyTask): string {
 
 function truncateBrief(value: string, max = 140): string {
   const trimmed = value.trim();
-  if (!trimmed) return 'Chưa có mô tả';
+  if (!trimmed) return 'No description yet';
   if (trimmed.length <= max) return trimmed;
   return `${trimmed.slice(0, max).trimEnd()}…`;
 }
@@ -131,11 +131,11 @@ export function RequestRevisionDrawer({
 
   return (
     <Modal
-      title={`Yêu cầu ${formatRevisionLabel({ revisionRound: nextRound })}`}
+      title={`Request ${formatRevisionLabel({ revisionRound: nextRound })}`}
       open={open}
       onCancel={handleClose}
       onOk={() => form.submit()}
-      okText="Tạo revision"
+      okText="Create revision"
       confirmLoading={isPending}
       destroyOnHidden
       width={560}
@@ -144,13 +144,13 @@ export function RequestRevisionDrawer({
         <>
           <div className={editStyles.contextCard}>
             <div className={editStyles.contextItem}>
-              <span className={editStyles.readOnlyLabel}>Mã task</span>
+              <span className={editStyles.readOnlyLabel}>Task code</span>
               <div className={editStyles.contextValue} title={task.taskCode}>
                 {formatTaskCodeShort(task.taskCode)}
               </div>
             </div>
             <div className={editStyles.contextItem}>
-              <span className={editStyles.readOnlyLabel}>Loại task</span>
+              <span className={editStyles.readOnlyLabel}>Task type</span>
               <div className={editStyles.contextValue}>{task.taskName || '—'}</div>
             </div>
             <div className={editStyles.contextItem}>
@@ -160,35 +160,35 @@ export function RequestRevisionDrawer({
               </div>
             </div>
             <div className={editStyles.contextItem}>
-              <span className={editStyles.readOnlyLabel}>Phòng ban</span>
+              <span className={editStyles.readOnlyLabel}>Department</span>
               <div className={editStyles.contextValue}>{formatDepartment(task) || '—'}</div>
             </div>
             <div className={editStyles.contextItem}>
-              <span className={editStyles.readOnlyLabel}>Người nhận</span>
+              <span className={editStyles.readOnlyLabel}>Assignee</span>
               <div className={editStyles.contextValue}>{formatTaskStaffNames(task.staff, '—')}</div>
             </div>
             <div className={editStyles.contextItem}>
-              <span className={editStyles.readOnlyLabel}>Trạng thái</span>
+              <span className={editStyles.readOnlyLabel}>Status</span>
               <div className={editStyles.contextValue}>
                 {CONFIRMATION_LABELS[task.staffConfirmation]}
               </div>
             </div>
             <div className={editStyles.contextItem}>
-              <span className={editStyles.readOnlyLabel}>Số lượng gốc</span>
+              <span className={editStyles.readOnlyLabel}>Original quantity</span>
               <div className={editStyles.contextValue}>{task.quantity}</div>
             </div>
             <div className={editStyles.contextItem}>
-              <span className={editStyles.readOnlyLabel}>Level gốc</span>
+              <span className={editStyles.readOnlyLabel}>Original level</span>
               <div className={editStyles.contextValue}>Level {Math.round(task.level)}</div>
             </div>
             <div className={editStyles.contextItem}>
-              <span className={editStyles.readOnlyLabel}>Deadline gốc</span>
+              <span className={editStyles.readOnlyLabel}>Original deadline</span>
               <div className={editStyles.contextValue}>
                 {formatTaskDateTime(getTaskDeadline(task))}
               </div>
             </div>
             <div className={`${editStyles.contextItem} ${styles.briefItem}`}>
-              <span className={editStyles.readOnlyLabel}>Mô tả task</span>
+              <span className={editStyles.readOnlyLabel}>Task description</span>
               <div className={styles.briefValue} title={task.description.trim() || undefined}>
                 {truncateBrief(task.description)}
               </div>
@@ -199,8 +199,8 @@ export function RequestRevisionDrawer({
             type="info"
             showIcon
             className={styles.alert}
-            message="Revision gắn với task này"
-            description="Người nhận giữ nguyên. Chưa hỗ trợ giao cho người khác. Số lượng làm lại có thể ít hơn hoặc nhiều hơn gốc. Workload tính theo số lượng revision."
+            message="Revision is tied to this task"
+            description="Assignee stays the same. Reassignment is not supported yet. Redo quantity may be lower or higher than original. Workload uses the revision quantity."
           />
 
           {expandedHint ? (
@@ -208,7 +208,7 @@ export function RequestRevisionDrawer({
               type="warning"
               showIcon
               className={styles.alert}
-              message="Số lượng lớn hơn task gốc"
+              message="Quantity exceeds original task"
               description={expandedHint}
             />
           ) : null}
@@ -222,12 +222,12 @@ export function RequestRevisionDrawer({
           >
             <Form.Item
               name="revisionReason"
-              label="Lý do revision"
-              rules={[{ required: true, message: 'Nhập lý do revision' }]}
+              label="Revision reason"
+              rules={[{ required: true, message: 'Enter a revision reason' }]}
             >
               <Input.TextArea
                 rows={3}
-                placeholder="Mô tả phần cần sửa hoặc feedback từ client"
+                placeholder="Describe what needs rework or client feedback"
                 maxLength={2000}
                 showCount
               />
@@ -236,8 +236,8 @@ export function RequestRevisionDrawer({
             <div className={editStyles.row}>
               <Form.Item
                 name="quantity"
-                label="Số lượng làm lại"
-                rules={[{ required: true, message: 'Nhập số lượng' }, wholeTaskQuantityRule]}
+                label="Redo quantity"
+                rules={[{ required: true, message: 'Enter quantity' }, wholeTaskQuantityRule]}
                 extra={formatRevisionQuantityExtra(task.quantity)}
               >
                 <InputNumber min={1} precision={0} step={1} style={{ width: '100%' }} />
@@ -245,9 +245,9 @@ export function RequestRevisionDrawer({
 
               <Form.Item
                 name="level"
-                label="Level revision"
-                rules={[{ required: true, message: 'Chọn level' }]}
-                extra={`Gốc: Level ${Math.round(task.level)}`}
+                label="Revision level"
+                rules={[{ required: true, message: 'Select a level' }]}
+                extra={`Original: Level ${Math.round(task.level)}`}
               >
                 <Select
                   options={CLASSIFICATION_LEVELS.map((level) => ({
@@ -261,9 +261,9 @@ export function RequestRevisionDrawer({
             <div className={editStyles.row}>
               <Form.Item
                 name="date"
-                label="Ngày tính workload"
-                rules={[{ required: true, message: 'Chọn ngày' }]}
-                extra="Độc lập với ngày của task gốc."
+                label="Capacity / workload date"
+                rules={[{ required: true, message: 'Select a date' }]}
+                extra="Independent from the parent task date."
               >
                 <DatePicker
                   format={DATE_FORMAT}
@@ -289,10 +289,10 @@ export function RequestRevisionDrawer({
 
               <Form.Item
                 name="deadline"
-                label="Deadline nộp lại"
+                label="Resubmission deadline"
                 dependencies={['date']}
                 rules={[
-                  { required: true, message: 'Chọn deadline' },
+                  { required: true, message: 'Select a deadline' },
                   ({ getFieldValue }) => ({
                     validator: async (_, value: Dayjs | undefined) => {
                       const workDate = getFieldValue('date') as Dayjs | undefined;
@@ -303,7 +303,7 @@ export function RequestRevisionDrawer({
                     },
                   }),
                 ]}
-                extra={`Gốc: ${formatTaskDateTime(resolveRevisionSourceDeadline(task))}`}
+                extra={`Original: ${formatTaskDateTime(resolveRevisionSourceDeadline(task))}`}
               >
                 <DatePicker
                   showTime={{ format: 'HH:mm' }}

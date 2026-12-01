@@ -176,7 +176,7 @@ export function TaskDetailActions({ task, onOpenRevisionTab }: TaskDetailActions
   const confirmCmRefuse = () => {
     openDeclineReasonModal({
       title: 'Decline this task?',
-      description: 'The task will return to the Creative Head queue for CM reassignment.',
+      description: 'The task returns to the Creative Head Queue for Creative Manager reassignment.',
       onConfirm: (reason) => runStaffStatus('decline', reason),
     });
   };
@@ -184,17 +184,18 @@ export function TaskDetailActions({ task, onOpenRevisionTab }: TaskDetailActions
   const confirmChRefuse = () => {
     openDeclineReasonModal({
       title: 'Decline this task?',
-      description: 'The task will return to PM as Declined and leave the Creative queue.',
+      description: 'The task returns to PM as Declined and leaves the Creative Queue.',
       onConfirm: (reason) => runStaffStatus('decline', reason),
     });
   };
 
   const confirmRehandToCH = () => {
     openConfirmModal({
-      title: 'Return to CH queue?',
-      content: 'The task will re-enter the queue so Creative Heads can pick it up and assign a CM.',
+      title: 'Return to Creative Head Queue?',
+      content:
+        'The task re-enters the queue so Creative Heads can take it and assign a Creative Manager.',
       okText: 'Return to CH',
-      cancelText: 'Back',
+      cancelText: 'Cancel',
       tone: 'default',
       onOk: () => rehandCreative.mutateAsync(task.id),
     });
@@ -282,7 +283,7 @@ export function TaskDetailActions({ task, onOpenRevisionTab }: TaskDetailActions
                 className={styles.lockTooltipAction}
                 onClick={onOpenRevisionTab}
               >
-                Mở tab Revision
+                Open Revision tab
               </button>
             ) : null}
           </span>

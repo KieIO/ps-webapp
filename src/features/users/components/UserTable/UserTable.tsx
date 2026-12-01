@@ -15,6 +15,7 @@ import {
 import { StatusPill, type StatusPillVariant } from '@/shared/ui/StatusPill/StatusPill';
 import { TableWrapper } from '@/shared/ui/TableWrapper/TableWrapper';
 import { getAvatarTone } from '@/shared/utils/avatarTone';
+import { resolveMediaUrl } from '@/shared/utils/mediaUrl';
 import { getInitials } from '@/shared/utils/person';
 import { JOB_LEVEL_LABELS } from '@/features/capacity/constants';
 import { DEPARTMENT_LABELS, ROLE_LABELS, STATUS_LABELS, USER_DEPARTMENTS } from '../../constants';
@@ -71,7 +72,12 @@ export function UserTable({ users, loading, total }: UserTableProps) {
             <Avatar
               size={36}
               className={styles.avatar}
-              style={{ backgroundColor: getAvatarTone(record.name || record.email) }}
+              src={resolveMediaUrl(record.avatarUrl)}
+              style={
+                record.avatarUrl
+                  ? undefined
+                  : { backgroundColor: getAvatarTone(record.name || record.email) }
+              }
             >
               {getInitials(record.name)}
             </Avatar>

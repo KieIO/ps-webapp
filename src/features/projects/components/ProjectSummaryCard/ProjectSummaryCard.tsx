@@ -11,7 +11,6 @@ import {
   PercentageOutlined,
   PlusOutlined,
   RollbackOutlined,
-  SwapOutlined,
 } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { DATE_FORMAT } from '@/config/constants';
@@ -66,9 +65,9 @@ function formatRemainingDays(endDate: string): string {
   const today = dayjs().startOf('day');
   if (!end.isValid()) return '—';
   const days = end.diff(today, 'day');
-  if (days > 0) return `${days} days`;
-  if (days === 0) return 'Today';
-  return `Overdue ${Math.abs(days)} days`;
+  if (days > 0) return `${days} days left`;
+  if (days === 0) return 'Due today';
+  return `${Math.abs(days)} days overdue`;
 }
 
 function formatDepartment(code: string): string {
@@ -140,8 +139,8 @@ export function ProjectSummaryCard({
 
   const subtitle = [
     project.code,
-    project.client?.name ? `Client ${project.client.name}` : null,
-    `Dept ${formatDepartment(project.department)}`,
+    project.client?.name ? `Client · ${project.client.name}` : null,
+    `Dept · ${formatDepartment(project.department)}`,
     `${dayjs(project.startDate).format('DD/MM')} – ${dayjs(project.endDate).format(DATE_FORMAT)}`,
   ]
     .filter(Boolean)
@@ -158,8 +157,8 @@ export function ProjectSummaryCard({
               title: `Archive project ${project.name}?`,
               content:
                 project.status === 'finish' || project.status === 'cancel'
-                  ? 'The project will move to the archived list. You can restore it later.'
-                  : 'This project is not completed or cancelled yet. You can still archive and restore it later.',
+                  ? 'The project moves to Archived. You can restore it later.'
+                  : 'This project is still active. You can archive it now and restore it later.',
               okText: 'Archive',
               cancelText: 'Cancel',
               tone: 'default',
@@ -175,7 +174,7 @@ export function ProjectSummaryCard({
           onClick: () =>
             openConfirmModal({
               title: `Restore project ${project.name}?`,
-              content: 'The project will return to the active list.',
+              content: 'The project returns to the active Projects list.',
               okText: 'Restore',
               cancelText: 'Cancel',
               tone: 'default',
@@ -241,14 +240,7 @@ export function ProjectSummaryCard({
         </div>
 
         <div className={styles.actions}>
-          <Button
-            icon={<SwapOutlined />}
-            disabled
-            title="Coming soon"
-            className={`${styles.actionBtn} ${styles.actionBtnSecondary}`}
-          >
-            Milestones
-          </Button>
+          {/* TEMP: Milestones CTA hidden — re-enable when the flow is ready. */}
           {canEdit && onEdit && !isArchived ? (
             <Button
               icon={<EditOutlined />}
@@ -318,7 +310,7 @@ export function ProjectSummaryCard({
           <p className={styles.cardTitle}>People</p>
           <div className={`${styles.cardRows} ${styles.cardRowsTight}`}>
             <div className={`${styles.metaItem} ${styles.metaItemCenter}`}>
-              <p className={styles.metaLabel}>Responsible PM</p>
+              <p className={styles.metaLabel}>Project Manager</p>
               <p className={styles.metaValue}>
                 <span className={styles.personRow}>
                   <RoleInitialsAvatar name={project.pm.name} role="pm" size={24} />
@@ -373,13 +365,13 @@ export function ProjectSummaryCard({
       <article className={styles.briefCard}>
         <div className={styles.briefHead}>
           <p className={styles.briefTitle}>Brief & difficulty</p>
-          <LevelChip label={`Level L${project.projectLevel as EvaluationLevel}`} />
-          <LevelChip label={`Volume L${project.volume}`} />
-          <LevelChip label={`Nature L${project.nature}`} />
-          <LevelChip label={`Time L${project.time}`} hot={project.time >= 5} />
+          <LevelChip label={`Level ${project.projectLevel as EvaluationLevel}`} />
+          <LevelChip label={`Volume ${project.volume}`} />
+          <LevelChip label={`Nature ${project.nature}`} />
+          <LevelChip label={`Time ${project.time}`} hot={project.time >= 5} />
         </div>
         <p className={`${styles.briefText} ${project.brief.trim() ? '' : styles.briefEmpty}`}>
-          {project.brief.trim() || 'No brief yet.'}
+          {project.brief.trim() || 'No brief yet'}
         </p>
       </article>
 
@@ -393,7 +385,7 @@ export function ProjectSummaryCard({
           </div>
           <p className={styles.metricValue}>{stats.taskCount}</p>
           <p className={styles.metricHint}>
-            {taskBreakdown.parents} parent tasks · {taskBreakdown.children} subtasks
+            {`${taskBreakdown.parents} parent${taskBreakdown.parents === 1 ? '' : 's'} · ${taskBreakdown.children} subtask${taskBreakdown.children === 1 ? '' : 's'}`}
           </p>
         </article>
 
@@ -426,7 +418,7 @@ export function ProjectSummaryCard({
             <p className={styles.metricLabel}>{PROJECT_DETAIL_STAT_LABELS.completion}</p>
           </div>
           <p className={styles.metricValue}>{Math.round(stats.averageCompletionPercent)}%</p>
-          <p className={styles.metricHint}>Average of evaluated tasks</p>
+          <p className={styles.metricHint}>Avg. of evaluated tasks</p>
         </article>
 
         <article className={styles.metricCard}>
@@ -437,16 +429,16 @@ export function ProjectSummaryCard({
             <p className={styles.metricLabel}>OT hours</p>
           </div>
           <p className={styles.metricValue}>
-            {canRequestOt ? `${Math.round(otHours * 10) / 10} hrs` : '—'}
+            {canRequestOt ? `${Math.round(otHours * 10) / 10}h` : '—'}
           </p>
           <p className={styles.metricHint}>
             {canRequestOt
               ? otPending > 0
-                ? `${otPending} pending request(s)`
+                ? `${otPending} pending`
                 : overtimeRows.length > 0
-                  ? `${overtimeRows.length} request(s)`
-                  : 'No OT requests yet'
-              : 'No permission to view OT'}
+                  ? `${overtimeRows.length} request${overtimeRows.length === 1 ? '' : 's'}`
+                  : 'No OT yet'
+              : 'OT view not permitted'}
           </p>
         </article>
       </div>

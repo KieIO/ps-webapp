@@ -5,6 +5,7 @@ import { ROLES } from '@/config/permissions';
 import { getDepartmentLabel } from '@/features/departments/hooks/useDepartmentOptions';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { UserNameLink } from '@/shared/ui/UserNameLink/UserNameLink';
+import { ProjectUrgencyBadge } from '@/features/projects/components/ProjectUrgencyBadge/ProjectUrgencyBadge';
 import { ClassificationLevelBadge } from '../ClassificationLevelBadge/ClassificationLevelBadge';
 import { TaskConfirmationBadge } from '../TaskConfirmationBadge/TaskConfirmationBadge';
 import { TaskDetailActions } from '../TaskDetailActions/TaskDetailActions';
@@ -20,6 +21,7 @@ import {
   getTaskDeadline,
   getTaskStartDate,
 } from '../../utils/taskDetail';
+import { resolveTaskUrgencyDisplay } from '../../utils/taskUrgency';
 import {
   inferParentTaskCodeFromSplit,
   isCreativeDeptTask,
@@ -98,10 +100,8 @@ export function TaskDetailSummaryCard({ task, onOpenRevisionTab }: TaskDetailSum
   const remainderCode = task.evaluationRemainderTaskCode;
   const remainderQty =
     task.evaluationRemainderQuantity != null ? Math.round(task.evaluationRemainderQuantity) : null;
-  const urgencyLabel =
-    task.urgency && task.urgency !== 'auto'
-      ? (TASK_DETAIL_URGENCY_LABELS[task.urgency] ?? null)
-      : null;
+  const urgencyDisplay = resolveTaskUrgencyDisplay(task);
+  const urgencyLabel = TASK_DETAIL_URGENCY_LABELS[urgencyDisplay] ?? urgencyDisplay;
   const subtitle = [task.taskCode, task.projectName, task.taskName].filter(Boolean).join(' · ');
   const quantityDisplay = formatTaskDetailQuantity(task, quantitySummary);
 
@@ -116,7 +116,7 @@ export function TaskDetailSummaryCard({ task, onOpenRevisionTab }: TaskDetailSum
               type="warning"
               showIcon
               className={styles.activeRevisionAlert}
-              message="Đang có revision chưa hoàn tất"
+              message="Open revision in progress"
               description={
                 <span>
                   {PARENT_ACTIONS_LOCKED_BY_ACTIVE_REVISION}{' '}
@@ -126,7 +126,7 @@ export function TaskDetailSummaryCard({ task, onOpenRevisionTab }: TaskDetailSum
                       className={styles.alertAction}
                       onClick={onOpenRevisionTab}
                     >
-                      Mở tab Revision
+                      Open Revision tab
                     </button>
                   ) : null}
                 </span>
@@ -135,17 +135,17 @@ export function TaskDetailSummaryCard({ task, onOpenRevisionTab }: TaskDetailSum
           ) : null}
           {revision && task.parentTaskId ? (
             <p className={styles.parentLink}>
-              Revision của{' '}
+              Revision of{' '}
               <Link to={buildMyTaskDetailPath(task.parentTaskId, { from: task.id })}>
-                {parentCode ?? 'task gốc'}
+                {parentCode ?? 'parent task'}
               </Link>
             </p>
           ) : null}
           {splitChild && task.parentTaskId ? (
             <p className={styles.parentLink}>
-              Task cha:{' '}
+              Parent task:{' '}
               <Link to={buildMyTaskDetailPath(task.parentTaskId, { from: task.id })}>
-                {parentCode ?? 'task gốc'}
+                {parentCode ?? 'parent task'}
               </Link>
             </p>
           ) : null}
@@ -172,23 +172,7 @@ export function TaskDetailSummaryCard({ task, onOpenRevisionTab }: TaskDetailSum
           completionPercent={task.completionPercent}
           pmEvaluation={task.pmEvaluation}
         />
-        {urgencyLabel && task.urgency && task.urgency !== 'gray' ? (
-          <Tag
-            color={
-              task.urgency === 'red'
-                ? 'red'
-                : task.urgency === 'orange'
-                  ? 'orange'
-                  : task.urgency === 'yellow'
-                    ? 'gold'
-                    : task.urgency === 'green'
-                      ? 'green'
-                      : 'default'
-            }
-          >
-            {urgencyLabel}
-          </Tag>
-        ) : null}
+        <ProjectUrgencyBadge urgency={urgencyDisplay} label={urgencyLabel} />
         <ClassificationLevelBadge
           level={task.level as ClassificationLevel}
           className={styles.levelMuted}
@@ -203,7 +187,9 @@ export function TaskDetailSummaryCard({ task, onOpenRevisionTab }: TaskDetailSum
         {parentHasRevisions ? (
           <Tooltip
             title={
-              parentHasActiveRevision ? PARENT_ACTIONS_LOCKED_BY_ACTIVE_REVISION : 'Mở tab Revision'
+              parentHasActiveRevision
+                ? PARENT_ACTIONS_LOCKED_BY_ACTIVE_REVISION
+                : 'Open Revision tab'
             }
           >
             <Tag
@@ -228,23 +214,23 @@ export function TaskDetailSummaryCard({ task, onOpenRevisionTab }: TaskDetailSum
 
       <div className={styles.cards}>
         <article className={styles.infoCard}>
-          <p className={styles.cardTitle}>Phân loại</p>
+          <p className={styles.cardTitle}>Classification</p>
           <div className={styles.cardRows}>
             <div className={styles.metaItem}>
-              <p className={styles.metaLabel}>Dự án</p>
+              <p className={styles.metaLabel}>Project</p>
               <p className={styles.metaValue}>{task.projectName}</p>
             </div>
             <div className={styles.metaItem}>
-              <p className={styles.metaLabel}>Phòng ban</p>
+              <p className={styles.metaLabel}>Department</p>
               <p className={styles.metaValue}>{formatTaskDepartment(task)}</p>
             </div>
             <div className={styles.metaItem}>
               {quantityTooltip ? (
                 <Tooltip title={quantityTooltip}>
-                  <p className={`${styles.metaLabel} ${styles.quantityHint}`}>Số lượng</p>
+                  <p className={`${styles.metaLabel} ${styles.quantityHint}`}>Quantity</p>
                 </Tooltip>
               ) : (
-                <p className={styles.metaLabel}>Số lượng</p>
+                <p className={styles.metaLabel}>Quantity</p>
               )}
               <p className={styles.metaValue}>{quantityDisplay}</p>
             </div>
@@ -252,10 +238,10 @@ export function TaskDetailSummaryCard({ task, onOpenRevisionTab }: TaskDetailSum
         </article>
 
         <article className={styles.infoCard}>
-          <p className={styles.cardTitle}>Nhân sự</p>
+          <p className={styles.cardTitle}>People</p>
           <div className={styles.cardRows}>
             <div className={styles.metaItem}>
-              <p className={styles.metaLabel}>Người nhận</p>
+              <p className={styles.metaLabel}>Assignee</p>
               <p className={styles.metaValue}>
                 <TaskStaffNameCell
                   staff={task.staff}
@@ -266,7 +252,7 @@ export function TaskDetailSummaryCard({ task, onOpenRevisionTab }: TaskDetailSum
             </div>
             {assignedByDisplay ? (
               <div className={styles.metaItem}>
-                <p className={styles.metaLabel}>Người giao</p>
+                <p className={styles.metaLabel}>Assigned by</p>
                 <p className={styles.metaValue}>
                   <UserNameLink
                     name={assignedByDisplay.name}
@@ -295,17 +281,17 @@ export function TaskDetailSummaryCard({ task, onOpenRevisionTab }: TaskDetailSum
         </article>
 
         <article className={styles.infoCard}>
-          <p className={styles.cardTitle}>Thời gian</p>
+          <p className={styles.cardTitle}>Schedule</p>
           <div className={styles.cardRows}>
             <div className={styles.metaItem}>
-              <p className={styles.metaLabel}>Bắt đầu</p>
+              <p className={styles.metaLabel}>Start</p>
               <p className={styles.metaValue}>
                 {formatTaskDetailStartDate(getTaskStartDate(task))}
               </p>
             </div>
             <div className={styles.metaItem}>
               <p className={styles.metaLabel}>
-                {showCreativeDeadline ? 'Deadline PM' : 'Deadline'}
+                {showCreativeDeadline ? 'PM deadline' : 'Deadline'}
               </p>
               <p className={`${styles.metaValue} ${styles.deadline}`}>
                 {formatTaskDetailDeadline(getTaskDeadline(task))}
@@ -313,7 +299,7 @@ export function TaskDetailSummaryCard({ task, onOpenRevisionTab }: TaskDetailSum
             </div>
             {showCreativeDeadline ? (
               <div className={styles.metaItem}>
-                <p className={styles.metaLabel}>Deadline Creative</p>
+                <p className={styles.metaLabel}>Creative deadline</p>
                 <p
                   className={
                     task.creativeDeadline
@@ -323,7 +309,7 @@ export function TaskDetailSummaryCard({ task, onOpenRevisionTab }: TaskDetailSum
                 >
                   {task.creativeDeadline
                     ? formatTaskDetailDeadline(task.creativeDeadline)
-                    : 'Chưa có'}
+                    : 'Not set'}
                 </p>
               </div>
             ) : null}

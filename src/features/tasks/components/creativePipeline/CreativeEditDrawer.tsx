@@ -93,10 +93,10 @@ import styles from './CreativeEditDrawer.module.scss';
 /** Stable empty list — `data = []` in destructuring allocates a new array every render. */
 const EMPTY_SPLIT_FAMILY: MyTask[] = [];
 
-/** Short VN urgency labels for Figma summary pills (matches Task board compact). */
+/** Short urgency labels for Figma summary pills (matches Task board compact). */
 const SUMMARY_URGENCY_LABELS: Record<ProjectUrgencyColor, string> = {
-  red: 'Cao',
-  orange: 'TB',
+  red: 'High',
+  orange: 'Med',
   yellow: 'Feedback',
   cyan: 'Brief',
   purple: 'Freelancer',
@@ -1526,7 +1526,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                 <div className={pipelineStyles.deadlineRow}>
                   <Form.Item
                     name="deadline"
-                    label="Deadline PM"
+                    label="PM deadline"
                     className={pipelineStyles.deadlineField}
                     rules={
                       canEditSchedule

@@ -108,7 +108,7 @@ export const SIDEBAR_ITEMS: readonly SidebarItem[] = [
       { label: 'Project Tasks', path: ROUTES.PROJECT_TASKS, shortcut: navShortcut('k') },
       { label: 'Non-project Tasks', path: ROUTES.NON_PROJECT_TASKS, shortcut: navShortcut('n') },
       {
-        label: 'Creative queue',
+        label: 'Creative Queue',
         path: ROUTES.CREATIVE_REVIEW,
         // PM theo dõi Creative qua Project Tasks / chi tiết task — không vào hàng chờ CH/CM.
         roles: [ROLES.CREATIVE_HEAD, ROLES.CREATIVE_MANAGER, ROLES.ADMIN],

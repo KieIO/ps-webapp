@@ -11,7 +11,7 @@ const renderSection = (title: string, content: string) => (
     {content.trim() ? (
       <p className={styles.content}>{content}</p>
     ) : (
-      <p className={styles.empty}>None</p>
+      <p className={styles.empty}>Not set</p>
     )}
   </section>
 );

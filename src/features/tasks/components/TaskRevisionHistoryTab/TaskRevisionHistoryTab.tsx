@@ -36,7 +36,7 @@ export function TaskRevisionHistoryTab({ task }: TaskRevisionHistoryTabProps) {
     const parentCode = inferParentTaskCodeFromRevision(task.taskCode);
     const parentLink = task.parentTaskId ? (
       <Link to={buildMyTaskDetailPath(task.parentTaskId, { from: task.id })}>
-        {parentCode ?? 'task gốc'}
+        {parentCode ?? 'parent task'}
       </Link>
     ) : null;
     return (
@@ -48,23 +48,25 @@ export function TaskRevisionHistoryTab({ task }: TaskRevisionHistoryTabProps) {
           description={
             canRequest ? (
               parentLink ? (
-                <span>Đây là revision của {parentLink}. Lịch sử đầy đủ nằm trên task gốc.</span>
+                <span>
+                  This is a revision of {parentLink}. Full history lives on the parent task.
+                </span>
               ) : (
-                'Đây là revision subtask. Lịch sử đầy đủ nằm trên task gốc.'
+                'This is a revision subtask. Full history lives on the parent task.'
               )
             ) : parentLink ? (
               <span>
-                Đây là lần làm lại của {parentLink}. Bạn xác nhận, làm việc và đánh dấu hoàn thành
-                trên task này. Danh sách các lần revision nằm trên task gốc.
+                This is a redo of {parentLink}. Confirm, work, and mark complete on this task. The
+                revision list stays on the parent task.
               </span>
             ) : (
-              'Đây là task làm lại. Bạn xác nhận, làm việc và đánh dấu hoàn thành trên task này. Danh sách các lần revision nằm trên task gốc.'
+              'This is a redo task. Confirm, work, and mark complete here. The revision list stays on the parent task.'
             )
           }
         />
         {task.revisionReason ? (
           <section className={styles.section}>
-            <h3 className={styles.sectionTitle}>Lý do revision</h3>
+            <h3 className={styles.sectionTitle}>Revision reason</h3>
             <p className={styles.reason}>{task.revisionReason}</p>
           </section>
         ) : null}
@@ -75,11 +77,11 @@ export function TaskRevisionHistoryTab({ task }: TaskRevisionHistoryTabProps) {
   return (
     <div className={styles.root}>
       <header className={styles.header}>
-        <h3 className={styles.sectionTitle}>Danh sách revision</h3>
+        <h3 className={styles.sectionTitle}>Revision list</h3>
         <p className={styles.hint}>
           {canRequest
-            ? 'Mỗi lần yêu cầu tạo một task làm lại riêng: người nhận giữ nguyên, có deadline và workload riêng. Cập nhật trạng thái / số lượng / đánh giá trên revision con.'
-            : 'Khi quản lý cần bạn làm lại, hệ thống tạo một task revision riêng. Người nhận giữ nguyên. Deadline và workload tính riêng cho lần làm lại. Bạn xác nhận, làm việc và đánh dấu hoàn thành trên task revision đó.'}
+            ? 'Each request creates a separate redo task: same assignee, with its own deadline and workload. Update status / quantity / evaluation on the revision child.'
+            : 'When a manager requests a redo, the system creates a separate revision task. The assignee stays the same. Deadline and workload are tracked for that redo. Confirm, work, and mark complete on the revision task.'}
         </p>
       </header>
 
@@ -88,17 +90,17 @@ export function TaskRevisionHistoryTab({ task }: TaskRevisionHistoryTabProps) {
           <Spin size="small" />
         </div>
       ) : revisionsQuery.isError ? (
-        <Alert type="error" showIcon message="Không tải được danh sách revision." />
+        <Alert type="error" showIcon message="Could not load revisions." />
       ) : revisionItems.length === 0 ? (
         <div className={styles.empty}>
-          <p className={styles.emptyTitle}>Chưa có revision</p>
+          <p className={styles.emptyTitle}>No revisions yet</p>
           <p className={styles.emptyBody}>
             {canRequest ? (
               <>
-                Dùng nút <strong>Yêu cầu revision</strong> để tạo lần làm lại đầu tiên.
+                Use <strong>Request revision</strong> to create the first redo.
               </>
             ) : (
-              'Khi quản lý yêu cầu làm lại, task revision sẽ hiện ở đây để bạn xác nhận và hoàn thành.'
+              'When a manager requests a redo, the revision task appears here for you to confirm and complete.'
             )}
           </p>
         </div>
@@ -118,7 +120,7 @@ export function TaskRevisionHistoryTab({ task }: TaskRevisionHistoryTabProps) {
                     <div className={styles.itemTags}>
                       {index === 0 ? (
                         <Tag className={styles.latestTag} color="blue">
-                          Mới nhất
+                          Latest
                         </Tag>
                       ) : null}
                       <TaskConfirmationBadge
@@ -129,18 +131,18 @@ export function TaskRevisionHistoryTab({ task }: TaskRevisionHistoryTabProps) {
                     </div>
                   </div>
                   <Link to={detailPath} className={styles.openLink}>
-                    {isActive ? 'Cập nhật' : 'Xem'}
+                    {isActive ? 'Update' : 'View'}
                     <ArrowRightOutlined className={styles.openLinkIcon} />
                   </Link>
                 </div>
 
                 <dl className={styles.metaGrid}>
                   <div className={styles.metaItem}>
-                    <dt>Người nhận</dt>
+                    <dt>Assignee</dt>
                     <dd>{formatTaskStaffNames(item.staff, '—')}</dd>
                   </div>
                   <div className={styles.metaItem}>
-                    <dt>Số lượng</dt>
+                    <dt>Quantity</dt>
                     <dd>{item.quantity}</dd>
                   </div>
                   <div className={styles.metaItem}>
@@ -150,14 +152,14 @@ export function TaskRevisionHistoryTab({ task }: TaskRevisionHistoryTabProps) {
                     </dd>
                   </div>
                   <div className={styles.metaItem}>
-                    <dt>Ngày capacity</dt>
+                    <dt>Capacity date</dt>
                     <dd>{dayjs.utc(item.date).format(DATE_FORMAT)}</dd>
                   </div>
                 </dl>
 
                 {item.revisionReason ? (
                   <p className={styles.reason}>
-                    <span className={styles.reasonLabel}>Lý do</span>
+                    <span className={styles.reasonLabel}>Reason</span>
                     {item.revisionReason}
                   </p>
                 ) : null}

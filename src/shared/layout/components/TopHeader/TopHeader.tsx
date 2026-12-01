@@ -4,13 +4,15 @@ import { LogoutOutlined, SafetyCertificateOutlined, UserOutlined } from '@ant-de
 import { ChevronRight } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ROUTES } from '@/config/constants';
+import { buildUserDetailPath, ROUTES } from '@/config/constants';
 import { ROLE_LABELS, type Role } from '@/config/permissions';
 import { NotificationBell } from '@/features/notifications/components/NotificationBell/NotificationBell';
 import { useAppDispatch } from '@/shared/hooks/useAppDispatch';
 import { useAppSelector } from '@/shared/hooks/useAppSelector';
+import { resolveMediaUrl } from '@/shared/utils/mediaUrl';
 import { logout } from '@/store/slices/authSlice';
 import { clearPermissions } from '@/store/slices/permissionSlice';
+import { useShellBreadcrumbOverride } from '../../ShellBreadcrumbContext';
 import { resolveShellBreadcrumb } from '../../utils/shellBreadcrumb';
 import styles from './TopHeader.module.scss';
 
@@ -29,7 +31,8 @@ export function TopHeader() {
   const dispatch = useAppDispatch();
   const queryClient = useQueryClient();
   const user = useAppSelector((state) => state.auth.user);
-  const crumbs = resolveShellBreadcrumb(location.pathname);
+  const override = useShellBreadcrumbOverride();
+  const crumbs = override ?? resolveShellBreadcrumb(location.pathname);
 
   const handleLogout = () => {
     dispatch(logout());
@@ -40,10 +43,25 @@ export function TopHeader() {
 
   const menuItems: MenuProps['items'] = [
     {
-      key: 'profile',
-      label: user?.name ?? 'User',
+      key: 'identity',
+      label: (
+        <div className={styles.menuIdentity}>
+          <span className={styles.menuName}>{user?.name ?? 'User'}</span>
+          {user?.email ? <span className={styles.menuEmail}>{user.email}</span> : null}
+        </div>
+      ),
       disabled: true,
     },
+    ...(user?.id
+      ? [
+          {
+            key: 'my-profile',
+            icon: <UserOutlined />,
+            label: 'My profile',
+            onClick: () => navigate(buildUserDetailPath(user.id)),
+          } satisfies NonNullable<MenuProps['items']>[number],
+        ]
+      : []),
     { type: 'divider' },
     {
       key: 'logout',
@@ -95,7 +113,12 @@ export function TopHeader() {
             className={styles.userButton}
             aria-label={user?.name ? `Account menu for ${user.name}` : 'Account menu'}
           >
-            <Avatar size={32} icon={<UserOutlined />} />
+            <Avatar
+              key={user?.avatarUrl ?? user?.id ?? 'guest'}
+              size={32}
+              src={resolveMediaUrl(user?.avatarUrl)}
+              icon={<UserOutlined />}
+            />
           </button>
         </Dropdown>
       </div>

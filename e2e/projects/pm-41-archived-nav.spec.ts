@@ -30,7 +30,7 @@ test.describe('PM-41 Active ↔ Archived navigation', () => {
       await expect(page.getByRole('button', { name: /^Archive / })).toHaveCount(0);
     }
 
-    await page.getByRole('link', { name: /Back to projects/ }).click();
+    await page.getByRole('link', { name: /Back to Projects/ }).click();
     await expect(page).toHaveURL(/\/projects\/?$/);
     await expect(page.getByRole('heading', { name: 'Projects' })).toBeVisible();
   });

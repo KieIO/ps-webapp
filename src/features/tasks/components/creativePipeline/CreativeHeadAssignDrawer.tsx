@@ -141,7 +141,7 @@ export function CreativeHeadAssignDrawer({
     if (busy) return;
     if (!readOnly && form.isFieldsTouched()) {
       openConfirmModal({
-        title: 'Discard task processing?',
+        title: 'Discard changes?',
         content: 'Entered details will not be saved.',
         okText: 'Discard',
         cancelText: 'Keep editing',
@@ -157,7 +157,7 @@ export function CreativeHeadAssignDrawer({
     if (!task) return;
     openDeclineReasonModal({
       title: 'Decline this task?',
-      description: 'The task will return to PM as Declined and leave the Creative queue.',
+      description: 'The task returns to PM as Declined and leaves the Creative Queue.',
       onConfirm: (reason) =>
         new Promise<void>((resolve, reject) => {
           updateStatus(
@@ -256,7 +256,7 @@ export function CreativeHeadAssignDrawer({
             requiredMark={fillBrief}
             className={styles.compactForm}
           >
-            <Form.Item label="Original deadline" className={styles.deadlineField}>
+            <Form.Item label="PM deadline" className={styles.deadlineField}>
               <div className={styles.deadlineValue}>{pmDeadlineLabel}</div>
             </Form.Item>
 
@@ -276,9 +276,9 @@ export function CreativeHeadAssignDrawer({
                 <div className={styles.briefBlock}>{task.description || '—'}</div>
                 <div className={styles.briefMetrics}>
                   <span className={styles.metricChip}>Level {task.level}</span>
-                  <span className={styles.metricChip}>TD {task.designThinking}</span>
-                  <span className={styles.metricChip}>KT {task.technical}</span>
-                  <span className={styles.metricChip}>NL {task.contentProcessing}</span>
+                  <span className={styles.metricChip}>DT {task.designThinking}</span>
+                  <span className={styles.metricChip}>Tech {task.technical}</span>
+                  <span className={styles.metricChip}>Content {task.contentProcessing}</span>
                 </div>
               </div>
             ) : (
@@ -338,7 +338,7 @@ export function CreativeHeadAssignDrawer({
                 <span className={styles.capacityHint}>
                   {periodNote}
                   <span className={styles.capacityHintSep}>·</span>
-                  You can assign while Overloaded; capacity reflects actual load (may exceed 100%).
+                  Overloaded assignees remain selectable; capacity can exceed 100%.
                   {capacityLoading ? ' Loading…' : null}
                   {capacityError ? ' Using estimated figures.' : null}
                 </span>

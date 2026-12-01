@@ -17,17 +17,17 @@ export type RequestRevisionBlockReason =
   | 'active_revision_exists';
 
 export const REQUEST_REVISION_BLOCK_MESSAGES: Record<RequestRevisionBlockReason, string> = {
-  no_permission: 'Bạn không có quyền yêu cầu revision.',
-  finished: 'Chưa hỗ trợ tạo revision khi task đã finished.',
-  cancelled: 'Không tạo revision khi task đã hủy.',
-  no_assignee: 'Task chưa có người nhận. Không thể tạo revision.',
-  is_revision: 'Không tạo revision trên một revision subtask.',
+  no_permission: 'You do not have permission to request a revision.',
+  finished: 'Revisions are not supported after the task is completed.',
+  cancelled: 'Cannot create a revision on a cancelled task.',
+  no_assignee: 'This task has no assignee. Cannot create a revision.',
+  is_revision: 'Cannot create a revision on a revision subtask.',
   active_revision_exists:
-    'Đang có revision chưa hoàn tất. Mỗi task chỉ mở 1 revision tại một thời điểm.',
+    'An open revision is already in progress. Only one active revision is allowed at a time.',
 };
 
 export const REVISION_DEADLINE_BEFORE_WORK_DATE_MESSAGE =
-  'Deadline phải vào ngày tính workload hoặc sau đó';
+  'Deadline must fall on or after the capacity / workload date.';
 
 const ISO_DATE_KEY = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -197,12 +197,12 @@ export function compareRevisionQuantityToParent(
 
 export function assertRevisionQuantity(quantity: number): void {
   if (!Number.isInteger(quantity) || quantity < 1) {
-    throw new Error('Số lượng phải là số nguyên lớn hơn 0');
+    throw new Error('Quantity must be an integer greater than 0');
   }
 }
 
 export function formatRevisionQuantityExtra(parentQuantity: number): string {
-  return `Gốc: ${parentQuantity}. Có thể ít hơn hoặc nhiều hơn.`;
+  return `Original: ${parentQuantity}. May be lower or higher.`;
 }
 
 /**
@@ -222,5 +222,5 @@ export function revisionQuantityExpandedCapacityHint(
 ): string | null {
   if (!Number.isFinite(quantity) || quantity <= 0) return null;
   if (compareRevisionQuantityToParent(quantity, parentQuantity) !== 'expanded') return null;
-  return `Số lượng ${quantity} lớn hơn gốc ${parentQuantity}. Workload và capacity của revision sẽ cao hơn task gốc.`;
+  return `Quantity ${quantity} is higher than original ${parentQuantity}. Revision workload and capacity will exceed the parent task.`;
 }

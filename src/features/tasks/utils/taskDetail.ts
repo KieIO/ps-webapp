@@ -37,9 +37,6 @@ export const getTaskListPath = (taskCategory: TaskCategory): string =>
 export const getTaskListLabel = (taskCategory: TaskCategory): string =>
   taskCategory === 'non_project' ? 'Non-project tasks' : 'Project Tasks';
 
-export const getTaskListBackLabel = (taskCategory: TaskCategory): string =>
-  taskCategory === 'non_project' ? 'Back to non-project tasks' : 'Back to project tasks';
-
 export const formatTaskQuantity = (task: Pick<MyTask, 'quantity'>): string => String(task.quantity);
 
 /** Figma task detail — start date as DD/MM/YYYY (UTC wall-clock). */

@@ -3,7 +3,7 @@ import { test, expect, loginAs, logout } from '../fixtures/auth';
 import { resolveTrackerFixture } from '../tracker/helpers';
 
 /**
- * CLIENT-44 — Client Knowledge Add note by role (EDIT_CLIENT_NOTE).
+ * CLIENT-44 — Client knowledge Add note by role (EDIT_CLIENT_NOTE).
  * View: any project viewer. Add: PM / CM / CH / Head / Admin. Employee: view only.
  * API: CLIENT-32 / 32b / 32c / 32d / 39 · Docs: /clients/knowledge
  */
@@ -13,18 +13,18 @@ test.describe('CLIENT-44 Knowledge Add note by role', () => {
   test.beforeAll(async () => {
     const fixture = await resolveTrackerFixture();
     if (!fixture.clientId) {
-      throw new Error('Fixture project has no clientId — cannot open Client Knowledge');
+      throw new Error('Fixture project has no clientId — cannot open Client knowledge');
     }
     projectPath = `/projects/${fixture.projectId}`;
   });
 
   async function openKnowledgeTab(page: Page): Promise<void> {
     await page.goto(projectPath);
-    await expect(page.getByRole('tab', { name: 'Client Knowledge' })).toBeVisible({
+    await expect(page.getByRole('tab', { name: 'Client knowledge' })).toBeVisible({
       timeout: 30_000,
     });
-    await page.getByRole('tab', { name: 'Client Knowledge' }).click();
-    await expect(page.getByText('Knowledge')).toBeVisible({ timeout: 15_000 });
+    await page.getByRole('tab', { name: 'Client knowledge' }).click();
+    await expect(page.getByText('Client knowledge')).toBeVisible({ timeout: 15_000 });
   }
 
   test('PM / CM see Add note; Employee does not', async ({ page }) => {

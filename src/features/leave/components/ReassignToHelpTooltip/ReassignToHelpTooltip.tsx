@@ -4,12 +4,18 @@ import styles from './ReassignToHelpTooltip.module.scss';
 function ReassignToTooltipContent() {
   return (
     <div className={styles.content}>
-      <p className={styles.title}>Ai hiển thị trong danh sách?</p>
+      <p className={styles.title}>Who appears in this list?</p>
       <ul className={styles.list}>
-        <li>Nhân viên <strong>Active</strong> cùng department với người nghỉ</li>
-        <li>Task project → thêm nhân viên Active thuộc department của project</li>
-        <li>Có job title → <strong>% capacity</strong> theo ngày task</li>
-        <li>Chưa có job title → vẫn chọn được, capacity hiển thị <strong>—</strong></li>
+        <li>
+          <strong>Active</strong> employees in the same department as the person on leave
+        </li>
+        <li>For project tasks — also Active employees in the project&apos;s department</li>
+        <li>
+          With a job title — <strong>capacity %</strong> for the task date
+        </li>
+        <li>
+          Without a job title — still selectable; capacity shows <strong>—</strong>
+        </li>
       </ul>
     </div>
   );
@@ -21,7 +27,7 @@ export function ReassignToColumnTitle() {
       Reassign to
       <CapacityHelpTooltip
         title={<ReassignToTooltipContent />}
-        ariaLabel="Giải thích danh sách Reassign to"
+        ariaLabel="About the Reassign to list"
         placement="top"
       />
     </span>

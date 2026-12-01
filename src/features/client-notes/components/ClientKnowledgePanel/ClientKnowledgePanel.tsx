@@ -85,14 +85,14 @@ export function ClientKnowledgePanel({
   return (
     <>
       <CardWrapper
-        title="Knowledge"
+        title="Client knowledge"
         subtitle={
           <>
             {subtitleParts.join(' · ')}
             {showOpenClientLink ? (
               <>
                 {' · '}
-                <Link to={buildClientDetailPath(clientId)}>Open client</Link>
+                <Link to={buildClientDetailPath(clientId)}>View client</Link>
               </>
             ) : null}
           </>

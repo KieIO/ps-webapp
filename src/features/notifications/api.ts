@@ -10,10 +10,19 @@ import {
   type NotificationListResponse,
 } from './schemas/notification.schema';
 
+export type NotificationListParams = {
+  limit?: number;
+  /** When true, API returns only unread rows (newest first). */
+  unreadOnly?: boolean;
+};
+
 export const notificationApi = {
-  getList: async (limit?: number): Promise<NotificationListResponse> => {
+  getList: async (params: NotificationListParams = {}): Promise<NotificationListResponse> => {
+    const query: Record<string, string | number | boolean> = {};
+    if (params.limit != null) query.limit = params.limit;
+    if (params.unreadOnly) query.unread = true;
     const response = await api.get('/notifications', {
-      params: limit != null ? { limit } : undefined,
+      params: Object.keys(query).length > 0 ? query : undefined,
     });
     return NotificationListResponseSchema.parse(response.data);
   },

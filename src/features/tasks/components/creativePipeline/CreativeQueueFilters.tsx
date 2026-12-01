@@ -1,5 +1,5 @@
 import { DatePicker, Input, Select } from 'antd';
-import { DownOutlined, FilterOutlined, SearchOutlined } from '@ant-design/icons';
+import { DownOutlined, SearchOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import type { ReactNode } from 'react';
 import { DATE_FORMAT } from '@/config/constants';
@@ -24,7 +24,6 @@ interface CreativeQueueFiltersProps {
   visibility: CreativeQueueFilterVisibility;
   projectOptions: string[];
   onChange: (filters: CreativeQueueListFilters) => void;
-  onReset: () => void;
   /** Figma control bar: CH/CM Segmented sits after search. */
   afterSearch?: ReactNode;
 }
@@ -36,7 +35,6 @@ export function CreativeQueueFilters({
   visibility,
   projectOptions,
   onChange,
-  onReset,
   afterSearch,
 }: CreativeQueueFiltersProps) {
   const evaluationOptions =
@@ -49,13 +47,8 @@ export function CreativeQueueFilters({
 
   return (
     <div className={styles.wrapper}>
-      <FilterSection
-        onReset={onReset}
-        resetLabel="Filters"
-        resetIcon={<FilterOutlined />}
-        className={styles.filterSection}
-        resetClassName={styles.filterButton}
-      >
+      {/* TEMP: Filters CTA hidden — reset control was non-interactive / mislabeled. */}
+      <FilterSection className={styles.filterSection}>
         <div className={styles.field}>
           <label className={styles.label} htmlFor="creative-queue-search">
             Search

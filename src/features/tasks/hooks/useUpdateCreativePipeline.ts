@@ -24,7 +24,7 @@ export const useUpdateCreativePipeline = () => {
       const added = variables.payload.addSubtasks?.length ?? 0;
       message.success(
         variables.payload.cmUserId
-          ? 'Creative Manager updated. The new CM will be notified on the Creative queue.'
+          ? 'Creative Manager updated. The new CM will be notified on the Creative Queue.'
           : variables.payload.staffUserId
             ? 'Task updated and Staff reassigned. New staff has 15 minutes to confirm.'
             : added > 0

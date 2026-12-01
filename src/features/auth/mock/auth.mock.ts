@@ -23,6 +23,7 @@ export const mockLogin = async (payload: LoginRequest): Promise<LoginResponse> =
     user: {
       id: `dev-${user.role}`,
       name: user.name,
+      email: user.email,
       role: user.role,
       department: user.department,
     },

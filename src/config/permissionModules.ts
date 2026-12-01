@@ -70,7 +70,7 @@ export const PERMISSION_MODULES: PermissionModuleDef[] = [
     key: 'creative',
     label: 'Creative Review',
     accessType: 'permission',
-    actions: [{ permission: 'REVIEW_CREATIVE_TASK', label: 'Process Creative queue (CH)' }],
+    actions: [{ permission: 'REVIEW_CREATIVE_TASK', label: 'Process Creative Queue (CH)' }],
   },
   {
     key: 'da-tracking',

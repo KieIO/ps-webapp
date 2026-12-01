@@ -10,14 +10,14 @@ import { isRevisionTask } from './taskRevision';
 
 export type EvaluationWriteLayer = 'staff' | 'handoff' | 'ch';
 
-/** Tab Evaluation + Evaluate modal — same «Đánh giá [đối tượng] (bởi [người chấm])» pattern. */
+/** Tab Evaluation + Evaluate modal titles. */
 export const EVALUATION_LAYER_TITLES: Record<EvaluationWriteLayer, string> = {
   ch: 'Creative Head evaluation (by PM)',
   handoff: 'CM package evaluation (by Creative Head)',
   staff: 'Staff evaluation (by Creative Manager)',
 };
 
-/** Short list badges — đối tượng trước; tooltip dùng `EVALUATION_LAYER_TITLES`. */
+/** Short list badges; tooltip uses `EVALUATION_LAYER_TITLES`. */
 export const EVALUATION_LAYER_BADGE_LABELS: Record<EvaluationWriteLayer, string> = {
   ch: 'CH evaluated',
   handoff: 'CM pkg evaluated',
@@ -77,51 +77,51 @@ export const resolveEvaluationWriteLayer = (
 
   if (asked === 'ch') {
     if (!isCreativePastChToCmHandoff(task)) {
-      throw new Error('đánh giá Creative Head chỉ sau khi CH đã giao CM');
+      throw new Error('Creative Head evaluation is only available after CH assigns a CM');
     }
     if (role === ROLES.ADMIN || role === ROLES.PM) return 'ch';
-    throw new Error('Chỉ PM (hoặc Admin) đánh giá Creative Head');
+    throw new Error('Only PM (or Admin) can evaluate Creative Head');
   }
 
   if (canEvaluateCmHandoffPackage(task)) {
     if (role === ROLES.CREATIVE_MANAGER) {
-      throw new Error('đánh giá Staff trên từng task nhỏ, không trên task đã chia');
+      throw new Error('Evaluate Staff on each subtask, not on the split parent');
     }
 
     let layer = asked;
     if (!layer) {
       if (role === ROLES.PM) layer = 'ch';
       else if (role === ROLES.ADMIN) {
-        throw new Error('chọn lớp đánh giá (handoff hoặc ch)');
+        throw new Error('Select an evaluation layer (handoff or ch)');
       } else layer = 'handoff';
     }
     if (layer === 'staff') {
-      throw new Error('đánh giá Staff trên từng task nhỏ, không trên task đã chia');
+      throw new Error('Evaluate Staff on each subtask, not on the split parent');
     }
     if (layer !== 'handoff' && layer !== 'ch') {
-      throw new Error('layer không hợp lệ');
+      throw new Error('Invalid evaluation layer');
     }
     if (role === ROLES.ADMIN) return layer as EvaluationWriteLayer;
     if (role === ROLES.PM) {
       if (layer !== 'ch') {
-        throw new Error('PM đánh giá Creative Head, không ghi điểm Staff / gói CM');
+        throw new Error('PM evaluates Creative Head, not Staff or the CM package');
       }
       return 'ch';
     }
     if (role === ROLES.CREATIVE_HEAD || role === ROLES.HEAD) {
       if (layer !== 'handoff') {
-        throw new Error('đánh giá gói của CM, không ghi kết quả Staff');
+        throw new Error('Evaluate the CM package, not Staff results');
       }
       return 'handoff';
     }
-    throw new Error('Bạn không được đánh giá task ở tầng này');
+    throw new Error('You cannot evaluate this task at this layer');
   }
 
   if (asked === 'handoff') {
-    throw new Error('đánh giá gói CM chỉ khi CM đã chia task con');
+    throw new Error('CM package evaluation is only available after CM splits subtasks');
   }
   if (asked && asked !== 'staff' && asked !== 'ch') {
-    throw new Error('layer không hợp lệ');
+    throw new Error('Invalid evaluation layer');
   }
   // PM / Admin on creative after CH→CM: dedicated CH score (not the staff/CM fields).
   if (
@@ -133,10 +133,10 @@ export const resolveEvaluationWriteLayer = (
   }
   // CH/Head never write Staff fields on Creative — only handoff on split parents.
   if ((role === ROLES.CREATIVE_HEAD || role === ROLES.HEAD) && isCreativeDeptTask(task)) {
-    throw new Error('Creative Head đánh giá gói CM sau khi CM đã chia task con');
+    throw new Error('Creative Head evaluates the CM package after CM splits subtasks');
   }
   if (!canEvaluateTaskLayer(role, task)) {
-    throw new Error('Bạn không được đánh giá task ở tầng này');
+    throw new Error('You cannot evaluate this task at this layer');
   }
   return 'staff';
 };
@@ -196,35 +196,35 @@ export const resolveEvaluateUnavailableReason = (
   if (canEvaluateTaskLayer(role, task)) return null;
 
   if (!role || role === ROLES.EMPLOYEE) {
-    return 'Bạn không được đánh giá task';
+    return 'You cannot evaluate this task';
   }
 
   if (role === ROLES.PM) {
     if (isSplitChildTask(task)) {
-      return 'Đánh giá trên task cha, không trên task nhỏ';
+      return 'Evaluate on the parent task, not a subtask';
     }
     if (isCreativeDeptTask(task) && !isCreativePastChToCmHandoff(task)) {
-      return 'Chờ Creative Head giao Creative Manager rồi mới đánh giá';
+      return 'Wait until Creative Head assigns a Creative Manager';
     }
   }
 
   if (role === ROLES.CREATIVE_MANAGER) {
     if (isSplitParentTask(task)) {
-      return 'Đánh giá Staff trên từng task nhỏ';
+      return 'Evaluate Staff on each subtask';
     }
     if (isCreativeDeptTask(task)) {
-      return 'Chỉ đánh giá trên task nhỏ đã giao Staff';
+      return 'Only evaluate subtasks already assigned to Staff';
     }
   }
 
   if (role === ROLES.CREATIVE_HEAD || role === ROLES.HEAD) {
     if (isSplitChildTask(task)) {
-      return 'Đánh giá trên task cha, không trên task nhỏ';
+      return 'Evaluate on the parent task, not a subtask';
     }
     if (isCreativeDeptTask(task) && !canEvaluateCmHandoffPackage(task)) {
-      return 'Chờ chia task con rồi mới đánh giá gói CM';
+      return 'Wait until the task is split into subtasks before evaluating the CM package';
     }
   }
 
-  return 'Không đánh giá được task này';
+  return 'This task cannot be evaluated';
 };

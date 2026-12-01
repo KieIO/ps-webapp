@@ -183,11 +183,7 @@ export function MyTaskFilters({
               <DownOutlined className={styles.chevron} />
             )}
           </Button>
-        ) : (
-          <Button icon={<FilterOutlined />} onClick={onReset} className={styles.filterButton}>
-            Filters
-          </Button>
-        )}
+        ) : null}
       </FilterSection>
 
       <div className={styles.toolbarMeta}>

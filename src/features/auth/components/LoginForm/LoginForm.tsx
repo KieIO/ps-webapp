@@ -15,8 +15,19 @@ export function LoginForm() {
 
   const devPassword = env.useAuthMock ? 'dev' : 'ps123';
 
+  /**
+   * Local API seeds both `admin@pokeslide.com` (canonical) and `admin@pokeslide.dev`
+   * (Dev Admin). Quick-fill Admin should hit the canonical account so profile/avatar
+   * demos match the header session.
+   */
+  const resolveQuickFillEmail = (email: string) => {
+    if (env.useAuthMock) return email;
+    if (email === 'admin@pokeslide.dev') return 'admin@pokeslide.com';
+    return email;
+  };
+
   const fillDevAccount = (email: string) => {
-    form.setFieldsValue({ email, password: devPassword });
+    form.setFieldsValue({ email: resolveQuickFillEmail(email), password: devPassword });
   };
 
   const errorMessage = error instanceof Error ? error.message : 'Check them and try again.';

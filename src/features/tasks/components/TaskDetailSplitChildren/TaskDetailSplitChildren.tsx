@@ -34,28 +34,26 @@ export function TaskDetailSplitChildren({ task }: TaskDetailSplitChildrenProps) 
   const childQtySum = children.reduce((sum, child) => sum + (child.quantity ?? 0), 0);
   const splitBadgeLabel =
     children.length > 0
-      ? `${children.length} phần · ${childQtySum}/${task.quantity}`
-      : `${children.length} phần`;
+      ? `${children.length} part${children.length === 1 ? '' : 's'} · ${childQtySum}/${task.quantity}`
+      : `${children.length} parts`;
 
   return (
     <section className={styles.section}>
       <div className={styles.header}>
-        <p className={styles.title}>Task nhỏ</p>
+        <p className={styles.title}>Subtasks</p>
         <Tag className={styles.splitBadge}>{splitBadgeLabel}</Tag>
       </div>
 
       {isLoading ? (
         <div className={styles.loading}>
-          <Spin size="small" /> Đang tải task nhỏ…
+          <Spin size="small" /> Loading subtasks…
         </div>
       ) : null}
 
-      {isError ? (
-        <Alert type="warning" showIcon message="Không tải được danh sách task nhỏ." />
-      ) : null}
+      {isError ? <Alert type="warning" showIcon message="Could not load subtasks." /> : null}
 
       {!isLoading && !isError && children.length === 0 ? (
-        <div className={styles.empty}>Chưa có task nhỏ.</div>
+        <div className={styles.empty}>No subtasks yet</div>
       ) : null}
 
       {!isLoading && !isError && children.length > 0 ? (
@@ -67,7 +65,7 @@ export function TaskDetailSplitChildren({ task }: TaskDetailSplitChildrenProps) 
           className={styles.table}
           columns={[
             {
-              title: 'Mã',
+              title: 'Code',
               dataIndex: 'taskCode',
               key: 'taskCode',
               render: (code: string, row: MyTask) => (
@@ -77,7 +75,7 @@ export function TaskDetailSplitChildren({ task }: TaskDetailSplitChildrenProps) 
               ),
             },
             {
-              title: 'Tên',
+              title: 'Name',
               dataIndex: 'taskName',
               key: 'taskName',
               ellipsis: true,
@@ -100,20 +98,20 @@ export function TaskDetailSplitChildren({ task }: TaskDetailSplitChildrenProps) 
             ...(showCreativeDeadline
               ? [
                   {
-                    title: 'Deadline CR',
+                    title: 'Creative deadline',
                     key: 'creativeDeadline',
-                    width: 120,
+                    width: 140,
                     render: (_: unknown, row: MyTask) =>
                       row.creativeDeadline ? (
                         formatTaskDetailDeadline(row.creativeDeadline)
                       ) : (
-                        <span className={styles.emptyMuted}>Chưa có</span>
+                        <span className={styles.emptyMuted}>Not set</span>
                       ),
                   },
                 ]
               : []),
             {
-              title: 'Trạng thái',
+              title: 'Status',
               key: 'status',
               width: 140,
               render: (_: unknown, row: MyTask) => (

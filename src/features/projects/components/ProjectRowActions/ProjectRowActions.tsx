@@ -8,7 +8,6 @@ import {
   RollbackOutlined,
   StarOutlined,
   SyncOutlined,
-  UserAddOutlined,
 } from '@ant-design/icons';
 import { openConfirmModal } from '@/shared/ui/ConfirmModal/confirmModal';
 import {
@@ -22,7 +21,6 @@ export type ProjectRowActionsProps = {
   busyProjectId: string | null;
   showEdit: boolean;
   showEvaluate: boolean;
-  showAssign: boolean;
   showUpdateStatus: boolean;
   showArchive: boolean;
   showUnarchive: boolean;
@@ -31,7 +29,6 @@ export type ProjectRowActionsProps = {
   deleteConfirmDescription: string;
   onEdit?: (project: Project) => void;
   onEvaluate?: (project: Project) => void;
-  onAssign?: (project: Project) => void;
   onUpdateStatus?: (project: Project) => void;
   onArchive?: (project: Project) => void;
   onUnarchive?: (project: Project) => void;
@@ -43,7 +40,6 @@ export function ProjectRowActions({
   busyProjectId,
   showEdit,
   showEvaluate,
-  showAssign,
   showUpdateStatus,
   showArchive,
   showUnarchive,
@@ -52,7 +48,6 @@ export function ProjectRowActions({
   deleteConfirmDescription,
   onEdit,
   onEvaluate,
-  onAssign,
   onUpdateStatus,
   onArchive,
   onUnarchive,
@@ -116,15 +111,6 @@ export function ProjectRowActions({
       ariaLabel: `Edit ${project.name}`,
       icon: <EditOutlined />,
       onClick: () => onEdit(project),
-    });
-  }
-  if (showAssign && onAssign) {
-    items.push({
-      key: 'assign',
-      label: 'Giao task',
-      ariaLabel: `Assign staff for ${project.name}`,
-      icon: <UserAddOutlined />,
-      onClick: () => onAssign(project),
     });
   }
   if (showEvaluate && onEvaluate) {

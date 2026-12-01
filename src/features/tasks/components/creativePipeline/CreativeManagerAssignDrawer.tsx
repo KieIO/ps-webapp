@@ -264,7 +264,7 @@ export function CreativeManagerAssignDrawer({
     if (!task) return;
     openDeclineReasonModal({
       title: 'Decline this task?',
-      description: 'The task will return to the Creative Head queue for CM reassignment.',
+      description: 'The task returns to the Creative Head Queue for Creative Manager reassignment.',
       onConfirm: (reason) =>
         new Promise<void>((resolve, reject) => {
           updateStatus(
@@ -427,7 +427,7 @@ export function CreativeManagerAssignDrawer({
                 <span className={styles.factValue}>
                   {task.level}
                   <span className={styles.factValueMuted}>
-                    {` · TD ${task.designThinking} · KT ${task.technical} · NL ${task.contentProcessing}`}
+                    {` · DT ${task.designThinking} · Tech ${task.technical} · Content ${task.contentProcessing}`}
                   </span>
                 </span>
               </div>

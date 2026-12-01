@@ -16,3 +16,8 @@
   flex-direction: column;
   min-height: 0;
 }
+
+/* Archived has no summary bar — keep the same filter→table gap. */
+.archivedSpacer {
+  height: var(--page-section-gap);
+}

@@ -15,7 +15,7 @@ export default function ArchivedProjectsPage() {
         actions={
           <Link to={ROUTES.PROJECTS}>
             <Button icon={<ArrowLeftOutlined />} className={styles.archiveButton}>
-              Back to projects
+              Back to Projects
             </Button>
           </Link>
         }

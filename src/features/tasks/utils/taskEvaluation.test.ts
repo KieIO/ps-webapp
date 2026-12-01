@@ -86,16 +86,16 @@ describe('resolveEvaluateUnavailableReason', () => {
 
   it('explains PM waiting for CH to assign CM', () => {
     expect(resolveEvaluateUnavailableReason(ROLES.PM, awaitingCh)).toBe(
-      'Chờ Creative Head giao Creative Manager rồi mới đánh giá',
+      'Wait until Creative Head assigns a Creative Manager',
     );
   });
 
   it('explains CH waiting for split and CM scoring children', () => {
     expect(resolveEvaluateUnavailableReason(ROLES.CREATIVE_HEAD, awaitingCm)).toBe(
-      'Chờ chia task con rồi mới đánh giá gói CM',
+      'Wait until the task is split into subtasks before evaluating the CM package',
     );
     expect(resolveEvaluateUnavailableReason(ROLES.CREATIVE_MANAGER, splitParent)).toBe(
-      'Đánh giá Staff trên từng task nhỏ',
+      'Evaluate Staff on each subtask',
     );
   });
 });
@@ -111,25 +111,27 @@ describe('split-parent handoff evaluation layers', () => {
     expect(resolveEvaluationWriteLayer(ROLES.CREATIVE_HEAD, splitParent)).toBe('handoff');
     expect(resolveEvaluationWriteLayer(ROLES.PM, splitParent)).toBe('ch');
     expect(() => resolveEvaluationWriteLayer(ROLES.CREATIVE_MANAGER, splitParent)).toThrow(
-      /từng task nhỏ/,
+      /each subtask/,
     );
     expect(() => resolveEvaluationWriteLayer(ROLES.CREATIVE_HEAD, awaiting)).toThrow(
-      /sau khi CM đã chia/,
+      /after CM splits/,
     );
     expect(() => resolveEvaluationWriteLayer(ROLES.CREATIVE_HEAD, awaiting, 'other')).toThrow(
-      /không hợp lệ/,
+      /Invalid evaluation layer/,
     );
     expect(() => resolveEvaluationWriteLayer(ROLES.CREATIVE_HEAD, splitParent, 'staff')).toThrow(
-      /từng task nhỏ/,
+      /each subtask/,
     );
     expect(() => resolveEvaluationWriteLayer(ROLES.PM, splitParent, 'handoff')).toThrow(
       /Creative Head/,
     );
-    expect(() => resolveEvaluationWriteLayer(ROLES.ADMIN, splitParent)).toThrow(/chọn lớp/);
+    expect(() => resolveEvaluationWriteLayer(ROLES.ADMIN, splitParent)).toThrow(
+      /Select an evaluation layer/,
+    );
     expect(resolveEvaluationWriteLayer(ROLES.ADMIN, splitParent, 'handoff')).toBe('handoff');
     expect(resolveEvaluationWriteLayer(ROLES.ADMIN, splitParent, 'ch')).toBe('ch');
     expect(() => resolveEvaluationWriteLayer(ROLES.ADMIN, splitParent, 'staff')).toThrow(
-      /từng task nhỏ/,
+      /each subtask/,
     );
   });
 
@@ -142,21 +144,21 @@ describe('split-parent handoff evaluation layers', () => {
     expect(resolveEvaluationWriteLayer(ROLES.PM, splitParent)).toBe('ch');
     expect(resolveEvaluationWriteLayer(ROLES.ADMIN, awaiting)).toBe('ch');
     expect(() => resolveEvaluationWriteLayer(ROLES.PM, awaitingCh, 'ch')).toThrow(
-      /sau khi CH đã giao CM/,
+      /after CH assigns a CM/,
     );
     expect(() => resolveEvaluationWriteLayer(ROLES.CREATIVE_HEAD, splitParent, 'ch')).toThrow(
-      /Chỉ PM/,
+      /Only PM/,
     );
   });
 
   it('blocks CM / Head / Employee from writing the ch layer', () => {
     expect(() => resolveEvaluationWriteLayer(ROLES.CREATIVE_MANAGER, splitParent, 'ch')).toThrow(
-      /Chỉ PM/,
+      /Only PM/,
     );
-    expect(() => resolveEvaluationWriteLayer(ROLES.HEAD, splitParent, 'ch')).toThrow(/Chỉ PM/);
-    expect(() => resolveEvaluationWriteLayer(ROLES.EMPLOYEE, splitParent, 'ch')).toThrow(/Chỉ PM/);
+    expect(() => resolveEvaluationWriteLayer(ROLES.HEAD, splitParent, 'ch')).toThrow(/Only PM/);
+    expect(() => resolveEvaluationWriteLayer(ROLES.EMPLOYEE, splitParent, 'ch')).toThrow(/Only PM/);
     expect(() => resolveEvaluationWriteLayer(ROLES.CREATIVE_MANAGER, awaiting, 'ch')).toThrow(
-      /Chỉ PM/,
+      /Only PM/,
     );
   });
 

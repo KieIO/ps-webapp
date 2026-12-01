@@ -9,8 +9,10 @@ import {
 export interface AuthUser {
   id: string;
   name: string;
+  email?: string;
   role: Role;
   department?: string;
+  avatarUrl?: string | null;
 }
 
 interface AuthState {
@@ -45,6 +47,11 @@ const authSlice = createSlice({
       state.isAuthenticated = true;
       saveAuthSession(action.payload);
     },
+    patchAuthUser: (state, action: PayloadAction<Partial<AuthUser>>) => {
+      if (!state.user || !state.token) return;
+      state.user = { ...state.user, ...action.payload };
+      saveAuthSession({ token: state.token, user: state.user });
+    },
     logout: (state) => {
       clearAuthSession();
       state.token = null;
@@ -54,5 +61,5 @@ const authSlice = createSlice({
   },
 });
 
-export const { setAuth, logout } = authSlice.actions;
+export const { setAuth, patchAuthUser, logout } = authSlice.actions;
 export default authSlice.reducer;

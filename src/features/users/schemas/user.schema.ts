@@ -27,6 +27,8 @@ export const UserSchema = z.object({
   jobLevelCode: z.string().optional(),
   jobLevelLabel: z.string().optional(),
   positionCode: z.string().optional(),
+  /** Public path on the API host, e.g. `/uploads/avatars/{id}.jpg`. */
+  avatarUrl: z.string().nullable().optional(),
   joinedAt: z.string(),
   updatedAt: z.string().optional(),
 });

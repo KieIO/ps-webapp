@@ -1,28 +1,47 @@
 @use '@/styles/variables' as *;
 
+/* Shared list-page status pills — even air above filters and below table. */
 .bar {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 16px;
+  margin-block: $page-section-gap;
 }
 
-.pillTotal,
-.pillUnconfirmed,
-.pillInProgress,
-.pillNeedsEvaluation,
-.pillCompleted,
-.pillDeclined,
-.pillCancelled {
+.pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  margin: 0;
   padding: 4px 10px 4px 8px;
+  border: 1px solid transparent;
   border-radius: $radius-pill;
+  font-family: inherit;
   font-size: 12px;
   font-weight: 500;
   line-height: 16px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+.pillButton {
+  cursor: pointer;
+  transition:
+    box-shadow 0.15s ease,
+    filter 0.15s ease,
+    border-color 0.15s ease;
+
+  &:hover {
+    filter: brightness(0.97);
+  }
+}
+
+.pillActive {
+  border-color: currentColor;
+  box-shadow: 0 0 0 1px currentColor;
+  filter: saturate(1.05);
 }
 
 .dot {
@@ -33,37 +52,32 @@
   background: currentColor;
 }
 
-.pillTotal {
+.toneNeutral {
   background: $status-on-leave-bg;
   color: $status-on-leave-text;
 }
 
-.pillUnconfirmed {
+.tonePending {
   background: $status-pending-bg;
   color: $status-pending-text;
 }
 
-.pillInProgress {
+.toneProgress {
   background: $status-in-progress-bg;
   color: $status-in-progress-text;
 }
 
-.pillNeedsEvaluation {
-  background: $status-pending-bg;
-  color: $status-pending-text;
-}
-
-.pillCompleted {
+.toneSuccess {
   background: $status-completed-bg;
   color: $status-completed-text;
 }
 
-.pillDeclined {
+.toneDanger {
   background: $status-overdue-bg;
   color: $status-overdue-text;
 }
 
-.pillCancelled {
+.toneMuted {
   background: rgba(2, 2, 2, 0.07);
   color: $color-text-muted;
 }

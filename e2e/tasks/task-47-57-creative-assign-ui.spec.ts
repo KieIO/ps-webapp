@@ -33,7 +33,7 @@ test.describe('TASK-47/50/51/57 creative assign UI', () => {
     await page.goto('/creative/review');
     const row = page.locator('.ant-table-row').filter({ hasText: taskName });
     await expect(row).toBeVisible({ timeout: 30_000 });
-    await expect(row.getByText('Awaiting processing')).toBeVisible();
+    await expect(row.getByText('Awaiting Creative Head')).toBeVisible();
 
     // Queue row CTA is short label "Assign CM" (drawer title is "Assign to CM").
     await row.getByRole('button', { name: /^Assign CM$/ }).click();

@@ -72,7 +72,7 @@ test.describe('TASK-62 creative create with pre-assigned Staff', () => {
     await expect(page.locator('main').first()).toBeVisible({ timeout: 20_000 });
     const awaitingRow = page.locator('.ant-table-row').filter({ hasText: taskName });
     if ((await awaitingRow.count()) > 0) {
-      await expect(awaitingRow.getByText('Awaiting processing')).toHaveCount(0);
+      await expect(awaitingRow.getByText('Awaiting Creative Head')).toHaveCount(0);
     } else {
       await expect(page.getByText(taskName)).toHaveCount(0);
     }

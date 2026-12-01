@@ -119,24 +119,36 @@ export function NotificationFeed({
               const content = (
                 <>
                   <span
-                    className={styles.avatar}
+                    className={classNames(styles.avatar, item.isRead && styles.avatarRead)}
                     style={{ backgroundColor: avatarColorFor(actor) }}
                     aria-hidden
                   >
                     {initials}
                   </span>
                   <div className={styles.body}>
-                    <p className={classNames(styles.title, !item.isRead && styles.unread)}>
+                    <p
+                      className={classNames(
+                        styles.title,
+                        item.isRead ? styles.read : styles.unread,
+                      )}
+                    >
                       {item.title}
                     </p>
-                    {meta ? <p className={styles.meta}>{meta}</p> : null}
+                    {meta ? (
+                      <p className={classNames(styles.meta, item.isRead && styles.metaRead)}>
+                        {meta}
+                      </p>
+                    ) : null}
                   </div>
                 </>
               );
 
               if (path) {
                 return (
-                  <li key={item.id} className={styles.item}>
+                  <li
+                    key={item.id}
+                    className={classNames(styles.item, item.isRead && styles.itemRead)}
+                  >
                     <Link to={path} className={styles.row} onClick={() => onItemClick?.(item)}>
                       {content}
                     </Link>
@@ -145,7 +157,10 @@ export function NotificationFeed({
               }
 
               return (
-                <li key={item.id} className={styles.item}>
+                <li
+                  key={item.id}
+                  className={classNames(styles.item, item.isRead && styles.itemRead)}
+                >
                   <button type="button" className={styles.row} onClick={() => onItemClick?.(item)}>
                     {content}
                   </button>

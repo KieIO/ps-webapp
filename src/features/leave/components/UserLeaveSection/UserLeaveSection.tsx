@@ -43,7 +43,7 @@ export function UserLeaveSection({ userId, userStatus, onScheduleLeave }: UserLe
   }
 
   return (
-    <CardWrapper title="Leave" className={styles.section}>
+    <CardWrapper title="Leave schedule" className={styles.section}>
       {openLoading ? (
         <div className={styles.loading}>
           <Spin size="small" />
@@ -52,7 +52,7 @@ export function UserLeaveSection({ userId, userStatus, onScheduleLeave }: UserLe
         <>
           {openLeaves.length > 0 ? (
             <div className={styles.openList}>
-              <h4 className={styles.historyTitle}>Scheduled & current</h4>
+              <h4 className={styles.historyTitle}>Upcoming & current</h4>
               <ul className={styles.historyList}>
                 {openLeaves.map((leave) => {
                   const rangeLabel = `${dayjs(leave.startDate).format(DATE_FORMAT)} → ${dayjs(leave.endDate).format(DATE_FORMAT)}`;
@@ -85,7 +85,7 @@ export function UserLeaveSection({ userId, userStatus, onScheduleLeave }: UserLe
             </div>
           ) : (
             <div className={styles.noLeave}>
-              <p className={styles.noLeaveText}>No scheduled or active leave.</p>
+              <p className={styles.noLeaveText}>No upcoming or active leave.</p>
             </div>
           )}
 
@@ -95,7 +95,9 @@ export function UserLeaveSection({ userId, userStatus, onScheduleLeave }: UserLe
                 Schedule leave
               </Button>
               {openLeaves.length > 0 ? (
-                <span className={styles.scheduleHint}>Add another non-overlapping period</span>
+                <span className={styles.scheduleHint}>
+                  Add another period that does not overlap
+                </span>
               ) : null}
             </div>
           ) : null}
@@ -108,7 +110,7 @@ export function UserLeaveSection({ userId, userStatus, onScheduleLeave }: UserLe
         </div>
       ) : pastHistory.length > 0 ? (
         <div className={styles.history}>
-          <h4 className={styles.historyTitle}>History</h4>
+          <h4 className={styles.historyTitle}>Leave history</h4>
           <ul className={styles.historyList}>
             {pastHistory.map((entry) => (
               <li key={entry.id} className={styles.historyItem}>

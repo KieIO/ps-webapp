@@ -122,7 +122,7 @@ export function TaskDetailStatusPanel({ task }: TaskDetailStatusPanelProps) {
         <Alert
           type="info"
           showIcon
-          message="Task OT — nhập số giờ thực tế khi hoàn thành"
+          message="OT task — enter actual hours when completing"
           style={{ marginBottom: 12 }}
         />
       ) : null}
@@ -161,8 +161,8 @@ export function TaskDetailStatusPanel({ task }: TaskDetailStatusPanelProps) {
             step={0.5}
             value={actualHours}
             onChange={(value) => setActualHours(value)}
-            placeholder="Số giờ thực tế"
-            addonAfter="giờ"
+            placeholder="Actual hours"
+            addonAfter="h"
             disabled={isPending || !statusEditable}
             style={{ width: '100%' }}
           />
@@ -175,7 +175,7 @@ export function TaskDetailStatusPanel({ task }: TaskDetailStatusPanelProps) {
           value={note}
           onChange={(event) => setNote(event.target.value)}
           placeholder={
-            requiresActualHours ? 'Ghi chú (bắt buộc cho task OT)' : TASK_STATUS_CHANGE_NOTE_LABEL
+            requiresActualHours ? 'Note (required for OT tasks)' : TASK_STATUS_CHANGE_NOTE_LABEL
           }
           autoSize={{ minRows: 1, maxRows: 3 }}
           disabled={isPending || !statusEditable}

@@ -36,6 +36,7 @@ import {
 } from '@/features/tasks/utils/taskRevision';
 import { canEditTaskMeta, canOpenTaskMetaEdit } from '@/features/tasks/utils/taskStatusLock';
 import { useAppSelector } from '@/shared/hooks/useAppSelector';
+import { PAGE_SIZE_STORAGE_KEYS, usePersistedPageSize } from '@/shared/hooks/usePersistedPageSize';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { DateWithRiskIndicator } from '@/shared/ui/DateWithRiskIndicator/DateWithRiskIndicator';
 import { PROJECT_TASKS_PAGE_SIZE, PROJECT_TASKS_PAGE_SIZE_OPTIONS } from '../../constants';
@@ -43,7 +44,7 @@ import { getMyTaskColumnSorter } from '@/features/tasks/utils/myTaskColumns';
 import type { ClassificationLevel, MyTask } from '@/features/tasks/schemas/task.schema';
 import styles from './ProjectDetailTaskTable.module.scss';
 
-const COMPLETION_EMPTY_HINT = 'PM has not entered % complete for this task.';
+const COMPLETION_EMPTY_HINT = 'PM has not entered completion % for this task.';
 
 /** Parent rows first, then their split children (Figma nest order). */
 function orderTasksForDetailTable(tasks: MyTask[]): MyTask[] {
@@ -126,7 +127,7 @@ function TaskCell({ record }: { record: MyTask }) {
           <Tooltip
             title={
               splitChildParentCode
-                ? `${SPLIT_CHILD_BADGE_HINT} · Task cha: ${splitChildParentCode}`
+                ? `${SPLIT_CHILD_BADGE_HINT} · Parent: ${splitChildParentCode}`
                 : SPLIT_CHILD_BADGE_HINT
             }
           >
@@ -152,6 +153,11 @@ export function ProjectDetailTaskTable({ tasks, loading, total }: ProjectDetailT
   const userId = currentUser?.id;
   const canEvaluate = can('EVALUATE_TASK');
   const [editingTask, setEditingTask] = useState<MyTask | null>(null);
+  const [pageSize, setPageSize] = usePersistedPageSize(
+    PAGE_SIZE_STORAGE_KEYS.projectTasks,
+    PROJECT_TASKS_PAGE_SIZE_OPTIONS,
+    PROJECT_TASKS_PAGE_SIZE,
+  );
 
   const editingUsesCreativeDrawer = Boolean(
     editingTask && shouldUseCreativePipelineEditDrawer(editingTask, role, userId),
@@ -299,7 +305,7 @@ export function ProjectDetailTaskTable({ tasks, loading, total }: ProjectDetailT
         loading={loading}
         isEmpty={!loading && tasks.length === 0}
         emptyTitle="No tasks yet"
-        emptyDescription="Create a new task to get this project started."
+        emptyDescription="Create a task to start work on this project."
       >
         <Table
           rowKey="id"
@@ -308,11 +314,15 @@ export function ProjectDetailTaskTable({ tasks, loading, total }: ProjectDetailT
           dataSource={orderedTasks}
           scroll={{ x: 980 }}
           pagination={{
-            defaultPageSize: PROJECT_TASKS_PAGE_SIZE,
+            pageSize,
             total,
             showSizeChanger: { showSearch: false },
             pageSizeOptions: [...PROJECT_TASKS_PAGE_SIZE_OPTIONS],
-            showTotal: (count, range) => `${range[0]}–${range[1]} / ${count} task`,
+            showTotal: (count, range) =>
+              `Showing ${range[0]}–${range[1]} of ${count} task${count === 1 ? '' : 's'}`,
+            onChange: (_page, size) => {
+              if (size !== pageSize) setPageSize(size);
+            },
           }}
         />
       </TableWrapper>

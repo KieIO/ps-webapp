@@ -9,15 +9,25 @@ import { applyMarkAllReadToList, applyMarkReadToList } from '../utils/notificati
 export const NOTIFICATIONS_QUERY_KEY = ['notifications'] as const;
 
 /** Scoped by user so caches never leak across login sessions. */
-export const notificationListKey = (userId: string, limit?: number) =>
-  [...NOTIFICATIONS_QUERY_KEY, userId, 'list', limit ?? 'default'] as const;
+export const notificationListKey = (userId: string, limit?: number, unreadOnly = false) =>
+  [
+    ...NOTIFICATIONS_QUERY_KEY,
+    userId,
+    'list',
+    limit ?? 'default',
+    unreadOnly ? 'unread' : 'all',
+  ] as const;
 
-export const useNotificationList = (limit?: number, options?: { enabled?: boolean }) => {
+export const useNotificationList = (
+  limit?: number,
+  options?: { enabled?: boolean; unreadOnly?: boolean },
+) => {
   const userId = useAppSelector((state) => state.auth.user?.id);
+  const unreadOnly = options?.unreadOnly ?? false;
 
   return useQuery({
-    queryKey: notificationListKey(userId ?? 'anonymous', limit),
-    queryFn: () => notificationApi.getList(limit),
+    queryKey: notificationListKey(userId ?? 'anonymous', limit, unreadOnly),
+    queryFn: () => notificationApi.getList({ limit, unreadOnly }),
     staleTime: 15_000,
     enabled: Boolean(userId) && (options?.enabled ?? true),
   });
@@ -152,7 +162,11 @@ export const prependNotificationToCaches = (
     if (!data) continue;
     const limit = limitFromQueryKey(key);
     const withoutDup = data.items.filter((item) => item.id !== notification.id);
-    const items = [notification, ...withoutDup];
+    let items = [notification, ...withoutDup];
+    // Keep unread-only caches aligned with the API filter.
+    if (key[key.length - 1] === 'unread') {
+      items = items.filter((item) => !item.isRead);
+    }
     queryClient.setQueryData<NotificationListResponse>(key, {
       items: limit > 0 ? items.slice(0, limit) : items,
       total: data.total + (withoutDup.length === data.items.length ? 1 : 0),
@@ -172,10 +186,15 @@ export const prependNotificationToCaches = (
 };
 
 const limitFromQueryKey = (key: readonly unknown[]): number => {
-  const last = key[key.length - 1];
-  if (typeof last === 'number' && Number.isFinite(last) && last > 0) return last;
-  if (typeof last === 'string' && last !== 'default') {
-    const parsed = Number(last);
+  // [...notifications, userId, 'list', limit|'default', 'all'|'unread']
+  const scope = key[key.length - 1];
+  const limitToken =
+    scope === 'all' || scope === 'unread' ? key[key.length - 2] : key[key.length - 1];
+  if (typeof limitToken === 'number' && Number.isFinite(limitToken) && limitToken > 0) {
+    return limitToken;
+  }
+  if (typeof limitToken === 'string' && limitToken !== 'default') {
+    const parsed = Number(limitToken);
     if (Number.isFinite(parsed) && parsed > 0) return parsed;
   }
   return 0;
@@ -191,6 +210,11 @@ const patchNotificationCaches = (
   });
   for (const [key, data] of entries) {
     if (!data) continue;
-    queryClient.setQueryData(key, updater(data));
+    let next = updater(data);
+    // Unread-only caches should drop rows once they are marked read.
+    if (key[key.length - 1] === 'unread') {
+      next = { ...next, items: next.items.filter((item) => !item.isRead) };
+    }
+    queryClient.setQueryData(key, next);
   }
 };

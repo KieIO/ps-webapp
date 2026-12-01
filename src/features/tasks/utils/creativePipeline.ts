@@ -23,7 +23,7 @@ import {
 import { staffOptionKey } from './staff';
 
 export const PIPELINE_STAGE_LABELS: Record<CreativePipelineStage, string> = {
-  awaiting_ch: 'Awaiting processing',
+  awaiting_ch: 'Awaiting Creative Head',
   awaiting_cm: 'Awaiting Staff assignment',
   assigned_staff: 'Assigned to Staff',
   split: 'Split',
@@ -68,7 +68,7 @@ export type CreativeCmQueueFrame = 'intake' | 'execution';
 
 export const CREATIVE_CM_QUEUE_FRAME_LABELS: Record<CreativeCmQueueFrame, string> = {
   intake: 'From CH / PM',
-  execution: 'Assign Staff',
+  execution: 'Staff assignment',
 };
 
 export const canViewCreativeQueue = (role: Role | undefined): boolean =>
@@ -499,7 +499,7 @@ export const resolveCreativeDetailPipelineAction = (
   // Split children: edit Staff + SL (confirmed allowed; finished/cancelled blocked above).
   if (isSplitChildTask(task)) {
     if (!canEditCreativePipelineTask(task, role, userId)) return null;
-    return { action: 'edit', label: 'Change Staff / qty' };
+    return { action: 'edit', label: 'Change Staff / quantity' };
   }
 
   if (!isCreativePipelineParent(task)) return null;
