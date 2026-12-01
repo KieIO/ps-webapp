@@ -6,6 +6,8 @@ import { z } from 'zod';
 export const ClientSchema = z.object({
   id: z.string(),
   name: z.string(),
+  createdAt: z.string().optional(),
+  activeProjectCount: z.number().int().nonnegative().optional().default(0),
 });
 
 export const ClientListResponseSchema = z.object({

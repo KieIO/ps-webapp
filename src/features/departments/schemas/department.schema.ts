@@ -5,6 +5,8 @@ export const DepartmentSchema = z.object({
   code: z.string().min(1),
   name: z.string().min(1),
   description: z.string(),
+  /** Active users matched to this department code (incl. regional variants). */
+  staffCount: z.number().int().nonnegative().optional().default(0),
   sortOrder: z.number().int().nonnegative(),
   createdAt: z.string(),
   updatedAt: z.string(),

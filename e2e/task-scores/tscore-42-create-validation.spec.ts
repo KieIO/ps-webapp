@@ -2,6 +2,7 @@ import { test, expect, loginAs } from '../fixtures/auth';
 import {
   expectToast,
   fillScore,
+  openCatalogTaskScores,
   openCreateTaskDialog,
   taskScoreRow,
   uniqueTaskScoreName,
@@ -14,7 +15,7 @@ test.describe('TSCORE-42 Create task score validation', () => {
   test('Admin can create task; empty/required and duplicate fail; dept shows', async ({ page }) => {
     test.setTimeout(90_000);
     await loginAs(page, 'admin');
-    await page.goto('/settings/task-score');
+    await openCatalogTaskScores(page);
 
     const name = uniqueTaskScoreName('E2E Slides');
 
@@ -36,7 +37,7 @@ test.describe('TSCORE-42 Create task score validation', () => {
     await page.locator('#task-score-search').fill(name);
     await expect(taskScoreRow(page, name).first()).toBeVisible({ timeout: 15_000 });
     await expect(taskScoreRow(page, name).first().getByText('Project')).toBeVisible();
-    await page.getByRole('button', { name: 'Reset' }).click();
+    await page.locator('#task-score-search').clear();
 
     // C2 — required task name
     const emptyDialog = await openCreateTaskDialog(page);

@@ -17,6 +17,7 @@ export const TaskScoreSchema = z.object({
 export const TaskScoreListFiltersSchema = z.object({
   search: z.string().optional(),
   group: z.string().optional(),
+  department: z.string().optional(),
 });
 
 export const TaskScoreListResponseSchema = z.object({

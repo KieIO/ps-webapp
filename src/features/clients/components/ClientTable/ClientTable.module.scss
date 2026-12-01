@@ -1,5 +1,43 @@
-.actions {
+.clientCell {
   display: flex;
-  justify-content: center;
-  gap: 4px;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.icon {
+  display: block;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.clientText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.nameLink {
+  color: #121212;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    color: #121212;
+    text-decoration: underline;
+  }
+}
+
+.meta {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 18px;
+  color: rgba(0, 0, 0, 0.45);
 }

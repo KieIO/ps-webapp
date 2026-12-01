@@ -12,6 +12,8 @@ export const JobGroupSchema = z.object({
   id: z.string(),
   code: z.string().min(1),
   label: z.string().min(1),
+  /** Department code (e.g. project / creative); null when unassigned. */
+  department: z.string().nullable().optional(),
   sortOrder: z.number().int().nonnegative(),
   createdAt: z.string(),
 });
@@ -65,6 +67,7 @@ export const CreateJobLevelRequestSchema = z.object({
 export const CreateJobGroupRequestSchema = z.object({
   code: z.string().trim().min(1, 'Code is required'),
   label: z.string().trim().min(1, 'Label is required'),
+  department: z.string().trim().min(1, 'Department is required'),
 });
 
 export const CreateJobTitleRequestSchema = z.object({

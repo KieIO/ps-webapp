@@ -26,6 +26,8 @@ export const mockCreateClient = async (payload: CreateClientRequest): Promise<Cl
   const created: Client = {
     id: `cli-${crypto.randomUUID().slice(0, 8)}`,
     name,
+    createdAt: new Date().toISOString(),
+    activeProjectCount: 0,
   };
   setMockClientsStore([...getMockClientsStore(), created]);
   return created;

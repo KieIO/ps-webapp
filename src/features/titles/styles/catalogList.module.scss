@@ -1,0 +1,282 @@
+@use '@/styles/variables' as *;
+@use '@/styles/controlChrome' as control;
+
+/* Shared Catalog filter chrome (titles / levels / groups). */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.search {
+  width: 320px;
+  max-width: 100%;
+  @include control.ant-search-input;
+}
+
+.chipSelect {
+  min-width: 0;
+  @include control.ant-select;
+
+  &:global(.ant-select) {
+    height: $control-height !important;
+    border-radius: $radius-pill !important;
+    padding-inline: 16px 10px !important;
+    box-shadow: 0 1px 0.5px rgba(0, 0, 0, 0.04) !important;
+  }
+
+  :global(.ant-select-content),
+  :global(.ant-select-selection-item),
+  :global(.ant-select-selection-placeholder) {
+    font-weight: 600 !important;
+    color: #121212 !important;
+  }
+}
+
+.primaryCell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.primaryLabel {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: #121212;
+}
+
+.primaryMeta {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 18px;
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.countCell {
+  font-variant-numeric: tabular-nums;
+  color: #121212;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: $radius-pill;
+  background: rgba(2, 2, 2, 0.06);
+  color: #121212;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.rowActions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0;
+  width: 100%;
+}
+
+.iconAction {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  padding: 0 !important;
+  border-radius: 1000px !important;
+  color: #121212 !important;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+
+  :global(.anticon) {
+    font-size: 16px;
+    color: inherit;
+  }
+
+  svg {
+    display: block;
+    width: 16px;
+    height: 16px;
+    color: inherit;
+  }
+
+  &:hover,
+  &:focus-visible {
+    background: rgba(2, 2, 2, 0.06) !important;
+    color: #121212 !important;
+  }
+
+  &:disabled,
+  &:global(.ant-btn-disabled) {
+    color: rgba(0, 0, 0, 0.25) !important;
+    background: transparent !important;
+    opacity: 1 !important;
+  }
+}
+
+/* Figma Catalog lists: sit on canvas gray — no white table card. */
+.table {
+  width: 100%;
+  background: transparent !important;
+
+  :global(.ant-table-wrapper),
+  :global(.ant-spin-nested-loading),
+  :global(.ant-spin-container),
+  :global(.ant-table),
+  :global(.ant-table-container),
+  :global(.ant-table-content),
+  :global(.ant-table-body),
+  :global(table) {
+    background: transparent !important;
+  }
+
+  :global(.ant-table-container) {
+    border-inline: none !important;
+  }
+
+  :global(.ant-table-thead > tr > th) {
+    padding: 12px 16px !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    line-height: 16px !important;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: rgba(0, 0, 0, 0.45) !important;
+    background: transparent !important;
+    border-bottom: 1px solid rgba(2, 2, 2, 0.07) !important;
+  }
+
+  :global(.ant-table-tbody > tr > td) {
+    padding: 22px 16px !important;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 20px;
+    color: #121212;
+    background: transparent !important;
+    border-bottom: 1px solid rgba(2, 2, 2, 0.07) !important;
+    vertical-align: middle;
+  }
+
+  :global(.ant-table-tbody > tr:hover > td) {
+    background: rgba(2, 2, 2, 0.03) !important;
+  }
+
+  :global(.ant-table-cell::before) {
+    display: none !important;
+  }
+}
+
+.codeCell {
+  font-weight: 600;
+  color: #121212;
+  letter-spacing: -0.01em;
+}
+
+/* Figma Pagination: [chip] [range label…] ——— [prev][next] */
+.pagination {
+  display: flex !important;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-start !important;
+  gap: 16px;
+  margin: 16px 0 0 !important;
+  padding: 0;
+  width: 100%;
+  background: transparent;
+
+  :global(.ant-pagination-options) {
+    order: -1;
+    margin: 0 !important;
+  }
+
+  /* Size chip — Figma Chip/Advanced 32px */
+  :global(.ant-pagination-options-size-changer.ant-select) {
+    height: 32px !important;
+    min-width: 0;
+    padding-inline: 12px 8px !important;
+    border-radius: $radius-pill !important;
+    border: 1px solid rgba(1, 1, 1, 0.13) !important;
+    background: #fff !important;
+    box-shadow: 0 1px 0.5px rgba(0, 0, 0, 0.04) !important;
+  }
+
+  :global(.ant-pagination-options-size-changer .ant-select-content),
+  :global(.ant-pagination-options-size-changer .ant-select-selection-item) {
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    line-height: 20px !important;
+    color: #121212 !important;
+  }
+
+  :global(.ant-pagination-options-size-changer .ant-select-suffix) {
+    color: rgba(0, 0, 0, 0.45) !important;
+  }
+
+  /* Label sits immediately after the chip (Figma x=120), fills until Navigator */
+  :global(.ant-pagination-total-text) {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: inline-flex !important;
+    align-items: center;
+    height: 32px;
+    margin: 0 !important;
+    text-align: left;
+    color: #121212;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 16px;
+  }
+
+  :global(.ant-pagination-item),
+  :global(.ant-pagination-jump-prev),
+  :global(.ant-pagination-jump-next) {
+    display: none !important;
+  }
+
+  :global(.ant-pagination-prev),
+  :global(.ant-pagination-next) {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px !important;
+    width: 24px;
+    height: 24px !important;
+    margin: 0 !important;
+  }
+
+  :global(.ant-pagination-prev .ant-pagination-item-link),
+  :global(.ant-pagination-next .ant-pagination-item-link) {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 24px !important;
+    height: 24px !important;
+    padding: 0 !important;
+    border-radius: 1000px !important;
+    border: 1px solid rgba(1, 1, 1, 0.13) !important;
+    background: #fff !important;
+    color: #121212 !important;
+    box-shadow: 0 1px 0.5px rgba(0, 0, 0, 0.04);
+  }
+
+  :global(.ant-pagination-disabled .ant-pagination-item-link) {
+    color: rgba(0, 0, 0, 0.25) !important;
+    border-color: #ececec !important;
+    background: transparent !important;
+    box-shadow: none;
+  }
+}

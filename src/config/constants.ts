@@ -62,11 +62,15 @@ export const ROUTES = {
   ROLES: '/roles',
   AUDIT_LOG: '/audit',
   TITLE_MANAGEMENT: '/settings/titles',
+  // Hidden from nav; route redirects to 404. Prefer Catalog → Departments. Consider removing later.
   DEPARTMENT_MANAGEMENT: '/settings/departments',
+
   CLIENT_MANAGEMENT: '/settings/clients',
   CLIENT_DETAIL: '/clients/:id',
   EMPLOYEE_CAPACITY_FORMULA: '/settings/employee-capacity-formula',
+  // Hidden from nav; route redirects to 404. Prefer Catalog → Task types & scores. Consider removing later.
   TASK_SCORE: '/settings/task-score',
+
   SETTINGS_GENERAL: '/settings/general',
 
   // System

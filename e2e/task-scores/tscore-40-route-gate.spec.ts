@@ -1,7 +1,8 @@
 import { test, expect, loginAs, expectSidebarHasTaskScores } from '../fixtures/auth';
 
 /**
- * TSCORE-40 / A2–A3 — Direct route gate for /settings/task-score
+ * TSCORE-40 — Direct route gate for /settings/task-score
+ * Standalone page is hidden (404). Blocked roles still hit 403 before that.
  */
 test.describe('TSCORE-40 Route gate for /settings/task-score', () => {
   for (const role of ['pm', 'employee', 'creative_manager'] as const) {
@@ -14,12 +15,9 @@ test.describe('TSCORE-40 Route gate for /settings/task-score', () => {
     });
   }
 
-  test('Admin and Head can open Task score page', async ({ page }) => {
+  test('Admin direct /settings/task-score redirects to 404 (page hidden)', async ({ page }) => {
     await loginAs(page, 'admin');
     await page.goto('/settings/task-score');
-    await expect(page).toHaveURL(/\/settings\/task-score/);
-    await expect(page.getByRole('heading', { name: 'Task score', exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: /Create task/i })).toBeVisible();
-    await expect(page.getByRole('button', { name: /Manage groups/i })).toBeVisible();
+    await expect(page).toHaveURL(/\/404/);
   });
 });

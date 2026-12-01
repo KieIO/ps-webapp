@@ -1,0 +1,20 @@
+@use '@/styles/variables' as *;
+
+.createButton {
+  height: $control-height;
+  border-radius: $radius-pill;
+  font-weight: 600;
+  padding-inline: 16px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  background: #121212 !important;
+  border-color: #121212 !important;
+  color: #fdfdfd !important;
+
+  &:hover,
+  &:focus {
+    background: #262626 !important;
+    border-color: #262626 !important;
+    color: #fdfdfd !important;
+  }
+}

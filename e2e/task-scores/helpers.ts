@@ -19,11 +19,21 @@ export function visibleSelectDropdown(page: Page): Locator {
     .last();
 }
 
+/** Standalone `/settings/task-score` is hidden — manage via Catalog. */
+export async function openCatalogTaskScores(page: Page): Promise<void> {
+  await page.goto('/settings/titles');
+  await page.getByRole('tab', { name: 'Task types & scores' }).click();
+  await expect(page.getByRole('tab', { name: 'Task types & scores' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+}
+
 export async function openCreateTaskDialog(page: Page): Promise<Locator> {
-  await page.getByRole('button', { name: /Create task/i }).click();
+  await page.getByRole('button', { name: /Add task type/i }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByText('Create task')).toBeVisible();
+  await expect(dialog.getByText(/Create task|Add task/i)).toBeVisible();
   return dialog;
 }
 

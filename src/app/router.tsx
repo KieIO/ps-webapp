@@ -59,9 +59,7 @@ const RolesPage = lazyWithRetry(() => import('@/pages/RolesPage/RolesPage'));
 const TitleManagementPage = lazyWithRetry(
   () => import('@/pages/TitleManagementPage/TitleManagementPage'),
 );
-const DepartmentManagementPage = lazyWithRetry(
-  () => import('@/pages/DepartmentManagementPage/DepartmentManagementPage'),
-);
+// Consider removing `@/pages/DepartmentManagementPage` once `/settings/departments` is deleted.
 const ClientManagementPage = lazyWithRetry(
   () => import('@/pages/ClientManagementPage/ClientManagementPage'),
 );
@@ -69,7 +67,8 @@ const ClientDetailPage = lazyWithRetry(() => import('@/pages/ClientDetailPage/Cl
 const EmployeeCapacityFormulaPage = lazyWithRetry(
   () => import('@/pages/EmployeeCapacityFormulaPage/EmployeeCapacityFormulaPage'),
 );
-const TaskScorePage = lazyWithRetry(() => import('@/pages/TaskScorePage/TaskScorePage'));
+// Consider removing `@/pages/TaskScorePage` once `/settings/task-score` is deleted.
+
 const GeneralSettingsPage = lazyWithRetry(
   () => import('@/pages/GeneralSettingsPage/GeneralSettingsPage'),
 );
@@ -250,10 +249,13 @@ const router = createBrowserRouter([
                 element: <Navigate to={ROUTES.NOT_FOUND} replace />,
               },
               { path: ROUTES.TITLE_MANAGEMENT.slice(1), element: <TitleManagementPage /> },
+              // Hidden: Catalog → Departments replaces this page. Consider deleting
+              // DepartmentManagementPage + this route once e2e/docs no longer need it.
               {
                 path: ROUTES.DEPARTMENT_MANAGEMENT.slice(1),
-                element: <DepartmentManagementPage />,
+                element: <Navigate to={ROUTES.NOT_FOUND} replace />,
               },
+
               {
                 path: ROUTES.CLIENT_MANAGEMENT.slice(1),
                 element: <ClientManagementPage />,
@@ -262,7 +264,12 @@ const router = createBrowserRouter([
                 path: ROUTES.EMPLOYEE_CAPACITY_FORMULA.slice(1),
                 element: <EmployeeCapacityFormulaPage />,
               },
-              { path: ROUTES.TASK_SCORE.slice(1), element: <TaskScorePage /> },
+              // Hidden: Catalog → Task types & scores replaces this page. Consider deleting
+              // TaskScorePage + this route once e2e/docs no longer need it.
+              {
+                path: ROUTES.TASK_SCORE.slice(1),
+                element: <Navigate to={ROUTES.NOT_FOUND} replace />,
+              },
             ],
           },
           {

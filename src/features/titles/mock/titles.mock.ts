@@ -105,10 +105,12 @@ export const mockCreateJobGroup = async (payload: CreateJobGroupRequest) => {
     throw new Error('A job group with this code already exists');
   }
 
+  const department = payload.department.trim();
   const created = {
     id: `grp-${Date.now()}`,
     code,
     label,
+    department,
     sortOrder: groups.reduce((max, entry) => Math.max(max, entry.sortOrder), -1) + 1,
     createdAt: new Date().toISOString(),
   };

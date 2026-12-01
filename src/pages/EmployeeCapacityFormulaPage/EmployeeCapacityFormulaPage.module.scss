@@ -1,0 +1,82 @@
+@use '@/styles/variables' as *;
+
+.secondaryButton {
+  height: $control-height;
+  border-radius: $radius-pill;
+  font-weight: 600;
+  padding-inline: 16px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  background: #fff !important;
+  border-color: rgba(1, 1, 1, 0.13) !important;
+  color: #121212 !important;
+  box-shadow: 0 1px 0.5px rgba(0, 0, 0, 0.04);
+
+  &:hover,
+  &:focus {
+    background: rgba(2, 2, 2, 0.04) !important;
+    border-color: rgba(1, 1, 1, 0.2) !important;
+    color: #121212 !important;
+  }
+}
+
+.createButton {
+  height: $control-height;
+  border-radius: $radius-pill;
+  font-weight: 600;
+  padding-inline: 16px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  background: #121212 !important;
+  border-color: #121212 !important;
+  color: #fdfdfd !important;
+
+  &:hover,
+  &:focus {
+    background: #262626 !important;
+    border-color: #262626 !important;
+    color: #fdfdfd !important;
+  }
+
+  &:disabled {
+    opacity: 0.45 !important;
+  }
+}
+
+.hint {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin: 0 0 16px;
+  padding: 16px;
+  border-radius: 16px;
+  background: rgba(1, 97, 255, 0.11);
+  color: #00479f;
+}
+
+.hintIcon {
+  flex-shrink: 0;
+  margin-top: 2px;
+  font-size: 16px;
+  color: #002559;
+}
+
+.hintBody {
+  min-width: 0;
+}
+
+.hintTitle {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: #002559;
+}
+
+.hintText {
+  margin: 4px 0 0;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  color: #00479f;
+}

@@ -1,17 +1,11 @@
-import {
-  test,
-  expect,
-  loginAs,
-  logout,
-  expectSidebarHasTitleManagement,
-} from '../fixtures/auth';
+import { test, expect, loginAs, logout, expectSidebarHasTitleManagement } from '../fixtures/auth';
 
 /**
- * TITLE-35 — Sidebar Title management by role
+ * TITLE-35 — Sidebar Catalog by role
  * Default MANAGE_TITLES: Admin / Head / Creative Head yes; PM / Employee no.
  */
-test.describe('TITLE-35 Sidebar Title management by role', () => {
-  test('Title management visible for Admin/Head; hidden for PM/Employee', async ({ page }) => {
+test.describe('TITLE-35 Sidebar Catalog by role', () => {
+  test('Catalog visible for Admin/Head; hidden for PM/Employee', async ({ page }) => {
     await loginAs(page, 'admin');
     await expectSidebarHasTitleManagement(page, true);
     await logout(page);

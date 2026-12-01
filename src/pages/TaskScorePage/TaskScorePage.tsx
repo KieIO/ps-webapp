@@ -8,6 +8,7 @@ import { ManageTaskScoreGroupsModal } from '@/features/task-scores/components/Ma
 import { TaskScoreList } from '@/features/task-scores/components/TaskScoreList/TaskScoreList';
 import type { TaskScore } from '@/features/task-scores/schemas/taskScore.schema';
 
+/** @deprecated Hidden — Catalog → Task types & scores replaces this page. Consider deleting later. */
 export default function TaskScorePage() {
   const [createOpen, setCreateOpen] = useState(false);
   const [groupsOpen, setGroupsOpen] = useState(false);

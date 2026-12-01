@@ -1,7 +1,9 @@
 import { test, expect, loginAs } from '../fixtures/auth';
 import {
   expectedCodeForName,
+  expectDepartmentListed,
   expectToast,
+  openCatalogDepartments,
   openCreateDepartmentDialog,
   uniqueDeptName,
 } from './helpers';
@@ -19,7 +21,7 @@ test.describe('DEPT-35 New department in catalog consumers', () => {
     const name = uniqueDeptName('E2E Picker');
     const code = expectedCodeForName(name);
 
-    await page.goto('/settings/departments');
+    await openCatalogDepartments(page);
     const createDialog = await openCreateDepartmentDialog(page);
     await createDialog.getByLabel('Name').fill(name);
     await Promise.all([
@@ -32,7 +34,7 @@ test.describe('DEPT-35 New department in catalog consumers', () => {
       createDialog.getByRole('button', { name: 'Create' }).click(),
     ]);
     await expectToast(page, 'Department created');
-    await expect(page.getByRole('cell', { name: code, exact: true })).toBeVisible();
+    await expectDepartmentListed(page, name, code);
 
     await page.goto('/projects');
     await expect(page.getByRole('button', { name: /Tạo dự án|Create project/i })).toBeVisible({

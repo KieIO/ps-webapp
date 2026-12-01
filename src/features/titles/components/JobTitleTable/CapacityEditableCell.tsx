@@ -7,6 +7,7 @@ interface CapacityEditableCellProps {
   record: JobTitleListItem;
   field: 'dailyCapacityPoints' | 'taskConversionRatio';
   saving: boolean;
+  catalogStyle?: boolean;
   onSave: (
     id: string,
     payload: Pick<JobTitleListItem, 'dailyCapacityPoints' | 'taskConversionRatio'>,
@@ -17,6 +18,7 @@ export function CapacityEditableCell({
   record,
   field,
   saving,
+  catalogStyle = false,
   onSave,
 }: CapacityEditableCellProps) {
   const value = record[field];
@@ -50,13 +52,15 @@ export function CapacityEditableCell({
 
   return (
     <InputNumber
-      className={styles.capacityInput}
+      className={[styles.capacityInput, catalogStyle ? styles.catalogCapacityInput : '']
+        .filter(Boolean)
+        .join(' ')}
       value={draft}
       min={0}
       max={isRatio ? 100 : undefined}
       precision={0}
       disabled={saving}
-      addonAfter={isRatio ? '%' : undefined}
+      addonAfter={catalogStyle || !isRatio ? undefined : '%'}
       controls={false}
       onChange={(next) => setDraft(normalizeDraft(next))}
       onBlur={commit}

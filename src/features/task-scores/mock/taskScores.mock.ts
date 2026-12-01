@@ -26,7 +26,14 @@ const filterTaskScores = (items: TaskScore[], filters: TaskScoreListFilters): Ta
 
   return items.filter((item) => {
     if (filters.group && item.group !== filters.group) return false;
-    if (search && !item.name.toLowerCase().includes(search)) return false;
+    if (filters.department && item.department !== filters.department) return false;
+    if (
+      search &&
+      !item.name.toLowerCase().includes(search) &&
+      !item.taskType.toLowerCase().includes(search)
+    ) {
+      return false;
+    }
     return true;
   });
 };

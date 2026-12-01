@@ -2,16 +2,20 @@ import { Table } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { PAGINATION } from '@/config/constants';
 import { TableWrapper } from '@/shared/ui/TableWrapper/TableWrapper';
-import { getJobTitleFamilyKey } from '../../constants';
+import { getJobTitleFamilyKey, getJobTitleTrackLabel } from '../../constants';
+
 import { useUpdateJobTitleCapacity } from '../../hooks/useUpdateJobTitleCapacity';
 import { computeSpecialistTaskPoints } from '../../utils/capacityFormula';
+import { getCatalogPagination } from '../../utils/catalogPagination';
 import type { JobTitleListItem } from '../../schemas/title.schema';
 import {
   ConversionRatioColumnTitle,
   DailyCapacityColumnTitle,
   SpecialistTaskPointsColumnTitle,
 } from '@/features/capacity/components/CapacityHelpTooltip/CapacityHelpTooltip';
+import type { CapacityDraftMap } from '../JobTitleList/JobTitleList';
 import { CapacityEditableCell } from './CapacityEditableCell';
+import catalogStyles from '../../styles/catalogList.module.scss';
 import styles from './JobTitleTable.module.scss';
 
 interface JobTitleTableProps {
@@ -19,6 +23,13 @@ interface JobTitleTableProps {
   loading: boolean;
   showCapacityColumns?: boolean;
   editableCapacity?: boolean;
+  catalogLayout?: boolean;
+  capacityFormulaLayout?: boolean;
+  drafts?: CapacityDraftMap;
+  onCapacityDraft?: (
+    id: string,
+    payload: Pick<JobTitleListItem, 'dailyCapacityPoints' | 'taskConversionRatio'>,
+  ) => void;
 }
 
 const formatPoints = (value: number) => value.toLocaleString('vi-VN');
@@ -33,11 +44,27 @@ const getRowClassName = (record: JobTitleListItem, index: number, titles: JobTit
     .join(' ');
 };
 
+function resolveCapacity(
+  record: JobTitleListItem,
+  drafts?: CapacityDraftMap,
+): Pick<JobTitleListItem, 'dailyCapacityPoints' | 'taskConversionRatio'> {
+  return (
+    drafts?.[record.id] ?? {
+      dailyCapacityPoints: record.dailyCapacityPoints,
+      taskConversionRatio: record.taskConversionRatio,
+    }
+  );
+}
+
 export function JobTitleTable({
   titles,
   loading,
   showCapacityColumns = false,
   editableCapacity = false,
+  catalogLayout = false,
+  capacityFormulaLayout = false,
+  drafts,
+  onCapacityDraft,
 }: JobTitleTableProps) {
   const { mutate, isPending, variables } = useUpdateJobTitleCapacity();
 
@@ -45,87 +72,132 @@ export function JobTitleTable({
     id: string,
     payload: Pick<JobTitleListItem, 'dailyCapacityPoints' | 'taskConversionRatio'>,
   ) => {
+    if (capacityFormulaLayout && onCapacityDraft) {
+      onCapacityDraft(id, payload);
+      return;
+    }
     mutate({ id, payload });
   };
 
   const capacityColumns: ColumnsType<JobTitleListItem> = showCapacityColumns
     ? [
         {
-          title: <DailyCapacityColumnTitle />,
+          title: capacityFormulaLayout ? 'Capacity / day' : <DailyCapacityColumnTitle />,
           key: 'dailyCapacityPoints',
-          width: '12%',
+          width: capacityFormulaLayout ? 148 : '12%',
           align: 'right',
-          render: (_, record) =>
-            editableCapacity ? (
+          render: (_, record) => {
+            const values = resolveCapacity(record, drafts);
+            const viewRecord = { ...record, ...values };
+            return editableCapacity ? (
               <CapacityEditableCell
-                record={record}
+                record={viewRecord}
                 field="dailyCapacityPoints"
-                saving={isPending && variables?.id === record.id}
+                saving={!capacityFormulaLayout && isPending && variables?.id === record.id}
+                catalogStyle={capacityFormulaLayout}
                 onSave={handleCapacitySave}
               />
             ) : (
-              formatPoints(record.dailyCapacityPoints)
-            ),
+              formatPoints(values.dailyCapacityPoints)
+            );
+          },
         },
         {
-          title: <ConversionRatioColumnTitle />,
+          title: capacityFormulaLayout ? 'CM/QL ratio (%)' : <ConversionRatioColumnTitle />,
           key: 'taskConversionRatio',
-          width: '11%',
+          width: capacityFormulaLayout ? 148 : '11%',
           align: 'right',
-          render: (_, record) =>
-            editableCapacity ? (
+          render: (_, record) => {
+            const values = resolveCapacity(record, drafts);
+            const viewRecord = { ...record, ...values };
+            return editableCapacity ? (
               <CapacityEditableCell
-                record={record}
+                record={viewRecord}
                 field="taskConversionRatio"
-                saving={isPending && variables?.id === record.id}
+                saving={!capacityFormulaLayout && isPending && variables?.id === record.id}
+                catalogStyle={capacityFormulaLayout}
                 onSave={handleCapacitySave}
               />
             ) : (
-              `${record.taskConversionRatio}%`
-            ),
+              `${values.taskConversionRatio}%`
+            );
+          },
         },
         {
-          title: <SpecialistTaskPointsColumnTitle />,
+          title: capacityFormulaLayout ? 'CM task points' : <SpecialistTaskPointsColumnTitle />,
           key: 'specialistTaskPoints',
-          width: '12%',
+          width: capacityFormulaLayout ? 140 : '12%',
           align: 'right',
-          render: (_, record) =>
-            formatPoints(
-              computeSpecialistTaskPoints(record.dailyCapacityPoints, record.taskConversionRatio),
-            ),
+          render: (_, record) => {
+            const values = resolveCapacity(record, drafts);
+            return (
+              <span className={capacityFormulaLayout ? catalogStyles.countCell : undefined}>
+                {formatPoints(
+                  computeSpecialistTaskPoints(
+                    values.dailyCapacityPoints,
+                    values.taskConversionRatio,
+                  ),
+                )}
+              </span>
+            );
+          },
         },
       ]
     : [];
 
-  const columns: ColumnsType<JobTitleListItem> = [
-    {
-      title: 'Code',
-      dataIndex: 'code',
-      key: 'code',
-      width: showCapacityColumns ? '9%' : 120,
-    },
-    {
-      title: 'Title',
-      dataIndex: 'name',
-      key: 'name',
-      width: showCapacityColumns ? '28%' : undefined,
-      ellipsis: showCapacityColumns,
-    },
-    ...capacityColumns,
-    {
-      title: 'Job level',
-      key: 'jobLevel',
-      width: showCapacityColumns ? '14%' : 180,
-      ellipsis: true,
-      render: (_, record) => record.jobLevelLabel,
-    },
-    {
-      title: 'Job group',
-      key: 'jobGroup',
-      width: showCapacityColumns ? '14%' : 140,
-      render: (_, record) => record.jobGroupLabel,
-    },
-  ];
+  const columns: ColumnsType<JobTitleListItem> = capacityFormulaLayout
+    ? [
+        {
+          title: 'Level',
+          key: 'level',
+          render: (_, record) => (
+            <div className={catalogStyles.primaryCell}>
+              <p className={catalogStyles.primaryLabel}>{record.code}</p>
+              <p className={catalogStyles.primaryMeta}>{record.name}</p>
+            </div>
+          ),
+        },
+        {
+          title: 'Job title group',
+          key: 'jobGroup',
+          width: 220,
+          render: (_, record) => getJobTitleTrackLabel(record.name),
+        },
+        ...capacityColumns,
+      ]
+    : [
+        {
+          title: 'Code',
+          dataIndex: 'code',
+          key: 'code',
+          width: showCapacityColumns ? '9%' : catalogLayout ? 96 : 120,
+          render: catalogLayout
+            ? (code: string) => <span className={catalogStyles.codeCell}>{code}</span>
+            : undefined,
+        },
+        {
+          title: catalogLayout ? 'Job title' : 'Title',
+          dataIndex: 'name',
+          key: 'name',
+          width: showCapacityColumns ? '28%' : undefined,
+          ellipsis: showCapacityColumns,
+        },
+        ...capacityColumns,
+        {
+          title: 'Job level',
+          key: 'jobLevel',
+          width: showCapacityColumns ? '14%' : catalogLayout ? 120 : 180,
+          align: catalogLayout ? 'right' : undefined,
+          ellipsis: true,
+          render: (_, record) => record.jobLevelLabel,
+        },
+        {
+          title: catalogLayout ? 'Job title group' : 'Job group',
+          key: 'jobGroup',
+          width: showCapacityColumns ? '14%' : catalogLayout ? 200 : 140,
+          render: (_, record) => record.jobGroupLabel,
+        },
+      ];
 
   return (
     <TableWrapper
@@ -135,22 +207,38 @@ export function JobTitleTable({
       emptyDescription="Try adjusting your search or filters, or create a new job title."
     >
       <Table
-        className={showCapacityColumns ? styles.capacityTable : undefined}
+        className={[
+          showCapacityColumns && !catalogLayout ? styles.capacityTable : '',
+          catalogLayout ? catalogStyles.table : '',
+        ]
+          .filter(Boolean)
+          .join(' ')}
         rowKey="id"
         columns={columns}
         dataSource={titles}
-        rowClassName={(record) => {
-          const globalIndex = titles.findIndex((title) => title.id === record.id);
-          return getRowClassName(record, globalIndex, titles);
-        }}
-        pagination={{
-          defaultPageSize: PAGINATION.DEFAULT_PAGE_SIZE,
-          showSizeChanger: {
-            getPopupContainer: () => document.body,
-          },
-          pageSizeOptions: [...PAGINATION.PAGE_SIZE_OPTIONS],
-          showTotal: (total) => `${total} job titles`,
-        }}
+        rowClassName={
+          catalogLayout
+            ? undefined
+            : (record) => {
+                const globalIndex = titles.findIndex((title) => title.id === record.id);
+                return getRowClassName(record, globalIndex, titles);
+              }
+        }
+        pagination={
+          catalogLayout
+            ? getCatalogPagination(
+                capacityFormulaLayout ? 'levels' : 'job titles',
+                catalogStyles.pagination,
+              )
+            : {
+                defaultPageSize: PAGINATION.DEFAULT_PAGE_SIZE,
+                showSizeChanger: {
+                  getPopupContainer: () => document.body,
+                },
+                pageSizeOptions: [...PAGINATION.PAGE_SIZE_OPTIONS],
+                showTotal: (total) => `${total} job titles`,
+              }
+        }
       />
     </TableWrapper>
   );

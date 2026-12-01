@@ -1,0 +1,77 @@
+@use '@/styles/variables' as *;
+
+.tabs {
+  margin-top: 4px;
+
+  :global(.ant-tabs-nav) {
+    margin-bottom: 12px;
+  }
+
+  :global(.ant-tabs-nav::before) {
+    border-bottom-color: rgba(2, 2, 2, 0.07);
+  }
+
+  :global(.ant-tabs-tab) {
+    padding: 8px 0;
+    font-size: 14px;
+    font-weight: 500;
+    color: rgba(0, 0, 0, 0.49);
+  }
+
+  :global(.ant-tabs-tab + .ant-tabs-tab) {
+    margin-inline-start: 24px;
+  }
+
+  :global(.ant-tabs-tab-active .ant-tabs-tab-btn) {
+    font-weight: 600;
+    color: #121212;
+  }
+
+  :global(.ant-tabs-ink-bar) {
+    background: #121212;
+    height: 2px;
+  }
+
+  :global(.ant-tabs-content) {
+    padding-top: 0;
+  }
+}
+
+.secondaryButton {
+  height: $control-height;
+  border-radius: $radius-pill;
+  font-weight: 600;
+  padding-inline: 16px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  background: #fff !important;
+  border-color: rgba(1, 1, 1, 0.13) !important;
+  color: #121212 !important;
+  box-shadow: 0 1px 0.5px rgba(0, 0, 0, 0.04);
+
+  &:hover,
+  &:focus {
+    background: rgba(2, 2, 2, 0.04) !important;
+    border-color: rgba(1, 1, 1, 0.2) !important;
+    color: #121212 !important;
+  }
+}
+
+.createButton {
+  height: $control-height;
+  border-radius: $radius-pill;
+  font-weight: 600;
+  padding-inline: 16px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  background: #121212 !important;
+  border-color: #121212 !important;
+  color: #fdfdfd !important;
+
+  &:hover,
+  &:focus {
+    background: #262626 !important;
+    border-color: #262626 !important;
+    color: #fdfdfd !important;
+  }
+}

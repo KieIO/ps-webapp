@@ -11,17 +11,17 @@ test.describe('CAP-30 Formula page chrome', () => {
     await page.goto('/settings/employee-capacity-formula');
 
     await expect(page.getByRole('heading', { name: /Employee capacity formula/i })).toBeVisible();
-    await expect(page.getByRole('columnheader', { name: /Code/i })).toBeVisible();
-    await expect(page.getByRole('columnheader', { name: /Title/i })).toBeVisible();
-    await expect(page.getByText('Capacity/ngày').first()).toBeVisible();
-    await expect(page.getByText('Tỷ lệ CM/QL').first()).toBeVisible();
-    await expect(page.getByText('Điểm task CM').first()).toBeVisible();
-    await expect(page.getByRole('columnheader', { name: /Job level/i })).toBeVisible();
-    await expect(page.getByRole('columnheader', { name: /Job group/i })).toBeVisible();
+    await expect(page.getByRole('columnheader', { name: /Level/i })).toBeVisible();
+    await expect(page.getByRole('columnheader', { name: /Job title group/i })).toBeVisible();
+    await expect(page.getByRole('columnheader', { name: /Capacity \/ day/i })).toBeVisible();
+    await expect(page.getByRole('columnheader', { name: /CM\/QL ratio/i })).toBeVisible();
+    await expect(page.getByRole('columnheader', { name: /CM task points/i })).toBeVisible();
 
     await expect(page.getByRole('button', { name: /Create job title/i })).toHaveCount(0);
-    await expect(page.getByText(/\d+ total/)).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByRole('cell', { name: 'JPE-1', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Restore defaults/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Save changes/i })).toBeVisible();
+    await expect(page.getByText(/of \d+ levels/i)).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText('JPE-1', { exact: true })).toBeVisible();
 
     const row = titleRow(page, 'JPE-1');
     const { capacity, ratio } = capacityInputs(row);

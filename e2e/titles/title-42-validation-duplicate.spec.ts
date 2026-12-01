@@ -12,7 +12,7 @@ test.describe('TITLE-42 Validation and duplicate codes', () => {
 
     // C3 — duplicate job level
     await page.getByRole('tab', { name: 'Job levels' }).click();
-    const levelDialog = await openCreateDialog(page, /Create job level/);
+    const levelDialog = await openCreateDialog(page, /Add job level/);
     await levelDialog.getByRole('button', { name: 'Create' }).click();
     await expect(levelDialog.getByText('Code is required')).toBeVisible();
     await expect(levelDialog.getByText('Label is required')).toBeVisible();
@@ -32,9 +32,15 @@ test.describe('TITLE-42 Validation and duplicate codes', () => {
     await levelDialog.getByRole('button', { name: 'Cancel' }).click();
 
     // D3 — duplicate job group
-    await page.getByRole('tab', { name: 'Job groups' }).click();
-    const groupDialog = await openCreateDialog(page, /Create job group/);
+    await page.getByRole('tab', { name: 'Job title groups' }).click();
+    const groupDialog = await openCreateDialog(page, /Add job title group/);
+    await groupDialog.getByRole('button', { name: 'Create' }).click();
+    await expect(groupDialog.getByText('Code is required')).toBeVisible();
+    await expect(groupDialog.getByText('Label is required')).toBeVisible();
+    await expect(groupDialog.getByText('Department is required')).toBeVisible();
+
     await fillCodeAndLabel(groupDialog, 'STAFF', 'Duplicate Staff');
+    await selectFormAntOption(groupDialog, page, 'Department', /Project/i);
     await Promise.all([
       page.waitForResponse(
         (res) =>
@@ -50,7 +56,7 @@ test.describe('TITLE-42 Validation and duplicate codes', () => {
 
     // B7 — required fields on job title
     await page.getByRole('tab', { name: 'Job titles' }).click();
-    const titleDialog = await openCreateDialog(page, /Create job title/);
+    const titleDialog = await openCreateDialog(page, /Add job title/);
     await titleDialog.getByRole('button', { name: 'Create' }).click();
     await expect(titleDialog.getByText('Code is required')).toBeVisible();
     await expect(titleDialog.getByText('Title is required')).toBeVisible();

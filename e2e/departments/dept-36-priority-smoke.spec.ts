@@ -1,8 +1,11 @@
 import { type Page } from '@playwright/test';
 import { test, expect, loginAs } from '../fixtures/auth';
 import {
+  confirmDeleteDialog,
   expectedCodeForName,
+  expectDepartmentListed,
   expectToast,
+  openCatalogDepartments,
   openCreateDepartmentDialog,
   uniqueDeptName,
 } from './helpers';
@@ -28,14 +31,13 @@ test.describe('DEPT-36 Priority department smoke journey', () => {
 
     // --- A1 + B1 ---
     await loginAs(page, 'admin');
-    await page.goto('/settings/departments');
-    await expect(page.getByRole('heading', { name: 'Department management' })).toBeVisible();
-    await expect(page.getByRole('button', { name: /Create department/ })).toBeVisible();
-    await expect(page.getByRole('columnheader', { name: 'Code' })).toBeVisible();
-    await expect(page.getByRole('columnheader', { name: 'Name' })).toBeVisible();
+    await openCatalogDepartments(page);
+    await expect(page.getByRole('heading', { name: 'Catalog' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Add department/ })).toBeVisible();
+    await expect(page.getByRole('columnheader', { name: /Department/i })).toBeVisible();
     await expect(page.getByRole('columnheader', { name: 'Description' })).toBeVisible();
-    await expect(page.getByRole('cell', { name: 'project', exact: true })).toBeVisible();
-    await expect(page.getByRole('cell', { name: 'creative', exact: true })).toBeVisible();
+    await expect(page.getByText('project', { exact: true })).toBeVisible();
+    await expect(page.getByText('creative', { exact: true })).toBeVisible();
 
     // --- C1 create ---
     const name = uniqueDeptName('E2E Smoke');
@@ -53,8 +55,7 @@ test.describe('DEPT-36 Priority department smoke journey', () => {
       createDialog.getByRole('button', { name: 'Create' }).click(),
     ]);
     await expectToast(page, 'Department created');
-    await expect(page.getByRole('cell', { name: code, exact: true })).toBeVisible();
-    await expect(page.getByRole('cell', { name: name, exact: true })).toBeVisible();
+    await expectDepartmentListed(page, name, code);
 
     // --- C2 required name ---
     const emptyDialog = await openCreateDepartmentDialog(page);
@@ -95,13 +96,11 @@ test.describe('DEPT-36 Priority department smoke journey', () => {
       editDialog.getByRole('button', { name: 'Save' }).click(),
     ]);
     await expectToast(page, 'Department updated');
-    await expect(page.getByRole('cell', { name: code, exact: true })).toBeVisible();
-    await expect(page.getByRole('cell', { name: updatedName, exact: true })).toBeVisible();
+    await expectDepartmentListed(page, updatedName, code);
 
     // --- D2 delete unused ---
     await page.getByRole('button', { name: `Delete ${updatedName}` }).click();
-    const popconfirm = page.locator('.ant-popconfirm').last();
-    await expect(popconfirm).toBeVisible();
+    const deleteDialog = await confirmDeleteDialog(page);
     await Promise.all([
       page.waitForResponse(
         (res) =>
@@ -109,15 +108,14 @@ test.describe('DEPT-36 Priority department smoke journey', () => {
           res.request().method() === 'DELETE' &&
           res.status() < 400,
       ),
-      popconfirm.getByRole('button', { name: 'Delete' }).click(),
+      deleteDialog.getByRole('button', { name: 'Delete' }).click(),
     ]);
     await expectToast(page, 'Department deleted');
-    await expect(page.getByRole('cell', { name: updatedName, exact: true })).toHaveCount(0);
+    await expect(page.getByText(updatedName, { exact: true })).toHaveCount(0);
 
     // --- D3 delete in-use blocked ---
     await page.getByRole('button', { name: 'Delete Project' }).click();
-    const inUseConfirm = page.locator('.ant-popconfirm').last();
-    await expect(inUseConfirm).toBeVisible();
+    const inUseConfirm = await confirmDeleteDialog(page);
     await Promise.all([
       page.waitForResponse(
         (res) =>
@@ -128,34 +126,34 @@ test.describe('DEPT-36 Priority department smoke journey', () => {
       inUseConfirm.getByRole('button', { name: 'Delete' }).click(),
     ]);
     await expectToast(page, /used by/i);
-    await expect(page.getByRole('cell', { name: 'project', exact: true })).toBeVisible();
+    await expect(page.getByText('project', { exact: true })).toBeVisible();
 
-    // --- A3 blocked role ---
+    // --- A3 blocked role (Catalog route itself is gated) ---
     await switchToLogin(page);
     await loginAs(page, 'pm');
-    await page.goto('/settings/departments');
+    await page.goto('/settings/titles');
     await expect(page).toHaveURL(/\/403/);
     await expect(page.getByText('Access denied')).toBeVisible();
 
     // --- A2 Head + Creative Head can open page ---
     await switchToLogin(page);
     await loginAs(page, 'head');
-    await page.goto('/settings/departments');
-    await expect(page.getByRole('heading', { name: 'Department management' })).toBeVisible();
-    await expect(page.getByRole('button', { name: /Create department/ })).toBeVisible();
+    await openCatalogDepartments(page);
+    await expect(page.getByRole('heading', { name: 'Catalog' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Add department/ })).toBeVisible();
 
     await switchToLogin(page);
     await loginAs(page, 'creative_head');
-    await page.goto('/settings/departments');
-    await expect(page.getByRole('heading', { name: 'Department management' })).toBeVisible();
-    await expect(page.getByRole('button', { name: /Create department/ })).toBeVisible();
+    await openCatalogDepartments(page);
+    await expect(page.getByRole('heading', { name: 'Catalog' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Add department/ })).toBeVisible();
 
     // --- E1 catalog consumed by Create Project ---
     const pickerName = uniqueDeptName('E2E SmokeE1');
     const pickerCode = expectedCodeForName(pickerName);
     await switchToLogin(page);
     await loginAs(page, 'admin');
-    await page.goto('/settings/departments');
+    await openCatalogDepartments(page);
     const e1Dialog = await openCreateDepartmentDialog(page);
     await e1Dialog.getByLabel('Name').fill(pickerName);
     await Promise.all([

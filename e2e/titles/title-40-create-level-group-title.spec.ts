@@ -8,19 +8,19 @@ import {
 } from './helpers';
 
 /**
- * TITLE-40 — Create job level / group / title via Title management UI
+ * TITLE-40 — Create job level / group / title via Catalog UI
  */
 test.describe('TITLE-40 Create level, group, title', () => {
   test('Admin can create job level, group, and title', async ({ page }) => {
     test.setTimeout(90_000);
     await loginAs(page, 'admin');
     await page.goto('/settings/titles');
-    await expect(page.getByRole('heading', { name: 'Title management' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Catalog' })).toBeVisible();
 
     const levelCode = uniqueCode('LVL');
     const levelLabel = `E2E Level ${levelCode}`;
     await page.getByRole('tab', { name: 'Job levels' }).click();
-    const levelDialog = await openCreateDialog(page, /Create job level/);
+    const levelDialog = await openCreateDialog(page, /Add job level/);
     await fillCodeAndLabel(levelDialog, levelCode, levelLabel);
     await Promise.all([
       page.waitForResponse(
@@ -37,9 +37,10 @@ test.describe('TITLE-40 Create level, group, title', () => {
 
     const groupCode = uniqueCode('GRP');
     const groupLabel = `E2E Group ${groupCode}`;
-    await page.getByRole('tab', { name: 'Job groups' }).click();
-    const groupDialog = await openCreateDialog(page, /Create job group/);
+    await page.getByRole('tab', { name: 'Job title groups' }).click();
+    const groupDialog = await openCreateDialog(page, /Add job title group/);
     await fillCodeAndLabel(groupDialog, groupCode, groupLabel);
+    await selectFormAntOption(groupDialog, page, 'Department', /Project/i);
     await Promise.all([
       page.waitForResponse(
         (res) =>
@@ -51,12 +52,12 @@ test.describe('TITLE-40 Create level, group, title', () => {
     ]);
     await expectToast(page, 'Job group created');
     await expect(groupDialog).toBeHidden();
-    await expect(page.getByRole('cell', { name: groupCode, exact: true })).toBeVisible();
+    await expect(page.getByText(groupCode, { exact: true })).toBeVisible();
 
     const titleCode = uniqueCode('TTL');
     const titleName = `E2E Title ${titleCode}`;
     await page.getByRole('tab', { name: 'Job titles' }).click();
-    const titleDialog = await openCreateDialog(page, /Create job title/);
+    const titleDialog = await openCreateDialog(page, /Add job title/);
     await titleDialog.getByLabel('Code').fill(titleCode);
     await titleDialog.getByLabel('Title').fill(titleName);
     await selectFormAntOption(titleDialog, page, 'Job level', new RegExp(levelCode));

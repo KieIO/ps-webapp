@@ -19,16 +19,16 @@ export async function selectFilterById(
 }
 
 export function titleRow(page: Page, code: string): Locator {
-  return page.getByRole('row').filter({ has: page.getByRole('cell', { name: code, exact: true }) });
+  return page.getByRole('row').filter({ has: page.getByText(code, { exact: true }) });
 }
 
-/** Capacity/ngày then Tỷ lệ CM/QL spinbuttons in an editable formula row. */
+/** Capacity/day then CM/QL ratio spinbuttons in an editable formula row. */
 export function capacityInputs(row: Locator): { capacity: Locator; ratio: Locator } {
   const inputs = row.locator('.ant-input-number-input');
   return { capacity: inputs.nth(0), ratio: inputs.nth(1) };
 }
 
-/** Điểm task CM column (after Code, Title, Capacity, Ratio). */
+/** CM task points column (Level, Group, Capacity, Ratio, Points). */
 export function specialistPointsCell(row: Locator): Locator {
   return row.locator('td').nth(4);
 }
@@ -40,6 +40,12 @@ export async function setCapacityField(page: Page, input: Locator, value: number
   // Ant InputNumber often ignores locator.fill() for React onChange — type instead.
   await input.click();
   await input.press(process.platform === 'darwin' ? 'Meta+a' : 'Control+a');
+  await input.pressSequentially(String(value), { delay: 20 });
+  await input.press('Enter');
+  await expect(input).toHaveValue(String(value));
+
+  const save = page.getByRole('button', { name: /Save changes/i });
+  await expect(save).toBeEnabled();
   await Promise.all([
     page.waitForResponse(
       (res) =>
@@ -49,12 +55,9 @@ export async function setCapacityField(page: Page, input: Locator, value: number
         res.status() < 400,
       { timeout: 15_000 },
     ),
-    (async () => {
-      await input.pressSequentially(String(value), { delay: 20 });
-      await input.press('Enter');
-    })(),
+    save.click(),
   ]);
-  await expect(input).toHaveValue(String(value));
+  await expect(save).toBeDisabled({ timeout: 15_000 });
 }
 
 export const formatPointsVi = (value: number) => value.toLocaleString('vi-VN');

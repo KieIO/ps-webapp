@@ -1,5 +1,5 @@
 import { test, expect, loginAs } from '../fixtures/auth';
-import { expectToast, uniqueGroupLabel } from './helpers';
+import { expectToast, openCatalogTaskScores, uniqueGroupLabel } from './helpers';
 
 /**
  * TSCORE-44 / D1–D3 — Manage groups: add, delete unused, block in-use
@@ -8,7 +8,7 @@ test.describe('TSCORE-44 Manage task score groups', () => {
   test('Admin can add and delete unused group; in-use delete blocked', async ({ page }) => {
     test.setTimeout(90_000);
     await loginAs(page, 'admin');
-    await page.goto('/settings/task-score');
+    await openCatalogTaskScores(page);
 
     const label = uniqueGroupLabel();
 
@@ -32,8 +32,8 @@ test.describe('TSCORE-44 Manage task score groups', () => {
 
     // D2 — delete unused
     await groupsDialog.getByRole('button', { name: `Delete ${label}` }).click();
-    const popconfirm = page.locator('.ant-popconfirm').last();
-    await expect(popconfirm).toBeVisible();
+    const deleteConfirm = page.locator('.ant-modal-confirm').last();
+    await expect(deleteConfirm).toBeVisible();
     await Promise.all([
       page.waitForResponse(
         (res) =>
@@ -41,14 +41,14 @@ test.describe('TSCORE-44 Manage task score groups', () => {
           res.request().method() === 'DELETE' &&
           res.status() < 400,
       ),
-      popconfirm.getByRole('button', { name: 'Delete' }).click(),
+      deleteConfirm.getByRole('button', { name: 'Delete' }).click(),
     ]);
     await expectToast(page, 'Group deleted');
     await expect(groupsDialog.getByText(label, { exact: true })).toHaveCount(0);
 
     // D3 — delete in-use Implementation
     await groupsDialog.getByRole('button', { name: 'Delete Implementation' }).click();
-    const inUse = page.locator('.ant-popconfirm').last();
+    const inUse = page.locator('.ant-modal-confirm').last();
     await expect(inUse).toBeVisible();
     await Promise.all([
       page.waitForResponse(
@@ -59,6 +59,7 @@ test.describe('TSCORE-44 Manage task score groups', () => {
       ),
       inUse.getByRole('button', { name: 'Delete' }).click(),
     ]);
+
     await expectToast(page, /tasks use this group|already exists|Cannot delete/i);
     await expect(groupsDialog.getByText('Implementation', { exact: true })).toBeVisible();
   });

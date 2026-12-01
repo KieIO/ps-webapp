@@ -11,6 +11,6 @@ test.describe('TITLE-39 Capacity formula page chrome', () => {
     await expect(page.getByRole('heading', { name: 'Employee capacity formula' })).toBeVisible();
     await expect(page.getByRole('button', { name: /Create job title/ })).toHaveCount(0);
     // Capacity table should render with seeded titles
-    await expect(page.getByText(/total/i).first()).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText(/of \d+ levels/i).first()).toBeVisible({ timeout: 30_000 });
   });
 });

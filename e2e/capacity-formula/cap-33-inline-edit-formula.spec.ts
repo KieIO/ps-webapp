@@ -34,17 +34,17 @@ test.describe('CAP-33 Inline edit capacity formula', () => {
     await expect(ratio).toHaveValue(String(SEED_RATIO));
     await expect(specialistPointsCell(row)).toHaveText(formatPointsVi(SEED_CAPACITY));
 
-    // C1 — edit Capacity/ngày → Điểm task CM = round(400 * 100 / 100) = 400
+    // C1 — edit Capacity/day → CM task points = round(400 * 100 / 100) = 400
     await setCapacityField(page, capacity, 400);
     await expect(specialistPointsCell(row)).toHaveText(formatPointsVi(400), { timeout: 15_000 });
 
-    // C2 — edit Tỷ lệ CM/QL → points = round(400 * 50 / 100) = 200; max clamped to 100
+    // C2 — edit CM/QL ratio → points = round(400 * 50 / 100) = 200; max clamped to 100
     await setCapacityField(page, ratio, 50);
     await expect(specialistPointsCell(row)).toHaveText(formatPointsVi(200), { timeout: 15_000 });
     await expect(ratio).toHaveAttribute('aria-valuemax', '100');
     await expect(ratio).toHaveAttribute('aria-valuemin', '0');
 
-    // C3 — Enter with unchanged value → no PATCH
+    // C3 — Enter with unchanged value → no PATCH (Save stays disabled)
     let patchSeen = false;
     const onRequest = (req: { method: () => string; url: () => string }) => {
       if (
@@ -61,6 +61,7 @@ test.describe('CAP-33 Inline edit capacity formula', () => {
     await page.waitForTimeout(800);
     page.off('request', onRequest);
     expect(patchSeen).toBe(false);
+    await expect(page.getByRole('button', { name: /Save changes/i })).toBeDisabled();
     await expect(ratio).toHaveValue('50');
 
     // Restore seed defaults for other suites

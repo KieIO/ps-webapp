@@ -64,3 +64,7 @@ export const getJobTitleLevelNumber = (code: string): number => {
   const match = normalized.match(/-(\d+)$/);
   return match ? Number(match[1]) : Number.MAX_SAFE_INTEGER;
 };
+
+/** Track label for capacity formula table (Figma “Nhóm chức danh”): strip trailing Level N. */
+export const getJobTitleTrackLabel = (name: string): string =>
+  name.replace(/\s+Level\s+\d+\s*$/i, '').trim();

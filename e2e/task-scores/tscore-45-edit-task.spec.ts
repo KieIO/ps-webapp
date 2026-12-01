@@ -2,6 +2,7 @@ import { test, expect, loginAs } from '../fixtures/auth';
 import {
   expectToast,
   fillScore,
+  openCatalogTaskScores,
   openCreateTaskDialog,
   selectFormAntOption,
   taskScoreRow,
@@ -15,7 +16,7 @@ test.describe('TSCORE-45 Edit task score', () => {
   test('Admin can edit score, group, and department', async ({ page }) => {
     test.setTimeout(90_000);
     await loginAs(page, 'admin');
-    await page.goto('/settings/task-score');
+    await openCatalogTaskScores(page);
 
     const name = uniqueTaskScoreName('E2E Edit');
     const createDialog = await openCreateTaskDialog(page);
@@ -35,7 +36,7 @@ test.describe('TSCORE-45 Edit task score', () => {
     const row = taskScoreRow(page, name).first();
     await expect(row).toBeVisible({ timeout: 15_000 });
 
-    await row.getByRole('button', { name: 'Edit' }).click();
+    await row.getByRole('button', { name: new RegExp(`Edit ${name}`) }).click();
     const editDialog = page.getByRole('dialog');
     await expect(editDialog.getByText('Edit task')).toBeVisible();
     await fillScore(editDialog, 99);

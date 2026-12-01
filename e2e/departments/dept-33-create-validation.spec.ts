@@ -1,7 +1,9 @@
 import { test, expect, loginAs } from '../fixtures/auth';
 import {
   expectedCodeForName,
+  expectDepartmentListed,
   expectToast,
+  openCatalogDepartments,
   openCreateDepartmentDialog,
   uniqueDeptName,
 } from './helpers';
@@ -13,7 +15,7 @@ test.describe('DEPT-33 Create department validation', () => {
   test('Admin can create department; empty name and duplicate name fail', async ({ page }) => {
     test.setTimeout(90_000);
     await loginAs(page, 'admin');
-    await page.goto('/settings/departments');
+    await openCatalogDepartments(page);
 
     const name = uniqueDeptName();
     const code = expectedCodeForName(name);
@@ -34,8 +36,7 @@ test.describe('DEPT-33 Create department validation', () => {
     ]);
     await expectToast(page, 'Department created');
     await expect(createDialog).toBeHidden();
-    await expect(page.getByRole('cell', { name: code, exact: true })).toBeVisible();
-    await expect(page.getByRole('cell', { name: name, exact: true })).toBeVisible();
+    await expectDepartmentListed(page, name, code);
 
     // C2 — required name
     const emptyDialog = await openCreateDepartmentDialog(page);

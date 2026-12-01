@@ -24,6 +24,35 @@
   }
 }
 
+.catalogCapacityInput {
+  width: 96px;
+  margin-left: auto;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+
+  &:global(.ant-input-number-focused) {
+    background: rgba(2, 2, 2, 0.06) !important;
+    box-shadow: none !important;
+  }
+
+  :global(.ant-input-number-input) {
+    height: 32px;
+    padding-inline: 8px;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 20px;
+    color: #121212;
+    font-variant-numeric: tabular-nums;
+    border-bottom: 1.5px solid rgba(1, 1, 1, 0.35);
+  }
+
+  &:global(.ant-input-number-focused) :global(.ant-input-number-input) {
+    border-bottom-color: #121212;
+  }
+}
+
 .row {
   :global(td) {
     transition: background-color 0.15s ease;

@@ -102,7 +102,7 @@ test.describe('TITLE-44 User level clear + assign new title', () => {
 
     // Create a fresh Junior title for E3
     await page.goto('/settings/titles');
-    const titleDialog = await openCreateDialog(page, /Create job title/);
+    const titleDialog = await openCreateDialog(page, /Add job title/);
     await titleDialog.getByLabel('Code').fill(titleCode);
     await titleDialog.getByLabel('Title').fill(titleName);
     await selectFormAntOption(titleDialog, page, 'Job level', /JUNIOR/);

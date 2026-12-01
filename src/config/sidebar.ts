@@ -212,17 +212,20 @@ export const SIDEBAR_ITEMS: readonly SidebarItem[] = [
       },
       // Audit Log (`/audit`) hidden until the module is ready — route redirects to 404.
       {
-        label: 'Title management',
+        label: 'Catalog',
         path: ROUTES.TITLE_MANAGEMENT,
         permission: 'MANAGE_TITLES',
         shortcut: navShortcut('m'),
       },
-      {
-        label: 'Department management',
-        path: ROUTES.DEPARTMENT_MANAGEMENT,
-        permission: 'MANAGE_DEPARTMENTS',
-        shortcut: navShortcut('d'),
-      },
+      // `/settings/departments` hidden — Catalog → Departments covers this.
+      // Consider removing DepartmentManagementPage + ROUTES.DEPARTMENT_MANAGEMENT later.
+      // {
+      //   label: 'Department management',
+      //   path: ROUTES.DEPARTMENT_MANAGEMENT,
+      //   permission: 'MANAGE_DEPARTMENTS',
+      //   shortcut: navShortcut('d'),
+      // },
+
       {
         label: 'Client management',
         path: ROUTES.CLIENT_MANAGEMENT,
@@ -235,12 +238,14 @@ export const SIDEBAR_ITEMS: readonly SidebarItem[] = [
         permission: 'MANAGE_TITLES',
         shortcut: navShortcut('f'),
       },
-      {
-        label: 'Task types & scores',
-        path: ROUTES.TASK_SCORE,
-        permission: 'MANAGE_TASK_SCORES',
-        shortcut: navShortcut('s'),
-      },
+      // `/settings/task-score` hidden — Catalog → Task types & scores covers this.
+      // Consider removing TaskScorePage + ROUTES.TASK_SCORE later.
+      // {
+      //   label: 'Task types & scores',
+      //   path: ROUTES.TASK_SCORE,
+      //   permission: 'MANAGE_TASK_SCORES',
+      //   shortcut: navShortcut('s'),
+      // },
     ],
   },
 ];

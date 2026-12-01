@@ -142,36 +142,36 @@ export async function expectSidebarHasProjects(page: Page, visible: boolean): Pr
   }
 }
 
-/** Settings → Department management — default MANAGE_DEPARTMENTS for Head/CH/Admin. */
+/**
+ * Settings → Department management sidebar entry.
+ * Standalone nav is hidden (Catalog → Departments); keep helper for “not visible” checks.
+ */
 export async function expectSidebarHasDepartments(page: Page, visible: boolean): Promise<void> {
   const aside = page.locator('aside');
   const settings = aside.getByRole('menuitem', { name: /\bSettings\b/ });
   const deptItem = aside.getByRole('menuitem', { name: /Department management/ });
 
-  if (!visible) {
-    if ((await settings.count()) === 0) {
-      await expect(deptItem).toHaveCount(0);
-      return;
-    }
-    const expanded = await settings.getAttribute('aria-expanded');
-    if (expanded !== 'true') {
-      await settings.click();
-    }
+  // Page is hidden from nav; never expect the standalone item.
+  if (visible) {
+    throw new Error(
+      'Department management sidebar item is hidden — use Catalog → Departments instead',
+    );
+  }
+
+  if ((await settings.count()) === 0) {
     await expect(deptItem).toHaveCount(0);
     return;
   }
-
-  await expect(settings).toBeVisible();
   const expanded = await settings.getAttribute('aria-expanded');
   if (expanded !== 'true') {
     await settings.click();
   }
-  await expect(deptItem).toBeVisible();
+  await expect(deptItem).toHaveCount(0);
 }
 
 export async function expectSidebarHasTitleManagement(page: Page, visible: boolean): Promise<void> {
   const aside = page.locator('aside');
-  const item = aside.getByRole('menuitem', { name: /Title management/ });
+  const item = aside.getByRole('menuitem', { name: /\bCatalog\b/ });
 
   if (!visible) {
     if (!(await openSettingsSubmenu(page))) {
@@ -236,23 +236,26 @@ export async function expectSidebarHasClientManagement(
   await expect(clientsItem).toBeVisible();
 }
 
+/**
+ * Settings → Task types & scores sidebar entry.
+ * Standalone nav is hidden (Catalog → Task types & scores); keep for “not visible” checks.
+ */
 export async function expectSidebarHasTaskScores(page: Page, visible: boolean): Promise<void> {
   const aside = page.locator('aside');
   const item = aside.getByRole('menuitem', { name: /Task types & scores/ });
 
-  if (!visible) {
-    const hasSettings = await ensureSettingsOpen(page);
-    if (!hasSettings) {
-      await expect(item).toHaveCount(0);
-      return;
-    }
-    await expect(item).toHaveCount(0);
-    return;
+  if (visible) {
+    throw new Error(
+      'Task types & scores sidebar item is hidden — use Catalog → Task types & scores instead',
+    );
   }
 
   const hasSettings = await ensureSettingsOpen(page);
-  expect(hasSettings).toBe(true);
-  await expect(item).toBeVisible();
+  if (!hasSettings) {
+    await expect(item).toHaveCount(0);
+    return;
+  }
+  await expect(item).toHaveCount(0);
 }
 
 export async function expectSidebarHasTaskNav(page: Page, visible: boolean): Promise<void> {

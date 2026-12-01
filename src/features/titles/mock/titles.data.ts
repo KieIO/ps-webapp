@@ -7,14 +7,34 @@ const SEED_DATE = '2024-01-01T00:00:00.000Z';
 export const INITIAL_JOB_LEVELS: JobLevel[] = [
   { id: 'lvl-intern', code: 'INTERN', label: 'Intern', sortOrder: 0, createdAt: SEED_DATE },
   { id: 'lvl-junior', code: 'JUNIOR', label: 'Junior', sortOrder: 1, createdAt: SEED_DATE },
-  { id: 'lvl-executive', code: 'EXECUTIVE', label: 'Executive', sortOrder: 2, createdAt: SEED_DATE },
+  {
+    id: 'lvl-executive',
+    code: 'EXECUTIVE',
+    label: 'Executive',
+    sortOrder: 2,
+    createdAt: SEED_DATE,
+  },
   { id: 'lvl-senior', code: 'SENIOR', label: 'Senior', sortOrder: 3, createdAt: SEED_DATE },
   { id: 'lvl-manager', code: 'MANAGER', label: 'Manager', sortOrder: 4, createdAt: SEED_DATE },
 ];
 
 export const INITIAL_JOB_GROUPS: JobGroup[] = [
-  { id: 'grp-staff', code: 'STAFF', label: 'Staff', sortOrder: 0, createdAt: SEED_DATE },
-  { id: 'grp-manager', code: 'MANAGER', label: 'Manager', sortOrder: 1, createdAt: SEED_DATE },
+  {
+    id: 'grp-staff',
+    code: 'STAFF',
+    label: 'Staff',
+    department: 'project',
+    sortOrder: 0,
+    createdAt: SEED_DATE,
+  },
+  {
+    id: 'grp-manager',
+    code: 'MANAGER',
+    label: 'Manager',
+    department: 'project',
+    sortOrder: 1,
+    createdAt: SEED_DATE,
+  },
 ];
 
 const buildLeveledTitles = (
@@ -61,14 +81,62 @@ const buildInitialJobTitles = (): JobTitle[] => {
   });
 
   const groups = [
-    { prefix: 'JPE', nameBase: 'Junior Project Executive', count: 10, levelId: 'lvl-junior', groupId: 'grp-staff' },
-    { prefix: 'PE', nameBase: 'Project Executive', count: 10, levelId: 'lvl-executive', groupId: 'grp-staff' },
-    { prefix: 'SPE', nameBase: 'Senior Project Executive', count: 10, levelId: 'lvl-senior', groupId: 'grp-staff' },
-    { prefix: 'PM', nameBase: 'Project Manager', count: 10, levelId: 'lvl-manager', groupId: 'grp-manager' },
-    { prefix: 'JGD', nameBase: 'Junior Graphic Designer', count: 10, levelId: 'lvl-junior', groupId: 'grp-staff' },
-    { prefix: 'GD', nameBase: 'Graphic Designer', count: 10, levelId: 'lvl-executive', groupId: 'grp-staff' },
-    { prefix: 'SGD', nameBase: 'Senior Graphic Designer', count: 10, levelId: 'lvl-senior', groupId: 'grp-staff' },
-    { prefix: 'DM', nameBase: 'Creative Manager', count: 10, levelId: 'lvl-manager', groupId: 'grp-manager' },
+    {
+      prefix: 'JPE',
+      nameBase: 'Junior Project Executive',
+      count: 10,
+      levelId: 'lvl-junior',
+      groupId: 'grp-staff',
+    },
+    {
+      prefix: 'PE',
+      nameBase: 'Project Executive',
+      count: 10,
+      levelId: 'lvl-executive',
+      groupId: 'grp-staff',
+    },
+    {
+      prefix: 'SPE',
+      nameBase: 'Senior Project Executive',
+      count: 10,
+      levelId: 'lvl-senior',
+      groupId: 'grp-staff',
+    },
+    {
+      prefix: 'PM',
+      nameBase: 'Project Manager',
+      count: 10,
+      levelId: 'lvl-manager',
+      groupId: 'grp-manager',
+    },
+    {
+      prefix: 'JGD',
+      nameBase: 'Junior Graphic Designer',
+      count: 10,
+      levelId: 'lvl-junior',
+      groupId: 'grp-staff',
+    },
+    {
+      prefix: 'GD',
+      nameBase: 'Graphic Designer',
+      count: 10,
+      levelId: 'lvl-executive',
+      groupId: 'grp-staff',
+    },
+    {
+      prefix: 'SGD',
+      nameBase: 'Senior Graphic Designer',
+      count: 10,
+      levelId: 'lvl-senior',
+      groupId: 'grp-staff',
+    },
+    {
+      prefix: 'DM',
+      nameBase: 'Creative Manager',
+      count: 10,
+      levelId: 'lvl-manager',
+      groupId: 'grp-manager',
+    },
   ] as const;
 
   for (const group of groups) {
