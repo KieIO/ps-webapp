@@ -1,5 +1,5 @@
 import { Input, Select } from 'antd';
-import { DownOutlined, FilterOutlined, SearchOutlined } from '@ant-design/icons';
+import { DownOutlined, SearchOutlined } from '@ant-design/icons';
 import { FilterSection } from '@/shared/ui/FilterSection/FilterSection';
 import { useClientList } from '@/features/clients/hooks/useClients';
 import { useProjectHeadNameOptions, useProjectPmOptions } from '../../hooks/useProjectList';
@@ -10,12 +10,11 @@ import styles from './ProjectFilters.module.scss';
 interface ProjectFiltersProps {
   filters: ProjectListFilters;
   onChange: (filters: ProjectListFilters) => void;
-  onReset: () => void;
 }
 
 const selectSuffix = <DownOutlined className={styles.chevron} />;
 
-export function ProjectFilters({ filters, onChange, onReset }: ProjectFiltersProps) {
+export function ProjectFilters({ filters, onChange }: ProjectFiltersProps) {
   const { data: clientList } = useClientList();
   const clientOptions = clientList?.items ?? [];
   const { data: pmOptions = [] } = useProjectPmOptions();
@@ -23,13 +22,7 @@ export function ProjectFilters({ filters, onChange, onReset }: ProjectFiltersPro
 
   return (
     <div className={styles.wrapper}>
-      <FilterSection
-        onReset={onReset}
-        resetLabel="Filters"
-        resetIcon={<FilterOutlined />}
-        className={styles.filterSection}
-        resetClassName={styles.filterButton}
-      >
+      <FilterSection className={styles.filterSection}>
         <div className={styles.field}>
           <label className={styles.label} htmlFor="project-search">
             {PROJECT_FILTER_LABELS.search}

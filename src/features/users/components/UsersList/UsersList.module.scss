@@ -1,0 +1,18 @@
+/* Figma: flat on canvas — no nested white card chrome. */
+.board {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  padding: 0;
+}
+
+.tableRegion {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}

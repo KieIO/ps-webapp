@@ -115,11 +115,7 @@ export function ProjectsList({
 
   return (
     <div className={classNames(styles.board, cardClassName)}>
-      <ProjectFilters
-        filters={filters}
-        onChange={setFilters}
-        onReset={() => setFilters(DEFAULT_FILTERS)}
-      />
+      <ProjectFilters filters={filters} onChange={setFilters} />
 
       {!archivedView ? <ProjectSummaryBar summary={summary} /> : null}
 

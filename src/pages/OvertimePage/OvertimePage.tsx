@@ -123,7 +123,6 @@ export default function OvertimePage() {
       <OvertimeFilters
         filters={filters}
         onChange={setFilters}
-        onReset={() => setFilters({})}
         onExport={handleExport}
         exporting={exporting}
         projectOptions={projectOptions}

@@ -6,7 +6,7 @@ export { ROLE_LABELS };
 export const STATUS_LABELS = {
   active: 'Active',
   on_leave: 'On leave',
-  inactive: 'Deactivate',
+  inactive: 'Inactive',
   invited: 'Invited',
 } as const;
 
@@ -23,9 +23,9 @@ export const USER_DEPARTMENTS = ['creative_hcm', 'project', 'creative_ag'] as co
 export type UserDepartment = (typeof USER_DEPARTMENTS)[number];
 
 export const DEPARTMENT_LABELS: Record<UserDepartment, string> = {
-  creative_hcm: 'CREATIVE HCM',
-  project: 'PROJECT',
-  creative_ag: 'CREATIVE AG',
+  creative_hcm: 'Creative HCM',
+  project: 'Project',
+  creative_ag: 'Creative AG',
 };
 
 export const ROLE_OPTIONS = Object.entries(ROLE_LABELS).map(([value, label]) => ({

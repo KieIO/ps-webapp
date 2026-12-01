@@ -25,7 +25,7 @@ describe('buildCapacityListExportRows', () => {
     );
     expect(row).toEqual([
       'Minh',
-      'PROJECT',
+      'Project',
       'Senior',
       'DES-01',
       'Designer',

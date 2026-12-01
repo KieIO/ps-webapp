@@ -3,7 +3,6 @@ import {
   CalendarOutlined,
   DownOutlined,
   DownloadOutlined,
-  FilterOutlined,
   SearchOutlined,
 } from '@ant-design/icons';
 import dayjs, { type Dayjs } from 'dayjs';
@@ -21,7 +20,6 @@ interface SelectOption {
 interface OvertimeFiltersProps {
   filters: OvertimeListFilters;
   onChange: (filters: OvertimeListFilters) => void;
-  onReset: () => void;
   onExport: () => void;
   exporting?: boolean;
   projectOptions?: SelectOption[];
@@ -34,7 +32,6 @@ const selectSuffix = <DownOutlined className={styles.chevron} />;
 export function OvertimeFilters({
   filters,
   onChange,
-  onReset,
   onExport,
   exporting,
   projectOptions = [],
@@ -47,13 +44,7 @@ export function OvertimeFilters({
 
   return (
     <div className={styles.wrapper}>
-      <FilterSection
-        onReset={onReset}
-        resetLabel="Filters"
-        resetIcon={<FilterOutlined />}
-        className={styles.filterSection}
-        resetClassName={styles.filterButton}
-      >
+      <FilterSection className={styles.filterSection}>
         <div className={styles.field}>
           <label className={styles.label} htmlFor="ot-search">
             {OT_FILTER_LABELS.search}

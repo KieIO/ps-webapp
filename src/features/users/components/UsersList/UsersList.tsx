@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
 import { useDebounce } from 'use-debounce';
-import { CardWrapper } from '@/shared/ui/CardWrapper/CardWrapper';
 import { UserFilters } from '../UserFilters/UserFilters';
 import { UserTable } from '../UserTable/UserTable';
 import { useUserList } from '../../hooks/useUserList';
 import type { UserListFilters } from '../../schemas/user.schema';
+import styles from './UsersList.module.scss';
 
 const DEFAULT_FILTERS: UserListFilters = {};
 
@@ -18,18 +18,15 @@ export function UsersList() {
   );
 
   const { data, isLoading } = useUserList(queryFilters);
+  const total = data?.total ?? 0;
 
   return (
-    <>
-      <UserFilters
-        filters={filters}
-        onChange={setFilters}
-        onReset={() => setFilters(DEFAULT_FILTERS)}
-      />
+    <div className={styles.board}>
+      <UserFilters filters={filters} onChange={setFilters} total={total} />
 
-      <CardWrapper title="All users" subtitle={`${data?.total ?? 0} total`}>
-        <UserTable users={data?.items ?? []} loading={isLoading} />
-      </CardWrapper>
-    </>
+      <div className={styles.tableRegion}>
+        <UserTable users={data?.items ?? []} loading={isLoading} total={total} />
+      </div>
+    </div>
   );
 }

@@ -1,22 +1,37 @@
-import { Button, Table } from 'antd';
+import { Avatar, Table } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import dayjs from 'dayjs';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CalendarOutlined } from '@ant-design/icons';
+import { CalendarOutlined, EyeOutlined } from '@ant-design/icons';
 import { buildUserDetailPath, DATE_FORMAT, PAGINATION } from '@/config/constants';
+import { ROLE_ORDER } from '@/config/permissions';
 import { LeaveScheduleModal } from '@/features/leave/components/LeaveScheduleModal/LeaveScheduleModal';
 import { usePermission } from '@/shared/hooks/usePermission';
-import { TableWrapper } from '@/shared/ui/TableWrapper/TableWrapper';
+import {
+  RowOverflowMenu,
+  type RowOverflowMenuItem,
+} from '@/shared/ui/RowOverflowMenu/RowOverflowMenu';
 import { StatusPill, type StatusPillVariant } from '@/shared/ui/StatusPill/StatusPill';
-import { JobLevelBadge } from '@/features/capacity/components/JobLevelBadge/JobLevelBadge';
-import { DepartmentBadge } from '../DepartmentBadge/DepartmentBadge';
-import { UserStatusColumnTitle } from '../UserStatusHelpTooltip/UserStatusHelpTooltip';
-import { ROLE_LABELS, STATUS_LABELS, USER_DEPARTMENTS } from '../../constants';
+import { TableWrapper } from '@/shared/ui/TableWrapper/TableWrapper';
+import { getAvatarTone } from '@/shared/utils/avatarTone';
+import { getInitials } from '@/shared/utils/person';
+import { JOB_LEVEL_LABELS } from '@/features/capacity/constants';
+import { DEPARTMENT_LABELS, ROLE_LABELS, STATUS_LABELS, USER_DEPARTMENTS } from '../../constants';
 import type { User, UserStatus } from '../../schemas/user.schema';
 import { USER_STATUSES } from '../../schemas/user.schema';
-import { ROLE_ORDER } from '@/config/permissions';
-import { compareJobLevelCodes, mapJobLevelCode } from '../../utils/jobLevel';
+import { mapJobLevelCode } from '../../utils/jobLevel';
+import styles from './UserTable.module.scss';
+
+function jobTitleMeta(user: User): string | null {
+  const level = mapJobLevelCode(user.jobLevelCode);
+  const levelLabel = level ? JOB_LEVEL_LABELS[level] : null;
+  const code = user.jobTitleCode ?? user.positionCode ?? null;
+  if (levelLabel && code) return `${levelLabel} - ${code}`;
+  if (levelLabel) return levelLabel;
+  if (code) return code;
+  return null;
+}
 
 const compareText = (a: string, b: string) => a.localeCompare(b, 'vi');
 
@@ -25,126 +40,153 @@ const compareDate = (a: string, b: string) => dayjs(a).unix() - dayjs(b).unix();
 const compareEnumIndex = <T extends string>(values: readonly T[], a: T, b: T) =>
   values.indexOf(a) - values.indexOf(b);
 
-const compareUserJobLevel = (a: User, b: User) =>
-  compareJobLevelCodes(a.jobLevelCode, b.jobLevelCode);
-
 const STATUS_VARIANT: Record<UserStatus, StatusPillVariant> = {
   active: 'completed',
   on_leave: 'on-leave',
-  inactive: 'on-leave',
+  inactive: 'cancelled',
   invited: 'pending',
 };
 
 interface UserTableProps {
   users: User[];
   loading: boolean;
+  total?: number;
 }
 
-export function UserTable({ users, loading }: UserTableProps) {
+export function UserTable({ users, loading, total }: UserTableProps) {
   const navigate = useNavigate();
   const { can } = usePermission();
   const canManageLeave = can('MANAGE_LEAVE');
   const [leaveTarget, setLeaveTarget] = useState<User | null>(null);
 
-  const columns: ColumnsType<User> = [
-    {
-      title: 'Name',
-      dataIndex: 'name',
-      key: 'name',
-      sorter: (a, b) => compareText(a.name, b.name),
-      render: (name: string, record) => (
-        <Button type="link" onClick={() => navigate(buildUserDetailPath(record.id))}>
-          {name}
-        </Button>
-      ),
-    },
-    {
-      title: 'Email',
-      dataIndex: 'email',
-      key: 'email',
-      sorter: (a, b) => compareText(a.email, b.email),
-    },
-    {
-      title: 'Department',
-      dataIndex: 'department',
-      key: 'department',
-      sorter: (a, b) => compareEnumIndex(USER_DEPARTMENTS, a.department, b.department),
-      render: (department: User['department']) => <DepartmentBadge department={department} />,
-    },
-    {
-      title: 'Role',
-      dataIndex: 'role',
-      key: 'role',
-      sorter: (a, b) => compareEnumIndex(ROLE_ORDER, a.role, b.role),
-      render: (role: User['role']) => ROLE_LABELS[role],
-    },
-    {
-      title: 'Level',
-      key: 'level',
-      sorter: compareUserJobLevel,
-      render: (_: unknown, record: User) => {
-        const level = mapJobLevelCode(record.jobLevelCode);
-        return level ? <JobLevelBadge level={level} /> : '-';
+  const columns: ColumnsType<User> = useMemo(
+    () => [
+      {
+        title: 'User',
+        key: 'user',
+        width: 340,
+        sorter: (a, b) => compareText(a.name, b.name),
+        render: (_: unknown, record) => (
+          <div className={styles.userCell}>
+            <Avatar
+              size={36}
+              className={styles.avatar}
+              style={{ backgroundColor: getAvatarTone(record.name || record.email) }}
+            >
+              {getInitials(record.name)}
+            </Avatar>
+            <div className={styles.userText}>
+              <button
+                type="button"
+                className={styles.userName}
+                onClick={() => navigate(buildUserDetailPath(record.id))}
+              >
+                {record.name}
+              </button>
+              <span className={styles.userEmail}>{record.email}</span>
+            </div>
+          </div>
+        ),
       },
-    },
-    {
-      title: 'Position code',
-      key: 'positionCode',
-      sorter: (a, b) =>
-        compareText(a.jobTitleCode ?? a.positionCode ?? '', b.jobTitleCode ?? b.positionCode ?? ''),
-      // Prefer join-derived code so denormalized users.position_code cannot drift from title.
-      render: (_: unknown, record: User) => record.jobTitleCode ?? record.positionCode ?? '-',
-    },
-    {
-      title: 'Job title',
-      key: 'jobTitle',
-      sorter: (a, b) => compareText(a.jobTitleName ?? '', b.jobTitleName ?? ''),
-      render: (_: unknown, record: User) => record.jobTitleName ?? '-',
-    },
-    {
-      title: <UserStatusColumnTitle />,
-      dataIndex: 'status',
-      key: 'status',
-      sorter: (a, b) => compareEnumIndex(USER_STATUSES, a.status, b.status),
-      render: (status: UserStatus) => (
-        <StatusPill label={STATUS_LABELS[status]} variant={STATUS_VARIANT[status]} />
-      ),
-    },
-    {
-      title: 'Joined',
-      dataIndex: 'joinedAt',
-      key: 'joinedAt',
-      sorter: (a, b) => compareDate(a.joinedAt, b.joinedAt),
-      render: (joinedAt: string) => dayjs(joinedAt).format(DATE_FORMAT),
-    },
-    {
-      title: '',
-      key: 'actions',
-      width: canManageLeave ? 180 : 80,
-      render: (_, record) => (
-        <div style={{ display: 'flex', gap: 4 }}>
-          {canManageLeave && record.status !== 'inactive' && record.status !== 'invited' ? (
-            <Button type="link" icon={<CalendarOutlined />} onClick={() => setLeaveTarget(record)}>
-              Leave
-            </Button>
-          ) : null}
-          <Button type="link" onClick={() => navigate(buildUserDetailPath(record.id))}>
-            View
-          </Button>
-        </div>
-      ),
-    },
-  ];
+      {
+        title: 'Department',
+        dataIndex: 'department',
+        key: 'department',
+        width: 124,
+        sorter: (a, b) => compareEnumIndex(USER_DEPARTMENTS, a.department, b.department),
+        render: (department: User['department']) => DEPARTMENT_LABELS[department],
+      },
+      {
+        title: 'Role',
+        dataIndex: 'role',
+        key: 'role',
+        width: 152,
+        sorter: (a, b) => compareEnumIndex(ROLE_ORDER, a.role, b.role),
+        render: (role: User['role']) => ROLE_LABELS[role],
+      },
+      {
+        title: 'Job title',
+        key: 'jobTitle',
+        width: 240,
+        sorter: (a, b) => compareText(a.jobTitleName ?? '', b.jobTitleName ?? ''),
+        render: (_: unknown, record: User) => {
+          if (!record.jobTitleName) {
+            return <span className={styles.muted}>—</span>;
+          }
+          const meta = jobTitleMeta(record);
+          return (
+            <div className={styles.jobTitleCell}>
+              <span className={styles.jobTitleName}>{record.jobTitleName}</span>
+              {meta ? <span className={styles.jobTitleMeta}>{meta}</span> : null}
+            </div>
+          );
+        },
+      },
+      {
+        title: 'Status',
+        dataIndex: 'status',
+        key: 'status',
+        width: 180,
+        sorter: (a, b) => compareEnumIndex(USER_STATUSES, a.status, b.status),
+        render: (status: UserStatus) => (
+          <StatusPill label={STATUS_LABELS[status]} variant={STATUS_VARIANT[status]} />
+        ),
+      },
+      {
+        title: 'Joined',
+        dataIndex: 'joinedAt',
+        key: 'joinedAt',
+        width: 116,
+        sorter: (a, b) => compareDate(a.joinedAt, b.joinedAt),
+        render: (joinedAt: string) => dayjs(joinedAt).format(DATE_FORMAT),
+      },
+      {
+        title: '',
+        key: 'actions',
+        width: 72,
+        align: 'right',
+        render: (_, record) => {
+          const canScheduleLeave =
+            canManageLeave && record.status !== 'inactive' && record.status !== 'invited';
+          const items: RowOverflowMenuItem[] = [
+            {
+              key: 'view',
+              label: 'View',
+              icon: <EyeOutlined />,
+              onClick: () => navigate(buildUserDetailPath(record.id)),
+            },
+          ];
+          if (canScheduleLeave) {
+            items.push({
+              key: 'leave',
+              label: 'Leave',
+              icon: <CalendarOutlined />,
+              onClick: () => setLeaveTarget(record),
+            });
+          }
+
+          return (
+            <div className={styles.actions}>
+              <RowOverflowMenu ariaLabel={`Actions for ${record.name}`} items={items} />
+            </div>
+          );
+        },
+      },
+    ],
+    [canManageLeave, navigate],
+  );
 
   return (
     <>
       <TableWrapper
+        className={styles.tableShell}
         loading={loading}
         isEmpty={!loading && users.length === 0}
         emptyTitle="No users found"
         emptyDescription="Try adjusting your search or filters."
       >
         <Table
+          className={styles.table}
           rowKey="id"
           columns={columns}
           dataSource={users}
@@ -152,7 +194,7 @@ export function UserTable({ users, loading }: UserTableProps) {
             pageSize: PAGINATION.DEFAULT_PAGE_SIZE,
             showSizeChanger: { showSearch: false },
             pageSizeOptions: [...PAGINATION.PAGE_SIZE_OPTIONS],
-            showTotal: (total) => `${total} users`,
+            showTotal: (pageTotal) => `${total ?? pageTotal} users`,
           }}
         />
       </TableWrapper>

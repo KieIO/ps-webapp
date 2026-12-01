@@ -8,6 +8,7 @@ import { UsersList } from '@/features/users/components/UsersList/UsersList';
 import { useAppSelector } from '@/shared/hooks/useAppSelector';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { PageHeader } from '@/shared/ui/PageHeader/PageHeader';
+import styles from './UsersPage.module.scss';
 
 export default function UsersPage() {
   const { can } = usePermission();
@@ -22,12 +23,17 @@ export default function UsersPage() {
   }
 
   return (
-    <div>
+    <div className={styles.page}>
       <PageHeader
         title="Users"
-        subtitle="User list, search, and role management"
+        subtitle="Accounts, roles, and departments"
         actions={
-          <Button type="primary" icon={<PlusOutlined />} onClick={() => setInviteOpen(true)}>
+          <Button
+            type="primary"
+            icon={<PlusOutlined />}
+            className={styles.inviteButton}
+            onClick={() => setInviteOpen(true)}
+          >
             Invite user
           </Button>
         }
