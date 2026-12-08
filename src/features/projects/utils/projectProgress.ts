@@ -31,7 +31,10 @@ export const getProjectTasks = (
   allProjects: ProjectLike[],
 ): MyTask[] => tasks.filter((task) => isTaskForProject(project, task, allProjects));
 
-/** List-page total: every task quantity, including Creative DA. */
+const isSlidesTypeTaskName = (taskName: string): boolean =>
+  parseTaskScoreName(taskName).baseName.trim().toLowerCase() === 'slides';
+
+/** List-page totalSlides: Slides-type qty only — same as Tracker TOTAL numerator. */
 export const computeProjectTotalSlides = (
   project: ProjectLike,
   tasks: MyTask[],
@@ -39,6 +42,7 @@ export const computeProjectTotalSlides = (
 ): number =>
   getProjectTasks(project, tasks, allProjects)
     .filter(countsTowardQuantityAggregates)
+    .filter((task) => isSlidesTypeTaskName(task.taskName))
     .reduce((sum, task) => sum + task.quantity, 0);
 
 /** List-page %: quantity-weighted across all tasks. Detail uses an unweighted average of evaluated tasks. */
@@ -106,6 +110,7 @@ const fromProjectRecord = (
   project: Pick<Project, 'taskCount' | 'totalSlides' | 'completionPercent'>,
 ): ProjectDetailStats => ({
   taskCount: project.taskCount,
+  // API totalSlides is Slides-type only; live task list replaces this when loaded.
   totalQuantity: project.totalSlides,
   quantityByType: [],
   averageCompletionPercent: Math.round(project.completionPercent),

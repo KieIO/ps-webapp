@@ -45,6 +45,8 @@ export const PERMISSIONS = {
   // PM allowlist on Edit Project: endDate, plannedSlides, status, note, milestones
   // (+ dedicated urgency/sales endpoints). Not difficulty / full registry CRUD.
   EDIT_TRACKER_PROJECT: [ROLES.PM, ROLES.HEAD, ROLES.ADMIN],
+  // Projects list “Evaluate project” — quality score / note (not task EVALUATE_TASK).
+  EVALUATE_PROJECT: [ROLES.HEAD, ROLES.ADMIN],
   ARCHIVE_PROJECT: [ROLES.HEAD, ROLES.ADMIN],
   DELETE_PROJECT: [ROLES.HEAD, ROLES.ADMIN],
   CREATE_TASK: [ROLES.PM, ROLES.ADMIN],

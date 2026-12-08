@@ -74,6 +74,10 @@ const cleanApiValidationMessage = (message: string): string => {
     'chỉ Admin / Head / PM của task hoặc người tạo được sửa creative deadline':
       'Chỉ Admin / Head / PM của task hoặc người tạo được sửa Deadline Creative.',
     'chỉ CM hoặc Admin được tạo task con': 'Chỉ Creative Manager hoặc Admin được thêm task con.',
+    "Only the assigned staff can update this task's status":
+      'Only the assigned staff can update this status.',
+    'Only the assigned staff can update this task status':
+      'Only the assigned staff can update this status.',
   };
   return known[trimmed] ?? trimmed;
 };

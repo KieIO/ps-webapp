@@ -33,7 +33,7 @@ export function ProjectNameSelectField({
   catalogProjects,
   archivedNameKeys,
   disabled,
-  placeholder = 'Select or add a project',
+  placeholder = 'Select',
   id,
 }: ProjectNameSelectFieldProps) {
   const { can } = usePermission();
@@ -110,12 +110,14 @@ export function ProjectNameSelectField({
         open={dropdownOpen}
         options={filteredOptions}
         placeholder={placeholder}
+        allowClear
         filterOption={false}
         onDropdownVisibleChange={setDropdownOpen}
         onChange={(next) => {
-          onChange?.(next);
-          setSearch(next);
-          setDropdownOpen(true);
+          const nextValue = next ?? '';
+          onChange?.(nextValue);
+          setSearch(nextValue);
+          if (nextValue) setDropdownOpen(true);
         }}
         onSearch={(next) => {
           setSearch(next);
@@ -126,7 +128,14 @@ export function ProjectNameSelectField({
           setSearch(next);
           setDropdownOpen(false);
         }}
-        onBlur={() => applyByName(value)}
+        onClear={() => {
+          onChange?.('');
+          setSearch('');
+          setDropdownOpen(false);
+        }}
+        onBlur={() => {
+          if ((value ?? '').trim()) applyByName(value);
+        }}
         notFoundContent={
           typedIsArchived ? (
             ARCHIVED_PROJECT_CREATE_TASK_MESSAGE

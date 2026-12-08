@@ -19,8 +19,8 @@ describe('canChangeTaskStatus', () => {
     staffConfirmation: 'not_updated' as const,
     staff: [] as { code: string; name: string; userId?: string }[],
   };
-  const splitParentOwnedByCm = {
-    staffConfirmation: 'not_updated' as const,
+  const assignedCreativeOwnedByCm = {
+    staffConfirmation: 'finished' as const,
     staff: [{ code: 'E1', name: 'Emp', userId: 'usr-emp' }],
     creativeManager: { code: 'CM', name: 'Hoan Thong', userId: 'usr-cm' },
     pipelineStage: 'split' as const,
@@ -33,25 +33,21 @@ describe('canChangeTaskStatus', () => {
     expect(canChangeTaskStatus(assigned, ROLES.ADMIN, 'usr-admin')).toBe(true);
   });
 
-  it('allows owning CM to change status on Creative split/handoff parent', () => {
-    expect(canChangeTaskStatus(splitParentOwnedByCm, ROLES.CREATIVE_MANAGER, 'usr-cm')).toBe(true);
-    expect(canChangeTaskStatus(splitParentOwnedByCm, ROLES.CREATIVE_MANAGER, 'other-cm')).toBe(
+  it('blocks owning CM from status picker once staff is assigned (matches BE)', () => {
+    expect(canChangeTaskStatus(assignedCreativeOwnedByCm, ROLES.CREATIVE_MANAGER, 'usr-cm')).toBe(
       false,
     );
+    expect(canChangeTaskStatus(assignedCreativeOwnedByCm, ROLES.CREATIVE_MANAGER, 'other-cm')).toBe(
+      false,
+    );
+    // CM who is themselves the assignee may still update status.
     expect(
       canChangeTaskStatus(
-        { ...splitParentOwnedByCm, pipelineStage: 'assigned_staff' },
+        { ...assignedCreativeOwnedByCm, staff: [{ code: 'CM', name: 'Hoan', userId: 'usr-cm' }] },
         ROLES.CREATIVE_MANAGER,
         'usr-cm',
       ),
     ).toBe(true);
-    expect(
-      canChangeTaskStatus(
-        { ...splitParentOwnedByCm, pipelineStage: 'awaiting_ch' },
-        ROLES.CREATIVE_MANAGER,
-        'usr-cm',
-      ),
-    ).toBe(false);
   });
 
   it('allows status change when no assignee yet', () => {

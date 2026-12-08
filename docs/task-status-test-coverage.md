@@ -8,7 +8,7 @@ Rules: [Trạng thái Task](../docs-site/docs/task-status.md) (Docusaurus `/task
 | ------------ | ------------------------------------------------------------------- | ----- | ------------------------ |
 | **TASK-14**  | Assignee cập nhật status → 200                                      | API   | `task_mgmt_test.go`      |
 | **TASK-14b** | PM PATCH status khi đã giao Staff → 403 `TASK_STATUS_ASSIGNEE_ONLY` | API   | idem                     |
-| Unit         | `canChangeTaskStatus` assignee / PM / Admin / cancelled             | Unit  | `taskStatusLock.test.ts` |
+| Unit         | `canChangeTaskStatus` assignee / PM / CM / Admin / cancelled        | Unit  | `taskStatusLock.test.ts` |
 | Mock         | `assertAssigneeOwnsTaskStatus` trên update status / meta            | Mock  | `tasks.mock.ts`          |
 
 ## Sáu nhóm UI (Chưa xác nhận / Đang làm / Cần đánh giá / Đã từ chối / Hủy / Hoàn thành)

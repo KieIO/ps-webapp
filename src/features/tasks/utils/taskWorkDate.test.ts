@@ -68,4 +68,15 @@ describe('isTaskActiveOnWorkDate', () => {
     expect(isTaskActiveOnWorkDate(singleDay, '2026-09-06')).toBe(true);
     expect(isTaskActiveOnWorkDate(singleDay, '2026-09-05')).toBe(false);
   });
+
+  it('still matches when Start is after Deadline (inverted legacy rows)', () => {
+    const inverted = task({
+      date: '2026-12-03T00:00:00.000Z',
+      deadline: '2026-12-02T17:53:00.000Z',
+    });
+    expect(isTaskActiveOnWorkDate(inverted, '2026-12-02')).toBe(true);
+    expect(isTaskActiveOnWorkDate(inverted, '2026-12-03')).toBe(true);
+    expect(isTaskActiveOnWorkDate(inverted, '2026-12-01')).toBe(false);
+    expect(isTaskActiveOnWorkDate(inverted, '2026-12-08')).toBe(false);
+  });
 });

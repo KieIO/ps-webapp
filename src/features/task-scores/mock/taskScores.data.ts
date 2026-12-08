@@ -9,6 +9,19 @@ const GROUP_DEPARTMENT: Record<string, string | null> = {
   edit_others: null,
 };
 
+/** Creative catalog names keep the Implementation score group but filter as creative. */
+const CREATIVE_TASK_SCORE_TYPES = new Set([
+  'Animation',
+  'DA',
+  'Edit DA',
+  'Complicated Animation',
+  'Motion graphic',
+  'Graphic/Illustration',
+  'Edit Feedback DE',
+  'Showreel',
+  'Rework DA',
+]);
+
 const buildLeveledTasks = (
   baseName: string,
   scoresByLevel: readonly number[],
@@ -16,7 +29,9 @@ const buildLeveledTasks = (
   startSortOrder: number,
   slug: string,
 ): { items: TaskScore[]; nextSortOrder: number } => {
-  const department = GROUP_DEPARTMENT[group] ?? null;
+  const department = CREATIVE_TASK_SCORE_TYPES.has(baseName)
+    ? 'creative'
+    : (GROUP_DEPARTMENT[group] ?? null);
   const items = scoresByLevel.map((score, index) => {
     const level = index + 1;
     return {

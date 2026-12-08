@@ -7,6 +7,7 @@ import { CalendarOutlined, EyeOutlined } from '@ant-design/icons';
 import { buildUserDetailPath, DATE_FORMAT, PAGINATION } from '@/config/constants';
 import { ROLE_ORDER } from '@/config/permissions';
 import { LeaveScheduleModal } from '@/features/leave/components/LeaveScheduleModal/LeaveScheduleModal';
+import { PAGE_SIZE_STORAGE_KEYS, usePersistedPageSize } from '@/shared/hooks/usePersistedPageSize';
 import { usePermission } from '@/shared/hooks/usePermission';
 import {
   RowOverflowMenu,
@@ -59,6 +60,11 @@ export function UserTable({ users, loading, total }: UserTableProps) {
   const { can } = usePermission();
   const canManageLeave = can('MANAGE_LEAVE');
   const [leaveTarget, setLeaveTarget] = useState<User | null>(null);
+  const [pageSize, setPageSize] = usePersistedPageSize(
+    PAGE_SIZE_STORAGE_KEYS.users,
+    PAGINATION.PAGE_SIZE_OPTIONS,
+    PAGINATION.DEFAULT_PAGE_SIZE,
+  );
 
   const columns: ColumnsType<User> = useMemo(
     () => [
@@ -197,10 +203,13 @@ export function UserTable({ users, loading, total }: UserTableProps) {
           columns={columns}
           dataSource={users}
           pagination={{
-            pageSize: PAGINATION.DEFAULT_PAGE_SIZE,
+            pageSize,
             showSizeChanger: { showSearch: false },
             pageSizeOptions: [...PAGINATION.PAGE_SIZE_OPTIONS],
             showTotal: (pageTotal) => `${total ?? pageTotal} users`,
+            onChange: (_page, size) => {
+              if (size !== pageSize) setPageSize(size);
+            },
           }}
         />
       </TableWrapper>

@@ -657,7 +657,7 @@ export function CreateTaskDrawer({ open, onClose, preset, onCreated }: CreateTas
                     options={projectOptions}
                     catalogProjects={catalogProjectItems}
                     archivedNameKeys={archivedNameKeys}
-                    placeholder="Select or add a project"
+                    placeholder="Select"
                     disabled={Boolean(preset?.lockProject)}
                     onProjectApplied={applyCatalogProject}
                   />

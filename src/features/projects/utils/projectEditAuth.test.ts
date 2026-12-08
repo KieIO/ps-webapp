@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ROLES } from '@/config/permissions';
+import { PERMISSIONS, ROLES } from '@/config/permissions';
 import {
   canEditProjectMeta,
   isPmLimitedProjectFieldEditor,
@@ -12,6 +12,12 @@ describe('isPmLimitedProjectFieldEditor', () => {
     expect(isPmLimitedProjectFieldEditor(ROLES.HEAD)).toBe(false);
     expect(isPmLimitedProjectFieldEditor(ROLES.ADMIN)).toBe(false);
     expect(isPmLimitedProjectFieldEditor(undefined)).toBe(false);
+  });
+});
+
+describe('EVALUATE_PROJECT defaults', () => {
+  it('grants Head and Admin only', () => {
+    expect(PERMISSIONS.EVALUATE_PROJECT).toEqual([ROLES.HEAD, ROLES.ADMIN]);
   });
 });
 

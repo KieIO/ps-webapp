@@ -40,6 +40,7 @@ export const shouldDefaultWorkDate = (
 /**
  * True when the selected calendar day matches Tracker placement:
  * creativeDeadline day if set, else start (`date`) ≤ workDate ≤ deadline.
+ * Uses min/max so inverted Start/Deadline rows still match either day.
  */
 export const isTaskActiveOnWorkDate = (task: MyTask, workDate: string): boolean => {
   const creativeKey = task.creativeDeadline?.trim().slice(0, 10);
@@ -48,5 +49,7 @@ export const isTaskActiveOnWorkDate = (task: MyTask, workDate: string): boolean 
   }
   const startKey = getTaskStartDate(task).slice(0, 10);
   const endKey = getTaskDeadline(task).slice(0, 10);
-  return workDate >= startKey && workDate <= endKey;
+  const from = startKey <= endKey ? startKey : endKey;
+  const to = startKey <= endKey ? endKey : startKey;
+  return workDate >= from && workDate <= to;
 };

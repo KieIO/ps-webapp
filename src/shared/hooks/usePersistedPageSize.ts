@@ -6,6 +6,7 @@ export const PAGE_SIZE_STORAGE_KEYS = {
   projects: 'pokeslide.pageSize.projects',
   projectTasks: 'pokeslide.pageSize.projectTasks',
   creativeAssigned: 'pokeslide.pageSize.creativeAssigned',
+  users: 'pokeslide.pageSize.users',
 } as const;
 
 const readStored = (key: string, options: readonly number[], fallback: number): number => {

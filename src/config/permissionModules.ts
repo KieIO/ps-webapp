@@ -39,6 +39,7 @@ export const PERMISSION_MODULES: PermissionModuleDef[] = [
       { permission: 'MANAGE_PROJECTS', label: 'View project list' },
       { permission: 'CREATE_PROJECT', label: 'Create projects' },
       { permission: 'EDIT_PROJECT', label: 'Edit project records' },
+      { permission: 'EVALUATE_PROJECT', label: 'Evaluate project quality' },
       { permission: 'ARCHIVE_PROJECT', label: 'Archive / unarchive projects' },
       { permission: 'DELETE_PROJECT', label: 'Delete projects' },
     ],

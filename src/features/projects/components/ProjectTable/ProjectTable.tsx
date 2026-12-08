@@ -141,6 +141,7 @@ export function ProjectTable({
     PROJECTS_PAGE_SIZE,
   );
   const canEdit = (can('EDIT_PROJECT') || can('EDIT_TRACKER_PROJECT')) && !archivedView;
+  const canShowEvaluate = can('EVALUATE_PROJECT') && !archivedView;
   const canArchive = can('ARCHIVE_PROJECT');
   const canDelete = can('DELETE_PROJECT');
   const canEditMeta = (project: Project) => canEdit && canEditProjectMeta(project, role, userId);
@@ -418,7 +419,7 @@ export function ProjectTable({
               project={record}
               busyProjectId={busyId}
               showEdit={canMeta && Boolean(onEdit)}
-              showEvaluate={canEdit && Boolean(onEvaluate)}
+              showEvaluate={canShowEvaluate && Boolean(onEvaluate)}
               showUpdateStatus={canMeta && Boolean(onUpdateStatus)}
               showArchive={canArchive && !archivedView && Boolean(onArchive)}
               showUnarchive={canArchive && archivedView && Boolean(onUnarchive)}

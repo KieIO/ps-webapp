@@ -318,8 +318,12 @@ export const myTaskApi = {
       return MyTaskSchema.parse(await mockUpdateMyTaskStatus(id, data, editorUserId));
     }
 
-    const response = await api.patch(`/tasks/my/${id}/status`, data);
-    return MyTaskSchema.parse(response.data);
+    try {
+      const response = await api.patch(`/tasks/my/${id}/status`, data);
+      return MyTaskSchema.parse(response.data);
+    } catch (error) {
+      throw new Error(getApiErrorMessage(error, 'Failed to update task status'));
+    }
   },
 
   updatePmEvaluation: async (

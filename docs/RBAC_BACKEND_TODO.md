@@ -76,6 +76,7 @@ Matrix column order (least → most privileged): `employee`, `pm`, `creative_man
 | ---------------------- | -------------------------------------------------------------------------------------------------- |
 | `MANAGE_PROJECTS`      | `pm`, `creative_manager`, `creative_head`, `head`, `admin`                                         |
 | `EDIT_PROJECT`         | `head`, `admin`                                                                                    |
+| `EVALUATE_PROJECT`     | `head`, `admin` (Projects “Evaluate project”; not PM)                                              |
 | `ASSIGN_TASK`          | `pm`, `creative_manager`, `head`, `admin` (not `creative_head` — CH assigns CM via Creative Queue) |
 | `REVIEW_CREATIVE_TASK` | `creative_head`                                                                                    |
 | `VIEW_ALL_TASKS`       | `pm`, `creative_manager`, `creative_head`, `head`, `admin`                                         |

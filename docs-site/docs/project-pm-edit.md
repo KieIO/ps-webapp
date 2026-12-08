@@ -65,7 +65,7 @@ API **PM-54 / PM-55**, unit allowlist, e2e **PM-54** — xem `ps-webapp/docs/pro
 
 ## 5. Evaluate project (Head / Admin)
 
-Trên `/projects`, nút **Evaluate** mở modal đánh giá chất lượng project (Head / Admin):
+Trên `/projects`, nút **Evaluate project** chỉ hiện với permission **`EVALUATE_PROJECT`** (mặc định: **Head**, **Admin** — **không** gồm PM). Modal đánh giá chất lượng project:
 
 | Field              | Head | Admin | Ghi chú                                      |
 | ------------------ | :--: | :---: | -------------------------------------------- |
