@@ -42,25 +42,26 @@ Filter **Trạng thái** trên Project Tasks / Creative Queue (CM execution) dù
 
 ## 1. Quy tắc chính
 
-| Tình huống            | Ai đổi status?                              |
-| --------------------- | ------------------------------------------- |
-| **Đã giao Staff**     | **Assignee** hoặc **Admin**                 |
-| **Chưa có assignee**  | Người mở được UI status (PM tạo / quản lý…) |
-| **Cancelled (`Hủy`)** | Chỉ **Admin** đổi / mở lại status           |
+| Tình huống            | Ai đổi status?                                                                 |
+| --------------------- | ------------------------------------------------------------------------------ |
+| **Đã giao Staff**     | **Assignee**; **CM phụ trách** trên task Creative **cha / handoff**; **Admin** |
+| **Task con (split)**  | Chỉ **assignee** (hoặc Admin) — CM phụ trách **không** đổi status task con     |
+| **Chưa có assignee**  | Người mở được UI status (PM tạo / quản lý…)                                    |
+| **Cancelled (`Hủy`)** | Chỉ **Admin** đổi / mở lại status                                              |
 
-- **PM / Head / CH / CM** (không phải assignee): chỉ xem sau khi đã giao Staff.
-- **CM** phụ trách Creative vẫn dùng CTA pipeline (**Assign staff**, **Từ chối** handoff) — không dùng picker **Cập nhật trạng thái** trên task đã giao staff / task con.
+- **PM / Head / CH** (không phải assignee): chỉ xem sau khi đã giao Staff.
+- **CM** đúng `creativeManager`: CTA **Cập nhật trạng thái** trên task Creative cha (kể cả đã chia). Task con → chỉ staff assignee.
 - **Admin**: break-glass mọi lúc; riêng task **Cancelled** chỉ Admin mở lại được.
 
 ---
 
 ## 2. UI
 
-| Chỗ                                       | Hành vi                                                                                    |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------ |
-| List / chi tiết → **Cập nhật trạng thái** | Assignee hoặc Admin. CM/PM/Head không đổi khi đã giao Staff (trừ khi chính họ là assignee) |
-| Chi tiết → Confirm / Finish / Từ chối     | Staff assignee (và CTA Từ chối handoff CH/CM khi còn chờ nhận)                             |
-| Edit task → field Status                  | Khóa khi đã giao Staff nếu không phải assignee/Admin                                       |
+| Chỗ                                       | Hành vi                                                            |
+| ----------------------------------------- | ------------------------------------------------------------------ |
+| List / chi tiết → **Cập nhật trạng thái** | Assignee; **CM phụ trách** (task cha); Admin. Task con: CM bị khóa |
+| Chi tiết → Confirm / Finish / Từ chối     | Staff assignee (và CTA Từ chối handoff CH/CM khi còn chờ nhận)     |
+| Edit task → field Status                  | Khóa khi đã giao Staff nếu không phải assignee/Admin/CM cha        |
 
 ---
 
@@ -72,7 +73,7 @@ API **TASK-14 / TASK-14b**, unit `canChangeTaskStatus` + **6 nhóm UI** (`taskCo
 
 ## 4. Tóm tắt
 
-1. Đã giao Staff → chỉ **assignee** hoặc **Admin**.
-2. **Cancelled** → chỉ **Admin** mở lại.
-3. PM / Head / CH / CM không phải assignee → chỉ xem status trên task đã giao.
+1. Đã giao Staff → **assignee**, hoặc **CM phụ trách** (task cha Creative), hoặc **Admin**.
+2. **Task con split** → chỉ assignee / Admin (CM không đổi).
+3. **Cancelled** → chỉ **Admin** mở lại.
 4. List: **Chưa xác nhận** / **Đang làm** / **Cần đánh giá** / **Đã từ chối** / **Hủy** / **Hoàn thành** (mục 0).

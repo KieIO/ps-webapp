@@ -16,7 +16,7 @@ Trang này ghi lại các thay đổi sản phẩm đã đưa vào hệ thống.
 
 **Project Tasks (Employee) — chỉ task được assign:** List quản lý tasks và tab Tasks trên chi tiết project chỉ hiện task nhân viên đó nằm trong **Staff** (hoặc là `creativeManager` trên task).
 
-**Creative — status sau khi giao Staff:** chỉ **assignee** hoặc **Admin** đổi status (CM phụ trách dùng CTA pipeline / Từ chối, không dùng picker **Cập nhật trạng thái**). Chi tiết: [Trạng thái Task](/tasks/status).
+**Creative — status sau khi giao Staff:** **assignee** / **Admin**; **CM phụ trách** đổi được status **task cha** (không gồm task con). Chi tiết: [Trạng thái Task](/tasks/status).
 
 **Tạo / giao task Project — ẩn Department Head khỏi picker Giao cho:** Khi chọn **Phòng Project**, dropdown **Giao cho** (Tạo task mới, Assign / Edit cùng pool) không còn hiện role **Department Head**. Vẫn hiện Employee / PM (và user project-dept khác không phải Head).
 

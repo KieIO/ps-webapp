@@ -19,11 +19,18 @@ describe('canChangeTaskStatus', () => {
     staffConfirmation: 'not_updated' as const,
     staff: [] as { code: string; name: string; userId?: string }[],
   };
-  const assignedCreativeOwnedByCm = {
+  const splitParentOwnedByCm = {
     staffConfirmation: 'finished' as const,
+    // Split parents often display child staff while CM remains the parked assignee.
     staff: [{ code: 'E1', name: 'Emp', userId: 'usr-emp' }],
     creativeManager: { code: 'CM', name: 'Hoan Thong', userId: 'usr-cm' },
     pipelineStage: 'split' as const,
+  };
+  const splitChildOwnedByCm = {
+    ...splitParentOwnedByCm,
+    parentTaskId: 'parent-1',
+    taskKind: 'split' as const,
+    pipelineStage: 'assigned_staff' as const,
   };
 
   it('allows assignee staff; blocks PM/Head when staff is assigned', () => {
@@ -33,21 +40,13 @@ describe('canChangeTaskStatus', () => {
     expect(canChangeTaskStatus(assigned, ROLES.ADMIN, 'usr-admin')).toBe(true);
   });
 
-  it('blocks owning CM from status picker once staff is assigned (matches BE)', () => {
-    expect(canChangeTaskStatus(assignedCreativeOwnedByCm, ROLES.CREATIVE_MANAGER, 'usr-cm')).toBe(
+  it('allows owning CM on Creative parent/handoff; blocks on split children', () => {
+    expect(canChangeTaskStatus(splitParentOwnedByCm, ROLES.CREATIVE_MANAGER, 'usr-cm')).toBe(true);
+    expect(canChangeTaskStatus(splitParentOwnedByCm, ROLES.CREATIVE_MANAGER, 'other-cm')).toBe(
       false,
     );
-    expect(canChangeTaskStatus(assignedCreativeOwnedByCm, ROLES.CREATIVE_MANAGER, 'other-cm')).toBe(
-      false,
-    );
-    // CM who is themselves the assignee may still update status.
-    expect(
-      canChangeTaskStatus(
-        { ...assignedCreativeOwnedByCm, staff: [{ code: 'CM', name: 'Hoan', userId: 'usr-cm' }] },
-        ROLES.CREATIVE_MANAGER,
-        'usr-cm',
-      ),
-    ).toBe(true);
+    expect(canChangeTaskStatus(splitChildOwnedByCm, ROLES.CREATIVE_MANAGER, 'usr-cm')).toBe(false);
+    expect(canChangeTaskStatus(splitChildOwnedByCm, ROLES.EMPLOYEE, 'usr-emp')).toBe(true);
   });
 
   it('allows status change when no assignee yet', () => {

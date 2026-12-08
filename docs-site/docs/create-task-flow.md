@@ -209,7 +209,7 @@ PM → Creative Head (bổ sung brief + Level) → giao CM → CM giao Staff →
 - Tab **Giao Staff**: chờ giao + đã giao Staff — chỉ hiện **task cha**; cột **TT hoàn thành** / **SL hoàn thành**; pills **Tổng · Cần giao · Đã giao · Hoàn thành** (bấm để lọc); **không** hiện từng task nhỏ trên list
 - Drawer **Sửa / Đổi giao**: nếu đã chia nhỏ, mỗi task con hiện badge trạng thái hoàn thành (Chưa xác nhận / Đang làm / Hoàn thành…); đổi SL task con → ô **Lý do đổi SL** ngay dưới dòng đó (bắt buộc; ẩn khi SL về đúng giá trị cũ); **Thêm task con** có ô **Creative deadline** (bỏ trống = dùng deadline task cha)
 - **Chia task con** (ít nhất 1 phần; 1 Staff nhận cả gói → 1 child) rồi giao Staff
-- Status **task cha / task con** sau khi giao Staff: chỉ assignee hoặc Admin — xem [Trạng thái Task](/tasks/status)
+- Status **task cha** sau khi giao Staff: assignee / CM phụ trách / Admin; **task con**: chỉ assignee / Admin — xem [Trạng thái Task](/tasks/status)
 - **Không** phân loại lại Level (chỉ Admin / CH được đổi Level, và trước khi Staff confirm)
 
 Chi tiết điều kiện, mã `…-S1`, đánh giá và rule: xem [Luồng chia task con](/split-task).
@@ -267,7 +267,7 @@ Nhãn tab Evaluation / modal Evaluate: [Đánh giá task](/tasks/evaluation) (`�
 
 ### Xác nhận / trạng thái task
 
-- Sau khi được giao: **Staff assignee** (hoặc Admin) cập nhật status; **CM/PM/Head** chỉ xem trừ khi chính họ là assignee; **Cancelled** chỉ **Admin** mở lại — [Trạng thái Task](/tasks/status)
+- Sau khi được giao: **Staff assignee** cập nhật phần mình; **CM phụ trách** đổi status task cha (không gồm task con); **Cancelled** chỉ **Admin** mở lại — [Trạng thái Task](/tasks/status)
 - UI nhắc khung 15 phút; hiện chưa có timer tự động khóa task
 - Task còn **chưa xác nhận (`not_updated`)** xuất hiện trên hàng chờ hành động của quản lý (Home); quản lý có thể **remind** thủ công
 - Chưa có cảnh báo tự động riêng theo đúng mốc 15 phút cho PM/CM

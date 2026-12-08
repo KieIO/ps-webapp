@@ -1,9 +1,18 @@
 import { openConfirmModal } from '@/shared/ui/ConfirmModal/confirmModal';
 import { ROLES, type Role } from '@/config/permissions';
 import { TASK_STATUS_OPTIONS } from '../constants';
-import type { MyTask, TaskConfirmationStatus } from '../schemas/task.schema';
+import type { CreativePipelineStage, MyTask, TaskConfirmationStatus } from '../schemas/task.schema';
+import { isRevisionTask } from './taskRevision';
 
-type TaskStatusGate = Pick<MyTask, 'staffConfirmation' | 'staff'>;
+/** Stages where the owning CM may manually set parent/handoff status (not split children). */
+const CM_MANUAL_STATUS_STAGES = new Set<CreativePipelineStage>([
+  'awaiting_cm',
+  'assigned_staff',
+  'split',
+]);
+
+type TaskStatusGate = Pick<MyTask, 'staffConfirmation' | 'staff'> &
+  Partial<Pick<MyTask, 'creativeManager' | 'pipelineStage' | 'parentTaskId' | 'taskKind'>>;
 
 export const CANCELLED_TASK_STATUS: TaskConfirmationStatus = 'cancelled';
 
@@ -75,11 +84,34 @@ export const isTaskAssignee = (task: Pick<MyTask, 'staff'>, userId: string | und
   Boolean(userId && task.staff.some((member) => member.userId === userId));
 
 /**
- * Who may change staffConfirmation (task status) — mirrors BE assertActorMaySetTaskStatus:
+ * Owning CM may set status on Creative parent/handoff rows.
+ * Split children stay assignee-only (displayed staff is the executor; CM is not).
+ * Split parents often show child staff in `staff` while BE parks CM as assignee — use CM id.
+ */
+export const isOwningCreativeManagerForStatus = (
+  task: Partial<Pick<MyTask, 'creativeManager' | 'pipelineStage' | 'parentTaskId' | 'taskKind'>>,
+  role: Role | undefined,
+  userId: string | undefined,
+): boolean => {
+  if (role !== ROLES.CREATIVE_MANAGER || !userId) return false;
+  if (task.creativeManager?.userId !== userId) return false;
+  // Split children: status is staff-only (same rule that caused the CM 403 on task con).
+  const isSplitChild =
+    Boolean(task.parentTaskId) &&
+    !isRevisionTask(task) &&
+    (task.taskKind === 'split' || !task.taskKind);
+  if (isSplitChild) return false;
+  const stage = task.pipelineStage;
+  if (stage == null) return true;
+  return CM_MANUAL_STATUS_STAGES.has(stage);
+};
+
+/**
+ * Who may change staffConfirmation (task status):
  * - Cancelled → Admin only
  * - No assignee yet → anyone who can open the status UI
- * - Has assignee → assigned staff or Admin break-glass only
- * CM/CH/PM/Head stay view-only once staff is assigned (CM refuse uses decline CTAs, not this picker).
+ * - Has assignee → assigned staff, Admin, or owning CM on Creative parent/handoff (not split children)
+ * CM refuse / staff Confirm still use dedicated CTAs.
  */
 export const canChangeTaskStatus = (
   task: TaskStatusGate,
@@ -90,7 +122,8 @@ export const canChangeTaskStatus = (
   if (isCancelledTask(task)) return role === ROLES.ADMIN;
   if (!taskHasAssignedStaff(task)) return true;
   if (role === ROLES.ADMIN) return true;
-  return isTaskAssignee(task, userId);
+  if (isTaskAssignee(task, userId)) return true;
+  return isOwningCreativeManagerForStatus(task, role, userId);
 };
 
 export const isTransitioningToCancelled = (
