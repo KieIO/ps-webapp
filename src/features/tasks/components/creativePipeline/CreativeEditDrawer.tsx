@@ -93,6 +93,13 @@ import styles from './CreativeEditDrawer.module.scss';
 /** Stable empty list — `data = []` in destructuring allocates a new array every render. */
 const EMPTY_SPLIT_FAMILY: MyTask[] = [];
 
+/** Wide enough for avatar + name + capacity meta (Assign column is often ~half drawer). */
+const STAFF_SELECT_POPUP_PROPS = {
+  popupMatchSelectWidth: false as const,
+  classNames: { popup: { root: pipelineStyles.staffSelectPopup } },
+  styles: { popup: { root: { minWidth: 400 } } },
+};
+
 /** Short urgency labels for Figma summary pills (matches Task board compact). */
 const SUMMARY_URGENCY_LABELS: Record<ProjectUrgencyColor, string> = {
   red: 'High',
@@ -1254,10 +1261,11 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                                           }
                                         />
                                       </Form.Item>
-                                      <div className={pipelineStyles.deadlineRow}>
+                                      <div className={pipelineStyles.splitAssignRow}>
                                         <Form.Item
                                           name={[field.name, 'staffUserId']}
                                           label="Assign to"
+                                          className={pipelineStyles.splitAssignStaff}
                                         >
                                           <Select
                                             showSearch
@@ -1265,6 +1273,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                                             optionFilterProp="label"
                                             placeholder="Staff unassigned"
                                             options={staffSelectOptions}
+                                            {...STAFF_SELECT_POPUP_PROPS}
                                             optionRender={(option) => {
                                               const data =
                                                 option.data as (typeof staffSelectOptions)[number];
@@ -1282,6 +1291,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                                         <Form.Item
                                           name={[field.name, 'quantity']}
                                           label={asQa ? 'QA SL (separate)' : 'Quantity'}
+                                          className={pipelineStyles.splitAssignQty}
                                           rules={[nonNegativeWholeQuantityRule]}
                                         >
                                           <InputNumber
@@ -1438,6 +1448,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                     showSearch
                     optionFilterProp="label"
                     options={staffSelectOptions}
+                    {...STAFF_SELECT_POPUP_PROPS}
                     optionRender={(option) => {
                       const data = option.data as {
                         staff: (typeof staffSelectOptions)[number]['staff'];
@@ -1472,6 +1483,7 @@ export function CreativeEditDrawer({ open, task, onClose }: CreativeEditDrawerPr
                     showSearch
                     optionFilterProp="label"
                     options={cmSelectOptions}
+                    {...STAFF_SELECT_POPUP_PROPS}
                     optionRender={(option) => {
                       const data = option.data as {
                         staff: (typeof cmSelectOptions)[number]['staff'];

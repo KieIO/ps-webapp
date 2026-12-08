@@ -350,6 +350,9 @@ export function CreativeHeadAssignDrawer({
                 disabled={readOnly}
                 placeholder="Select CM by workload"
                 options={cmOptions}
+                popupMatchSelectWidth={false}
+                classNames={{ popup: { root: styles.staffSelectPopup } }}
+                styles={{ popup: { root: { minWidth: 400 } } }}
                 optionRender={(option) => {
                   const data = option.data as {
                     staff: (typeof cmOptions)[number]['staff'];
