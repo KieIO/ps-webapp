@@ -580,7 +580,7 @@ export function CreateTaskDrawer({ open, onClose, preset, onCreated }: CreateTas
         : 'Send to Creative';
 
   const briefFilled = Boolean(description?.trim());
-  const summaryDeadline = date ? dayjs(toTaskDeadline(date)).format(DATETIME_SHORT_FORMAT) : '—';
+  const summaryDeadline = date?.isValid() ? date.format(DATETIME_SHORT_FORMAT) : '—';
 
   return (
     <Drawer
@@ -845,7 +845,7 @@ export function CreateTaskDrawer({ open, onClose, preset, onCreated }: CreateTas
                       <span>{derivedTaskType || 'Task'}</span>
                       <span>Level {computedLevel ?? '—'}</span>
                       <span>SL {quantity ?? '—'}</span>
-                      <span>{date ? dayjs(date).format('DD/MM') : '—'}</span>
+                      <span>{date?.isValid() ? date.format('DD/MM, HH:mm') : '—'}</span>
                       <span>{briefFilled ? 'Brief ready' : 'No brief yet'}</span>
                     </div>
                   </div>
