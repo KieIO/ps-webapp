@@ -29,15 +29,15 @@ Server **không** nhận Level do client gửi; luôn tính lại từ 3 tiêu c
 
 Trên form **Edit project** (Projects / Tracker):
 
-| Field                                                                              | PM  | Ghi chú                                                                      |
-| ---------------------------------------------------------------------------------- | :-: | ---------------------------------------------------------------------------- |
-| **Ngày kết thúc** (`endDate`)                                                      |  ✓  | Ngày bắt đầu khóa với PM                                                     |
-| **Số lượng slide** (`plannedSlides`)                                               |  ✓  | Planned slides trên Tracker Total                                            |
-| **Status**                                                                         |  ✓  | Kể cả project **Hoàn thành / Hủy**; đổi status → bắt buộc **lý do thay đổi** |
-| **Mốc bàn giao** (milestones)                                                      |  ✓  | Cùng quyền PM/Head/Admin trên Tracker                                        |
-| **Note**                                                                           |  ✓  |                                                                              |
-| Độ khó (Volume / Nature / Time)                                                    |  ✗  | Chỉ Head / Admin                                                             |
-| Tên, client, brief, người, Sales trên form, đánh giá chất lượng, urgency trên form |  ✗  | Registry / đánh giá: Head–Admin                                              |
+| Field                                                                              | PM  | Ghi chú                                                     |
+| ---------------------------------------------------------------------------------- | :-: | ----------------------------------------------------------- |
+| **Ngày kết thúc** (`endDate`)                                                      |  ✓  | Ngày bắt đầu khóa với PM                                    |
+| **Số lượng slide** (`plannedSlides`)                                               |  ✓  | Planned slides trên Tracker Total                           |
+| **Status**                                                                         |  ✓  | Kể cả project **Hoàn thành / Hủy**; quy tắc lý do xem mục 3 |
+| **Mốc bàn giao** (milestones)                                                      |  ✓  | Cùng quyền PM/Head/Admin trên Tracker                       |
+| **Note**                                                                           |  ✓  |                                                             |
+| Độ khó (Volume / Nature / Time)                                                    |  ✗  | Chỉ Head / Admin                                            |
+| Tên, client, brief, người, Sales trên form, đánh giá chất lượng, urgency trên form |  ✗  | Registry / đánh giá: Head–Admin                             |
 
 **Ngoài form Edit** (Tracker):
 
@@ -48,22 +48,43 @@ Xem thêm: [FAQ — PM trên Tracker](/faq) · [Mốc giao](/milestone) · [Time
 
 ---
 
-## 3. Test coverage
+## 3. Thay đổi trạng thái project & lý do thay đổi
+
+**Ai được đổi status** (không áp dụng cho project đã **Archived**):
+
+| Role                   | Đổi status? | Ghi chú                                        |
+| ---------------------- | :---------: | ---------------------------------------------- |
+| **Admin**              |      ✓      | Mọi trạng thái (kể cả mở lại Hoàn thành / Hủy) |
+| **PM**                 |      ✓      | Mọi trạng thái (kể cả mở lại Hoàn thành / Hủy) |
+| **Head**               |      ✓      | Chỉ khi project chưa Hoàn thành / Hủy          |
+| **CH / CM / Employee** |      ✗      | Chỉ xem                                        |
+
+**Quy tắc nhập lý do thay đổi** (áp dụng cho **mọi role** đổi status, không riêng PM):
+
+- **Bắt buộc nhập lý do:**
+  1. Từ **bất kỳ trạng thái nào → `Cancelled` (Hủy)**.
+  2. Từ **`Completed / Finished` (Hoàn thành) → `In progress` (Đang làm)**.
+- **Không bắt buộc nhập lý do:** các chuyển đổi trạng thái còn lại (ví dụ `Not updated → In progress`, `In progress → Completed`, …) hoặc khi sửa thông tin khác mà không đổi trạng thái.
+
+---
+
+## 4. Test coverage
 
 API **PM-54 / PM-55**, unit allowlist, e2e **PM-54** — xem `ps-webapp/docs/project-pm-edit-test-coverage.md`.
 
 ---
 
-## 4. Tóm tắt
+## 5. Tóm tắt
 
 1. PM **không** sửa độ khó project.
 2. PM sửa: **end date**, **planned slides**, **status**, **milestones**, **note**.
-3. Project **Hoàn thành / Hủy**: **Head không** edit nữa; **PM** (và Admin) vẫn edit được. Khi PM **đổi status** → bắt buộc nhập **lý do thay đổi**.
-4. Head / Admin sửa full trên project đang mở (gồm Evaluation criteria → Level).
+3. Project **Hoàn thành / Hủy**: **Head không** edit nữa; **PM** và **Admin** vẫn đổi status được.
+4. **Mọi role** đổi status sang **Cancelled** hoặc mở lại từ **Finished → In progress** đều **bắt buộc nhập lý do**; các trường hợp còn lại không bắt buộc.
+5. Head / Admin sửa full trên project đang mở (gồm Evaluation criteria → Level).
 
 ---
 
-## 5. Evaluate project (Head / Admin)
+## 6. Evaluate project (Head / Admin)
 
 Trên `/projects`, nút **Evaluate project** chỉ hiện với permission **`EVALUATE_PROJECT`** (mặc định: **Head**, **Admin** — **không** gồm PM). Modal đánh giá chất lượng project:
 

@@ -54,10 +54,21 @@ describe('canEditProjectMeta', () => {
 });
 
 describe('requiresProjectStatusChangeReason', () => {
-  it('is required only for PM when status changes', () => {
-    expect(requiresProjectStatusChangeReason(ROLES.PM, 'finish', 'in_progress')).toBe(true);
-    expect(requiresProjectStatusChangeReason(ROLES.PM, 'in_progress', 'in_progress')).toBe(false);
-    expect(requiresProjectStatusChangeReason(ROLES.HEAD, 'finish', 'in_progress')).toBe(false);
-    expect(requiresProjectStatusChangeReason(ROLES.ADMIN, 'finish', 'cancel')).toBe(false);
+  it('requires reason when cancelling a project from any other status', () => {
+    expect(requiresProjectStatusChangeReason('not_updated', 'cancel')).toBe(true);
+    expect(requiresProjectStatusChangeReason('in_progress', 'cancel')).toBe(true);
+    expect(requiresProjectStatusChangeReason('finish', 'cancel')).toBe(true);
+    expect(requiresProjectStatusChangeReason('cancel', 'cancel')).toBe(false);
+  });
+
+  it('requires reason when reopening finish → in_progress', () => {
+    expect(requiresProjectStatusChangeReason('finish', 'in_progress')).toBe(true);
+  });
+
+  it('does not require reason for other transitions or unchanged status', () => {
+    expect(requiresProjectStatusChangeReason('not_updated', 'in_progress')).toBe(false);
+    expect(requiresProjectStatusChangeReason('in_progress', 'finish')).toBe(false);
+    expect(requiresProjectStatusChangeReason('in_progress', 'in_progress')).toBe(false);
+    expect(requiresProjectStatusChangeReason('cancel', 'in_progress')).toBe(false);
   });
 });

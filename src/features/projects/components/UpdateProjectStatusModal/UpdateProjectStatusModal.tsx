@@ -1,7 +1,5 @@
 import { Form, Input, Modal, Select, message } from 'antd';
 import { useEffect } from 'react';
-import type { Role } from '@/config/permissions';
-import { useAppSelector } from '@/shared/hooks/useAppSelector';
 import {
   PROJECT_NAME_COLUMN_LABEL,
   PROJECT_TABLE_COLUMN_HEADERS,
@@ -33,13 +31,8 @@ export function UpdateProjectStatusModal({
 }: UpdateProjectStatusModalProps) {
   const [form] = Form.useForm<UpdateProjectStatusFormValues>();
   const { mutate, isPending } = useUpdateProject();
-  const role = useAppSelector((state) => state.auth.user?.role) as Role | undefined;
   const watchedStatus = Form.useWatch('status', form) as ProjectStatus | undefined;
-  const needsStatusChangeReason = requiresProjectStatusChangeReason(
-    role,
-    project?.status,
-    watchedStatus,
-  );
+  const needsStatusChangeReason = requiresProjectStatusChangeReason(project?.status, watchedStatus);
 
   useEffect(() => {
     if (open && project) {
@@ -59,13 +52,12 @@ export function UpdateProjectStatusModal({
   const handleFinish = (values: UpdateProjectStatusFormValues) => {
     if (!project) return;
 
-    if (requiresProjectStatusChangeReason(role, project.status, values.status)) {
-      const reason = (values.changeReason ?? '').trim();
-      if (!reason) {
-        form.setFields([{ name: 'changeReason', errors: ['Enter a status change reason'] }]);
-        message.warning('Enter a status change reason, then click Save.');
-        return;
-      }
+    const needsReason = requiresProjectStatusChangeReason(project.status, values.status);
+    const trimmedReason = (values.changeReason ?? '').trim();
+    if (needsReason && !trimmedReason) {
+      form.setFields([{ name: 'changeReason', errors: ['Enter a status change reason'] }]);
+      message.warning('Enter a status change reason, then click Save.');
+      return;
     }
 
     mutate(
@@ -74,9 +66,7 @@ export function UpdateProjectStatusModal({
         payload: buildUpdateProjectPayload(project, {
           status: values.status,
           note: values.note ?? '',
-          ...(requiresProjectStatusChangeReason(role, project.status, values.status)
-            ? { changeReason: (values.changeReason ?? '').trim() }
-            : {}),
+          ...(needsReason ? { changeReason: trimmedReason } : {}),
         }),
         successMessage: 'Project status updated',
       },
@@ -128,7 +118,7 @@ export function UpdateProjectStatusModal({
             name="changeReason"
             label="Status change reason"
             rules={[{ required: true, message: 'Enter a status change reason' }]}
-            extra="Required when PM changes status (audit trail)."
+            extra="Required when cancelling or reopening a completed project (audit trail)."
           >
             <Input.TextArea
               rows={2}

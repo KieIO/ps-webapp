@@ -27,15 +27,17 @@ export const canEditProjectMeta = (
   return false;
 };
 
-/** PM must enter a reason when changing project status (audit). */
+/**
+ * Status change reason is required (for all roles) when:
+ * 1. Transitioning from any status → cancel (Cancelled)
+ * 2. Reopening from finish (Completed/Finished) → in_progress (In progress)
+ */
 export const requiresProjectStatusChangeReason = (
-  role: Role | undefined,
   previousStatus: Project['status'] | undefined,
   nextStatus: Project['status'] | undefined,
 ): boolean => {
-  if (role !== ROLES.PM) return false;
-  if (!previousStatus || !nextStatus) return false;
-  return previousStatus !== nextStatus;
+  if (!previousStatus || !nextStatus || previousStatus === nextStatus) return false;
+  return nextStatus === 'cancel' || (previousStatus === 'finish' && nextStatus === 'in_progress');
 };
 
 /**

@@ -76,11 +76,7 @@ export function EditProjectModal({ open, project, onClose }: EditProjectModalPro
   const watchedStart = Form.useWatch('startDate', form);
   const watchedEnd = Form.useWatch('endDate', form);
   const watchedStatus = Form.useWatch('status', form) as ProjectStatus | undefined;
-  const needsStatusChangeReason = requiresProjectStatusChangeReason(
-    role,
-    project?.status,
-    watchedStatus,
-  );
+  const needsStatusChangeReason = requiresProjectStatusChangeReason(project?.status, watchedStatus);
 
   const previewLevel: EvaluationLevel | undefined =
     volume != null && nature != null && time != null
@@ -157,13 +153,12 @@ export function EditProjectModal({ open, project, onClose }: EditProjectModalPro
   const handleFinish = (values: EditProjectFormValues) => {
     if (!project) return;
 
-    if (requiresProjectStatusChangeReason(role, project.status, values.status)) {
-      const reason = (values.changeReason ?? '').trim();
-      if (!reason) {
-        form.setFields([{ name: 'changeReason', errors: ['Enter a status change reason'] }]);
-        message.warning('Enter a status change reason, then click Save.');
-        return;
-      }
+    const needsReason = requiresProjectStatusChangeReason(project.status, values.status);
+    const trimmedReason = (values.changeReason ?? '').trim();
+    if (needsReason && !trimmedReason) {
+      form.setFields([{ name: 'changeReason', errors: ['Enter a status change reason'] }]);
+      message.warning('Enter a status change reason, then click Save.');
+      return;
     }
 
     const stored = form.getFieldsValue(true) as EditProjectFormValues;
@@ -201,9 +196,7 @@ export function EditProjectModal({ open, project, onClose }: EditProjectModalPro
       status: values.status,
       urgency: values.urgency,
       plannedSlides: values.plannedSlides ?? null,
-      ...(requiresProjectStatusChangeReason(role, project.status, values.status)
-        ? { changeReason: (values.changeReason ?? '').trim() }
-        : {}),
+      ...(needsReason ? { changeReason: trimmedReason } : {}),
     };
 
     if (canEditMilestones) {
@@ -437,7 +430,7 @@ export function EditProjectModal({ open, project, onClose }: EditProjectModalPro
               name="changeReason"
               label="Status change reason"
               rules={[{ required: true, message: 'Enter a status change reason' }]}
-              extra="Required when PM changes status (audit trail)."
+              extra="Required when cancelling or reopening a completed project (audit trail)."
             >
               <Input.TextArea
                 rows={2}
