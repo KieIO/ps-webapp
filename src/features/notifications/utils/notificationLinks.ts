@@ -18,7 +18,11 @@ const CREATIVE_QUEUE_ROLES = new Set<Role>([
 ]);
 
 /** Evaluation notices open task detail on the Evaluation tab. */
-const EVALUATION_NOTIFICATION_TYPES = new Set(['task_evaluation_cm', 'task_evaluation_staff']);
+const EVALUATION_NOTIFICATION_TYPES = new Set([
+  'task_evaluation_cm',
+  'task_evaluation_ch',
+  'task_evaluation_staff',
+]);
 
 /** Resolve deep-link path for a notification; null when no navigable ref. */
 export const getNotificationPath = (

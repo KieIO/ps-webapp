@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 import { Alert, Badge, Button, Result, Tabs } from 'antd';
 import dayjs from 'dayjs';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -96,12 +96,9 @@ export function TaskDetailView({ taskId }: TaskDetailViewProps) {
   const [searchParams, setSearchParams] = useSearchParams();
   const tabFromUrl = searchParams.get('tab');
   const fromTaskId = resolveFromTaskId(searchParams.get('from'), taskId);
-  const [activeTab, setActiveTab] = useState<DetailTabKey>(
-    isDetailTabKey(tabFromUrl) ? tabFromUrl : 'details',
-  );
+  const activeTab: DetailTabKey = isDetailTabKey(tabFromUrl) ? tabFromUrl : 'details';
 
   const openRevisionTab = useCallback(() => {
-    setActiveTab('revision');
     setSearchParams(
       (prev) => {
         const next = new URLSearchParams(prev);
@@ -114,7 +111,6 @@ export function TaskDetailView({ taskId }: TaskDetailViewProps) {
 
   const handleTabChange = (key: string) => {
     const nextTab = isDetailTabKey(key) ? key : 'details';
-    setActiveTab(nextTab);
     setSearchParams(
       (prev) => {
         const next = new URLSearchParams(prev);

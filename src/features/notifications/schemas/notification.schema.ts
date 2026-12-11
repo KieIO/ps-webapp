@@ -11,6 +11,7 @@ export const NOTIFICATION_TYPES = [
   'task_creative_pm',
   'task_declined',
   'task_evaluation_cm',
+  'task_evaluation_ch',
   'task_evaluation_staff',
   'project_assigned',
   'deadline_warning',

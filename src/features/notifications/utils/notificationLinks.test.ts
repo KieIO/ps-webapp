@@ -113,6 +113,15 @@ describe('getNotificationPath', () => {
     expect(
       getNotificationPath(
         base({
+          type: 'task_evaluation_ch',
+          refType: 'task',
+          refId: 'task-eval-ch',
+        }),
+      ),
+    ).toBe('/tasks/detail/task-eval-ch?tab=evaluation');
+    expect(
+      getNotificationPath(
+        base({
           type: 'task_evaluation_staff',
           refType: 'task',
           refId: 'task-eval-staff',

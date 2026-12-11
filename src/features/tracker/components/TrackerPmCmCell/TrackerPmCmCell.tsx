@@ -29,12 +29,15 @@ export function TrackerPmCmCell({ pm, cm }: TrackerPmCmCellProps) {
     <Avatar.Group className={styles.group} size={26} aria-label="PM/CM">
       {people.map((person) => (
         <Tooltip key={person.key} title={`${person.role === 'pm' ? 'PM' : 'CM'}: ${person.name}`}>
-          <RoleInitialsAvatar
-            name={person.name}
-            role={person.role}
-            size={26}
-            ariaLabel={`${person.role === 'pm' ? 'PM' : 'CM'} ${person.name}`}
-          />
+          {/* Span so Tooltip gets a real hover target inside Avatar.Group. */}
+          <span className={styles.avatarHit}>
+            <RoleInitialsAvatar
+              name={person.name}
+              role={person.role}
+              size={26}
+              ariaLabel={`${person.role === 'pm' ? 'PM' : 'CM'} ${person.name}`}
+            />
+          </span>
         </Tooltip>
       ))}
     </Avatar.Group>
