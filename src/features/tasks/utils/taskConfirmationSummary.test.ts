@@ -70,6 +70,13 @@ describe('resolveTaskSummaryBucket', () => {
     expect(
       resolveTaskSummaryBucket({
         staffConfirmation: 'finished',
+        chCompletionPercent: 100,
+        chEvaluation: '4',
+      }),
+    ).toBe('completed');
+    expect(
+      resolveTaskSummaryBucket({
+        staffConfirmation: 'finished',
         handoffCompletionPercent: null,
         handoffEvaluation: '',
       }),

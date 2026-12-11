@@ -60,9 +60,14 @@ import styles from './TaskDetailActions.module.scss';
 interface TaskDetailActionsProps {
   task: MyTask;
   onOpenRevisionTab?: () => void;
+  onOpenEvaluationTab?: () => void;
 }
 
-export function TaskDetailActions({ task, onOpenRevisionTab }: TaskDetailActionsProps) {
+export function TaskDetailActions({
+  task,
+  onOpenRevisionTab,
+  onOpenEvaluationTab,
+}: TaskDetailActionsProps) {
   const navigate = useNavigate();
   const { can, role } = usePermission();
   const userId = useAppSelector((state) => state.auth.user?.id);
@@ -473,7 +478,12 @@ export function TaskDetailActions({ task, onOpenRevisionTab }: TaskDetailActions
       />
 
       {canEvaluate ? (
-        <EvaluateTaskModal open={evaluateOpen} task={task} onClose={handleCloseEvaluate} />
+        <EvaluateTaskModal
+          open={evaluateOpen}
+          task={task}
+          onClose={handleCloseEvaluate}
+          onSuccess={onOpenEvaluationTab}
+        />
       ) : null}
 
       {showRevisionCta ? (

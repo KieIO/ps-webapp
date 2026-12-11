@@ -4,7 +4,7 @@ import { CONFIRMATION_LABELS } from '@/shared/constants/taskConfirmation';
 import type { StatusPillVariant } from '@/shared/ui/StatusPill/StatusPill';
 import type { MyTask, TaskConfirmationStatus } from '../schemas/task.schema';
 import { hasCmEvaluation } from './evaluationRemainder';
-import { hasHandoffEvaluation } from './taskEvaluation';
+import { hasChEvaluation, hasHandoffEvaluation } from './taskEvaluation';
 
 /**
  * Display / filter buckets (list summary, badge, status filters).
@@ -118,6 +118,9 @@ export type TaskSummaryInput = Pick<MyTask, 'staffConfirmation'> &
       | 'handoffCompletionPercent'
       | 'handoffEvaluation'
       | 'handoffNote'
+      | 'chCompletionPercent'
+      | 'chEvaluation'
+      | 'chNote'
     >
   >;
 
@@ -132,8 +135,10 @@ export const resolveTaskSummaryBucket = (task: TaskSummaryInput): TaskSummaryBuc
     case 'cancelled':
       return 'cancelled';
     case 'finished':
-      // Split parent: CH scores the CM package (handoff), Staff scores live on children.
-      return hasCmEvaluation(task) || hasHandoffEvaluation(task) ? 'completed' : 'needsEvaluation';
+      // Split parent: CH scores the CM package (handoff) and PM scores CH (`ch*`); Staff scores live on children.
+      return hasCmEvaluation(task) || hasHandoffEvaluation(task) || hasChEvaluation(task)
+        ? 'completed'
+        : 'needsEvaluation';
     default:
       return 'unconfirmed';
   }

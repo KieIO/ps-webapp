@@ -251,6 +251,9 @@ export function ProjectDetailTaskTable({ tasks, loading, total }: ProjectDetailT
             handoffCompletionPercent={record.handoffCompletionPercent}
             handoffEvaluation={record.handoffEvaluation}
             handoffNote={record.handoffNote}
+            chCompletionPercent={record.chCompletionPercent}
+            chEvaluation={record.chEvaluation}
+            chNote={record.chNote}
           />
         ),
       },

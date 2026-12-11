@@ -56,6 +56,7 @@ import styles from './TaskDetailSummaryCard.module.scss';
 interface TaskDetailSummaryCardProps {
   task: MyTask;
   onOpenRevisionTab?: () => void;
+  onOpenEvaluationTab?: () => void;
 }
 
 function formatTaskDepartment(task: MyTask): string {
@@ -65,7 +66,11 @@ function formatTaskDepartment(task: MyTask): string {
   return TASK_CATEGORY_DEPARTMENT_LABELS[task.taskCategory];
 }
 
-export function TaskDetailSummaryCard({ task, onOpenRevisionTab }: TaskDetailSummaryCardProps) {
+export function TaskDetailSummaryCard({
+  task,
+  onOpenRevisionTab,
+  onOpenEvaluationTab,
+}: TaskDetailSummaryCardProps) {
   const { role } = usePermission();
   const assignedByDisplay = resolveAssignedByDisplay(task, role);
   /** Show Creative DL whenever set; otherwise keep empty hint for Creative viewers. */
@@ -160,7 +165,11 @@ export function TaskDetailSummaryCard({ task, onOpenRevisionTab }: TaskDetailSum
           ) : null}
         </div>
 
-        <TaskDetailActions task={task} onOpenRevisionTab={onOpenRevisionTab} />
+        <TaskDetailActions
+          task={task}
+          onOpenRevisionTab={onOpenRevisionTab}
+          onOpenEvaluationTab={onOpenEvaluationTab}
+        />
       </div>
 
       <div className={styles.badges}>
@@ -174,6 +183,9 @@ export function TaskDetailSummaryCard({ task, onOpenRevisionTab }: TaskDetailSum
           handoffCompletionPercent={task.handoffCompletionPercent}
           handoffEvaluation={task.handoffEvaluation}
           handoffNote={task.handoffNote}
+          chCompletionPercent={task.chCompletionPercent}
+          chEvaluation={task.chEvaluation}
+          chNote={task.chNote}
         />
         <ProjectUrgencyBadge urgency={urgencyDisplay} label={urgencyLabel} />
         <ClassificationLevelBadge

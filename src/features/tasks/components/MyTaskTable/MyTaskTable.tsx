@@ -304,6 +304,9 @@ const renderStatus = (record: MyTask) => (
       handoffCompletionPercent={record.handoffCompletionPercent}
       handoffEvaluation={record.handoffEvaluation}
       handoffNote={record.handoffNote}
+      chCompletionPercent={record.chCompletionPercent}
+      chEvaluation={record.chEvaluation}
+      chNote={record.chNote}
     />
     {isMyTaskDateAtRisk(record, 'date') ? <StatusPill label="Overdue" variant="overdue" /> : null}
   </span>

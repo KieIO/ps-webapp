@@ -55,7 +55,7 @@ export const hasHandoffEvaluation = (
   Boolean(task.handoffNote?.trim());
 
 export const hasChEvaluation = (
-  task: Pick<MyTask, 'chCompletionPercent' | 'chEvaluation' | 'chNote'>,
+  task: Partial<Pick<MyTask, 'chCompletionPercent' | 'chEvaluation' | 'chNote'>>,
 ): boolean =>
   task.chCompletionPercent != null ||
   Boolean(task.chEvaluation?.trim()) ||

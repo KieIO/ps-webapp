@@ -109,6 +109,17 @@ export function TaskDetailView({ taskId }: TaskDetailViewProps) {
     );
   }, [setSearchParams]);
 
+  const openEvaluationTab = useCallback(() => {
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.set('tab', 'evaluation');
+        return next;
+      },
+      { replace: true },
+    );
+  }, [setSearchParams]);
+
   const handleTabChange = (key: string) => {
     const nextTab = isDetailTabKey(key) ? key : 'details';
     setSearchParams(
@@ -162,7 +173,11 @@ export function TaskDetailView({ taskId }: TaskDetailViewProps) {
   return (
     <>
       <div className={styles.summary}>
-        <TaskDetailSummaryCard task={task} onOpenRevisionTab={openRevisionTab} />
+        <TaskDetailSummaryCard
+          task={task}
+          onOpenRevisionTab={openRevisionTab}
+          onOpenEvaluationTab={openEvaluationTab}
+        />
       </div>
 
       {task.overtimeRequestId ? (

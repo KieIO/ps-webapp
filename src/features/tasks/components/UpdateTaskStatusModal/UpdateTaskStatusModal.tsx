@@ -147,6 +147,9 @@ export function UpdateTaskStatusModal({
               handoffCompletionPercent={task.handoffCompletionPercent}
               handoffEvaluation={task.handoffEvaluation}
               handoffNote={task.handoffNote}
+              chCompletionPercent={task.chCompletionPercent}
+              chEvaluation={task.chEvaluation}
+              chNote={task.chNote}
             />
           </span>
           {isOtTask ? (

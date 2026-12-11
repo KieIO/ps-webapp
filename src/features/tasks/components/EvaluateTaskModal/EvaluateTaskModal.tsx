@@ -42,6 +42,7 @@ interface EvaluateTaskModalProps {
   open: boolean;
   task: MyTask | null;
   onClose: () => void;
+  onSuccess?: () => void;
 }
 
 type EvaluateTaskFormValues = UpdateMyTaskPmEvaluationRequest & {
@@ -79,7 +80,7 @@ const resolveLockedLayer = (
   return 'staff';
 };
 
-export function EvaluateTaskModal({ open, task, onClose }: EvaluateTaskModalProps) {
+export function EvaluateTaskModal({ open, task, onClose, onSuccess }: EvaluateTaskModalProps) {
   const [form] = Form.useForm<EvaluateTaskFormValues>();
   const role = useAppSelector((state) => state.auth.user?.role);
   const { mutate, isPending } = useUpdateMyTaskPmEvaluation();
@@ -310,6 +311,7 @@ export function EvaluateTaskModal({ open, task, onClose }: EvaluateTaskModalProp
           setWorkingTask(null);
           setOriginalAssignedQuantity(0);
           setAcceptedAtSpawn(null);
+          onSuccess?.();
           onClose();
         },
       },

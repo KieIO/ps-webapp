@@ -15,6 +15,10 @@ interface TaskConfirmationBadgeProps {
   handoffCompletionPercent?: number | null;
   handoffEvaluation?: string | null;
   handoffNote?: string | null;
+  /** Creative parent: Creative Head scored by PM (`ch` layer). */
+  chCompletionPercent?: number | null;
+  chEvaluation?: string | null;
+  chNote?: string | null;
   className?: string;
 }
 
@@ -25,6 +29,9 @@ export function TaskConfirmationBadge({
   handoffCompletionPercent,
   handoffEvaluation,
   handoffNote,
+  chCompletionPercent,
+  chEvaluation,
+  chNote,
   className,
 }: TaskConfirmationBadgeProps) {
   const bucket = resolveTaskSummaryBucket({
@@ -34,6 +41,9 @@ export function TaskConfirmationBadge({
     handoffCompletionPercent: handoffCompletionPercent ?? undefined,
     handoffEvaluation: handoffEvaluation ?? undefined,
     handoffNote: handoffNote ?? undefined,
+    chCompletionPercent: chCompletionPercent ?? undefined,
+    chEvaluation: chEvaluation ?? undefined,
+    chNote: chNote ?? undefined,
   });
 
   return (
