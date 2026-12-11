@@ -57,6 +57,25 @@ describe('resolveTaskSummaryBucket', () => {
     expect(resolveTaskSummaryBucket({ staffConfirmation: 'confirmed' })).toBe('inProgress');
   });
 
+  it('treats a split parent scored by Creative Head (handoff) as Hoàn thành', () => {
+    expect(
+      resolveTaskSummaryBucket({
+        staffConfirmation: 'finished',
+        completionPercent: null,
+        pmEvaluation: '',
+        handoffCompletionPercent: 100,
+        handoffEvaluation: '4',
+      }),
+    ).toBe('completed');
+    expect(
+      resolveTaskSummaryBucket({
+        staffConfirmation: 'finished',
+        handoffCompletionPercent: null,
+        handoffEvaluation: '',
+      }),
+    ).toBe('needsEvaluation');
+  });
+
   it('splits finished by evaluation into Cần đánh giá vs Hoàn thành', () => {
     expect(
       resolveTaskSummaryBucket({

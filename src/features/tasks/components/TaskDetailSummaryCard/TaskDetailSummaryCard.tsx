@@ -171,6 +171,9 @@ export function TaskDetailSummaryCard({ task, onOpenRevisionTab }: TaskDetailSum
           status={task.staffConfirmation}
           completionPercent={task.completionPercent}
           pmEvaluation={task.pmEvaluation}
+          handoffCompletionPercent={task.handoffCompletionPercent}
+          handoffEvaluation={task.handoffEvaluation}
+          handoffNote={task.handoffNote}
         />
         <ProjectUrgencyBadge urgency={urgencyDisplay} label={urgencyLabel} />
         <ClassificationLevelBadge

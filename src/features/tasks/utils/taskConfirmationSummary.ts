@@ -4,6 +4,7 @@ import { CONFIRMATION_LABELS } from '@/shared/constants/taskConfirmation';
 import type { StatusPillVariant } from '@/shared/ui/StatusPill/StatusPill';
 import type { MyTask, TaskConfirmationStatus } from '../schemas/task.schema';
 import { hasCmEvaluation } from './evaluationRemainder';
+import { hasHandoffEvaluation } from './taskEvaluation';
 
 /**
  * Display / filter buckets (list summary, badge, status filters).
@@ -109,7 +110,16 @@ const EMPTY_SUMMARY: TaskConfirmationSummary = {
 
 /** Status + optional evaluate fields (tests / partial rows may omit scores). */
 export type TaskSummaryInput = Pick<MyTask, 'staffConfirmation'> &
-  Partial<Pick<MyTask, 'completionPercent' | 'pmEvaluation'>>;
+  Partial<
+    Pick<
+      MyTask,
+      | 'completionPercent'
+      | 'pmEvaluation'
+      | 'handoffCompletionPercent'
+      | 'handoffEvaluation'
+      | 'handoffNote'
+    >
+  >;
 
 export const resolveTaskSummaryBucket = (task: TaskSummaryInput): TaskSummaryBucket => {
   switch (task.staffConfirmation) {
@@ -122,7 +132,8 @@ export const resolveTaskSummaryBucket = (task: TaskSummaryInput): TaskSummaryBuc
     case 'cancelled':
       return 'cancelled';
     case 'finished':
-      return hasCmEvaluation(task) ? 'completed' : 'needsEvaluation';
+      // Split parent: CH scores the CM package (handoff), Staff scores live on children.
+      return hasCmEvaluation(task) || hasHandoffEvaluation(task) ? 'completed' : 'needsEvaluation';
     default:
       return 'unconfirmed';
   }

@@ -48,7 +48,7 @@ export const isCreativePastChToCmHandoff = (task: MyTask): boolean => {
 };
 
 export const hasHandoffEvaluation = (
-  task: Pick<MyTask, 'handoffCompletionPercent' | 'handoffEvaluation' | 'handoffNote'>,
+  task: Partial<Pick<MyTask, 'handoffCompletionPercent' | 'handoffEvaluation' | 'handoffNote'>>,
 ): boolean =>
   task.handoffCompletionPercent != null ||
   Boolean(task.handoffEvaluation?.trim()) ||

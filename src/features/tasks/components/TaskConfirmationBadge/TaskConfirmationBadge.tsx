@@ -11,6 +11,10 @@ interface TaskConfirmationBadgeProps {
   /** Needed to split finished → Cần đánh giá vs Hoàn thành. */
   completionPercent?: number | null;
   pmEvaluation?: string | null;
+  /** Split parent: CM package scored by Creative Head (handoff layer). */
+  handoffCompletionPercent?: number | null;
+  handoffEvaluation?: string | null;
+  handoffNote?: string | null;
   className?: string;
 }
 
@@ -18,12 +22,18 @@ export function TaskConfirmationBadge({
   status,
   completionPercent,
   pmEvaluation,
+  handoffCompletionPercent,
+  handoffEvaluation,
+  handoffNote,
   className,
 }: TaskConfirmationBadgeProps) {
   const bucket = resolveTaskSummaryBucket({
     staffConfirmation: status,
     completionPercent: completionPercent ?? undefined,
     pmEvaluation: pmEvaluation ?? undefined,
+    handoffCompletionPercent: handoffCompletionPercent ?? undefined,
+    handoffEvaluation: handoffEvaluation ?? undefined,
+    handoffNote: handoffNote ?? undefined,
   });
 
   return (
