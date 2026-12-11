@@ -10,6 +10,18 @@ Trang này ghi lại các thay đổi sản phẩm đã đưa vào hệ thống.
 
 ---
 
+## 2026-12-11
+
+**Projects — lý do khi đổi status:** Bắt buộc nhập **Lý do thay đổi** cho **mọi role** khi đổi sang **Hủy** (từ bất kỳ status nào) hoặc đổi **Hoàn thành → Đang làm**. Các trường hợp khác không bắt buộc. Chi tiết: [PM chỉnh sửa project](/projects/pm-edit).
+
+**Projects — members không trùng:** Danh sách Members gộp theo user; cùng một người có nhiều mã staff không còn hiện 2 lần.
+
+**Project Tracker — tooltip PM/CM:** Hover avatar PM/CM hiện tên như trang Projects và Tasks.
+
+**Thông báo đánh giá — mở đúng tab:** Noti «Task của bạn đã được đánh giá» (CM, Staff, CH) mở thẳng tab **Evaluation** trên task detail, kể cả khi đang mở sẵn một task khác.
+
+**Task cha đã chia — trạng thái Hoàn thành:** Khi CH đã chấm **gói CM**, task cha hiện **Hoàn thành** thay vì **Cần đánh giá** (ở badge, list, bộ lọc và chi tiết project).
+
 ## 2026-11-30
 
 **Projects (Employee) — cột list:** Ẩn **Khối Lượng / Tính Chất / Thời Gian / Yếu Tố Bổ Sung** (và Level / Đánh giá như trước). Thêm cột **Client notes** (ghi chú Client Knowledge gắn project hoặc chung client).
