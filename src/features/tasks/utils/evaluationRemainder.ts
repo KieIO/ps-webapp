@@ -168,14 +168,14 @@ export const formatSplitChildQuantityLabel = (task: MyTask): string => {
 };
 
 /**
- * Accepted / completed SL for one split child toward parent progress.
- * - Not finished → 0
- * - After remainder spawn (qty &lt; originalAssigned) → current qty (accepted)
- * - Finished + evaluation % → reverse % against assigned
- * - Finished without % → full current qty
+ * Accepted SL for one split child toward parent Quantity %.
+ * Counts only after CM evaluation (Needs evaluation / open → 0).
+ * - After remainder spawn (qty &lt; originalAssigned) → current qty (already accepted)
+ * - Evaluated → reverse % against assigned (or full qty if % missing but score/note set)
  */
 export const resolveSplitChildAchievedQuantity = (child: MyTask): number => {
   if (child.staffConfirmation !== 'finished') return 0;
+  if (!hasCmEvaluation(child)) return 0;
 
   const current = Math.round(child.quantity ?? 0);
   const original =

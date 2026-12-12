@@ -50,6 +50,25 @@ describe('resolveSplitChildAchievedQuantity / parent rollup %', () => {
     expect(computeSplitParentCompletionPercentFromChildren(30, [source, remainder])).toBe(33);
   });
 
+  it('does not count finished children still waiting for CM evaluation', () => {
+    const needsEval = baseChild({
+      id: 's3',
+      quantity: 5,
+      staffConfirmation: 'finished',
+      completionPercent: null,
+      pmEvaluation: '',
+    });
+    const evaluated = baseChild({
+      id: 's1',
+      quantity: 5,
+      originalAssignedQuantity: 10,
+      completionPercent: 50,
+      staffConfirmation: 'finished',
+    });
+    expect(resolveSplitChildAchievedQuantity(needsEval)).toBe(0);
+    expect(computeSplitParentCompletionPercentFromChildren(30, [evaluated, needsEval])).toBe(17);
+  });
+
   it('counts 0 for open children and ignores QA toward parent %', () => {
     const open = baseChild({ staffConfirmation: 'confirmed', quantity: 8 });
     const qa = baseChild({

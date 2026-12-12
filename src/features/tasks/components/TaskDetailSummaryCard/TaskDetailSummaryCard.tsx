@@ -100,7 +100,7 @@ export function TaskDetailSummaryCard({
     : finishedQuantitySummary
       ? WHOLE_TASK_QUANTITY_TOOLTIP
       : splitParent
-        ? 'Completion % from accepted quantity on subtasks (QA excluded) vs parent SL.'
+        ? 'Completion % from CM-accepted quantity on subtasks (Needs evaluation / open = 0; QA excluded) vs parent SL.'
         : undefined;
   const parentCode = revision
     ? inferParentTaskCodeFromRevision(task.taskCode)
