@@ -1,6 +1,6 @@
 import type { MyTask } from '../schemas/task.schema';
 import { deriveCompletedQuantityFromPercent } from './evaluationCompletion';
-import { isSplitChildTask, isSplitParentTask } from './creativePipeline';
+import { isQaSplitChildTask, isSplitChildTask, isSplitParentTask } from './creativePipeline';
 import { EVALUATION_LAYER_BADGE_LABELS } from './taskEvaluation';
 
 export const computeAcceptedRemainderQuantity = (
@@ -165,6 +165,54 @@ export const formatSplitChildQuantityLabel = (task: MyTask): string => {
   }
 
   return String(current);
+};
+
+/**
+ * Accepted / completed SL for one split child toward parent progress.
+ * - Not finished → 0
+ * - After remainder spawn (qty &lt; originalAssigned) → current qty (accepted)
+ * - Finished + evaluation % → reverse % against assigned
+ * - Finished without % → full current qty
+ */
+export const resolveSplitChildAchievedQuantity = (child: MyTask): number => {
+  if (child.staffConfirmation !== 'finished') return 0;
+
+  const current = Math.round(child.quantity ?? 0);
+  const original =
+    child.originalAssignedQuantity != null ? Math.round(child.originalAssignedQuantity) : null;
+
+  if (original != null && original > 0 && current < original) {
+    return Math.max(0, current);
+  }
+
+  const assigned = original != null && original > 0 ? original : current;
+  if (assigned <= 0) return 0;
+  if (child.completionPercent != null) {
+    return Math.min(
+      assigned,
+      Math.max(0, deriveCompletedQuantityFromPercent(child.completionPercent, assigned)),
+    );
+  }
+  return Math.max(0, current);
+};
+
+/**
+ * Parent Quantity % from work children (excludes QA).
+ * null when parent has no positive qty or no children to roll up yet.
+ */
+export const computeSplitParentCompletionPercentFromChildren = (
+  parentQuantity: number,
+  children: MyTask[],
+): number | null => {
+  const parentQty = Math.round(parentQuantity);
+  if (parentQty <= 0) return null;
+  const workChildren = children.filter((child) => !isQaSplitChildTask(child));
+  if (workChildren.length === 0) return null;
+  const achieved = workChildren.reduce(
+    (sum, child) => sum + resolveSplitChildAchievedQuantity(child),
+    0,
+  );
+  return Math.min(100, Math.max(0, Math.round((achieved / parentQty) * 100)));
 };
 
 /** Next `-S{n}` code under a split parent (max existing index + 1). */

@@ -10,6 +10,7 @@ import { ClassificationLevelBadge } from '../ClassificationLevelBadge/Classifica
 import { TaskConfirmationBadge } from '../TaskConfirmationBadge/TaskConfirmationBadge';
 import { TaskDetailActions } from '../TaskDetailActions/TaskDetailActions';
 import { TaskStaffNameCell } from '../TaskStaffNameCell/TaskStaffNameCell';
+import { useCreativeSplitChildren } from '../../hooks/useCreativeSplitChildren';
 import { resolveAssigneePlainLabel, resolveAssignedByDisplay } from '../../utils/assigneeDisplay';
 import {
   TASK_CATEGORY_DEPARTMENT_LABELS,
@@ -32,6 +33,7 @@ import {
 } from '../../utils/creativePipeline';
 import { canViewCreativeDeadline } from '../../utils/creativeVisibility';
 import {
+  computeSplitParentCompletionPercentFromChildren,
   EVALUATED_BADGE_LABEL,
   EVALUATION_QUANTITY_TOOLTIP,
   formatEvaluationAcceptedLabel,
@@ -80,16 +82,26 @@ export function TaskDetailSummaryCard({
   const revision = isRevisionTask(task);
   const splitChild = isSplitChildTask(task);
   const splitParent = isSplitParentTask(task);
+  const { data: splitChildren = [], isLoading: splitChildrenLoading } = useCreativeSplitChildren(
+    task.id,
+    { enabled: splitParent },
+  );
   const parentHasRevisions = hasRevisionChildren(task);
   const parentHasActiveRevision = hasActiveRevisionChildren(task);
   const evaluationQuantitySummary = formatEvaluationQuantitySummary(task);
   const finishedQuantitySummary = formatFinishedQuantitySummary(task);
   const quantitySummary = evaluationQuantitySummary ?? finishedQuantitySummary;
+  const splitParentCompletionPercent =
+    splitParent && !splitChildrenLoading
+      ? computeSplitParentCompletionPercentFromChildren(task.quantity, splitChildren)
+      : null;
   const quantityTooltip = evaluationQuantitySummary
     ? EVALUATION_QUANTITY_TOOLTIP
     : finishedQuantitySummary
       ? WHOLE_TASK_QUANTITY_TOOLTIP
-      : undefined;
+      : splitParent
+        ? 'Completion % from accepted quantity on subtasks (QA excluded) vs parent SL.'
+        : undefined;
   const parentCode = revision
     ? inferParentTaskCodeFromRevision(task.taskCode)
     : splitChild
@@ -108,7 +120,16 @@ export function TaskDetailSummaryCard({
   const urgencyDisplay = resolveTaskUrgencyDisplay(task);
   const urgencyLabel = TASK_DETAIL_URGENCY_LABELS[urgencyDisplay] ?? urgencyDisplay;
   const subtitle = [task.taskCode, task.projectName, task.taskName].filter(Boolean).join(' · ');
-  const quantityDisplay = formatTaskDetailQuantity(task, quantitySummary);
+  const quantityDisplay = formatTaskDetailQuantity(
+    task,
+    quantitySummary,
+    splitParent
+      ? {
+          completionPercentOverride: splitParentCompletionPercent,
+          omitPercent: splitChildrenLoading || splitParentCompletionPercent == null,
+        }
+      : undefined,
+  );
 
   return (
     <section>

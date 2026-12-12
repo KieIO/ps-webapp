@@ -50,15 +50,20 @@ export const formatTaskDetailDeadline = (value: string): string =>
 /**
  * Figma task detail quantity line: `40 slides · 0%`.
  * Prefer evaluation/finished summary when present; otherwise qty + taskName unit + %.
+ * Split parents may pass `completionPercentOverride` (rollup from children).
  */
 export const formatTaskDetailQuantity = (
   task: Pick<MyTask, 'quantity' | 'taskName' | 'completionPercent'>,
   quantitySummary?: string | null,
+  options?: { completionPercentOverride?: number | null; omitPercent?: boolean },
 ): string => {
   if (quantitySummary?.trim()) return quantitySummary.trim();
   const unit = task.taskName?.trim().toLowerCase() ?? '';
   const qty = String(task.quantity);
-  const pct = Math.round(task.completionPercent ?? 0);
+  if (options?.omitPercent) {
+    return unit ? `${qty} ${unit}` : qty;
+  }
+  const pct = Math.round(options?.completionPercentOverride ?? task.completionPercent ?? 0);
   return unit ? `${qty} ${unit} · ${pct}%` : `${qty} · ${pct}%`;
 };
 

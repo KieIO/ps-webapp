@@ -4,6 +4,7 @@ import {
   buildEvaluationRemainderAutoNote,
   canSpawnEvaluationRemainder,
   computeAcceptedRemainderQuantity,
+  computeSplitParentCompletionPercentFromChildren,
   formatEvaluationAcceptedLabel,
   formatEvaluationBadgeLabel,
   formatEvaluationQuantitySummary,
@@ -11,6 +12,7 @@ import {
   formatSplitChildQuantityLabel,
   hasCmEvaluation,
   nextSplitChildTaskCode,
+  resolveSplitChildAchievedQuantity,
 } from './evaluationRemainder';
 
 const baseChild = (overrides: Partial<MyTask> = {}): MyTask =>
@@ -26,6 +28,41 @@ const baseChild = (overrides: Partial<MyTask> = {}): MyTask =>
     staff: [],
     ...overrides,
   }) as MyTask;
+
+describe('resolveSplitChildAchievedQuantity / parent rollup %', () => {
+  it('uses accepted qty after remainder spawn and full qty on finished remainder', () => {
+    const source = baseChild({
+      id: 's1',
+      quantity: 5,
+      originalAssignedQuantity: 10,
+      completionPercent: 50,
+      staffConfirmation: 'finished',
+    });
+    const remainder = baseChild({
+      id: 's2',
+      taskCode: 'PO.001-S2',
+      quantity: 5,
+      staffConfirmation: 'finished',
+      completionPercent: 100,
+    });
+    expect(resolveSplitChildAchievedQuantity(source)).toBe(5);
+    expect(resolveSplitChildAchievedQuantity(remainder)).toBe(5);
+    expect(computeSplitParentCompletionPercentFromChildren(30, [source, remainder])).toBe(33);
+  });
+
+  it('counts 0 for open children and ignores QA toward parent %', () => {
+    const open = baseChild({ staffConfirmation: 'confirmed', quantity: 8 });
+    const qa = baseChild({
+      id: 'qa',
+      taskName: 'QA',
+      quantity: 3,
+      staffConfirmation: 'finished',
+      completionPercent: 100,
+    });
+    expect(resolveSplitChildAchievedQuantity(open)).toBe(0);
+    expect(computeSplitParentCompletionPercentFromChildren(30, [open, qa])).toBe(0);
+  });
+});
 
 describe('computeAcceptedRemainderQuantity', () => {
   it('returns assigned − accepted within bounds', () => {
