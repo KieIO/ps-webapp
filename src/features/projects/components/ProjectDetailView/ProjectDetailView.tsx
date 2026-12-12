@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Alert, Tabs } from 'antd';
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '@/config/constants';
+import { ROLES } from '@/config/permissions';
 import { ClientKnowledgePanel } from '@/features/client-notes/components/ClientKnowledgePanel/ClientKnowledgePanel';
 import { ProjectOvertimeSection } from '@/features/overtime/components/ProjectOvertimeSection/ProjectOvertimeSection';
 import { usePermission } from '@/shared/hooks/usePermission';
@@ -10,6 +11,7 @@ import { EditProjectModal } from '../EditProjectModal/EditProjectModal';
 import { EvaluateProjectModal } from '../EvaluateProjectModal/EvaluateProjectModal';
 import { UpdateProjectStatusModal } from '../UpdateProjectStatusModal/UpdateProjectStatusModal';
 import { ProjectBriefTab } from '../ProjectBriefTab/ProjectBriefTab';
+import { ProjectEvaluationTab } from '../ProjectEvaluationTab/ProjectEvaluationTab';
 import { ProjectMembersPanel } from '../ProjectMembersPanel/ProjectMembersPanel';
 import { ProjectMilestonesSection } from '../ProjectMilestonesSection/ProjectMilestonesSection';
 import { ProjectSummaryCard } from '../ProjectSummaryCard/ProjectSummaryCard';
@@ -20,6 +22,8 @@ import { useProject } from '../../hooks/useProjectList';
 import { useProjectTasks } from '../../hooks/useProjectTasks';
 import styles from './ProjectDetailView.module.scss';
 
+type ProjectDetailTabKey = 'tasks' | 'brief' | 'evaluation' | 'knowledge';
+
 interface ProjectDetailViewProps {
   projectId: string;
   onCreateTask?: () => void;
@@ -27,11 +31,13 @@ interface ProjectDetailViewProps {
 
 export function ProjectDetailView({ projectId, onCreateTask }: ProjectDetailViewProps) {
   const navigate = useNavigate();
-  const { can } = usePermission();
+  const { can, role } = usePermission();
   const canRequestOt = can('REQUEST_OT');
+  const showEvaluationTab = role !== ROLES.EMPLOYEE;
   const [editOpen, setEditOpen] = useState(false);
   const [evaluateOpen, setEvaluateOpen] = useState(false);
   const [statusOpen, setStatusOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<ProjectDetailTabKey>('tasks');
   const { data: project, isLoading, isError } = useProject(projectId);
   const { data: taskList } = useProjectTasks(project?.name);
   const { mutate: deleteProject, isPending: isDeleting } = useDeleteProject();
@@ -80,6 +86,8 @@ export function ProjectDetailView({ projectId, onCreateTask }: ProjectDetailView
   }
 
   const taskCount = taskList?.items?.length ?? project.taskCount ?? 0;
+  const resolvedTab: ProjectDetailTabKey =
+    activeTab === 'evaluation' && !showEvaluationTab ? 'tasks' : activeTab;
 
   return (
     <>
@@ -103,7 +111,8 @@ export function ProjectDetailView({ projectId, onCreateTask }: ProjectDetailView
         <div className={styles.main}>
           <div className={styles.tabsCard}>
             <Tabs
-              defaultActiveKey="tasks"
+              activeKey={resolvedTab}
+              onChange={(key) => setActiveTab(key as ProjectDetailTabKey)}
               destroyOnHidden
               items={[
                 {
@@ -116,6 +125,15 @@ export function ProjectDetailView({ projectId, onCreateTask }: ProjectDetailView
                   label: 'Brief',
                   children: <ProjectBriefTab project={project} />,
                 },
+                ...(showEvaluationTab
+                  ? [
+                      {
+                        key: 'evaluation',
+                        label: 'Evaluation',
+                        children: <ProjectEvaluationTab project={project} />,
+                      },
+                    ]
+                  : []),
                 {
                   key: 'knowledge',
                   label: 'Client knowledge',
@@ -152,6 +170,7 @@ export function ProjectDetailView({ projectId, onCreateTask }: ProjectDetailView
         open={evaluateOpen}
         project={project}
         onClose={() => setEvaluateOpen(false)}
+        onSuccess={() => setActiveTab('evaluation')}
       />
       <UpdateProjectStatusModal
         open={statusOpen}

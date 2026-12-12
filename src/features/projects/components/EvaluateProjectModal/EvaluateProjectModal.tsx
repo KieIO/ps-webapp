@@ -16,6 +16,7 @@ interface EvaluateProjectModalProps {
   open: boolean;
   project: Project | null;
   onClose: () => void;
+  onSuccess?: () => void;
 }
 
 type EvaluateProjectFormValues = {
@@ -27,7 +28,12 @@ type EvaluateProjectFormValues = {
 /** Head scores quality only; Admin may also set manual % hoàn thành. */
 const canEditProjectCompletionPercent = (role: Role | undefined): boolean => role === ROLES.ADMIN;
 
-export function EvaluateProjectModal({ open, project, onClose }: EvaluateProjectModalProps) {
+export function EvaluateProjectModal({
+  open,
+  project,
+  onClose,
+  onSuccess,
+}: EvaluateProjectModalProps) {
   const [form] = Form.useForm<EvaluateProjectFormValues>();
   const { mutate, isPending } = useUpdateProject();
   const role = useAppSelector((state) => state.auth.user?.role) as Role | undefined;
@@ -66,6 +72,7 @@ export function EvaluateProjectModal({ open, project, onClose }: EvaluateProject
       {
         onSuccess: () => {
           form.resetFields();
+          onSuccess?.();
           onClose();
         },
       },

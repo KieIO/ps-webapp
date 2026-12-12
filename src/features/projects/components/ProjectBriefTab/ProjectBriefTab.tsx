@@ -20,8 +20,6 @@ export function ProjectBriefTab({ project }: ProjectBriefTabProps) {
   return (
     <div className={styles.stack}>
       {renderSection('Brief', project.brief)}
-      {renderSection('Evaluation', project.evaluation)}
-      {renderSection('Note', project.note)}
       {renderSection('Additional factors', project.additionalFactors)}
     </div>
   );

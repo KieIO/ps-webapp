@@ -16,6 +16,7 @@ import {
 } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { DATE_FORMAT } from '@/config/constants';
+import { ROLES } from '@/config/permissions';
 import { getDepartmentLabel } from '@/features/departments/hooks/useDepartmentOptions';
 import { isSplitChildTask } from '@/features/tasks/utils/creativePipeline';
 import { filterTasksAssignedToEmployee } from '@/features/tasks/utils/taskListVisibility';
@@ -31,6 +32,7 @@ import {
   DEPARTMENT_LABELS,
   PROJECT_DETAIL_STAT_LABELS,
   PROJECT_DETAIL_TYPE_QUANTITY_HINT,
+  PROJECT_TABLE_COLUMN_HEADERS,
   PROJECT_URGENCY_STYLES,
 } from '../../constants';
 import { deleteProjectConfirmDescription } from '../../utils/projectConfirm';
@@ -113,6 +115,9 @@ export function ProjectSummaryCard({
   const canRequestOt = can('REQUEST_OT');
   const canViewAllTasks = can('VIEW_ALL_TASKS');
   const isArchived = Boolean(project.archivedAt);
+  const showHeadEvaluation = role !== ROLES.EMPLOYEE;
+  const evaluationScore = project.evaluation?.trim() ?? '';
+  const evaluationNote = project.note?.trim() ?? '';
 
   const { data: taskList } = useProjectTasks(project.name);
   const { data: overtimeRows = [] } = useOvertimeList({ projectId: project.id }, canRequestOt);
@@ -242,6 +247,9 @@ export function ProjectSummaryCard({
               >
                 {urgencyLabel}
               </Tag>
+            ) : null}
+            {showHeadEvaluation && evaluationScore ? (
+              <Tag color="blue">{`Evaluation ${evaluationScore}`}</Tag>
             ) : null}
           </div>
           <p className={styles.subtitle}>{subtitle}</p>
@@ -400,6 +408,32 @@ export function ProjectSummaryCard({
           {project.brief.trim() || 'No brief yet'}
         </p>
       </article>
+
+      {showHeadEvaluation ? (
+        <article className={styles.briefCard}>
+          <div className={styles.briefHead}>
+            <p className={styles.briefTitle}>Head evaluation</p>
+          </div>
+          {evaluationScore || evaluationNote ? (
+            <div className={styles.cardRows}>
+              <div className={styles.metaItem}>
+                <p className={styles.metaLabel}>{PROJECT_TABLE_COLUMN_HEADERS.evaluation}</p>
+                <p className={styles.metaValue}>{evaluationScore || '—'}</p>
+              </div>
+              <div className={styles.metaItem}>
+                <p className={styles.metaLabel}>{PROJECT_TABLE_COLUMN_HEADERS.note}</p>
+                <p
+                  className={`${styles.metaValue} ${evaluationNote ? styles.evaluationNote : styles.briefEmpty}`}
+                >
+                  {evaluationNote || '—'}
+                </p>
+              </div>
+            </div>
+          ) : (
+            <p className={`${styles.briefText} ${styles.briefEmpty}`}>No evaluation yet</p>
+          )}
+        </article>
+      ) : null}
 
       <div className={styles.metrics}>
         <article className={styles.metricCard}>
