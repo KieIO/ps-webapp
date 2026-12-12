@@ -40,6 +40,7 @@ import {
   isCreateTaskPmLockedToSelf,
   pmOptionsForCreateTask,
 } from '../../utils/createTaskPmOptions';
+import { projectNamesForCreateTask } from '../../utils/createTaskProjectOptions';
 import {
   clampDeadlineToProjectRange,
   defaultTaskDeadline,
@@ -204,12 +205,16 @@ export function CreateTaskDrawer({ open, onClose, preset, onCreated }: CreateTas
   const currentUser = useAppSelector((state) => state.auth.user);
   const isProjectWorkflow = workflowKind === 'project';
   const hasKind = workflowKind != null;
+  const pmLockedToSelf = isCreateTaskPmLockedToSelf(currentUser?.role);
 
-  const { data: historicProjectNames = [] } = useCreateTaskProjectOptions('project', open);
+  // PM options come from the scoped projects catalog only — skip historic names.
+  const { data: historicProjectNames = [] } = useCreateTaskProjectOptions(
+    'project',
+    open && !pmLockedToSelf,
+  );
   const { data: catalogProjects } = useProjectList({}, { enabled: open });
   const { data: archivedProjects } = useProjectList({ archived: true }, { enabled: open });
   const { data: pmOptions = [] } = useCreateTaskPmOptions(open);
-  const pmLockedToSelf = isCreateTaskPmLockedToSelf(currentUser?.role);
   const visiblePmOptions = useMemo(
     () => pmOptionsForCreateTask(pmOptions, currentUser),
     [currentUser, pmOptions],
@@ -226,16 +231,15 @@ export function CreateTaskDrawer({ open, onClose, preset, onCreated }: CreateTas
     () => buildArchivedProjectNameKeys(archivedProjects?.items),
     [archivedProjects?.items],
   );
-  const projectOptions = useMemo(() => {
-    const names = new Set<string>();
-    for (const project of catalogProjectItems) {
-      if (project.name.trim()) names.add(project.name);
-    }
-    for (const name of filterOutArchivedProjectNames(historicProjectNames, archivedNameKeys)) {
-      if (name.trim()) names.add(name);
-    }
-    return [...names].sort((a, b) => a.localeCompare(b));
-  }, [catalogProjectItems, historicProjectNames, archivedNameKeys]);
+  const projectOptions = useMemo(
+    () =>
+      projectNamesForCreateTask({
+        user: currentUser,
+        catalogProjects: catalogProjectItems,
+        historicNames: filterOutArchivedProjectNames(historicProjectNames, archivedNameKeys),
+      }),
+    [archivedNameKeys, catalogProjectItems, currentUser, historicProjectNames],
+  );
 
   const applyCatalogProject = (project: Project) => {
     form.setFieldValue('projectName', project.name);
