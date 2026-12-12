@@ -7,6 +7,8 @@ import { ProjectOvertimeSection } from '@/features/overtime/components/ProjectOv
 import { usePermission } from '@/shared/hooks/usePermission';
 import { GlobalLoadingSpinner } from '@/shared/ui/GlobalLoadingSpinner/GlobalLoadingSpinner';
 import { EditProjectModal } from '../EditProjectModal/EditProjectModal';
+import { EvaluateProjectModal } from '../EvaluateProjectModal/EvaluateProjectModal';
+import { UpdateProjectStatusModal } from '../UpdateProjectStatusModal/UpdateProjectStatusModal';
 import { ProjectBriefTab } from '../ProjectBriefTab/ProjectBriefTab';
 import { ProjectMembersPanel } from '../ProjectMembersPanel/ProjectMembersPanel';
 import { ProjectMilestonesSection } from '../ProjectMilestonesSection/ProjectMilestonesSection';
@@ -28,6 +30,8 @@ export function ProjectDetailView({ projectId, onCreateTask }: ProjectDetailView
   const { can } = usePermission();
   const canRequestOt = can('REQUEST_OT');
   const [editOpen, setEditOpen] = useState(false);
+  const [evaluateOpen, setEvaluateOpen] = useState(false);
+  const [statusOpen, setStatusOpen] = useState(false);
   const { data: project, isLoading, isError } = useProject(projectId);
   const { data: taskList } = useProjectTasks(project?.name);
   const { mutate: deleteProject, isPending: isDeleting } = useDeleteProject();
@@ -83,6 +87,8 @@ export function ProjectDetailView({ projectId, onCreateTask }: ProjectDetailView
         <ProjectSummaryCard
           project={project}
           onEdit={() => setEditOpen(true)}
+          onEvaluate={() => setEvaluateOpen(true)}
+          onUpdateStatus={() => setStatusOpen(true)}
           onArchive={handleArchive}
           onUnarchive={handleUnarchive}
           onDelete={handleDelete}
@@ -142,6 +148,16 @@ export function ProjectDetailView({ projectId, onCreateTask }: ProjectDetailView
       </div>
 
       <EditProjectModal open={editOpen} project={project} onClose={() => setEditOpen(false)} />
+      <EvaluateProjectModal
+        open={evaluateOpen}
+        project={project}
+        onClose={() => setEvaluateOpen(false)}
+      />
+      <UpdateProjectStatusModal
+        open={statusOpen}
+        project={project}
+        onClose={() => setStatusOpen(false)}
+      />
     </>
   );
 }

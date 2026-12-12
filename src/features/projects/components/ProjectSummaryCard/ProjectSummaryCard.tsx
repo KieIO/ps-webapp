@@ -11,6 +11,8 @@ import {
   PercentageOutlined,
   PlusOutlined,
   RollbackOutlined,
+  StarOutlined,
+  SyncOutlined,
 } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { DATE_FORMAT } from '@/config/constants';
@@ -41,6 +43,8 @@ import styles from './ProjectSummaryCard.module.scss';
 interface ProjectSummaryCardProps {
   project: Project;
   onEdit?: () => void;
+  onEvaluate?: () => void;
+  onUpdateStatus?: () => void;
   onArchive?: () => void;
   onUnarchive?: () => void;
   onDelete?: () => void;
@@ -86,6 +90,8 @@ function LevelChip({ label, hot }: { label: string; hot?: boolean }) {
 export function ProjectSummaryCard({
   project,
   onEdit,
+  onEvaluate,
+  onUpdateStatus,
   onArchive,
   onUnarchive,
   onDelete,
@@ -99,6 +105,8 @@ export function ProjectSummaryCard({
   const canEdit =
     (can('EDIT_PROJECT') || can('EDIT_TRACKER_PROJECT')) &&
     canEditProjectMeta(project, role, userId);
+  const canEvaluate = Boolean(onEvaluate) && can('EVALUATE_PROJECT') && !project.archivedAt;
+  const canUpdateStatus = Boolean(onUpdateStatus) && canEdit && !project.archivedAt;
   const canArchive = can('ARCHIVE_PROJECT');
   const canDelete = can('DELETE_PROJECT');
   const canCreateTask = Boolean(onCreateTask) && can('CREATE_TASK') && !project.archivedAt;
@@ -241,6 +249,24 @@ export function ProjectSummaryCard({
 
         <div className={styles.actions}>
           {/* TEMP: Milestones CTA hidden — re-enable when the flow is ready. */}
+          {canUpdateStatus ? (
+            <Button
+              icon={<SyncOutlined />}
+              onClick={onUpdateStatus}
+              className={`${styles.actionBtn} ${styles.actionBtnSecondary}`}
+            >
+              Update status
+            </Button>
+          ) : null}
+          {canEvaluate ? (
+            <Button
+              icon={<StarOutlined />}
+              onClick={onEvaluate}
+              className={`${styles.actionBtn} ${styles.actionBtnSecondary}`}
+            >
+              Evaluate
+            </Button>
+          ) : null}
           {canEdit && onEdit && !isArchived ? (
             <Button
               icon={<EditOutlined />}
