@@ -25,29 +25,13 @@ import { formatShortcutLabel } from '@/shared/utils/keyboardShortcut';
 import { toggleSidebar } from '@/store/slices/uiSlice';
 import { useSidebarBadgeCounts } from '../../hooks/useSidebarBadgeCounts';
 import type { SidebarBadge } from '../../utils/sidebarBadges';
+import { SidebarBadgePill } from './SidebarBadgePill';
 import { SidebarMenuLabel } from './SidebarMenuLabel';
 import styles from './Sidebar.module.scss';
 import './Sidebar.tree.css';
 
 function formatBadgeCount(count: number): string {
   return count > 99 ? '99+' : String(count);
-}
-
-function renderBadge(badge: SidebarBadge): ReactNode {
-  return (
-    <Tooltip
-      title={badge.tooltip}
-      placement="right"
-      mouseEnterDelay={0.1}
-      zIndex={2000}
-      // Sidebar uses overflow:hidden and Ant Menu clips nested popups.
-      getPopupContainer={() => document.body}
-    >
-      <span className={styles.badge} aria-label={badge.tooltip} role="img">
-        {formatBadgeCount(badge.count)}
-      </span>
-    </Tooltip>
-  );
 }
 
 function withBadgeLabel(
@@ -60,7 +44,7 @@ function withBadgeLabel(
   return (
     <span className={styles.itemLabelRow}>
       <span className={styles.itemLabelText}>{label}</span>
-      {renderBadge(badge)}
+      <SidebarBadgePill badge={badge} />
     </span>
   );
 }
@@ -71,7 +55,8 @@ function collapsedTitle(
   badge: SidebarBadge | undefined,
 ): string {
   const shortcutPart = shortcut ? ` (${formatShortcutLabel(shortcut)})` : '';
-  const badgePart = badge && badge.count > 0 ? ` · ${formatBadgeCount(badge.count)}` : '';
+  const badgePart =
+    badge && badge.count > 0 ? ` · ${formatBadgeCount(badge.count)}: ${badge.tooltip}` : '';
   return `${label}${shortcutPart}${badgePart}`;
 }
 

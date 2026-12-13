@@ -211,14 +211,25 @@
   font-weight: 500;
   line-height: 16px;
   cursor: help;
-  /* Larger hit area so hover is easy next to the menu label. */
-  position: relative;
+}
 
-  &::after {
-    content: '';
-    position: absolute;
-    inset: -6px;
-  }
+/* Portaled to document.body — must not live under sidebar overflow. */
+.badgeTooltip {
+  position: fixed;
+  z-index: 3000;
+  transform: translateY(-50%);
+  max-width: 240px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(2, 2, 2, 0.88);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: -0.12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  pointer-events: none;
+  white-space: normal;
 }
 
 .footer {
