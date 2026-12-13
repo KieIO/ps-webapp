@@ -4,6 +4,20 @@ import { countActionableQueueItems } from '@/features/tasks/utils/creativePipeli
 import { filterTasksAssignedToEmployee } from '@/features/tasks/utils/taskListVisibility';
 import type { MyTask } from '@/features/tasks/schemas/task.schema';
 
+export type SidebarBadge = {
+  count: number;
+  tooltip: string;
+};
+
+export const SIDEBAR_BADGE_TOOLTIPS = {
+  overtime: 'OT requests awaiting approval',
+  projectsNeedingEvaluation: 'Completed projects awaiting evaluation',
+  projectsUnconfirmed: 'Unconfirmed projects',
+  creativeQueueCh: 'Tasks from Project still awaiting CM assignment',
+  creativeQueueCm: 'Tasks from CH still awaiting Staff assignment',
+  staffUnconfirmed: 'Assigned tasks not yet confirmed',
+} as const;
+
 /** Completed projects that still need a Head evaluation score. */
 export function countProjectsNeedingEvaluation(projects: readonly Project[]): number {
   return projects.filter(
@@ -33,12 +47,16 @@ export function countCreativeQueueBadge(
   role: Role | undefined,
   userId: string | undefined,
 ): number {
-  // Admin defaults to CH board; CM uses intake (from CH, not yet staff-assigned).
-  if (role === ROLES.CREATIVE_HEAD || role === ROLES.ADMIN) {
+  if (role === ROLES.CREATIVE_HEAD) {
     return countActionableQueueItems(tasks as MyTask[], 'ch', userId, role);
   }
   if (role === ROLES.CREATIVE_MANAGER) {
     return countActionableQueueItems(tasks as MyTask[], 'cm', userId, role, 'intake');
   }
   return 0;
+}
+
+export function creativeQueueBadgeTooltip(role: Role | undefined): string {
+  if (role === ROLES.CREATIVE_MANAGER) return SIDEBAR_BADGE_TOOLTIPS.creativeQueueCm;
+  return SIDEBAR_BADGE_TOOLTIPS.creativeQueueCh;
 }

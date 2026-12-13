@@ -24,6 +24,7 @@ import { useSidebarShortcuts } from '@/shared/hooks/useSidebarShortcuts';
 import { formatShortcutLabel } from '@/shared/utils/keyboardShortcut';
 import { toggleSidebar } from '@/store/slices/uiSlice';
 import { useSidebarBadgeCounts } from '../../hooks/useSidebarBadgeCounts';
+import type { SidebarBadge } from '../../utils/sidebarBadges';
 import { SidebarMenuLabel } from './SidebarMenuLabel';
 import styles from './Sidebar.module.scss';
 import './Sidebar.tree.css';
@@ -32,54 +33,65 @@ function formatBadgeCount(count: number): string {
   return count > 99 ? '99+' : String(count);
 }
 
-function renderBadge(count: number): ReactNode {
+function renderBadge(badge: SidebarBadge): ReactNode {
   return (
-    <span className={styles.badge} aria-label={`${count} pending`}>
-      {formatBadgeCount(count)}
-    </span>
+    <Tooltip title={badge.tooltip} placement="right">
+      <span className={styles.badge} aria-label={badge.tooltip}>
+        {formatBadgeCount(badge.count)}
+      </span>
+    </Tooltip>
   );
 }
 
 function withBadgeLabel(
   label: ReactNode,
-  badgeCount: number | undefined,
+  badge: SidebarBadge | undefined,
   collapsed: boolean,
 ): ReactNode {
-  const showBadge = badgeCount != null && badgeCount > 0 && !collapsed;
+  const showBadge = badge != null && badge.count > 0 && !collapsed;
   if (!showBadge) return label;
   return (
     <span className={styles.itemLabelRow}>
-      {label}
-      {renderBadge(badgeCount)}
+      <span className={styles.itemLabelText}>{label}</span>
+      {renderBadge(badge)}
     </span>
   );
+}
+
+function collapsedTitle(
+  label: string,
+  shortcut: SidebarItem['shortcut'] | undefined,
+  badge: SidebarBadge | undefined,
+): string {
+  const shortcutPart = shortcut ? ` (${formatShortcutLabel(shortcut)})` : '';
+  const badgePart = badge && badge.count > 0 ? ` · ${formatBadgeCount(badge.count)}` : '';
+  return `${label}${shortcutPart}${badgePart}`;
 }
 
 function toMenuItem(
   item: SidebarItem,
   collapsed: boolean,
-  badgeCount: number | undefined,
-  childBadgeByPath: Record<string, number>,
+  badge: SidebarBadge | undefined,
+  childBadgeByPath: Record<string, SidebarBadge>,
 ): NonNullable<MenuProps['items']>[number] {
   if (item.children) {
     return {
       key: item.key,
       icon: <item.icon />,
-      label: withBadgeLabel(item.label, badgeCount, collapsed),
-      title: item.label,
-      children: item.children.map((child) => ({
-        key: child.path,
-        label: withBadgeLabel(
-          <SidebarMenuLabel label={child.label} shortcut={child.shortcut} />,
-          childBadgeByPath[child.path],
-          collapsed,
-        ),
-        title: collapsed
-          ? child.shortcut
-            ? `${child.label} (${formatShortcutLabel(child.shortcut)})`
-            : child.label
-          : undefined,
-      })),
+      label: withBadgeLabel(item.label, badge, collapsed),
+      title: collapsed ? collapsedTitle(item.label, undefined, badge) : item.label,
+      children: item.children.map((child) => {
+        const childBadge = childBadgeByPath[child.path];
+        return {
+          key: child.path,
+          label: withBadgeLabel(
+            <SidebarMenuLabel label={child.label} shortcut={child.shortcut} />,
+            childBadge,
+            collapsed,
+          ),
+          title: collapsed ? collapsedTitle(child.label, child.shortcut, childBadge) : undefined,
+        };
+      }),
     };
   }
 
@@ -88,14 +100,10 @@ function toMenuItem(
     icon: <item.icon />,
     label: withBadgeLabel(
       <SidebarMenuLabel label={item.label} shortcut={item.shortcut} />,
-      badgeCount,
+      badge,
       collapsed,
     ),
-    title: collapsed
-      ? item.shortcut
-        ? `${item.label} (${formatShortcutLabel(item.shortcut)})`
-        : item.label
-      : undefined,
+    title: collapsed ? collapsedTitle(item.label, item.shortcut, badge) : undefined,
   };
 }
 

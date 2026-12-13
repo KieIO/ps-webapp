@@ -3,10 +3,12 @@ import { ROLES } from '@/config/permissions';
 import type { Project } from '@/features/projects/schemas/project.schema';
 import type { MyTask } from '@/features/tasks/schemas/task.schema';
 import {
+  SIDEBAR_BADGE_TOOLTIPS,
   countCreativeQueueBadge,
   countProjectsNeedingEvaluation,
   countUnconfirmedProjects,
   countUnconfirmedStaffTasks,
+  creativeQueueBadgeTooltip,
 } from './sidebarBadges';
 
 const project = (overrides: Partial<Project>): Project =>
@@ -86,10 +88,18 @@ describe('sidebarBadges', () => {
     });
 
     expect(countCreativeQueueBadge([awaitingCh, awaitingCm], ROLES.CREATIVE_HEAD, 'u-ch')).toBe(1);
-    expect(countCreativeQueueBadge([awaitingCh, awaitingCm], ROLES.ADMIN, 'u-admin')).toBe(1);
     expect(countCreativeQueueBadge([awaitingCh, awaitingCm], ROLES.CREATIVE_MANAGER, 'u-cm')).toBe(
       1,
     );
     expect(countCreativeQueueBadge([awaitingCh, awaitingCm], ROLES.PM, 'u-pm')).toBe(0);
+  });
+
+  it('resolves creative queue tooltip by role', () => {
+    expect(creativeQueueBadgeTooltip(ROLES.CREATIVE_HEAD)).toBe(
+      SIDEBAR_BADGE_TOOLTIPS.creativeQueueCh,
+    );
+    expect(creativeQueueBadgeTooltip(ROLES.CREATIVE_MANAGER)).toBe(
+      SIDEBAR_BADGE_TOOLTIPS.creativeQueueCm,
+    );
   });
 });

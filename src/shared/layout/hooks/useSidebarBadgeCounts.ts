@@ -8,17 +8,20 @@ import { roleHasPermission } from '@/features/rbac/utils/permissionDerivation';
 import { useMyTaskList } from '@/features/tasks/hooks/useMyTaskList';
 import { useAppSelector } from '@/shared/hooks/useAppSelector';
 import {
+  SIDEBAR_BADGE_TOOLTIPS,
   countCreativeQueueBadge,
   countProjectsNeedingEvaluation,
   countUnconfirmedProjects,
   countUnconfirmedStaffTasks,
+  creativeQueueBadgeTooltip,
+  type SidebarBadge,
 } from '../utils/sidebarBadges';
 
 export type SidebarBadgeCounts = {
-  /** Leaf / parent item keys → count (e.g. overtime, projects, task-management). */
-  byItemKey: Record<string, number>;
-  /** Child path → count (e.g. Creative Queue). */
-  byChildPath: Record<string, number>;
+  /** Leaf / parent item keys → badge (e.g. overtime, projects, task-management). */
+  byItemKey: Record<string, SidebarBadge>;
+  /** Child path → badge (e.g. Creative Queue). */
+  byChildPath: Record<string, SidebarBadge>;
 };
 
 type Visibility = {
@@ -27,6 +30,9 @@ type Visibility = {
   creativeQueue: boolean;
   taskManagement: boolean;
 };
+
+const badge = (count: number, tooltip: string): SidebarBadge | undefined =>
+  count > 0 ? { count, tooltip } : undefined;
 
 export function useSidebarBadgeCounts(
   role: Role | undefined,
@@ -40,19 +46,18 @@ export function useSidebarBadgeCounts(
     role && roleHasPermission(role, 'EVALUATE_PROJECT', permissionConfig),
   );
   const fetchOt = visibility.overtime && canApproveOt;
-  // Head + Admin: completed projects missing evaluation.
-  const fetchHeadProjects = visibility.projects && canEvaluateProject;
-  // PM only: projects still “Not updated”.
+  // Head (+ Admin with EVALUATE_PROJECT) — completed projects missing evaluation.
+  const fetchEvalProjects =
+    visibility.projects && canEvaluateProject && (role === ROLES.HEAD || role === ROLES.ADMIN);
   const fetchPmProjects = visibility.projects && role === ROLES.PM;
   const fetchCreativeTasks =
-    visibility.creativeQueue &&
-    (role === ROLES.CREATIVE_HEAD || role === ROLES.CREATIVE_MANAGER || role === ROLES.ADMIN);
+    visibility.creativeQueue && (role === ROLES.CREATIVE_HEAD || role === ROLES.CREATIVE_MANAGER);
   const fetchStaffTasks = visibility.taskManagement && role === ROLES.EMPLOYEE;
 
   const { data: pendingOvertime = [] } = usePendingOvertime(fetchOt);
   const { data: finishProjects } = useProjectList(
     { status: 'finish' },
-    { enabled: fetchHeadProjects },
+    { enabled: fetchEvalProjects },
   );
   const { data: notUpdatedProjects } = useProjectList(
     { status: 'not_updated' },
@@ -65,40 +70,49 @@ export function useSidebarBadgeCounts(
   const { data: staffTaskList } = useMyTaskList({}, { enabled: fetchStaffTasks });
 
   return useMemo(() => {
-    const byItemKey: Record<string, number> = {};
-    const byChildPath: Record<string, number> = {};
+    const byItemKey: Record<string, SidebarBadge> = {};
+    const byChildPath: Record<string, SidebarBadge> = {};
 
     if (fetchOt) {
-      byItemKey.overtime = pendingOvertime.length;
+      const ot = badge(pendingOvertime.length, SIDEBAR_BADGE_TOOLTIPS.overtime);
+      if (ot) byItemKey.overtime = ot;
     }
 
-    if (fetchHeadProjects) {
-      byItemKey.projects = countProjectsNeedingEvaluation(finishProjects?.items ?? []);
+    if (fetchEvalProjects) {
+      const projects = badge(
+        countProjectsNeedingEvaluation(finishProjects?.items ?? []),
+        SIDEBAR_BADGE_TOOLTIPS.projectsNeedingEvaluation,
+      );
+      if (projects) byItemKey.projects = projects;
     } else if (fetchPmProjects) {
-      byItemKey.projects = countUnconfirmedProjects(notUpdatedProjects?.items ?? []);
+      const projects = badge(
+        countUnconfirmedProjects(notUpdatedProjects?.items ?? []),
+        SIDEBAR_BADGE_TOOLTIPS.projectsUnconfirmed,
+      );
+      if (projects) byItemKey.projects = projects;
     }
 
     if (fetchCreativeTasks) {
-      byChildPath[ROUTES.CREATIVE_REVIEW] = countCreativeQueueBadge(
-        creativeTaskList?.items ?? [],
-        role,
-        userId,
+      const creative = badge(
+        countCreativeQueueBadge(creativeTaskList?.items ?? [], role, userId),
+        creativeQueueBadgeTooltip(role),
       );
+      if (creative) byChildPath[ROUTES.CREATIVE_REVIEW] = creative;
     }
 
     if (fetchStaffTasks) {
-      byItemKey['task-management'] = countUnconfirmedStaffTasks(
-        staffTaskList?.items ?? [],
-        role,
-        userId,
+      const staff = badge(
+        countUnconfirmedStaffTasks(staffTaskList?.items ?? [], role, userId),
+        SIDEBAR_BADGE_TOOLTIPS.staffUnconfirmed,
       );
+      if (staff) byItemKey['task-management'] = staff;
     }
 
     return { byItemKey, byChildPath };
   }, [
     creativeTaskList?.items,
     fetchCreativeTasks,
-    fetchHeadProjects,
+    fetchEvalProjects,
     fetchOt,
     fetchPmProjects,
     fetchStaffTasks,
