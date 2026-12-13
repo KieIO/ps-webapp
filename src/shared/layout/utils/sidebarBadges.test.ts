@@ -86,6 +86,7 @@ describe('sidebarBadges', () => {
     });
 
     expect(countCreativeQueueBadge([awaitingCh, awaitingCm], ROLES.CREATIVE_HEAD, 'u-ch')).toBe(1);
+    expect(countCreativeQueueBadge([awaitingCh, awaitingCm], ROLES.ADMIN, 'u-admin')).toBe(1);
     expect(countCreativeQueueBadge([awaitingCh, awaitingCm], ROLES.CREATIVE_MANAGER, 'u-cm')).toBe(
       1,
     );

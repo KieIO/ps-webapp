@@ -36,11 +36,17 @@ export function useSidebarBadgeCounts(
   const userId = useAppSelector((state) => state.auth.user?.id);
 
   const canApproveOt = Boolean(role && roleHasPermission(role, 'APPROVE_OT', permissionConfig));
+  const canEvaluateProject = Boolean(
+    role && roleHasPermission(role, 'EVALUATE_PROJECT', permissionConfig),
+  );
   const fetchOt = visibility.overtime && canApproveOt;
-  const fetchHeadProjects = visibility.projects && role === ROLES.HEAD;
+  // Head + Admin: completed projects missing evaluation.
+  const fetchHeadProjects = visibility.projects && canEvaluateProject;
+  // PM only: projects still “Not updated”.
   const fetchPmProjects = visibility.projects && role === ROLES.PM;
   const fetchCreativeTasks =
-    visibility.creativeQueue && (role === ROLES.CREATIVE_HEAD || role === ROLES.CREATIVE_MANAGER);
+    visibility.creativeQueue &&
+    (role === ROLES.CREATIVE_HEAD || role === ROLES.CREATIVE_MANAGER || role === ROLES.ADMIN);
   const fetchStaffTasks = visibility.taskManagement && role === ROLES.EMPLOYEE;
 
   const { data: pendingOvertime = [] } = usePendingOvertime(fetchOt);

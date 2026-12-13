@@ -33,7 +33,8 @@ export function countCreativeQueueBadge(
   role: Role | undefined,
   userId: string | undefined,
 ): number {
-  if (role === ROLES.CREATIVE_HEAD) {
+  // Admin defaults to CH board; CM uses intake (from CH, not yet staff-assigned).
+  if (role === ROLES.CREATIVE_HEAD || role === ROLES.ADMIN) {
     return countActionableQueueItems(tasks as MyTask[], 'ch', userId, role);
   }
   if (role === ROLES.CREATIVE_MANAGER) {
