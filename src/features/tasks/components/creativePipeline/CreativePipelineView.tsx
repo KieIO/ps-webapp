@@ -609,6 +609,7 @@ export function CreativePipelineView() {
         task={openManagerAssign ? selected : null}
         readOnly={managerReadOnly}
         onClose={closeDrawer}
+        onAssigned={() => setCmFrame('execution')}
       />
       <CreativeEditDrawer open={openEdit} task={openEdit ? selected : null} onClose={closeDrawer} />
     </div>

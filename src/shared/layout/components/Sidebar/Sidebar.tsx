@@ -1,9 +1,9 @@
 import { Menu, Tooltip } from 'antd';
 import type { MenuProps } from 'antd';
 import { BookOutlined, ExportOutlined, SkinOutlined } from '@ant-design/icons';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { DESIGN_PREVIEW_URL, DOCS_URL } from '@/config/constants';
+import { DESIGN_PREVIEW_URL, DOCS_URL, ROUTES } from '@/config/constants';
 import {
   SIDEBAR_ITEMS,
   SIDEBAR_SECTION_LABELS,
@@ -15,7 +15,6 @@ import {
   type SidebarItem,
   type SidebarSection,
 } from '@/config/sidebar';
-import { usePendingOvertime } from '@/features/overtime/hooks/useOvertime';
 import { roleHasPermission } from '@/features/rbac/utils/permissionDerivation';
 import { canViewProjectTracker } from '@/features/rbac/utils/canViewProjectTracker';
 import { canAccessHomePage } from '@/features/home/utils/homeScope';
@@ -24,6 +23,7 @@ import { useAppSelector } from '@/shared/hooks/useAppSelector';
 import { useSidebarShortcuts } from '@/shared/hooks/useSidebarShortcuts';
 import { formatShortcutLabel } from '@/shared/utils/keyboardShortcut';
 import { toggleSidebar } from '@/store/slices/uiSlice';
+import { useSidebarBadgeCounts } from '../../hooks/useSidebarBadgeCounts';
 import { SidebarMenuLabel } from './SidebarMenuLabel';
 import styles from './Sidebar.module.scss';
 import './Sidebar.tree.css';
@@ -32,20 +32,48 @@ function formatBadgeCount(count: number): string {
   return count > 99 ? '99+' : String(count);
 }
 
+function renderBadge(count: number): ReactNode {
+  return (
+    <span className={styles.badge} aria-label={`${count} pending`}>
+      {formatBadgeCount(count)}
+    </span>
+  );
+}
+
+function withBadgeLabel(
+  label: ReactNode,
+  badgeCount: number | undefined,
+  collapsed: boolean,
+): ReactNode {
+  const showBadge = badgeCount != null && badgeCount > 0 && !collapsed;
+  if (!showBadge) return label;
+  return (
+    <span className={styles.itemLabelRow}>
+      {label}
+      {renderBadge(badgeCount)}
+    </span>
+  );
+}
+
 function toMenuItem(
   item: SidebarItem,
   collapsed: boolean,
-  badgeCount?: number,
+  badgeCount: number | undefined,
+  childBadgeByPath: Record<string, number>,
 ): NonNullable<MenuProps['items']>[number] {
   if (item.children) {
     return {
       key: item.key,
       icon: <item.icon />,
-      label: item.label,
+      label: withBadgeLabel(item.label, badgeCount, collapsed),
       title: item.label,
       children: item.children.map((child) => ({
         key: child.path,
-        label: <SidebarMenuLabel label={child.label} shortcut={child.shortcut} />,
+        label: withBadgeLabel(
+          <SidebarMenuLabel label={child.label} shortcut={child.shortcut} />,
+          childBadgeByPath[child.path],
+          collapsed,
+        ),
         title: collapsed
           ? child.shortcut
             ? `${child.label} (${formatShortcutLabel(child.shortcut)})`
@@ -55,20 +83,13 @@ function toMenuItem(
     };
   }
 
-  const showBadge = badgeCount != null && badgeCount > 0 && !collapsed;
-
   return {
     key: item.path!,
     icon: <item.icon />,
-    label: showBadge ? (
-      <span className={styles.itemLabelRow}>
-        <SidebarMenuLabel label={item.label} shortcut={item.shortcut} />
-        <span className={styles.badge} aria-label={`${badgeCount} pending approval`}>
-          {formatBadgeCount(badgeCount)}
-        </span>
-      </span>
-    ) : (
-      <SidebarMenuLabel label={item.label} shortcut={item.shortcut} />
+    label: withBadgeLabel(
+      <SidebarMenuLabel label={item.label} shortcut={item.shortcut} />,
+      badgeCount,
+      collapsed,
     ),
     title: collapsed
       ? item.shortcut
@@ -123,11 +144,19 @@ export function Sidebar() {
     [role, permissionConfig],
   );
 
-  // Badge = OT chờ duyệt; only approvers need the pending list on every page.
-  const canApproveOt = Boolean(role && roleHasPermission(role, 'APPROVE_OT', permissionConfig));
-  const overtimeVisible = visibleItems.some((item) => item.key === 'overtime');
-  const { data: pendingOvertime = [] } = usePendingOvertime(overtimeVisible && canApproveOt);
-  const overtimeBadgeCount = overtimeVisible && canApproveOt ? pendingOvertime.length : 0;
+  const badgeVisibility = useMemo(() => {
+    const taskManagement = visibleItems.find((item) => item.key === 'task-management');
+    return {
+      overtime: visibleItems.some((item) => item.key === 'overtime'),
+      projects: visibleItems.some((item) => item.key === 'projects'),
+      creativeQueue: Boolean(
+        taskManagement?.children?.some((child) => child.path === ROUTES.CREATIVE_REVIEW),
+      ),
+      taskManagement: Boolean(taskManagement),
+    };
+  }, [visibleItems]);
+
+  const badgeCounts = useSidebarBadgeCounts(role, permissionConfig, badgeVisibility);
 
   const aliasedSelectedPath = useMemo(
     () =>
@@ -197,12 +226,12 @@ export function Sidebar() {
           key: `section-${section}`,
           label: SIDEBAR_SECTION_LABELS[section],
           children: sectionItems.map((item) =>
-            toMenuItem(item, collapsed, item.key === 'overtime' ? overtimeBadgeCount : undefined),
+            toMenuItem(item, collapsed, badgeCounts.byItemKey[item.key], badgeCounts.byChildPath),
           ),
         },
       ];
     });
-  }, [collapsed, overtimeBadgeCount, visibleItems]);
+  }, [badgeCounts, collapsed, visibleItems]);
 
   return (
     <aside

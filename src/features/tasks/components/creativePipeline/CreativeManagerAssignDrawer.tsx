@@ -55,6 +55,8 @@ interface CreativeManagerAssignDrawerProps {
   task: MyTask | null;
   readOnly?: boolean;
   onClose: () => void;
+  /** Fired after a successful Staff assign (e.g. switch CM queue to Staff assignment). */
+  onAssigned?: () => void;
 }
 
 type SubtaskForm = {
@@ -95,6 +97,7 @@ export function CreativeManagerAssignDrawer({
   task,
   readOnly = false,
   onClose,
+  onAssigned,
 }: CreativeManagerAssignDrawerProps) {
   const [form] = Form.useForm<ManagerFormValues>();
   const [briefExpanded, setBriefExpanded] = useState(false);
@@ -324,7 +327,12 @@ export function CreativeManagerAssignDrawer({
           })),
         },
       },
-      { onSuccess: resetAndClose },
+      {
+        onSuccess: () => {
+          resetAndClose();
+          onAssigned?.();
+        },
+      },
     );
   };
 
