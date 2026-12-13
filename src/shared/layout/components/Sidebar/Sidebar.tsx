@@ -35,8 +35,15 @@ function formatBadgeCount(count: number): string {
 
 function renderBadge(badge: SidebarBadge): ReactNode {
   return (
-    <Tooltip title={badge.tooltip} placement="right">
-      <span className={styles.badge} aria-label={badge.tooltip}>
+    <Tooltip
+      title={badge.tooltip}
+      placement="right"
+      mouseEnterDelay={0.1}
+      zIndex={2000}
+      // Sidebar uses overflow:hidden and Ant Menu clips nested popups.
+      getPopupContainer={() => document.body}
+    >
+      <span className={styles.badge} aria-label={badge.tooltip} role="img">
         {formatBadgeCount(badge.count)}
       </span>
     </Tooltip>

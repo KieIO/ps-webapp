@@ -210,7 +210,15 @@
   font-size: 12px;
   font-weight: 500;
   line-height: 16px;
-  cursor: default;
+  cursor: help;
+  /* Larger hit area so hover is easy next to the menu label. */
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+  }
 }
 
 .footer {
